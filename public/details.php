@@ -1,0 +1,18 @@
+<?php
+include __DIR__ . "/../includes/DatabaseConnection.php";
+require __DIR__ . "/../classes/DatabaseTable.php";
+
+$user_id = $_POST['id'];
+$clientsTable = new CRUD($pdo, 'client', 'id');
+$designsTable = new CRUD($pdo, 'design', 'id');
+
+if ($_GET['action'] == 'client') {
+    $client = $clientsTable->findById($user_id, ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', 'employeeid']);
+    echo json_encode($client);
+} else {
+    $design = $designsTable->findById($user_id, ['id', 'name', 'price', 'clientid', 'vendorid']);
+    $client = $clientsTable->findById($design['clientid'], ['name']);
+
+    $design['clientname'] = $client['name'];
+    echo json_encode($design);
+}

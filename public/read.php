@@ -1,0 +1,54 @@
+<?php
+
+try {
+    include __DIR__ . "/../includes/DatabaseConnection.php";
+    require __DIR__ . "/../classes/DatabaseTable.php";
+    require_once __DIR__ . "/../classes/InvoiceTable.php";
+
+    $designsTable = new CRUD($pdo, 'design', 'id');
+    $clientsTable = new CRUD($pdo, 'client', 'id');
+    $vendorsTable = new CRUD($pdo, 'vendor', 'id');
+    $invoicesTable = new Invoice($pdo, 'invoice', 'id');
+
+    if ($_GET['action'] == 'design') {
+        $result = $designsTable->findAll([
+            'id', 'name', 'price', 'clientid', 'vendorid', 'status', 'date',
+        ]);
+//var_dump($result);
+        //echo json_encode($result);
+
+        $designs = [];
+        foreach ($result as $design) {
+            $client = $clientsTable->findById($design['clientid'], ['name', 'paym']);
+            $vendor = $vendorsTable->findById($design['vendorid'], ['name']);
+
+            if ($design['status'] == 0) {
+                $statusimg = 'img\0.png';
+            } else {
+                $statusimg = 'img\1.png';
+            }
+
+            $design['status'] = '<button style="background-color: Transparent; border: none;" onclick="Status(' . $design['id'] . ')">
+                            <img src="' . $statusimg . '" alt="submit">
+                            </button>';
+            $design['clientid'] = $client['name'];
+            $design['vendorid'] = $vendor['name'];
+            $designs[] = $design;
+        }
+        echo json_encode($designs);
+    } else if ($_GET['action'] == 'client') {
+        $clients = [];
+        $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym']);
+
+        foreach ($result as $client) {
+            if ($client['paym'] == 'tc') {
+                $client['paym'] = 'Not Available / TC';
+            }
+            $clients[] = $client;
+        }
+        echo json_encode($clients);
+    }
+} catch (PDOException $e) {
+    echo 'Database error: ' . $e->getMessage() . ' in ' .
+    $e->getFile() . ':' . $e->getLine();
+}

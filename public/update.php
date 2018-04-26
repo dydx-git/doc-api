@@ -1,0 +1,29 @@
+<?php
+try {
+    include __DIR__ . "/../includes/DatabaseConnection.php";
+    require __DIR__ . "/../classes/DatabaseTable.php";
+
+    if ($_GET['action'] == 'design') {
+        $object = new CRUD($pdo, 'design', 'id');
+
+        $object->update(['id' => $_POST['id'],
+            'name' => $_POST['order_name'],
+            'clientid' => $_POST['client_id'],
+            'vendorid' => $_POST['vendor'],
+            'price' => $_POST['price']]);
+    } else {
+        $object = new CRUD($pdo, 'client', 'id');
+
+        $object->update(['id' => $_POST['id'],
+        'name' => $_POST['client_name'],
+        'email' => $_POST['client_email'],
+        'phone' => $_POST['client_phone'],
+        'employeeid' => $_POST['employee'],
+        'companyid' => $_POST['company'],
+        'paym' => $_POST['paym'],
+        'address' => $_POST['client_address']]);
+    }
+} catch (PDOException $e) {
+    echo 'Database error: ' . $e->getMessage() . ' in ' .
+    $e->getFile() . ':' . $e->getLine();
+}
