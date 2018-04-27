@@ -1,6 +1,6 @@
 $(document).ready(function() {
     $('select').material_select();
-    $(".dropdown-trigger").dropdown();
+    $('.dropdown-trigger').dropdown();
     $('.fixed-action-btn').floatingActionButton();
 });
 
