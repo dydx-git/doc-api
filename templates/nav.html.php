@@ -15,7 +15,7 @@
   
 </head>
 
-<body style="background-image: url('/../doc/img/body.jpg');">
+<body class="#212121 grey darken-4">
 
     <nav style="margin-bottom: 25px;">
         <div class="nav-wrapper #424242 grey darken-3">
@@ -23,14 +23,11 @@
             <ul id="nav-mobile" class="left hide-on-med-and-down">
             <li><a href="index.php">DOC</a></li>
             <li><a href="index.php?action=client">Clients</a></li>
-            <li><a class="dropdown-trigger" href="#" data-target="collection">Collection<i class="material-icons right">arrow_drop_down</i></a></li>
+            <li><a href="stats.php">Stats</a></li>
+            <li>Collection | </li>
+            <li style="margin-left: -10px"><a href="collection.php?action=bww">BWW</a></li>
+            <li style="margin-left: -15px"><a href="collection.php?action=itec">iTec</a></li>
+            <li style="margin-left: -15px"><a href="collection.php?action=thread">Thread</a></li>
             </ul>
         </div>
     </nav>
-
-    
-<ul id="collection" class="dropdown-content">
-  <li><a href="collection.php?action=bww">BWW</a></li>
-  <li><a href="collection.php?action=bww">iTec</a></li>
-  <li><a href="collection.php?action=thread">Thread</a></li>
-</ul>

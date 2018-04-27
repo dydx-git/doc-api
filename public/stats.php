@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Karachi');
 include __DIR__ . "/../includes/DatabaseConnection.php";
 require __DIR__ . "/../classes/DatabaseTable.php";
 
@@ -9,7 +10,7 @@ include __DIR__."/../templates/nav.html.php"?>
 			<div class="card material-table #424242 grey darken-3 col s4"
 					style="margin-left: 4%;">
 				<div class="table-header">
-					<span class="table-title">Clients</span>
+					<span class="table-title">Expected Clients</span>
 				</div>
 				<table id="datatable_stat">
 					<thead>
@@ -23,7 +24,7 @@ include __DIR__."/../templates/nav.html.php"?>
 
 			<div class="card material-table #424242 grey darken-3 col s7" style="margin-left: 1%">
 				<div class="table-header">
-					<span class="table-title">Pending</span>
+					<span class="table-title">Pending Orders</span>
 				</div>
 				<table id="datatable_pend">
 					<thead>

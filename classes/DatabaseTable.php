@@ -174,7 +174,7 @@ class CRUD
 
         $query = 'SELECT `date`';
         $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
-        $query .= ' ORDER BY `id` LIMIT 1';
+        $query .= ' ORDER BY `id` DESC LIMIT 1';
 
         $result = $this->query($query);
         return $result->fetchColumn();

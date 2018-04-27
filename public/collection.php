@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Karachi');
 include __DIR__ . "/../includes/DatabaseConnection.php";
 require __DIR__ . "/../classes/DatabaseTable.php";
 
@@ -17,7 +18,6 @@ include __DIR__ . "/../templates/nav.html.php"?>
       <div class="table-header">
           <span class="table-title">Collection of <?=$now->format('M Y')?></span>
         <div class="actions">
-          <a type="button" onclick="triggerdm(add_new_record_modal)" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
           <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
         </div>
       </div>
@@ -41,7 +41,6 @@ include __DIR__ . "/../templates/nav.html.php"?>
       <div class="table-header">
         <span class="table-title">Pending Payments</span>
         <div class="actions">
-          <a type="button" onclick="triggerdm(add_new_record_modal)" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
           <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
         </div>
       </div>

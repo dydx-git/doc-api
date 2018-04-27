@@ -1,6 +1,7 @@
 <?php
 
 try {
+    date_default_timezone_set('Asia/Karachi');
     include __DIR__ . "/../includes/DatabaseConnection.php";
     require __DIR__ . "/../classes/DatabaseTable.php";
 
