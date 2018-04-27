@@ -1,6 +1,5 @@
 <?php
 try {
-    date_default_timezone_set('Asia/Karachi');
     include __DIR__ . "/../includes/DatabaseConnection.php";
     require __DIR__ . "/../classes/DatabaseTable.php";
     if (isset($_POST['order_name']) && isset($_POST['client_id']) && isset($_POST['price'])) {
