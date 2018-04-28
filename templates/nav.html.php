@@ -11,6 +11,8 @@
         <link rel="stylesheet" href="/../doc/css/nprogress.css">
       <link rel="stylesheet" href="/../doc/css/style.css">
       <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+      <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/barba.js/1.0.0/barba.min.js" type="text/javascript"></script>
 
   
 </head>
