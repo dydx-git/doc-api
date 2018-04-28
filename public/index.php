@@ -34,6 +34,7 @@ include __DIR__."/../templates/nav.html.php"?>
             <th>Client</th>
             <th>Vendor</th>
             <th>Time</th>
+            <th>Date</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>

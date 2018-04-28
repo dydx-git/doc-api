@@ -450,6 +450,12 @@ var oTable = $('#datatable').dataTable({
                 return moment(d, "YYYY-MM-DD HH:mm:ss").fromNow();
             }
         },
+        {"data": "date",
+            render: function(d) {
+                return moment(d).format('Do MMMM');
+            },
+            "bVisible": false,
+        },
         { "data": "status" },
 
         {

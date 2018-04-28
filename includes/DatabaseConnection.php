@@ -1,3 +1,4 @@
 <?php
 $pdo = new PDO('mysql:host=localhost;dbname=doc;charset=utf8', 'root', '');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+date_default_timezone_set('Asia/Karachi');
