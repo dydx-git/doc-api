@@ -307,7 +307,7 @@ function triggercm() {
 var cTable = $('#datatable_c').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read.php?action=client',
+    "ajax": 'public/read.php?action=client',
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -338,7 +338,7 @@ var company_url = url.searchParams.get("action");
 var lTable = $('#datatable_l').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read-invoice.php?action=' + company_url, //          TODO        //
+    "ajax": 'public/read-invoice.php?action=' + company_url, //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -367,7 +367,7 @@ var lTable = $('#datatable_l').dataTable({
 var pTable = $('#datatable_p').dataTable({
     "pageLength": 10,
     "ordering": false,
-    "ajax": 'read-invoice.php?action=pending', //          TODO        //
+    "ajax": 'public/read-invoice.php?action=pending', //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -395,7 +395,7 @@ var pTable = $('#datatable_p').dataTable({
 var sTable = $('#datatable_pend').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read-stats.php?action=pend',
+    "ajax": 'public/read-stats.php?action=pend',
     sAjaxDataProp: "",
     "columns": [
         {"data": "name"},
@@ -416,7 +416,7 @@ var sTable = $('#datatable_pend').dataTable({
 var rTable = $('#datatable_stat').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read-stats.php?action=stat',
+    "ajax": 'public/read-stats.php?action=stat',
     sAjaxDataProp: "",
     "columns": [
         {"data": "name"},
@@ -435,7 +435,7 @@ var rTable = $('#datatable_stat').dataTable({
 var oTable = $('#datatable').dataTable({
     "pageLength": 15,
     "ordering": false,
-    "ajax": 'read.php?action=design',
+    "ajax": 'public/read.php?action=design',
     sAjaxDataProp: "",
     stateSave: true,
     "columns": [
@@ -481,7 +481,7 @@ var oTable = $('#datatable').dataTable({
 
 $('#datatable').on('click', 'button.deleteButton', function() {
     var id = $(this).attr('id');
-    $.post("delete.php?action=design", {
+    $.post("public/delete.php?action=design", {
             id: id
         },
         function(data, status) {
@@ -499,7 +499,7 @@ $('#datatable_c').on('click', 'button.invoiceButton', function() {
 
 $('#datatable_c').on('click', 'button.deletecButton', function() {
     var id = $(this).attr('id');
-    $.post("delete.php?action=client", {
+    $.post("public/delete.php?action=client", {
             id: id
         },
         function(data, status) {
@@ -523,7 +523,7 @@ function Status(id) {
 }
 
 function InvStatus(id) {
-    $.post("status.php?action=collection", {
+    $.post("public/status.php?action=collection", {
             id: id
         },
         function(data, status) {
@@ -577,7 +577,7 @@ function UpdateDesignDetails() {
 // Get Details for the order
 $('#datatable').on('click', 'button.editButton', function() {
     var id = $(this).attr('id');
-    $.post("details.php?action=design", {
+    $.post("public/details.php?action=design", {
             id: id
         },
         function(data, status) {
@@ -601,7 +601,7 @@ $('#datatable').on('click', 'button.editButton', function() {
 $('#datatable_c').on('click', 'button.editcButton', function() {
     var id = $(this).attr('id');
     console.log(id);
-    $.post("details.php?action=client", {
+    $.post("public/details.php?action=client", {
             id: id
         },
         function(data, status) {
@@ -655,7 +655,7 @@ function UpdateClientDetails() {
         // Update the details by requesting to the server using ajax
         var id = $("#hidden_client_id").val();
         console.log(id)
-        $.post("update.php?action=client", {
+        $.post("public/update.php?action=client", {
 
                 id: id,
                 client_name: client_name,
