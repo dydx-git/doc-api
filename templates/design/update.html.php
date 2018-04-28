@@ -6,34 +6,29 @@
                 <h4 class="modal-title" id="myModalLabel">Update</h4>
             </div>
             <div class="modal-body">
-
                 <div class="form-group">
                     <label for="update_first_name">Order Name</label>
                     <input type="text" id="update_order_name" class="form-control"/>
                 </div>
-
                 <div class="form-group">
                     <label for="update_last_name">Client</label>
                     <select class="customer-select" name="Clients" id="update_client_id" style="width:200px;">
-                    <?php foreach($clients as $client): ?>
+                        <?php foreach($clients as $client): ?>
                         <option value="<?=$client['id']?>"><?=$client['name']?></option>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </select>
                 </div>
-
                 <div class="form-group">
                     <label for="update_email">Price</label>
                     <input type="text" id="update_price" class="form-control"/>
                 </div>
-
                 <div class="form-group">
                     <label for="update_vendor">Vendor</label>
                     <input type="text" id="update_vendor" class="form-control"/>
                 </div>
-
             </div>
             <div class="modal-footer #212121 grey darken-4">
-            <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
+                <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
                 <button type="button" class="btn btn-primary" onclick="UpdateDesignDetails()" >Save Changes</button>
                 <input type="hidden" id="hidden_design_id">
             </div>

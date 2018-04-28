@@ -1,6 +1,5 @@
 $(document).ready(function() {
     $('select').material_select();
-    $('.fixed-action-btn').floatingActionButton();
 });
 
 setInterval(function() {

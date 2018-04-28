@@ -6,31 +6,26 @@
                 <h4 class="modal-title" id="myModalLabel">Add New Design</h4>
             </div>
             <div class="modal-body">
-
                 <div class="form-group">
                     <label for="first_name">Order Name</label>
                     <input type="text" id="order_name" placeholder="Order Name" class="form-control"/>
                 </div>
-
                 <div class="form-group">
-                <label for="client">Client</label>
-                <select class="customer-select" name="Clients" id="client_id" style="width:200px;">
-                    <?php foreach($clients as $client): ?>
+                    <label for="client">Client</label>
+                    <select class="customer-select" name="Clients" id="client_id" style="width:200px;">
+                        <?php foreach($clients as $client): ?>
                         <option value="<?=$client['id']?>"><?=$client['name']?></option>
-                    <?php endforeach; ?>
-                </select>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
-
                 <div class="form-group">
                     <label for="email">Price</label>
                     <input type="text" id="price" placeholder="$" class="form-control"/>
                 </div>
-
                 <div class="form-group">
                     <label for="vendor">Vendor</label>
                     <input type="text" id="vendor" placeholder="Vendor Name" class="form-control"/>
                 </div>
-
             </div>
             <div class="modal-footer #212121 grey darken-4">
                 <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
