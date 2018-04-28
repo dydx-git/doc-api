@@ -74,7 +74,6 @@ include __DIR__."/../templates/nav.html.php"?>
 <?php include __DIR__."/../templates/design/create.html.php"?>
 <?php include __DIR__."/../templates/design/update.html.php"?>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script src='https://cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/materialize/0.97.0/js/materialize.min.js'></script>

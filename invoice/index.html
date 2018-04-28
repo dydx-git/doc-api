@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" >
+  <head>
+    <meta charset="UTF-8">
+    <title>Invoice Template with Foundation</title>
+    
+    
+    <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/css?family=Lora:400,700|Montserrat:300,400,700'>
+    <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/foundation/6.3.1/css/foundation-flex.min.css'>
+    <link rel='stylesheet prefetch' href='https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css'>
+    <link rel="stylesheet" href="css/style.css">
+    
+  </head>
+  <body>
+    <section class="row">
+      <div class="callout large invoice-container">
+        <table class="invoice">
+          <tr class="header">
+            <td class="">
+              <img src="http://www.travelerie.com/wp-content/uploads/2014/04/PlaceholderLogoBlue.jpg" alt="Buffalo Web Work" />
+            </td>
+            <td class="align-right">
+              <h2>Invoice #<?=$result?></h2>
+            </td>
+          </tr>
+          <tr class="intro">
+            <td class="">
+              Hello, <?=$client['name']?><br>
+              Thank you for your business.
+            </td>
+            <td class="text-right">
+              <span class="num">Invoice for the month of</span><br>
+              <?=$now->format('F Y')?>
+            </td>
+          </tr>
+          <tr class="details">
+            <td colspan="2">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="id">Serial No.</th>
+                    <th class="desc">Order Name</th>
+                    <th>Date</th>
+                    <th class="amt">Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($designs as $design):
+                  $date = new DateTime($design['date']);
+                  $amount += $design['price'];?>
+                  <tr class="item">
+                    <td class="id num"><?=$scount++?></td>
+                    <td class="desc"><?=$design['name']?></td>
+                    <td><?=$date->format('jS F')?></td>
+                    <td class="amt">$<?=$design['price']?></td>
+                  </tr>
+                  <?php endforeach;?>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+          <tr class="totals">
+            <td></td>
+            <td>
+              <table>
+                <tr class="subtotal">
+                  <td class="num">Subtotal</td>
+                  <td class="num">$<?=$amount?></td>
+                </tr>
+                <?php if ($client['paym'] == 'tc'): ?>
+                <tr class="fees">
+                  <td class="num">Transaction Charges</td>
+                  <td class="num">3.2% is <?php
+                    $charges = $amount*(3.2/100);
+                    echo $invoicesTable->money_format('%.2n', $charges);?>
+                  </td>
+                </tr>
+                <?php elseif ($client['paym'] == 'pp'): ?>
+                <tr class="fees">
+                  <td class="num">PayPal Charges</td>
+                  <td class="num">2.9% is <?php
+                    $charges = $amount*(2.9/100);
+                    echo $invoicesTable->money_format('%.2n', $charges);?>
+                  </td>
+                </tr>
+                <?php elseif ($client['paym'] == 'cc'): ?>
+                <tr class="fees">
+                  <td class="num">CC Processing Fees</td>
+                  <td class="num">2.39% is <?php
+                    $charges = $amount*(2.39/100);
+                    echo $invoicesTable->money_format('%.2n', $charges);?>
+                  </td>
+                </tr>
+                <?php elseif ($client['paym'] == 'ch'): 
+                  $charges=0?>
+                <?php endif; ?>
+                <tr class="total">
+                  <td>Balnce Due</td>
+                  <td><?=$invoicesTable->money_format('%.2n', $amount+$charges)?></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        
+        <section class="additional-info">
+          <div class="row">
+            <div class="columns">
+              <h5>Billing Information</h5>
+              <p><?=$client['email']?><br>
+                <?=$client['phone']?><br>
+                <?=$client['address']?><br>
+              </p>
+            </div>
+            <div class="columns">
+              <h5>Payment Method</h5>
+              <p><?=$client['paym']?></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js'></script>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/foundation/6.3.1/js/foundation.js'></script>
+
+</body>
+</html>
