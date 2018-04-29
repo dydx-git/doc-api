@@ -36,7 +36,7 @@ function addDesign() {
         alert("Price field cannot be empty");
     } else {
         // Add record
-        $.post("create.php", {
+        $.post("/doc/public/create.php", {
             order_name: order_name,
             client_id: client_id,
             price: price,
@@ -55,8 +55,6 @@ function addDesign() {
             $("#client_id").val("");
             $("#price").val("");
             $("#vendor").val("");
-
-
         });
     }
 }
@@ -88,7 +86,7 @@ function addClient() {
     } else {
         // Add record
 
-        $.post("create.php", {
+        $.post("/doc/public/create.php", {
             client_name: client_name,
             email: email,
             phone: phone,
@@ -437,10 +435,12 @@ var oTable = $('#datatable').dataTable({
     "ordering": false,
     "ajax": 'public/read.php?action=design',
     sAjaxDataProp: "",
-    stateSave: true,
     "columns": [
         { "data": "name" },
-        { "data": "price" },
+        {
+            "data": "price",
+            render: $.fn.dataTable.render.number(',', '.', 2, '$')
+        },
         { "data": "clientid" },
         { "data": "vendorid" },
         {
@@ -451,7 +451,7 @@ var oTable = $('#datatable').dataTable({
         },
         {"data": "date",
             render: function(d) {
-                return moment(d).format('Do MMMM');
+                return moment(d).format('Do MMMM YYYY');
             },
             "bVisible": false,
         },
@@ -494,7 +494,7 @@ $('#datatable').on('click', 'button.deleteButton', function() {
 
 $('#datatable_c').on('click', 'button.invoiceButton', function() {
     var id = $(this).attr('id');
-    window.open('invoice.php?id=' + id);
+    window.open('/doc/public/invoice.php?id=' + id);
 });
 
 $('#datatable_c').on('click', 'button.deletecButton', function() {
@@ -555,7 +555,7 @@ function UpdateDesignDetails() {
         // Update the details by requesting to the server using ajax
         var id = $("#hidden_design_id").val();
         console.log(id)
-        $.post("update.php?action=design", {
+        $.post("public/update.php?action=design", {
 
                 id: id,
                 order_name: order_name,

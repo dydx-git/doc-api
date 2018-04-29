@@ -41,8 +41,17 @@ try {
         $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym']);
 
         foreach ($result as $client) {
-            if ($client['paym'] == 'tc') {
-                $client['paym'] = 'Not Available / TC';
+            if ($client['paym'] == 'pp'){
+                $client['paym'] == 'PayPal';
+            }
+            elseif ($client['paym'] == 'cc'){
+                $client['paym'] == 'Credit Card';
+            }
+            elseif ($client['paym'] == 'ch'){
+                $client['paym'] == 'Check';
+            }
+            else {
+                $client['paym'] == 'Not available';
             }
             $clients[] = $client;
         }

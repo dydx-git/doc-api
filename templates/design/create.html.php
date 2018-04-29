@@ -24,7 +24,11 @@
                 </div>
                 <div class="form-group">
                     <label for="vendor">Vendor</label>
-                    <input type="text" id="vendor" placeholder="Vendor Name" class="form-control"/>
+                    <select class="customer-select" name="Clients" id="vendor" style="width:200px;">
+                        <?php foreach($vendors as $vendor): ?>
+                        <option value="<?=$vendor['id']?>"><?=$vendor['name']?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
             </div>
             <div class="modal-footer #212121 grey darken-4">

@@ -24,15 +24,27 @@
                 </div>
                 <div class="form-group">
                     <label for="update_first_name">Company</label>
-                    <input type="text" id="update_company" class="form-control"/>
+                    <select class="customer-select" id="update_company" style="width:200px;">
+                        <?php foreach($companies as $company): ?>
+                        <option value="<?=$company['id']?>"><?=$company['name']?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="update_first_name">Employee</label>
-                    <input type="text" id="update_employee" class="form-control"/>
+                    <select class="customer-select" id="update_employee" style="width:200px;">
+                        <?php foreach($employees as $employee): ?>
+                        <option value="<?=$employee['id']?>"><?=$employee['name']?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="update_vendor">Payment Method</label>
-                    <input type="text" id="update_paym" class="form-control"/>
+                    <select class="customer-select" name="Clients" id="update_paym" style="width:200px;">
+                        <?php foreach($clients as $client): ?>
+                        <option value="<?=$client['paym']?>"><?=$client['paym']?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
             </div>
             <div class="modal-footer #212121 grey darken-4">

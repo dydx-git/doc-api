@@ -9,7 +9,7 @@ $clients = $clientsTable->findAll([
 ]);
 include __DIR__ . "/../templates/nav.html.php"?>
 <div class="container">
-  <div class="row #212121 grey darken-4">
+  <div class="row">
     <div id="admin" class="col s12">
       <div class="card material-table #424242 grey darken-3">
         <div class="table-header">

@@ -2,9 +2,16 @@
 include __DIR__ . "/includes/DatabaseConnection.php";
 require __DIR__ . "/classes/DatabaseTable.php";
 $clientsTable = new CRUD($pdo, 'client', 'id');
+$companiesTable = new CRUD($pdo, 'company', 'id');
+$vendorsTable = new CRUD($pdo, 'vendor', 'id');
+$employeesTable = new CRUD($pdo, 'employee', 'id');
 $clients = $clientsTable->findAll([
-'id', 'name'
+'id', 'name', 'paym'
 ]);
+$companies = $companiesTable->findAll(['id', 'name']);
+$vendors = $vendorsTable->findAll(['id', 'name']);
+$employees = $employeesTable->findAll(['id', 'name']);
+
 include __DIR__."/templates/nav.html.php"?>
 <div class="fixed-action-btn">
   <a class="btn-floating btn-large red">

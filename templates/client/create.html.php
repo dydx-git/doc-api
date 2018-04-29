@@ -25,15 +25,27 @@
                 </div>
                 <div class="form-group">
                     <label for="pay_m">Payment Method</label>
-                    <input type="text" id="pay_m" placeholder="" class="form-control"/>
+                    <select class="customer-select" id="pay_m" style="width:200px;">
+                        <option value="pp">PayPal</option>
+                        <option value="cc">Credit Card</option>
+                        <option value="ch">Check</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="company_id">Company</label>
-                    <input type="text" id="company_id" placeholder="" class="form-control"/>
+                    <select class="customer-select" id="company_id" style="width:200px;">
+                        <?php foreach($companies as $company): ?>
+                        <option value="<?=$company['id']?>"><?=$company['name']?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label for="company_id">Sales Rep</label>
-                    <input type="text" id="employee_id" placeholder="" class="form-control"/>
+                    <select class="customer-select" id="employee_id" style="width:200px;">
+                        <?php foreach($employees as $employee): ?>
+                        <option value="<?=$employee['id']?>"><?=$employee['name']?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
             </div>
             <div class="modal-footer #212121 grey darken-4">

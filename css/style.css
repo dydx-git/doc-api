@@ -1,7 +1,7 @@
 body {
-   background-image: url("https://orig00.deviantart.net/7b1b/f/2013/136/5/f/free_hexagon_pattern_02_by_black_light_studio-d65g32i.png");
+   background-image: url("https://www.transparenttextures.com/patterns/black-linen.png");
    background-position: center; /*Positioning*/
-   background-repeat: no-repeat; /*Prevent showing multiple background images*/
+   background-repeat: repeat; /*Prevent showing multiple background images*/
 }
 
 .dropdown-content li>a,
@@ -293,4 +293,7 @@ address {
 th.dt-center,
 td.dt-center {
     text-align: center;
+}
+.grey.darken-3 {
+    background-image: url("https://www.transparenttextures.com/patterns/classy-fabric.png");
 }

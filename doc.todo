@@ -5,11 +5,13 @@
  ✔ Invoices print to PDF @done (18-04-28 18:10)
  ✔ Experiment with PATH in hosting @done (18-04-28 02:26)
  ☐ Fix navigation-bar
- ☐ Make the UI look attractive
- ☐ Fix select-box for 'company', 'employee' and 'vendor'
+ ✔ Make the UI look attractive @done (18-04-29 20:07)
+ ✔ Fix select-box for 'company', 'employee' and 'vendor' @done (18-04-29 22:02)
  ☐ Optimize JS
- ☐ Fix 'paym'
- ☐ Fix 'company' name-check
- ☐ Build tasks for employees
- ☐ Build personal notes
+ ✔ Fix 'paym' @done (18-04-29 22:02)
+ ✔ Fix 'company' name-check @done (18-04-29 22:02)
+ ☐ Build tasks for employees (deferred)
+ ☐ Build personal notes (deferred)
+ ☐ Build charts
  ☐ Build an 'All Invoices' page
+ ☐ Fix 'Invoice' to only contain designs from previous month
