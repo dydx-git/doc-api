@@ -338,7 +338,7 @@ var company_url = url.searchParams.get("action");
 var lTable = $('#datatable_l').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'public/read-invoice.php?action=' + company_url, //          TODO        //
+    "ajax": 'read-invoice.php?action=' + company_url, //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -367,7 +367,7 @@ var lTable = $('#datatable_l').dataTable({
 var pTable = $('#datatable_p').dataTable({
     "pageLength": 10,
     "ordering": false,
-    "ajax": 'public/read-invoice.php?action=pending', //          TODO        //
+    "ajax": 'read-invoice.php?action=pending', //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -395,7 +395,7 @@ var pTable = $('#datatable_p').dataTable({
 var sTable = $('#datatable_pend').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'public/read-stats.php?action=pend',
+    "ajax": 'read-stats.php?action=pend',
     sAjaxDataProp: "",
     "columns": [
         {"data": "name"},
@@ -416,7 +416,7 @@ var sTable = $('#datatable_pend').dataTable({
 var rTable = $('#datatable_stat').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'public/read-stats.php?action=stat',
+    "ajax": 'read-stats.php?action=stat',
     sAjaxDataProp: "",
     "columns": [
         {"data": "name"},
@@ -512,7 +512,7 @@ $('#datatable_c').on('click', 'button.deletecButton', function() {
 });
 
 function Status(id) {
-    $.post("status.php", {
+    $.post("public/status.php", {
             id: id
         },
         function(data, status) {
@@ -523,7 +523,7 @@ function Status(id) {
 }
 
 function InvStatus(id) {
-    $.post("public/status.php?action=collection", {
+    $.post("status.php?action=collection", {
             id: id
         },
         function(data, status) {
