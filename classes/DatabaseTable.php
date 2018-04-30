@@ -141,6 +141,20 @@ class CRUD
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function findAllByIdDate($client_id, $now, $fields)
+    {
+        $query = 'SELECT ';
+        foreach ($fields as $field) {
+            $query .= '`' . $field . '`,';
+        }
+        $query = rtrim($query, ',');
+        $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
+        $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now));
+
+        $result = $this->query($query);
+        return $result->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findByCompany($value, $company_id, $fields)
     {
         $query = 'SELECT ';
