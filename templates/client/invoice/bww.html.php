@@ -65,7 +65,8 @@
                                     <td class="num">Subtotal</td>
                                     <td class="num">$<?=$amount?></td>
                                 </tr>
-                                <?php if ($client['paym'] == 'tc'): ?>
+                                <?php if ($client['paym'] == 'tc'): 
+                                    $client['paym'] = 'Not Available'?>
                                 <tr class="fees">
                                     <td class="num">Transaction Charges</td>
                                     <td class="num">3.2% is <?php
@@ -73,7 +74,8 @@
                                         echo $invoicesTable->money_format('%.2n', $charges);?>
                                     </td>
                                 </tr>
-                                <?php elseif ($client['paym'] == 'pp'): ?>
+                                <?php elseif ($client['paym'] == 'pp'): 
+                                    $client['paym'] = 'PayPal'?>
                                 <tr class="fees">
                                     <td class="num">PayPal Charges</td>
                                     <td class="num">2.9% is <?php
@@ -81,7 +83,8 @@
                                         echo $invoicesTable->money_format('%.2n', $charges);?>
                                     </td>
                                 </tr>
-                                <?php elseif ($client['paym'] == 'cc'): ?>
+                                <?php elseif ($client['paym'] == 'cc'): 
+                                    $client['paym'] = 'Credit Card'?>
                                 <tr class="fees">
                                     <td class="num">CC Processing Fees</td>
                                     <td class="num">2.39% is <?php
@@ -90,7 +93,8 @@
                                     </td>
                                 </tr>
                                 <?php elseif ($client['paym'] == 'ch'):
-                                $charges=0?>
+                                $charges=0;
+                                $client['paym'] = 'Check'?>
                                 <?php endif; ?>
                                 <tr class="total">
                                     <td>Balance Due</td>
@@ -112,20 +116,7 @@
                         </div>
                         <div class="columns">
                             <h5>Payment Method</h5>
-                            <p><?php 
-                                if ($client['paym'] == 'pp'){
-                                    $client['paym'] = 'PayPal';
-                                }
-                                elseif ($client['paym'] == 'cc'){
-                                    $client['paym'] = 'Credit Card';
-                                }
-                                elseif ($client['paym'] == 'ch'){
-                                    $client['paym'] = 'Check';
-                                }
-                                else {
-                                    $client['paym'] = 'Not available';
-                                }
-                                echo $client['paym']?></p>
+                            <p><?=$client['paym']?></p>
                         </div>
                     </div>
                 </section>

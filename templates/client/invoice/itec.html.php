@@ -3,11 +3,12 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>DailyUI #017 - Email Receipt</title>
+  <title>Invoice #<?=$result?></title>
 </head>
 <body>
 
 <link rel="stylesheet" href="/../doc/css/invoice/itec.css">
+
 
 <!-- Header -->
 <table width="100%" border="0" cellpadding="0" cellspacing="0" align="center" class="fullTable" bgcolor="#e1e1e1">
@@ -32,8 +33,15 @@
                     <table width="220" border="0" cellpadding="0" cellspacing="0" align="left" class="col">
                       <tbody>
                         <tr>
-                          <td align="left"> <img src="http://itecdesigns.com/images/logo.png" width="220" 
-                            height="52" alt="logo" border="0" /></td>
+                          <td align="left"> 
+                            <?php if ($client['companyid'] == '1'):?>
+                            <img src="http://itecdesigns.com/images/logo.png" width="220" 
+                            height="52" alt="logo" border="0" />
+                          <?php elseif ($client['companyid'] == '3'):?>
+                            <img src="http://threadtapes.com/images/logo.png" width="220" 
+                            height="52" alt="logo" border="0" />
+                          <?php endif; ?>
+                          </td>
                         </tr>
                         <tr class="hiddenMobile">
                           <td height="40"></td>
@@ -42,9 +50,9 @@
                           <td height="20"></td>
                         </tr>
                         <tr>
-                          <td style="font-size: 12px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: left;">
-                            Hello, Philip Brooks.
-                            <br> Thank you for shopping from our store and for your order.
+                          <td style="font-size: 14px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: left;">
+                            Hello, <strong><?=$client['name']?></strong>.
+                            <br> Thank you for using us for your outsourcing needs.
                           </td>
                         </tr>
                       </tbody>
@@ -59,7 +67,7 @@
                         </tr>
                         <tr>
                           <td style="font-size: 21px; color: #ff0000; letter-spacing: -1px; font-family: 'Open Sans', sans-serif; line-height: 1; vertical-align: top; text-align: right;">
-                            Invoice
+                            Invoice #<?=$result?>
                           </td>
                         </tr>
                         <tr>
@@ -70,9 +78,9 @@
                           <td height="20"></td>
                         </tr>
                         <tr>
-                          <td style="font-size: 12px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: right;">
-                            <small>ORDER</small> #800000025<br />
-                            <small>MARCH 4TH 2016</small>
+                          <td style="font-size: 14px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: right;">
+                            <span>Invoice for the month of <br></span>
+                            <strong><span><?=$now->format('F Y')?></span></strong>
                           </td>
                         </tr>
                       </tbody>
@@ -107,17 +115,17 @@
                 <table width="480" border="0" cellpadding="0" cellspacing="0" align="center" class="fullPadding">
                   <tbody>
                     <tr>
-                      <th style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 10px 7px 0;" width="52%" align="left">
-                        Item
+                      <th style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 10px 7px 0;" align="left">
+                        Serial No.
                       </th>
-                      <th style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 0 7px;" align="left">
-                        <small>SKU</small>
+                      <th style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 0 7px;" align="left">
+                        Order Name
                       </th>
-                      <th style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 0 7px;" align="center">
-                        Quantity
+                      <th style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 0 7px;" align="center">
+                        Date
                       </th>
-                      <th style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #1e2b33; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 0 7px;" align="right">
-                        Subtotal
+                      <th style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #1e2b33; font-weight: normal; line-height: 1; vertical-align: top; padding: 0 0 7px;" align="right">
+                        Price
                       </th>
                     </tr>
                     <tr>
@@ -126,26 +134,21 @@
                     <tr>
                       <td height="10" colspan="4"></td>
                     </tr>
+                    <?php foreach ($designs as $design):
+                                    $date = new DateTime($design['date']);
+                                    $amount += $design['price'];?>
                     <tr>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #ff0000;  line-height: 18px;  vertical-align: top; padding:10px 0;" class="article">
-                        Beats Studio Over-Ear Headphones
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #ff0000;  line-height: 18px;  vertical-align: top; padding:10px 0;" class="article">
+                        <?=$scount++?>
                       </td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: top; padding:10px 0;"><small>MH792AM/A</small></td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: top; padding:10px 0;" align="center">1</td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #1e2b33;  line-height: 18px;  vertical-align: top; padding:10px 0;" align="right">$299.95</td>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: top; padding:10px 0;"><?=$design['name']?></td>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: top; padding:10px 0;" align="center"><?=$date->format('jS F')?></td>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #1e2b33;  line-height: 18px;  vertical-align: top; padding:10px 0;" align="right">$<?=$design['price']?></td>
                     </tr>
                     <tr>
                       <td height="1" colspan="4" style="border-bottom:1px solid #e4e4e4"></td>
                     </tr>
-                    <tr>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #ff0000;  line-height: 18px;  vertical-align: top; padding:10px 0;" class="article">Beats RemoteTalk Cable</td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: top; padding:10px 0;"><small>MHDV2G/A</small></td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: top; padding:10px 0;" align="center">1</td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #1e2b33;  line-height: 18px;  vertical-align: top; padding:10px 0;" align="right">$29.95</td>
-                    </tr>
-                    <tr>
-                      <td height="1" colspan="4" style="border-bottom:1px solid #e4e4e4"></td>
-                    </tr>
+                    <?php endforeach;?>
                   </tbody>
                 </table>
               </td>
@@ -174,33 +177,59 @@
                 <table width="480" border="0" cellpadding="0" cellspacing="0" align="center" class="fullPadding">
                   <tbody>
                     <tr>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
                         Subtotal
                       </td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; white-space:nowrap;" width="80">
-                        $329.90
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; white-space:nowrap;" width="80">
+                        $<?=$amount?>
                       </td>
                     </tr>
+                    <?php if ($client['paym'] == 'tc'): 
+                                    $client['paym'] = 'Not Available'?>
                     <tr>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
-                        Shipping &amp; Handling
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                        Transaction Charges (3.2%)
                       </td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
-                        $15.00
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                        <?php
+                          $charges = $amount*(3.2/100);
+                          echo $invoicesTable->money_format('%.2n', $charges);?>
                       </td>
                     </tr>
+                    <?php elseif ($client['paym'] == 'pp'): 
+                                    $client['paym'] = 'PayPal'?>
                     <tr>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #000; line-height: 22px; vertical-align: top; text-align:right; ">
-                        <strong>Grand Total (Incl.Tax)</strong>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                        PayPal Charges (2.9%)
                       </td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #000; line-height: 22px; vertical-align: top; text-align:right; ">
-                        <strong>$344.90</strong>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                        <?php
+                          $charges = $amount*(2.9/100);
+                          echo $invoicesTable->money_format('%.2n', $charges);?>
                       </td>
                     </tr>
+                    <?php elseif ($client['paym'] == 'cc'): 
+                                    $client['paym'] = 'Credit Card'?>
                     <tr>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #b0b0b0; line-height: 22px; vertical-align: top; text-align:right; "><small>TAX</small></td>
-                      <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #b0b0b0; line-height: 22px; vertical-align: top; text-align:right; ">
-                        <small>$72.40</small>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                        CC Processing Fees (2.39%)
+                      </td>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
+                        <?php
+                          $charges = $amount*(2.39/100);
+                          echo $invoicesTable->money_format('%.2n', $charges);?>
+                      </td>
+                    </tr>
+                    <?php elseif ($client['paym'] == 'ch'):
+                                $charges=0;
+                                $client['paym'] = 'Check'?>
+                                <?php endif; ?>
+                    <tr>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #000; line-height: 22px; vertical-align: top; text-align:right; ">
+                        <strong>Grand Total</strong>
+                      </td>
+                      <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #000; line-height: 22px; vertical-align: top; text-align:right; ">
+                        <strong><?=$invoicesTable->money_format('%.2n', $amount+$charges)?></strong>
                       </td>
                     </tr>
                   </tbody>
@@ -248,8 +277,8 @@
                               <td width="100%" height="10"></td>
                             </tr>
                             <tr>
-                              <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
-                                Philip Brooks<br> Public Wales, Somewhere<br> New York NY<br> 4468, United States<br> T: 202-555-0133
+                              <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
+                                <?=$client['name']?><br> <?=$client['address']?><br>United States<br> T: <?=$client['phone']?>
                               </td>
                             </tr>
                           </tbody>
@@ -270,9 +299,8 @@
                               <td width="100%" height="10"></td>
                             </tr>
                             <tr>
-                              <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
-                                Credit Card<br> Credit Card Type: Visa<br> Worldpay Transaction ID: <a href="#" style="color: #ff0000; text-decoration:underline;">4185939336</a><br>
-                                <a href="#" style="color:#b0b0b0;">Right of Withdrawal</a>
+                              <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
+                                <?=$client['paym']?>
                               </td>
                             </tr>
                           </tbody>
@@ -299,40 +327,15 @@
                             </tr>
                             <tr>
                               <td style="font-size: 11px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 1; vertical-align: top; ">
-                                <strong>SHIPPING INFORMATION</strong>
+                                <strong>OUR INFORMATION</strong>
                               </td>
                             </tr>
                             <tr>
                               <td width="100%" height="10"></td>
                             </tr>
                             <tr>
-                              <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
+                              <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
                                 Sup Inc<br> Another Place, Somewhere<br> New York NY<br> 4468, United States<br> T: 202-555-0171
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-
-
-                        <table width="220" border="0" cellpadding="0" cellspacing="0" align="right" class="col">
-                          <tbody>
-                            <tr class="hiddenMobile">
-                              <td height="35"></td>
-                            </tr>
-                            <tr class="visibleMobile">
-                              <td height="20"></td>
-                            </tr>
-                            <tr>
-                              <td style="font-size: 11px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 1; vertical-align: top; ">
-                                <strong>SHIPPING METHOD</strong>
-                              </td>
-                            </tr>
-                            <tr>
-                              <td width="100%" height="10"></td>
-                            </tr>
-                            <tr>
-                              <td style="font-size: 12px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
-                                UPS: U.S. Shipping Services
                               </td>
                             </tr>
                           </tbody>
@@ -366,7 +369,7 @@
             <table width="480" border="0" cellpadding="0" cellspacing="0" align="center" class="fullPadding">
               <tbody>
                 <tr>
-                  <td style="font-size: 12px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: left;">
+                  <td style="font-size: 14px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: left;">
                     Have a nice day.
                   </td>
                 </tr>
@@ -385,9 +388,5 @@
     <td height="20"></td>
   </tr>
 </table>
-  
-  
-
 </body>
-
 </html>
