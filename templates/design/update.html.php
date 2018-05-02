@@ -24,7 +24,7 @@
                 </div>
                 <div class="form-group">
                     <label for="update_date">Date</label>
-                    <input type="text" id="update_date" class="datepicker"/>
+                    <input type="text" id="update_date" class="form-control"/>
                 </div>
                 <div class="form-group">
                     <label for="update_vendor">Vendor</label>

@@ -1,8 +1,5 @@
 $(document).ready(function() {
     $('select').material_select();
-    $('.datepicker').pickadate({
-        format: 'yyyy-mm-dd'
-    });
 });
 
 setInterval(function() {
