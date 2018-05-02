@@ -41,9 +41,9 @@
                 <div class="form-group">
                     <label for="update_vendor">Payment Method</label>
                     <select class="customer-select" name="Clients" id="update_paym" style="width:200px;">
-                        <?php foreach($clients as $client): ?>
-                        <option value="<?=$client['paym']?>"><?=$client['paym']?></option>
-                        <?php endforeach; ?>
+                        <option value="pp">PayPal</option>
+                        <option value="cc">Credit Card</option>
+                        <option value="ch">Check</option>
                     </select>
                 </div>
             </div>

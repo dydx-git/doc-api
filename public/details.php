@@ -10,7 +10,7 @@ if ($_GET['action'] == 'client') {
     $client = $clientsTable->findById($user_id, ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', 'employeeid']);
     echo json_encode($client);
 } else {
-    $design = $designsTable->findById($user_id, ['id', 'name', 'price', 'clientid', 'vendorid']);
+    $design = $designsTable->findById($user_id, ['id', 'name', 'price', 'clientid', 'vendorid', 'date']);
     $client = $clientsTable->findById($design['clientid'], ['name']);
 
     $design['clientname'] = $client['name'];

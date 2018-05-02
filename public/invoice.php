@@ -8,7 +8,7 @@ setlocale(LC_MONETARY, 'en_US.UTF-8');
 $clientsTable = new CRUD($pdo, 'client', 'id');
 $designsTable = new CRUD($pdo, 'design', 'id');
 $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-$clientid = 6;
+$clientid = $_GET['id'];
 $client = $clientsTable->findById($clientid, ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
 $designs = $designsTable->findAllByIdDate($clientid, $now->format('Y-m-d'),[
 	'id', 'name', 'price', 'clientid', 'date',

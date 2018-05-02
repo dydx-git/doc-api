@@ -10,6 +10,7 @@ try {
             'name' => $_POST['order_name'],
             'clientid' => $_POST['client_id'],
             'vendorid' => $_POST['vendor'],
+            'date' => $_POST['date'],
             'price' => $_POST['price']]);
     } else {
         $object = new CRUD($pdo, 'client', 'id');

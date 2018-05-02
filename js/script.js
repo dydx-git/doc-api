@@ -1,5 +1,8 @@
 $(document).ready(function() {
     $('select').material_select();
+    $('.datepicker').pickadate({
+        format: 'yyyy-mm-dd'
+    });
 });
 
 setInterval(function() {
@@ -543,6 +546,8 @@ function UpdateDesignDetails() {
     price = price.trim();
     var vendor = $("#update_vendor").val();
     vendor = vendor.trim();
+    var date = $("#update_date").val();
+    date = date.trim();
 
 
     if (order_name == "") {
@@ -562,7 +567,7 @@ function UpdateDesignDetails() {
                 client_id: client_id,
                 price: price,
                 vendor: vendor,
-
+                date: date
             },
             function(data, status) {
                 // hide modal popup
@@ -590,6 +595,7 @@ $('#datatable').on('click', 'button.editButton', function() {
             $("#update_client_id").val(design.clientid);
             $("#update_price").val(design.price);
             $("#update_vendor").val(design.vendorid);
+            $("#update_date").val(design.date);
             console.log('Update was called');
         }
     );

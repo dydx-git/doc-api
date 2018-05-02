@@ -23,6 +23,10 @@
                     <input type="text" id="update_price" class="form-control"/>
                 </div>
                 <div class="form-group">
+                    <label for="update_date">Date</label>
+                    <input type="text" id="update_date" class="datepicker"/>
+                </div>
+                <div class="form-group">
                     <label for="update_vendor">Vendor</label>
                     <select class="customer-select" name="Clients" id="update_vendor" style="width:200px;">
                         <?php foreach($vendors as $vendor): ?>

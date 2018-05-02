@@ -181,13 +181,15 @@ class Invoice
 
     public function findPending($fields){
 
+        $now = new DateTime();
+        $now = $now->format('Y-m-d');
         $query = 'SELECT ';
         foreach ($fields as $field) {
             $query .= '`' . $field . '`,';
         }
         $query = rtrim($query, ',');
         $query .= ' FROM ' . $this->table;
-        $query .= ' WHERE `status` = 0';
+        $query .= ' WHERE `status` = 0 AND MONTH(`date`) != ' . date('n', strtotime($now));
         $query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
 
         $result = $this->query($query);
