@@ -5,7 +5,7 @@
   $companiesTable = new CRUD($pdo, 'company', 'id');
   $vendorsTable = new CRUD($pdo, 'vendor', 'id');
   $employeesTable = new CRUD($pdo, 'employee', 'id');
-  $clients = $clientsTable->findAll([
+  $clients = $clientsTable->findAllByAlphabet([
     'id', 'name', 'paym'
   ]);
   $companies = $companiesTable->findAll(['id', 'name']);

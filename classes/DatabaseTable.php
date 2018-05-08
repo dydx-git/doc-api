@@ -57,6 +57,19 @@ class CRUD
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function findAllByAlphabet($fields)
+    {
+        $query = 'SELECT ';
+        foreach ($fields as $field) {
+            $query .= '`' . $field . '`,';
+        }
+        $query = rtrim($query, ',');
+        $query .= ' FROM ' . $this->table . ' ORDER BY `name` LIMIT 400';
+
+        $result = $this->query($query);
+        return $result->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function status($id)
     {
         $parameters = [':id' => $id];
