@@ -6,16 +6,7 @@ setInterval(function() {
     oTable.api().ajax.reload(null, false);
 }, 10000);
 
-$.ajaxSetup({
-    beforeSend: function(xmlHttpRequest) {
-        //show the loading div here
-        NProgress.start();
-    },
-    complete: function() {
-        //remove the div here
-        NProgress.done();
-    }
-});
+
 
 // Add Record
 function addDesign() {
@@ -26,7 +17,6 @@ function addDesign() {
     var price = $("#price").val();
     price = price.trim();
     var vendor = $("#vendor").val();
-    vendor = vendor.trim();
 
     if (order_name == "") {
         alert("Order name field is required!");
@@ -71,11 +61,8 @@ function addClient() {
     var address = $("#address").val();
     address = address.trim();
     var pay_m = $("#pay_m").val();
-    pay_m = pay_m.trim();
     var company_id = $("#company_id").val();
-    company_id = company_id.trim();
     var employee_id = $("#employee_id").val();
-    employee_id = employee_id.trim();
 
     if (client_name == "") {
         alert("Client name field is required!");
@@ -310,11 +297,12 @@ var cTable = $('#datatable_c').dataTable({
     responsive: true,
     "columns": [
         { "data": "name" },
+	{ "data": "phone" },
         { "data": "email" },
-        { "data": "phone" },
         { "data": "employeeid",
             "bVisible": false},
-        { "data": "paym" },
+        { "data": "paym",
+            "bVisible": false },
         {
             'data': null,
             'render': function(data, type, row) {
@@ -544,7 +532,6 @@ function UpdateDesignDetails() {
     var price = $("#update_price").val();
     price = price.trim();
     var vendor = $("#update_vendor").val();
-    vendor = vendor.trim();
     var date = $("#update_date").val();
     date = date.trim();
 

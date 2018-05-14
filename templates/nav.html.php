@@ -2,13 +2,14 @@
 <html lang="en" >
   <head>
     <meta charset="UTF-8">
-    <title>Material Sortable Datatable</title>
+    <title>DISIGN-DOC 3.0</title>
     
     
     <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/materialize/0.97.0/css/materialize.min.css'>
     <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
     <link rel="stylesheet" href="/../doc/css/nprogress.css">
     <link rel="stylesheet" href="/../doc/css/style.css">
+    <link rel="icon" type="image/png" href="favico.ico" sizes="24x24" />
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     
   </head>
