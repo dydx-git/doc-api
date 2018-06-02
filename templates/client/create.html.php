@@ -29,6 +29,7 @@
                         <option value="pp">PayPal</option>
                         <option value="cc">Credit Card</option>
                         <option value="ch">Check</option>
+                        <option value="tc">Not Available</option>
                     </select>
                 </div>
                 <div class="form-group">

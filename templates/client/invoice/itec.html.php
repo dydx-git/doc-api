@@ -38,8 +38,7 @@
                             <img src="http://itecdesigns.com/images/logo.png" width="220" 
                             height="52" alt="logo" border="0" />
                           <?php elseif ($client['companyid'] == '3'):?>
-                            <img src="http://threadtapes.com/images/logo.png" width="220" 
-                            height="52" alt="logo" border="0" />
+                            <img src="/doc/img/tt.png" alt="logo" border="0" />
                           <?php endif; ?>
                           </td>
                         </tr>
@@ -335,7 +334,11 @@
                             </tr>
                             <tr>
                               <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top; ">
-                                Sup Inc<br> Another Place, Somewhere<br> New York NY<br> 4468, United States<br> T: 202-555-0171
+                                <?php if ($client['companyid'] == '1'):?>
+                                  iTec Designs<br>PO Box 721<br> Stone Mountain, GA<br> 30086, United States<br> T: 347-472-0066
+                                <?php elseif ($client['companyid'] == '3'):?>
+                                  Thread Tapes<br>PO Box 721<br> Stone Mountain, GA<br> 30086, United States<br> T: 404-382-0651
+                                <?php endif; ?>
                               </td>
                             </tr>
                           </tbody>

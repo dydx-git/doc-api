@@ -43,7 +43,7 @@ elseif ($client['companyid'] == 2){
 	include __DIR__ . "/../templates/client/invoice/bww.html.php";
 }
 elseif ($client['companyid'] == 3){
-	include __DIR__ . "/../templates/client/invoice/thread.html.php";
+	include __DIR__ . "/../templates/client/invoice/itec.html.php";
 }
 ?>
 
