@@ -2,7 +2,7 @@
 <html lang="en" >
     <head>
         <meta charset="UTF-8">
-        <title>Invoice Template with Foundation</title>
+        <title>BWW Invoice</title>
         <link href="https://fonts.googleapis.com/css?family=Comfortaa:300,400" rel="stylesheet">
         <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/foundation/6.3.1/css/foundation-flex.min.css'>
         <link rel='stylesheet prefetch' href='https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css'>
@@ -98,7 +98,7 @@
                                 <?php endif; ?>
                                 <tr class="total">
                                     <td>Balance Due</td>
-                                    <td><?=$invoicesTable->money_format('%.2n', $amount+$charges)?></td>
+                                    <td><?=money_format('%.2n', $amount+$charges)?></td>
                                 </tr>
                             </table>
                         </td>

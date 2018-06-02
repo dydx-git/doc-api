@@ -6,7 +6,16 @@ setInterval(function() {
     oTable.api().ajax.reload(null, false);
 }, 10000);
 
-
+$.ajaxSetup({
+    beforeSend: function(xmlHttpRequest) {
+        //show the loading div here
+        NProgress.start();
+    },
+    complete: function() {
+        //remove the div here
+        NProgress.done();
+    }
+});
 
 // Add Record
 function addDesign() {
