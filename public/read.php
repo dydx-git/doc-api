@@ -9,6 +9,7 @@ try {
     $clientsTable = new CRUD($pdo, 'client', 'id');
     $vendorsTable = new CRUD($pdo, 'vendor', 'id');
     $invoicesTable = new Invoice($pdo, 'invoice', 'id');
+    $employeesTable = new CRUD($pdo, 'employee', 'id');
 
     if ($_GET['action'] == 'design') {
         $result = $designsTable->findAll([
@@ -38,9 +39,13 @@ try {
         echo json_encode($designs);
     } else if ($_GET['action'] == 'client') {
         $clients = [];
-        $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym']);
+        $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym', 'employeeid']);        
 
         foreach ($result as $client) {
+            $employees = $employeesTable->findById($client['employeeid'], ['name']);
+
+            $client['employeeid'] = $employees['name'];
+
             if ($client['paym'] == 'pp'){
                 $client['paym'] == 'PayPal';
             }

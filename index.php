@@ -68,6 +68,7 @@
               <th>Client</th>
               <th>Email</th>
               <th>Phone</th>
+              <th>Employee</th>
               <th>Method</th>
               <th style="text-align: center">Actions</th>
               <th style="text-align: center">Invoice</th>

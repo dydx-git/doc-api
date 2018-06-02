@@ -312,6 +312,8 @@ var cTable = $('#datatable_c').dataTable({
         { "data": "name" },
         { "data": "email" },
         { "data": "phone" },
+        { "data": "employeeid",
+            "bVisible": false},
         { "data": "paym" },
         {
             'data': null,
