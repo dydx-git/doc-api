@@ -39,7 +39,7 @@
       </div>
           <?php include __DIR__."/templates/design/create.html.php"?>
           <?php include __DIR__."/templates/design/update.html.php"?>
-            <table id="datatable">
+          <table id="datatable">
             <thead>
               <tr>
                 <th>Name</th>

@@ -20,7 +20,7 @@ try {
 
         $designs = [];
         foreach ($result as $design) {
-            $client = $clientsTable->findById($design['clientid'], ['name', 'paym']);
+            $client = $clientsTable->findById($design['clientid'], ['name']);
             $vendor = $vendorsTable->findById($design['vendorid'], ['name']);
 
             if ($design['status'] == 0) {

@@ -2,7 +2,7 @@
 <html lang="en" >
   <head>
     <meta charset="UTF-8">
-    <title>DISIGN-DOC 3.0</title>
+    <title>DISIGN-DOC 3.1</title>
     
     
     <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/materialize/0.97.0/css/materialize.min.css'>
@@ -16,7 +16,7 @@
   <body class="#212121 grey darken-4">
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #424242 grey darken-3">
-        <a href="#" class="brand-logo right">DISIGN-DOC 3.0</a>
+        <a href="#" class="brand-logo right">DISIGN-DOC 3.1</a>
         <ul id="nav-mobile" class="left hide-on-med-and-down">
           <li><a href="/doc/index.php">DOC</a></li>
           <li><a href="/doc/index.php?action=client">Clients</a></li>

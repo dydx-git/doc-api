@@ -429,6 +429,39 @@ var rTable = $('#datatable_stat').dataTable({
     ],
 });
 
+var allOTable = $('#all-order').dataTable({
+    "pageLength": 25,
+    "ordering": false,
+    "ajax": 'all-read.php',
+    sAjaxDataProp: "",
+    "columns": [
+        { "data": "name" },
+        {
+            "data": "price",
+            render: $.fn.dataTable.render.number(',', '.', 2, '$')
+        },
+        { "data": "clientid" },
+        { "data": "vendorid" },
+        {"data": "date",
+            render: function(d) {
+                return moment(d).format('Do MMMM YYYY');
+            },
+        },
+    ],
+    bAutoWidth: false,
+    columnDefs: [
+        { "className": "text-center", "targets": "_all" },
+        {
+            "searchable": true,
+            "orderable": false,
+            "targets": 0
+        },
+        {
+            targets: 0 //la primer columna tendra una anchura del  20% de la tabla
+        },
+    ]
+});
+
 var oTable = $('#datatable').dataTable({
     "pageLength": 15,
     "ordering": false,
@@ -486,7 +519,6 @@ $('#datatable').on('click', 'button.deleteButton', function() {
         function(data, status) {
             // reload
             oTable.api().ajax.reload();
-            console.log('Delete was called');
         }
     );
 });
@@ -574,6 +606,7 @@ function UpdateDesignDetails() {
         );
     }
 }
+
 // Get Details for the order
 $('#datatable').on('click', 'button.editButton', function() {
     var id = $(this).attr('id');
@@ -591,14 +624,13 @@ $('#datatable').on('click', 'button.editButton', function() {
             $("#update_price").val(design.price);
             $("#update_vendor").val(design.vendorid);
             $("#update_date").val(design.date);
-            console.log('Update was called');
         }
     );
     // Open modal popup
     $("#update_design_modal").openModal({ opacity: 0, ready: function() { $('.lean-overlay').remove(); } });
-
 });
 
+// Get Details for the order
 $('#datatable_c').on('click', 'button.editcButton', function() {
     var id = $(this).attr('id');
     console.log(id);
