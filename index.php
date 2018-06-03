@@ -30,7 +30,8 @@
   <div class="row" id="admin">
     <div class="card material-table #424242 grey darken-3 col s12">
       <div class="table-header">
-        <span class="table-title"><?=$serenity[array_rand($serenity)]?>...</span>
+        <span class="table-title" style="margin-right: 700px;"><?=$serenity[array_rand($serenity)]?>...</span>
+        <span class="table-title"><a href="public/all-order.php">All Orders</a></span>
       <?php if (!isset($_GET['action'])): ?>
             <div class="actions">
               <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>

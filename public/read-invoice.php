@@ -95,7 +95,7 @@ try {
                                             onclick="InvStatus(' . $collection['id'] . ')">
                                             ' . $statusimg . '
                                         </button>';
-
+                                        
                 $collections[] = $collection;
             }
         }

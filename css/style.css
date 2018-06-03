@@ -298,3 +298,50 @@ td.dt-center {
     background-image: url("https://www.transparenttextures.com/patterns/classy-fabric.png");
 }
 .modal { width: 30% !important ; height: 80% !important ; }
+
+*,*::after,*::before {
+    box-sizing:inherit;
+  }
+  .icon {
+    width:250px;
+    height:250px;
+    border-radius:45px;
+    margin:50px auto;
+    padding:25px;
+    position:relative;
+    text-align:center;
+    box-shadow:0 1px 3px rgba(0,0,0,.12)
+    
+  }
+  .icon:before {
+    content:"";
+    display:block;
+    width:200px;
+    height:200px;
+    background-image:linear-gradient(to right,#ef4dbc,#bc4bfd,#5c9cfe,#24cffb);
+    border-radius:50%;
+    animation: rot 2s linear infinite;  
+  }
+  .circle {
+    background:#fff;
+    width:184px;
+    height:184px;
+    border-radius:50%;
+    position:absolute;
+    left:50%;
+    top:50%;
+    margin:-92px -92px;
+    animation: scl 5s linear infinite;
+  }
+  
+  @keyframes rot {
+    0% {transform:rotate(0deg)}
+    100% {transform:rotate(360deg)}
+    
+  }
+  @keyframes scl {
+    0% {transform:scale(.96)}
+    50% {transform:scale(1)}
+    100% {transform:scale(.96)}
+    
+  }
