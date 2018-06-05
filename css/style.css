@@ -318,7 +318,7 @@ td.dt-center {
     display:block;
     width:200px;
     height:200px;
-    background-image:linear-gradient(to right,#ef4dbc,#bc4bfd,#5c9cfe,#24cffb);
+    background-image:linear-gradient(to right,#000000,#000000,#696969,#000000);
     border-radius:50%;
     animation: rot 2s linear infinite;  
   }
