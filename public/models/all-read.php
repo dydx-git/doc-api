@@ -1,9 +1,9 @@
 <?php
 
 try {
-    include __DIR__ . "/../includes/DatabaseConnection.php";
-    require __DIR__ . "/../classes/DatabaseTable.php";
-    require_once __DIR__ . "/../classes/InvoiceTable.php";
+    include __DIR__ . "/../../includes/DatabaseConnection.php";
+    require __DIR__ . "/../../classes/DatabaseTable.php";
+    require_once __DIR__ . "/../../classes/InvoiceTable.php";
 
     $designsTable = new CRUD($pdo, 'design', 'id');
     $clientsTable = new CRUD($pdo, 'client', 'id');

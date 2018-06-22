@@ -1,13 +1,13 @@
 <?php
-include __DIR__ . "/../includes/DatabaseConnection.php";
-require __DIR__ . "/../classes/DatabaseTable.php";
+include __DIR__ . "/../../includes/DatabaseConnection.php";
+require __DIR__ . "/../../classes/DatabaseTable.php";
 $now = new DateTime();
 $now->modify('-1 month');
 $clientsTable = new CRUD($pdo, 'client', 'id');
 $clients = $clientsTable->findAll([
 'id', 'name',
 ]);
-include __DIR__ . "/../templates/nav.html.php"?>
+include __DIR__ . "/../../templates/nav.html.php"?>
 <div class="container">
   <div class="row">
     <div id="admin" class="col s12">

@@ -1,7 +1,7 @@
 <?php
-include __DIR__ . "/../includes/DatabaseConnection.php";
-require_once __DIR__ . "/../classes/DatabaseTable.php";
-require_once __DIR__ . "/../classes/InvoiceTable.php";
+include __DIR__ . "/../../includes/DatabaseConnection.php";
+require_once __DIR__ . "/../../classes/DatabaseTable.php";
+require_once __DIR__ . "/../../classes/InvoiceTable.php";
 $now = new DateTime();
 $now->modify('-1 month');
 $clientsTable = new CRUD($pdo, 'client', 'id');
@@ -36,13 +36,13 @@ if (is_numeric($result)) {
 	$result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
 }
 if ($client['companyid'] == 1){
-	include __DIR__ . "/../templates/client/invoice/itec.html.php";
+	include __DIR__ . "/../../templates/client/invoice/itec.html.php";
 }
 elseif ($client['companyid'] == 2){
-	include __DIR__ . "/../templates/client/invoice/bww.html.php";
+	include __DIR__ . "/../../templates/client/invoice/bww.html.php";
 }
 elseif ($client['companyid'] == 3){
-	include __DIR__ . "/../templates/client/invoice/itec.html.php";
+	include __DIR__ . "/../../templates/client/invoice/itec.html.php";
 }
 ?>
 

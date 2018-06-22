@@ -11,12 +11,7 @@
   $companies = $companiesTable->findAll(['id', 'name']);
   $vendors = $vendorsTable->findAll(['id', 'name']);
   $employees = $employeesTable->findAll(['id', 'name']);
-  $serenity = ['God grant me the Serenity', 'To accept the things I cannot change',
-  'Courage to change the things I can', 'And the Wisdom to know the difference',
-  'Living one day at a time', 'Enjoying one moment at a time', 'Accepting hardship as a pathway to peace',
-  'Taking, as others did, this sinful world as it is', 'Not as I would like it', 'Trusting that He will make all things right',
-  'If I surrender to his will', 'That I may be reasonably happy in this world', 'And supremely happy in the next'];
-
+  
   include __DIR__."/templates/nav.html.php"
 ?>
 <!-- FAB BUTTON -->
@@ -30,52 +25,53 @@
   <div class="row" id="admin">
     <div class="card material-table #424242 grey darken-3 col s12">
       <div class="table-header">
-        <span class="table-title" style="margin-right: 700px;"><?=$serenity[array_rand($serenity)]?>...</span>
-        <span class="table-title"><a href="public/all-order.php">All Orders</a></span>
-      <?php if (!isset($_GET['action'])): ?>
+        <?php if (!isset($_GET['action'])): ?>
+          <span class="table-title">Main DOC / Designs</span>
+              <div class="actions">
+                <span class="table-title"><a href="public/views/all-order.php">All Orders</a></span>
+                <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
+                <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
+              </div>
+        </div>
+            <?php include __DIR__."/templates/design/create.html.php"?>
+            <?php include __DIR__."/templates/design/update.html.php"?>
+            <table id="datatable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Client</th>
+                  <th>Vendor</th>
+                  <th>Time</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+            </table>
+            <?php elseif ($_GET['action'] == 'client'): ?>
+            <span class="table-title">Clients</span>
             <div class="actions">
-              <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
+              <a type="button" onclick="triggercm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">person_add</i></a>
               <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
             </div>
-      </div>
-          <?php include __DIR__."/templates/design/create.html.php"?>
-          <?php include __DIR__."/templates/design/update.html.php"?>
-          <table id="datatable">
+        </div>
+            <?php include __DIR__."/templates/client/create.html.php"?>
+            <?php include __DIR__."/templates/client/update.html.php"?>
+            <?php include __DIR__."/templates/design/create.html.php"?>
+            <table id="datatable_c">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Price</th>
                 <th>Client</th>
-                <th>Vendor</th>
-                <th>Time</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Employee</th>
+                <th>Method</th>
+                <th style="text-align: center">Actions</th>
+                <th style="text-align: center">Invoice</th>
               </tr>
             </thead>
           </table>
-          <?php elseif ($_GET['action'] == 'client'): ?>
-          <div class="actions">
-            <a type="button" onclick="triggercm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">person_add</i></a>
-            <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
-          </div>
-      </div>
-          <?php include __DIR__."/templates/client/create.html.php"?>
-          <?php include __DIR__."/templates/client/update.html.php"?>
-          <?php include __DIR__."/templates/design/create.html.php"?>
-          <table id="datatable_c">
-          <thead>
-            <tr>
-              <th>Client</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Employee</th>
-              <th>Method</th>
-              <th style="text-align: center">Actions</th>
-              <th style="text-align: center">Invoice</th>
-            </tr>
-          </thead>
-        </table>
         <?php endif; ?>
     </div>
   </div>

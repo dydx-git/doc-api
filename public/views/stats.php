@@ -1,7 +1,7 @@
 <?php
-include __DIR__ . "/../includes/DatabaseConnection.php";
-require __DIR__ . "/../classes/DatabaseTable.php";
-include __DIR__."/../templates/nav.html.php"?>
+include __DIR__ . "/../../includes/DatabaseConnection.php";
+require __DIR__ . "/../../classes/DatabaseTable.php";
+include __DIR__."/../../templates/nav.html.php"?>
 <div class="row">
 	<div class="admin">
 		<div class="card material-table #424242 grey darken-3 col s4"

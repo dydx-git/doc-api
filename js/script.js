@@ -301,7 +301,7 @@ function triggercm() {
 var cTable = $('#datatable_c').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'public/read.php?action=client',
+    "ajax": 'public/models/read.php?action=client',
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -335,7 +335,7 @@ var company_url = url.searchParams.get("action");
 var lTable = $('#datatable_l').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read-invoice.php?action=' + company_url, //          TODO        //
+    "ajax": '../models/read-invoice.php?action=' + company_url, //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -364,7 +364,7 @@ var lTable = $('#datatable_l').dataTable({
 var pTable = $('#datatable_p').dataTable({
     "pageLength": 10,
     "ordering": false,
-    "ajax": 'read-invoice.php?action=pending', //          TODO        //
+    "ajax": '../models/read-invoice.php?action=pending', //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
     "columns": [
@@ -464,7 +464,7 @@ var allOTable = $('#all-order').dataTable({
     },
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'all-read.php',
+    "ajax": '../models/all-read.php',
     sAjaxDataProp: "",
     "columns": [
         { "data": "name" },
@@ -497,7 +497,7 @@ var allOTable = $('#all-order').dataTable({
 var oTable = $('#datatable').dataTable({
     "pageLength": 15,
     "ordering": false,
-    "ajax": 'public/read.php?action=design',
+    "ajax": 'public/models/read.php?action=design',
     sAjaxDataProp: "",
     "columns": [
         { "data": "name" },
@@ -557,7 +557,7 @@ $('#datatable').on('click', 'button.deleteButton', function() {
 
 $('#datatable_c').on('click', 'button.invoiceButton', function() {
     var id = $(this).attr('id');
-    window.open('/doc/public/invoice.php?id=' + id);
+    window.open('/doc/public/views/invoice.php?id=' + id);
 });
 
 $('#datatable_c').on('click', 'button.deletecButton', function() {

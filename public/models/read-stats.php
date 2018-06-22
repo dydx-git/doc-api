@@ -1,8 +1,8 @@
 <?php
 
 try {
-    include __DIR__ . "/../includes/DatabaseConnection.php";
-    require __DIR__ . "/../classes/DatabaseTable.php";
+    include __DIR__ . "/../../includes/DatabaseConnection.php";
+    require __DIR__ . "/../../classes/DatabaseTable.php";
 
     $designsTable = new CRUD($pdo, 'design', 'id');
     $clientsTable = new CRUD($pdo, 'client', 'id');
