@@ -112,6 +112,42 @@ function triggerdm() {
     $("#add_new_record_modal").openModal();
 }
 
+function makeUL(array) {
+    // Create the list element:
+    var list = document.createElement('ol');
+
+    for(var i = 0; i < array.length; i++) {
+        // Create the list item:
+        var item = document.createElement('li');
+
+        // Set its contents:
+        item.appendChild(document.createTextNode(array[i]));
+
+        // Add it to the list:
+        list.appendChild(item);
+    }
+
+    // Finally, return the constructed list:
+    return list;
+}
+
+function findduplicate(){
+    $.get("public/duplicate.php",
+            function(data, status) {
+                data = JSON.parse(data)
+                var o = data;
+                var arr = $.map(o, function(el) { return el; })
+                document.getElementById("duplicates").innerHTML = "No Duplicates Found";
+                if (o.length > 0){
+                    $('#duplicates').html("");
+                }
+                document.getElementById('duplicates').appendChild(makeUL(arr));
+                document.getElementById("duplicates").style.fontSize = "medium";
+                $("#show_duplicate_modal").openModal();
+            }
+        );
+}
+
 function triggercm() {
     $("#add_new_client_modal").openModal();
 }
@@ -392,7 +428,7 @@ var pTable = $('#datatable_p').dataTable({
 var sTable = $('#datatable_pend').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read-stats.php?action=pend',
+    "ajax": '../models/read-stats.php?action=pend',
     sAjaxDataProp: "",
     "columns": [
         {"data": "name"},
@@ -413,7 +449,7 @@ var sTable = $('#datatable_pend').dataTable({
 var rTable = $('#datatable_stat').dataTable({
     "pageLength": 25,
     "ordering": false,
-    "ajax": 'read-stats.php?action=stat',
+    "ajax": '../models/read-stats.php?action=stat',
     sAjaxDataProp: "",
     "columns": [
         {"data": "name"},

@@ -28,13 +28,16 @@
         <?php if (!isset($_GET['action'])): ?>
           <span class="table-title">Main DOC / Designs</span>
               <div class="actions">
-                <span class="table-title"><a href="public/views/all-order.php">All Orders</a></span>
+                <span class="table-title"><a href="public/views/all-order.php">All Orders</a>
+                <a type="button" class="waves-effect btn-flat" onclick="findduplicate()" 
+                  style="font-size: 20.25px; color: #039be5; text-transform: capitalize; padding-bottom: 40px">Find Duplicate</a></span>
                 <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
                 <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
               </div>
         </div>
             <?php include __DIR__."/templates/design/create.html.php"?>
             <?php include __DIR__."/templates/design/update.html.php"?>
+            <?php include __DIR__."/templates/duplicate.html.php"?>
             <table id="datatable">
               <thead>
                 <tr>
@@ -59,6 +62,7 @@
             <?php include __DIR__."/templates/client/create.html.php"?>
             <?php include __DIR__."/templates/client/update.html.php"?>
             <?php include __DIR__."/templates/design/create.html.php"?>
+            <?php include __DIR__."/templates/duplicate.html.php"?>
             <table id="datatable_c">
             <thead>
               <tr>

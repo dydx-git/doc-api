@@ -20,14 +20,14 @@
         <ul id="nav-mobile" class="left hide-on-med-and-down">
           <li><a href="/doc/index.php">DOC</a></li>
           <li><a href="/doc/index.php?action=client">Clients</a></li>
-          <li><a href="/doc/public/stats.php">Stats</a></li>
+          <li><a href="/doc/public/views/stats.php">Stats</a></li>
           <li><a href="/doc/public/total.php">Revenue</a></li>
           <a class='dropdown-button btn' href='#' data-activates='dropdown1' style="color: LightGreen;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">
-            <li><a href="/doc/public/collection.php?action=bww">BWW</a></li>
-            <li><a href="/doc/public/collection.php?action=itec">iTec</a></li>
-            <li><a href="/doc/public/collection.php?action=thread">Thread</a></li>
+            <li><a href="/doc/public/views/collection.php?action=bww">BWW</a></li>
+            <li><a href="/doc/public/views/collection.php?action=itec">iTec</a></li>
+            <li><a href="/doc/public/views/collection.php?action=thread">Thread</a></li>
           </ul>
         </ul>
       </div>

@@ -14,8 +14,9 @@
  ☐ Build personal notes (deferred)
  ☐ Build charts (deferred)
  ☐ Build an 'All Invoices' page (inmplement 'all-read-invoice.php')
+ ☐ Sort by Invoice #
  ✔ Build an 'All Orders' page @done (6/2/2018, 1:44:00 PM)
- ☐ Build 'Revenue' page
+ ✔ Build 'Revenue' page @done (18-07-02 21:58)
  ✔ Fix 'Add Client' modal @done (6/2/2018, 1:48:23 PM)
  ✔ Alter 'invoice' table to increment ids @done (6/2/2018, 1:09:06 PM)
  ✔ Fix 'Invoice' to only contain designs from previous month @done (18-05-01 12:16)
