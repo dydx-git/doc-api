@@ -98,7 +98,7 @@
                                 <?php endif; ?>
                                 <tr class="total">
                                     <td>Balance Due</td>
-                                    <td><?=money_format('%.2n', $$amount+$charges);?></td>
+                                    <td>$<?=money_format('%.2n', $amount+$charges);?></td>
                                 </tr>
                             </table>
                         </td>

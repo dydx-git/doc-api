@@ -1,5 +1,6 @@
 $(document).ready(function() {
     $('select').material_select();
+    $('.tooltipped').tooltip();
 });
 
 setInterval(function() {
@@ -160,8 +161,10 @@ function triggercm() {
         $('.search-toggle').click(function() {
             if ($('.hiddensearch').css('display') == 'none')
                 $('.hiddensearch').slideDown();
+
             else
                 $('.hiddensearch').slideUp();
+                $('div.dataTables_filter input').focus();
         });
 
         /* Set the defaults for DataTables initialisation */
@@ -622,7 +625,7 @@ function Status(id) {
 }
 
 function InvStatus(id) {
-    $.post("status.php?action=collection", {
+    $.post("../status.php?action=collection", {
             id: id
         },
         function(data, status) {

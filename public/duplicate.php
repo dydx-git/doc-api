@@ -4,15 +4,18 @@ include __DIR__ . "/../includes/DatabaseConnection.php";
 require __DIR__ . "/../classes/DatabaseTable.php";
 
 $now = new DateTime();
-$now->modify('-1 month');
 
 $object = new CRUD($pdo, 'design', 'id');
-$duplicate = $object->findDuplicate($now->format('Y-m-d'));
+$duplicate = $object->findDuplicate();
 $duplicates = [];
 
 foreach ($duplicate as $item) {
  	//var_dump($item['name']);
- 	$duplicates[] = $item['name'];
+ 	if (in_array ($item['name'], $duplicates)){
+
+ 	} else{
+ 		$duplicates[] = $item['name'];
+ 	}
 }
 //var_dump($duplicates);
 //echo $duplicate[1]['name'];

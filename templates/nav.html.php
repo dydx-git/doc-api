@@ -9,14 +9,13 @@
     <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
     <link rel="stylesheet" href="/../doc/css/nprogress.css">
     <link rel="stylesheet" href="/../doc/css/style.css">
-    <link rel="icon" type="image/png" href="favico.ico" sizes="24x24" />
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     
   </head>
-  <body class="#212121 grey darken-4">
+  <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #424242 grey darken-3">
-        <a href="#" class="brand-logo right">DISIGN-DOC 3.1</a>
+        <a href="#" class="brand-logo right">DISIGN-DOC 3.2</a>
         <ul id="nav-mobile" class="left hide-on-med-and-down">
           <li><a href="/doc/index.php">DOC</a></li>
           <li><a href="/doc/index.php?action=client">Clients</a></li>

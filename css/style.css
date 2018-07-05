@@ -1,5 +1,5 @@
 body {
-   background-image: url("https://www.transparenttextures.com/patterns/black-linen.png");
+   background-image: url("https://www.transparenttextures.com/patterns/inspiration-geometry.png");
    background-position: center; /*Positioning*/
    background-repeat: repeat; /*Prevent showing multiple background images*/
 }
@@ -295,7 +295,7 @@ td.dt-center {
     text-align: center;
 }
 .grey.darken-3 {
-    background-image: url("https://www.transparenttextures.com/patterns/classy-fabric.png");
+    background-image: url("https://www.transparenttextures.com/patterns/tasky.png");
 }
 .modal { width: 30% !important ; height: 80% !important ; }
 

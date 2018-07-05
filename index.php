@@ -27,12 +27,12 @@
       <div class="table-header">
         <?php if (!isset($_GET['action'])): ?>
           <span class="table-title">Main DOC / Designs</span>
-              <div class="actions">
-                <span class="table-title"><a href="public/views/all-order.php">All Orders</a>
-                <a type="button" class="waves-effect btn-flat" onclick="findduplicate()" 
-                  style="font-size: 20.25px; color: #039be5; text-transform: capitalize; padding-bottom: 40px">Find Duplicate</a></span>
-                <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
-                <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
+              <div class="actions" style="margin-top: 10px">
+                <span class="table-title"><a href="public/views/all-order.php" class="tooltipped" data-position="top" data-tooltip="All Orders"><i class="material-icons" style="font-size: 27px; margin-top: 3px">format_list_numbered_rtl</i></a>
+                <a type="button" class="waves-effect btn-flat tooltipped" onclick="findduplicate()" style="margin-bottom: 10px" data-position="top" data-tooltip="Find Duplicates">
+                  <i class="material-icons" style="font-size: 26px;">file_copy</i></a></span>
+                <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Add New Design"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
+                <a href="#" class="search-toggle waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Search"><i class="material-icons" style="font-size: 32px;">search</i></a>
               </div>
         </div>
             <?php include __DIR__."/templates/design/create.html.php"?>

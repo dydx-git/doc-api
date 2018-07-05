@@ -31,9 +31,12 @@ try {
                 if ($pending['status'] == 0) {
                     $statusimg = 'DUE';
                     $statusclr = '#c70000';
-                } else {
+                } else if ($pending['status'] == 1) {
                     $statusimg = 'PAID';
                     $statusclr = 'green';
+                } else{
+                    $statusimg = 'LATE';
+                    $statusclr = '#EF7010';
                 }
                 if ($client['paym'] == 'tc') {
                 $client['paym'] = 'Not Available';
@@ -74,9 +77,12 @@ try {
                 if ($collection['status'] == 0) {
                     $statusimg = 'DUE';
                     $statusclr = '#c70000';
-                } else {
+                } else if ($collection['status'] == 1) {
                     $statusimg = 'PAID';
                     $statusclr = 'green';
+                } else {
+                    $statusimg = 'LATE';
+                    $statusclr = '#EF7010';
                 }
 
                 if ($client[0]['paym'] == 'tc') {

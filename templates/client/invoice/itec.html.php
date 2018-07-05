@@ -192,7 +192,7 @@
                       <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
                         <?php
                           $charges = $amount*(3.2/100);
-                          echo $invoicesTable->money_format('%.2n', $charges);?>
+                          echo money_format('%.2n', $charges);?>
                       </td>
                     </tr>
                     <?php elseif ($client['paym'] == 'pp'): 
@@ -204,7 +204,7 @@
                       <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
                         <?php
                           $charges = $amount*(2.9/100);
-                          echo $invoicesTable->money_format('%.2n', $charges);?>
+                          echo money_format('%.2n', $charges);?>
                       </td>
                     </tr>
                     <?php elseif ($client['paym'] == 'cc'): 
@@ -216,7 +216,7 @@
                       <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e; line-height: 22px; vertical-align: top; text-align:right; ">
                         <?php
                           $charges = $amount*(2.39/100);
-                          echo $invoicesTable->money_format('%.2n', $charges);?>
+                          echo money_format('%.2n', $charges);?>
                       </td>
                     </tr>
                     <?php elseif ($client['paym'] == 'ch'):
@@ -228,7 +228,7 @@
                         <strong>Grand Total</strong>
                       </td>
                       <td style="font-size: 14px; font-family: 'Open Sans', sans-serif; color: #000; line-height: 22px; vertical-align: top; text-align:right; ">
-                        <strong><?=$invoicesTable->money_format('%.2n', $amount+$charges)?></strong>
+                        <strong><?=money_format('%.2n', $amount+$charges)?></strong>
                       </td>
                     </tr>
                   </tbody>
