@@ -9,15 +9,16 @@
                 <div class="form-group">
                     <label for="update_first_name">Order Name</label>
                     <input type="text" id="update_order_name" class="form-control"/>
-                </div>
+                </div><br>
                 <div class="form-group">
-                    <label for="update_last_name">Client</label>
-                    <select class="customer-select" name="Clients" id="update_client_id" style="width:200px;">
+                    <label style="margin-right: 5px">Update Client</label>
+                    <select class="customer-edit browser-default" name="Clients" id="update_client_id" style="width:200px;">
+                        <option value="" disabled selected>Choose your option</option>
                         <?php foreach($clients as $client): ?>
                         <option value="<?=$client['id']?>"><?=$client['name']?></option>
                         <?php endforeach; ?>
                     </select>
-                </div>
+                </div><br>
                 <div class="form-group">
                     <label for="update_email">Price</label>
                     <input type="text" id="update_price" class="form-control"/>
@@ -25,19 +26,20 @@
                 <div class="form-group">
                     <label for="update_date">Date</label>
                     <input type="text" id="update_date" class="form-control"/>
-                </div>
+                </div><br>
                 <div class="form-group">
-                    <label for="update_vendor">Vendor</label>
-                    <select class="customer-select" name="Clients" id="update_vendor" style="width:200px;">
+                    <label style="margin-right: 5px">Update Vendor</label>
+                    <select class="customer-edit browser-default" name="Clients" id="update_vendor" style="width:200px;">
+                        <option value="" disabled selected>Choose your option</option>
                         <?php foreach($vendors as $vendor): ?>
                         <option value="<?=$vendor['id']?>"><?=$vendor['name']?></option>
                         <?php endforeach; ?>
                     </select>
-                </div>
+                </div><br>
             </div>
             <div class="modal-footer #212121 grey darken-4">
-                <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
-                <button type="button" class="btn btn-primary" onclick="UpdateDesignDetails()" >Save Changes</button>
+                <a class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
+                <button class="btn btn-primary" onclick="UpdateDesignDetails()" >Save Changes</button>
                 <input type="hidden" id="hidden_design_id">
             </div>
         </div>

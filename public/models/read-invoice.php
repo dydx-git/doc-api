@@ -51,10 +51,10 @@ try {
                 $pending['clientid'] = $client['name'];
                 $pending['company'] = $company;
                 $pending['paym'] = $client['paym'];
-                $pending['status'] = '<button style="background-color: ' . $statusclr . '; border: none;"
+                $pending['status'] = '<a class="btn-small" style="background-color: ' . $statusclr . '; border: none;"
                                         onclick="InvStatus(' . $pending['id'] . ')">
                                         ' . $statusimg . '
-                                    </button>';
+                                    </a>';
                 $pendings[] = $pending;
                 }
         }
@@ -81,7 +81,7 @@ try {
                     $statusimg = 'PAID';
                     $statusclr = 'green';
                 } else {
-                    $statusimg = 'LATE';
+                    $statusimg = 'Late';
                     $statusclr = '#EF7010';
                 }
 
@@ -97,10 +97,10 @@ try {
                 $collection['clientid'] = $client[0]['name'];
                 $collection['paym'] = $client[0]['paym'];
                 $collection['charges'] = $collection['awss'] - $collection['amount'];
-                $collection['status'] = '<button style="background-color: ' . $statusclr . '; border: none;"
+                $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
                                             onclick="InvStatus(' . $collection['id'] . ')">
                                             ' . $statusimg . '
-                                        </button>';
+                                        </a>';
                                         
                 $collections[] = $collection;
             }

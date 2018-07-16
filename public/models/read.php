@@ -29,9 +29,9 @@ try {
                 $statusimg = 'img\1.png';
             }
 
-            $design['status'] = '<button style="background-color: Transparent; border: none;" onclick="Status(' . $design['id'] . ')">
+            $design['status'] = '<a class="btn-small z-depth-0" style="background-color: Transparent; border: none;" onclick="Status(' . $design['id'] . ')">
                             <img src="' . $statusimg . '" alt="submit">
-                            </button>';
+                            </a>';
             $design['clientid'] = $client['name'];
             $design['vendorid'] = $vendor['name'];
             $designs[] = $design;

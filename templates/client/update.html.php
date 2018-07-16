@@ -25,6 +25,7 @@
                 <div class="form-group">
                     <label for="update_first_name">Company</label>
                     <select class="customer-select" id="update_company" style="width:200px;">
+                        <option value="" disabled selected>Choose your option</option>
                         <?php foreach($companies as $company): ?>
                         <option value="<?=$company['id']?>"><?=$company['name']?></option>
                         <?php endforeach; ?>
@@ -33,6 +34,7 @@
                 <div class="form-group">
                     <label for="update_first_name">Employee</label>
                     <select class="customer-select" id="update_employee" style="width:200px;">
+                        <option value="" disabled selected>Choose your option</option>
                         <?php foreach($employees as $employee): ?>
                         <option value="<?=$employee['id']?>"><?=$employee['name']?></option>
                         <?php endforeach; ?>
@@ -41,6 +43,7 @@
                 <div class="form-group">
                     <label for="update_vendor">Payment Method</label>
                     <select class="customer-select" name="Clients" id="update_paym" style="width:200px;">
+                        <option value="" disabled selected>Choose your option</option>
                         <option value="pp">PayPal</option>
                         <option value="cc">Credit Card</option>
                         <option value="ch">Check</option>
@@ -49,7 +52,7 @@
                 </div>
             </div>
             <div class="modal-footer #212121 grey darken-4">
-                <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
+                <a class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
                 <button type="button" class="btn btn-primary" onclick="UpdateClientDetails()" >Save Changes</button>
                 <input type="hidden" id="hidden_client_id">
             </div>

@@ -1,6 +1,24 @@
 $(document).ready(function() {
-    $('select').material_select();
+    $('.customer-select').select2({
+        dropdownParent: $('#add_new_record_modal'),
+        width: 'resolve',
+        theme: "bootstrap"
+    });
+    $('.customer-edit').select2({
+        dropdownParent: $('#update_design_modal'),
+        width: 'resolve',
+        theme: "bootstrap"
+    });
     $('.tooltipped').tooltip();
+    $('.modal').modal();
+    $('.dropdown-button').dropdown({
+      inDuration: 300,
+      outDuration: 225,
+      constrain_width: false, // Does not change width of dropdown to that of the activator
+      alignment: 'left', // Aligns dropdown to left or right edge (works with constrain_width)
+      gutter: 0, // Spacing from edge
+      belowOrigin: false // Displays dropdown below the button
+    });
 });
 
 setInterval(function() {
@@ -43,7 +61,7 @@ function addDesign() {
             vendor: vendor,
         }, function(data, status) {
             // close the popup
-            $("#add_new_record_modal").closeModal();
+            $("#add_new_record_modal").modal('close');
 
 
             // read records again
@@ -93,7 +111,7 @@ function addClient() {
             employee_id: employee_id,
         }, function(data, status) {
             // close the popup
-            $("#add_new_client_modal").closeModal();
+            $("#add_new_client_modal").modal('close');
 
             // read records again
             cTable.api().ajax.reload();
@@ -110,7 +128,7 @@ function addClient() {
 }
 
 function triggerdm() {
-    $("#add_new_record_modal").openModal();
+    $("#add_new_record_modal").modal('open');
 }
 
 function makeUL(array) {
@@ -134,8 +152,8 @@ function makeUL(array) {
 
 function findduplicate(){
     $.get("public/duplicate.php",
-            function(data, status) {
-                data = JSON.parse(data)
+            function(data, status) {                
+                data = JSON.parse(data);
                 var o = data;
                 var arr = $.map(o, function(el) { return el; })
                 document.getElementById("duplicates").innerHTML = "No Duplicates Found";
@@ -144,13 +162,13 @@ function findduplicate(){
                 }
                 document.getElementById('duplicates').appendChild(makeUL(arr));
                 document.getElementById("duplicates").style.fontSize = "medium";
-                $("#show_duplicate_modal").openModal();
+                $("#show_duplicate_modal").modal('open');
             }
         );
 }
 
 function triggercm() {
-    $("#add_new_client_modal").openModal();
+    $("#add_new_client_modal").modal('open');
 }
 
 (function(window, document, undefined) {
@@ -171,7 +189,7 @@ function triggercm() {
         $.extend(true, DataTable.defaults, {
             dom: "<'hiddensearch'f'>" +
                 "tr" +
-                "<'table-footer'lip'>",
+                "<'table-footer'Blip'>",
             renderer: 'material'
         });
 
@@ -342,6 +360,7 @@ var cTable = $('#datatable_c').dataTable({
     "ordering": false,
     "ajax": 'public/models/read.php?action=client',
     sAjaxDataProp: "",
+    buttons: [],
     responsive: true,
     "columns": [
         { "data": "name" },
@@ -377,13 +396,50 @@ var lTable = $('#datatable_l').dataTable({
     "ajax": '../models/read-invoice.php?action=' + company_url, //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
+    buttons: [
+                         {
+                                 text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
+                                 extend: 'print',
+                                 className: '',
+                                 title: '',
+                                //  autoPrint: false,
+                                 customize: function ( win ) {
+                                         $(win.document.body)
+                                                 .css( 'font-size', '10pt' )
+                                                 .prepend(
+                                                         '<h4>Title Test</h4>',
+                             //  Background table picture in print version is here
+                                                         '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />'  
+                                                 );
+
+                                         $(win.document.body).find( 'table' )
+                                                 .addClass( 'compact' )
+                                                 .css( 'font-size', 'inherit',  );
+                                 }
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
+                             extend: 'excelHtml5',
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
+                             extend: 'csvHtml5',
+                         },
+                         {
+
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
+                             extend: 'copyHtml5',
+
+                         },
+                 ],
     "columns": [
         { "data": "clientid" },
         {
             "data": "awss",
             render: $.fn.dataTable.render.number(',', '.', 2, '$')
         },
-        { "data": "status" },
+        { "data": "status",
+          "width": "15%" },
         { "data": "id" },
         { "data": "paym" },
         {
@@ -406,6 +462,42 @@ var pTable = $('#datatable_p').dataTable({
     "ajax": '../models/read-invoice.php?action=pending', //          TODO        //
     sAjaxDataProp: "",
     responsive: true,
+    buttons: [
+                         {
+                                 text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
+                                 extend: 'print',
+                                 className: '',
+                                 title: '',
+                                //  autoPrint: false,
+                                 customize: function ( win ) {
+                                         $(win.document.body)
+                                                 .css( 'font-size', '10pt' )
+                                                 .prepend(
+                                                         '<h4>Title Test</h4>',
+                             //  Background table picture in print version is here
+                                                         '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />'  
+                                                 );
+
+                                         $(win.document.body).find( 'table' )
+                                                 .addClass( 'compact' )
+                                                 .css( 'font-size', 'inherit',  );
+                                 }
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
+                             extend: 'excelHtml5',
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
+                             extend: 'csvHtml5',
+                         },
+                         {
+
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
+                             extend: 'copyHtml5',
+
+                         },
+                 ],
     "columns": [
         { "data": "clientid" },
         {
@@ -433,6 +525,42 @@ var sTable = $('#datatable_pend').dataTable({
     "ordering": false,
     "ajax": '../models/read-stats.php?action=pend',
     sAjaxDataProp: "",
+    buttons: [
+                         {
+                                 text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
+                                 extend: 'print',
+                                 className: '',
+                                 title: '',
+                                //  autoPrint: false,
+                                 customize: function ( win ) {
+                                         $(win.document.body)
+                                                 .css( 'font-size', '10pt' )
+                                                 .prepend(
+                                                         '<h4>Title Test</h4>',
+                             //  Background table picture in print version is here
+                                                         '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />'  
+                                                 );
+
+                                         $(win.document.body).find( 'table' )
+                                                 .addClass( 'compact' )
+                                                 .css( 'font-size', 'inherit',  );
+                                 }
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
+                             extend: 'excelHtml5',
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
+                             extend: 'csvHtml5',
+                         },
+                         {
+
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
+                             extend: 'copyHtml5',
+
+                         },
+                 ],
     "columns": [
         {"data": "name"},
         { "data": "clientid" },
@@ -454,6 +582,42 @@ var rTable = $('#datatable_stat').dataTable({
     "ordering": false,
     "ajax": '../models/read-stats.php?action=stat',
     sAjaxDataProp: "",
+    buttons: [
+                         {
+                                 text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
+                                 extend: 'print',
+                                 className: '',
+                                 title: '',
+                                //  autoPrint: false,
+                                 customize: function ( win ) {
+                                         $(win.document.body)
+                                                 .css( 'font-size', '10pt' )
+                                                 .prepend(
+                                                         '<h4>Title Test</h4>',
+                             //  Background table picture in print version is here
+                                                         '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />'  
+                                                 );
+
+                                         $(win.document.body).find( 'table' )
+                                                 .addClass( 'compact' )
+                                                 .css( 'font-size', 'inherit',  );
+                                 }
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
+                             extend: 'excelHtml5',
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
+                             extend: 'csvHtml5',
+                         },
+                         {
+
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
+                             extend: 'copyHtml5',
+
+                         },
+                 ],
     "columns": [
         {"data": "name"},
         {
@@ -505,6 +669,42 @@ var allOTable = $('#all-order').dataTable({
     "ordering": false,
     "ajax": '../models/all-read.php',
     sAjaxDataProp: "",
+    buttons: [
+                         {
+                                 text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
+                                 extend: 'print',
+                                 className: '',
+                                 title: '',
+                                //  autoPrint: false,
+                                 customize: function ( win ) {
+                                         $(win.document.body)
+                                                 .css( 'font-size', '10pt' )
+                                                 .prepend(
+                                                         '<h4>Title Test</h4>',
+                             //  Background table picture in print version is here
+                                                         '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />'  
+                                                 );
+
+                                         $(win.document.body).find( 'table' )
+                                                 .addClass( 'compact' )
+                                                 .css( 'font-size', 'inherit',  );
+                                 }
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
+                             extend: 'excelHtml5',
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
+                             extend: 'csvHtml5',
+                         },
+                         {
+
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
+                             extend: 'copyHtml5',
+
+                         },
+                 ],
     "columns": [
         { "data": "name" },
         {
@@ -538,6 +738,42 @@ var oTable = $('#datatable').dataTable({
     "ordering": false,
     "ajax": 'public/models/read.php?action=design',
     sAjaxDataProp: "",
+    buttons: [
+                         {
+                                 text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
+                                 extend: 'print',
+                                 className: '',
+                                 title: '',
+                                //  autoPrint: false,
+                                 customize: function ( win ) {
+                                         $(win.document.body)
+                                                 .css( 'font-size', '10pt' )
+                                                 .prepend(
+                                                         '<h4>Title Test</h4>',
+                             //  Background table picture in print version is here
+                                                         '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />'  
+                                                 );
+
+                                         $(win.document.body).find( 'table' )
+                                                 .addClass( 'compact' )
+                                                 .css( 'font-size', 'inherit',  );
+                                 }
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
+                             extend: 'excelHtml5',
+                         },
+                         {
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
+                             extend: 'csvHtml5',
+                         },
+                         {
+
+                             text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
+                             extend: 'copyHtml5',
+
+                         },
+                 ],
     "columns": [
         { "data": "name" },
         {
@@ -563,8 +799,8 @@ var oTable = $('#datatable').dataTable({
         {
             'data': null,
             'render': function(data, type, row) {
-                return '<div class="btn-group"><button id="' + row.id + '" class="editButton btn material-icons" style="width:1%; background-color:transparent; color:orange">edit</button>' +
-                    '<button id="' + row.id + '" class="deleteButton btn material-icons" style="width:1%; background-color:transparent; color: red">delete_forever</button></div>'
+                return '<button id="' + row.id + '" class="editButton btn z-depth-0 material-icons" style="background-color:transparent; color:orange">edit</button>' +
+                    '<button id="' + row.id + '" class="deleteButton z-depth-0 btn material-icons" style="background-color:transparent; color: red">delete_forever</button>'
             }
         },
     ],
@@ -669,8 +905,8 @@ function UpdateDesignDetails() {
             },
             function(data, status) {
                 // hide modal popup
-                $("#update_design_modal").closeModal();
-                $('#lean-overlay').remove()
+                $("#update_design_modal").modal('close');
+                $('#lean-overlay').remove();
                     // reload
                 oTable.api().ajax.reload(null, false);
             }
@@ -691,14 +927,19 @@ $('#datatable').on('click', 'button.editButton', function() {
             //console.log(design.name);
             $("#hidden_design_id").val(id);
             $("#update_order_name").val(design.name);
-            $("#update_client_id").val(design.clientid);
+            $("#update_client_id").val(design.clientid).select2({
+                dropdownParent: $('#update_design_modal')
+            });
             $("#update_price").val(design.price);
-            $("#update_vendor").val(design.vendorid);
+            $("#update_vendor").val(design.vendorid).select2({
+                dropdownParent: $('#update_design_modal')
+            });
             $("#update_date").val(design.date);
         }
     );
     // Open modal popup
-    $("#update_design_modal").openModal({ opacity: 0, ready: function() { $('.lean-overlay').remove(); } });
+    $("#update_design_modal").modal('open');
+    //({ opacity: 0, ready: function() { $('.lean-overlay').remove(); } });
 });
 
 // Get Details for the order
@@ -773,7 +1014,7 @@ function UpdateClientDetails() {
             },
             function(data, status) {
                 // hide modal popup
-                $("#update_client_modal").closeModal();
+                $("#update_client_modal").modal('open');
                 $('#lean-overlay').remove()
                     // reload
                 cTable.api().ajax.reload();

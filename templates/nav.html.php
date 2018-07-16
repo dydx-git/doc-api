@@ -5,23 +5,26 @@
     <title>DISIGN-DOC 3.1</title>
     
     
-    <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/materialize/0.97.0/css/materialize.min.css'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0-rc.2/css/materialize.min.css">
     <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500" rel="stylesheet">
     <link rel="stylesheet" href="/../doc/css/nprogress.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="/../doc/css/style.css">
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     
   </head>
   <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">
-      <div class="nav-wrapper #424242 grey darken-3">
+      <div class="nav-wrapper #212121 grey darken-4">
         <a href="#" class="brand-logo right">DISIGN-DOC 3.2</a>
         <ul id="nav-mobile" class="left hide-on-med-and-down">
           <li><a href="/doc/index.php">DOC</a></li>
           <li><a href="/doc/index.php?action=client">Clients</a></li>
           <li><a href="/doc/public/views/stats.php">Stats</a></li>
           <li><a href="/doc/public/total.php">Revenue</a></li>
-          <a class='dropdown-button btn' href='#' data-activates='dropdown1' style="color: LightGreen;">Collection</a>
+          <a class='dropdown-button btn' href='#' data-target='dropdown1' style="color: LightGreen;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">
             <li><a href="/doc/public/views/collection.php?action=bww">BWW</a></li>

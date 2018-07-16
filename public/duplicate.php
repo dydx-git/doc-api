@@ -4,9 +4,8 @@ include __DIR__ . "/../includes/DatabaseConnection.php";
 require __DIR__ . "/../classes/DatabaseTable.php";
 
 $now = new DateTime();
-
 $object = new CRUD($pdo, 'design', 'id');
-$duplicate = $object->findDuplicate();
+$duplicate = $object->findDuplicate($now->format('Y-m-d'));
 $duplicates = [];
 
 foreach ($duplicate as $item) {

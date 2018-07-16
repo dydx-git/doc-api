@@ -233,12 +233,10 @@ class CRUD
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findDuplicate() {
+    public function findDuplicate($now) {
         $query = 'SELECT `name`';
         $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' WHERE `name` IN (SELECT `name` FROM ' . $this->table . ' GROUP BY `name` HAVING count(`name`)>1) ORDER BY `name`';
-        // $query .= ' FROM ' . $this->table . ' WHERE YEAR(`date`) = ' . date('Y', strtotime($now));
-        // $query .= ' GROUP BY `name` having count(*) >= 2';
+        $query .= ' FROM ' . $this->table . ' WHERE MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now)) .' AND `name` IN (SELECT `name` FROM ' . $this->table . ' GROUP BY `name` HAVING count(`name`)>1) ORDER BY `name`';
 
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);

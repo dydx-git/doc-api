@@ -1,7 +1,30 @@
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+    font-family: 'Roboto', sans-serif;
+    font-size: 16px;
+}
+
 body {
    background-image: url("https://www.transparenttextures.com/patterns/inspiration-geometry.png");
    background-position: center; /*Positioning*/
    background-repeat: repeat; /*Prevent showing multiple background images*/
+   -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;    
 }
 
 .dropdown-content li>a,
@@ -15,6 +38,7 @@ input,
 select,
 textarea {
     color: white;
+    font-family: 'Roboto', sans-serif;
 }
 
 .btn {
@@ -35,7 +59,7 @@ h4 {
 
 .modal {
     width: 25% !important;
-    height: 52% !important;
+    height: 46% !important;
 }
 
 div.material-table {
@@ -61,6 +85,8 @@ div.material-table .hiddensearch input:active {
 
 div.material-table table {
     table-layout: fixed;
+    border-collapse: collapse;
+    border-style: hidden;
 }
 
 div.material-table .table-header {
@@ -188,7 +214,7 @@ div.material-table .table-title {
 div.material-table table tr td {
     padding: 0 0 0 56px;
     height: 48px;
-    font-size: 14px;
+    font-size: 14.3px;
     color: #f5f5f5;
     border-bottom: solid 1px #DDDDDD;
     white-space: nowrap;
@@ -256,7 +282,7 @@ div.material-table table th.sorting_desc:after {
 }
 
 div.material-table table tbody tr:hover {
-    background-color: #212121;
+    background-color: #111111;
 }
 
 div.material-table table th:first-child,
@@ -267,6 +293,14 @@ div.material-table table td:first-child {
 div.material-table table th:last-child,
 div.material-table table td:last-child {
     padding: 0 14px 0 0;
+}
+
+div.material-table table tr{
+    border: 0px solid white;
+}
+
+.dropdown-content{
+    background-color: transparent;
 }
 
 .invoice-head td {
@@ -294,10 +328,12 @@ th.dt-center,
 td.dt-center {
     text-align: center;
 }
-.grey.darken-3 {
-    background-image: url("https://www.transparenttextures.com/patterns/tasky.png");
+
+.grey.darken-4 {
+    background-image: url("https://www.transparenttextures.com/patterns/low-contrast-linen.png");
 }
-.modal { width: 30% !important ; height: 80% !important ; }
+
+.modal { width: 30% !important ; height: 60% !important ; }
 
 *,*::after,*::before {
     box-sizing:inherit;
@@ -345,3 +381,28 @@ td.dt-center {
     100% {transform:scale(.96)}
     
   }
+
+.select2-search--dropdown{
+    background-color: #212121
+}
+.select2-container--bootstrap .select2-selection--single {
+    background-color: #212121
+}
+.select2-search__field{
+    background-color: #212121;
+    color: white
+}
+.select2-results__option {
+    background-color: #212121;
+    color: white
+}
+
+.select2-container--default .select2-selection__rendered{
+    background-color: transparent;
+    color: white
+}
+
+.select2-container--bootstrap .select2-search--dropdown .select2-search__field{
+    background-color: #212121;
+    color: white
+}

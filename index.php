@@ -23,22 +23,22 @@
 
 <div class="container">
   <div class="row" id="admin">
-    <div class="card material-table #424242 grey darken-3 col s12">
+    <div class="card material-table #212121 grey darken-4 col s12">
       <div class="table-header">
         <?php if (!isset($_GET['action'])): ?>
           <span class="table-title">Main DOC / Designs</span>
               <div class="actions" style="margin-top: 10px">
                 <span class="table-title"><a href="public/views/all-order.php" class="tooltipped" data-position="top" data-tooltip="All Orders"><i class="material-icons" style="font-size: 27px; margin-top: 3px">format_list_numbered_rtl</i></a>
-                <a type="button" class="waves-effect btn-flat tooltipped" onclick="findduplicate()" style="margin-bottom: 10px" data-position="top" data-tooltip="Find Duplicates">
+                <a class="waves-effect tooltipped btn" onclick="findduplicate()" style="margin-bottom: 10px; background-color:transparent; box-shadow: none  !important;" data-position="top" data-tooltip="Find Duplicates">
                   <i class="material-icons" style="font-size: 26px;">file_copy</i></a></span>
-                <a type="button" onclick="triggerdm()" class="modal-trigger waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Add New Design"><i class="material-icons" style="font-size: 32px; color: white">add</i></a>
+                <a onclick="triggerdm()" class="waves-effect btn-flat tooltipped" data-position="top" data-tooltip="Add New Design"><i class="material-icons" style="font-size: 32px; color: white; margin-bottom: 10px; background-color: transparent;">add</i></a>
                 <a href="#" class="search-toggle waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Search"><i class="material-icons" style="font-size: 32px;">search</i></a>
               </div>
         </div>
             <?php include __DIR__."/templates/design/create.html.php"?>
             <?php include __DIR__."/templates/design/update.html.php"?>
             <?php include __DIR__."/templates/duplicate.html.php"?>
-            <table id="datatable">
+            <table id="datatable" class="responsive-table highlight">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -55,7 +55,7 @@
             <?php elseif ($_GET['action'] == 'client'): ?>
             <span class="table-title">Clients</span>
             <div class="actions">
-              <a type="button" onclick="triggercm()" class="modal-trigger waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">person_add</i></a>
+              <a onclick="triggercm()" class="waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">person_add</i></a>
               <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
             </div>
         </div>
@@ -84,20 +84,13 @@
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script src='https://cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>
-<script src='https://cdnjs.cloudflare.com/ajax/libs/materialize/0.97.0/js/materialize.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0-rc.2/js/materialize.min.js"></script>
+<script src='https://cdn.datatables.net/buttons/1.3.1/js/buttons.html5.min.js'></script>
+<script src='https://cdn.datatables.net/buttons/1.3.1/js/buttons.print.min.js'></script>
+<script src='https://cdn.datatables.net/buttons/1.3.1/js/dataTables.buttons.min.js'></script>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js'></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
 <script  src="/doc/js/script.js"></script>
-<script>
-        $( document ).ready(function() {
-            $('.dropdown-button').dropdown({
-              inDuration: 300,
-              outDuration: 225,
-              constrain_width: false, // Does not change width of dropdown to that of the activator
-              hover: false, // Activate on click
-              alignment: 'left', // Aligns dropdown to left or right edge (works with constrain_width)
-              gutter: 0, // Spacing from edge
-              belowOrigin: false // Displays dropdown below the button
-            });
-        });
-</script>
+
 
 </body>
