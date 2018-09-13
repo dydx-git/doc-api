@@ -1,5 +1,5 @@
 <!-- Modal - Add New Design -->
-<div class="modal fade #212121 grey darken-4" id="add_new_client_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+<div class="modal fade #212121 grey darken-4" style="height: 1000px !important" id="add_new_client_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -24,7 +24,7 @@
                 </div>
                 <div class="form-group">
                     <label for="pay_m">Payment Method</label>
-                    <select class="customer-select" id="pay_m" style="width:200px;">
+                    <select class="customer-new" id="pay_m" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
                         <option value="pp">PayPal</option>
                         <option value="cc">Credit Card</option>
@@ -34,7 +34,7 @@
                 </div>
                 <div class="form-group">
                     <label for="company_id">Company</label>
-                    <select class="customer-select" id="company_id" style="width:200px;">
+                    <select class="customer-new" id="company_id" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
                         <?php foreach($companies as $company): ?>
                         <option value="<?=$company['id']?>"><?=$company['name']?></option>
@@ -43,8 +43,8 @@
                 </div>
                 <div class="form-group">
                     <label for="company_id">Sales Rep</label>
-                    <option value="" disabled selected>Choose your option</option>
-                    <select class="customer-select" id="employee_id" style="width:200px;">
+                    <select class="customer-new" id="employee_id" style="width:200px;">
+                        <option value="" disabled selected>Choose your option</option>
                         <?php foreach($employees as $employee): ?>
                         <option value="<?=$employee['id']?>"><?=$employee['name']?></option>
                         <?php endforeach; ?>
@@ -53,7 +53,7 @@
             </div>
             <div class="modal-footer #212121 grey darken-4">
                 <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
-                <button type="button" class="btn btn-primary" onclick="addClient()">Add Client</button>
+                <button class="btn btn-primary" onclick="addClient()">Add Client</button>
             </div>
         </div>
     </div>

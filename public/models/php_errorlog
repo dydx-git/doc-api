@@ -1,0 +1,1 @@
+[10-Sep-2018 10:45:14 CST6CDT] PHP Parse error:  syntax error, unexpected '$pendings' (T_VARIABLE), expecting ',' or ';' in /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read-invoice.php on line 58

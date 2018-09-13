@@ -128,9 +128,9 @@
                     </div>
                     <div class="row" style="margin-top: -100px">
                         <div class="columns"></div>
-                        <div class="columns">
+                        <div class="columns"><br>
                             <h5>Our Address</h5>
-                            P.O. Box # 721<br>
+                            P.O. Box 721<br>
                             Stone Mountain, GA 30086<br>
                             Phone: (347) 308-7374<br>
                         </div>  

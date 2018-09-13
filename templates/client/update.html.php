@@ -1,5 +1,5 @@
 <!-- Modal - Update User details -->
-<div class="modal fade #212121 grey darken-4" id="update_client_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+<div class="modal fade #212121 grey darken-4" style="height: 1000px !important" id="update_client_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -23,7 +23,7 @@
                     <input type="text" id="update_client_address" class="form-control"/>
                 </div>
                 <div class="form-group">
-                    <label for="update_first_name">Company</label>
+                    <label for="update_first_name">Company</label><br>
                     <select class="customer-select" id="update_company" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
                         <?php foreach($companies as $company): ?>
@@ -32,7 +32,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="update_first_name">Employee</label>
+                    <label for="update_first_name">Employee</label><br>
                     <select class="customer-select" id="update_employee" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
                         <?php foreach($employees as $employee): ?>
@@ -41,7 +41,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="update_vendor">Payment Method</label>
+                    <label for="update_vendor">Payment Method</label><br>
                     <select class="customer-select" name="Clients" id="update_paym" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
                         <option value="pp">PayPal</option>

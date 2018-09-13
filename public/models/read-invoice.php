@@ -5,24 +5,23 @@ try {
     require __DIR__ . "/../../classes/DatabaseTable.php";
     require_once __DIR__ . "/../../classes/InvoiceTable.php";
 
-    $clientsTable = new CRUD($pdo, 'client', 'id');
+    $clientsTable  = new CRUD($pdo, 'client', 'id');
     $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-    $now = new DateTime();
+    $now           = new DateTime();
     $now->modify('-1 month');
     $collections = [];
-    $pendings = [];
-    
+    $pendings    = [];
 
-    if ($_GET['action'] == 'pending'){
+    if ($_GET['action'] == 'pending') {
         $result = $invoicesTable->findPending(['id', 'clientid', 'awss', 'status', 'date']);
         foreach ($result as $pending) {
             $client = $clientsTable->findById($pending['clientid'], ['companyid', 'name', 'paym']);
             if (empty($client)) {
                 unset($pending);
             } else {
-                if ($client['companyid'] == 1){
+                if ($client['companyid'] == 1) {
                     $company = 'iTec Designs';
-                } else if ($client['companyid'] == 2){
+                } else if ($client['companyid'] == 2) {
                     $company = 'Buffalo Web Work';
                 } else {
                     $company = 'Thread Tapes';
@@ -34,12 +33,12 @@ try {
                 } else if ($pending['status'] == 1) {
                     $statusimg = 'PAID';
                     $statusclr = 'green';
-                } else{
+                } else {
                     $statusimg = 'LATE';
                     $statusclr = '#EF7010';
                 }
                 if ($client['paym'] == 'tc') {
-                $client['paym'] = 'Not Available';
+                    $client['paym'] = 'Not Available';
                 } elseif ($client['paym'] == 'pp') {
                     $client['paym'] = 'PayPal';
                 } elseif ($client['paym'] == 'cc') {
@@ -49,17 +48,17 @@ try {
                 }
 
                 $pending['clientid'] = $client['name'];
-                $pending['company'] = $company;
-                $pending['paym'] = $client['paym'];
-                $pending['status'] = '<a class="btn-small" style="background-color: ' . $statusclr . '; border: none;"
-                                        onclick="InvStatus(' . $pending['id'] . ')">
-                                        ' . $statusimg . '
+                $pending['company']  = $company;
+                $pending['paym']     = $client['paym'];
+                $pending['status']   = '<a class="btn btn-small" style="background-color: ' . $statusclr . '; border: none;"
+                                            onclick="InvStatus(' . $pending['id'] . ')">
+                                            ' . $statusimg . '
                                     </a>';
                 $pendings[] = $pending;
-                }
+            }
         }
         echo json_encode($pendings);
-    } else{
+    } else {
         $result = $invoicesTable->findAll(['id', 'clientid', 'amount', 'awss', 'status'], $now->format('Y-m-d'));
         if ($_GET['action'] == 'itec') {
             $company = 1;
@@ -95,18 +94,18 @@ try {
                     $client[0]['paym'] = 'Check';}
 
                 $collection['clientid'] = $client[0]['name'];
-                $collection['paym'] = $client[0]['paym'];
-                $collection['charges'] = $collection['awss'] - $collection['amount'];
-                $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
+                $collection['paym']     = $client[0]['paym'];
+                $collection['charges']  = $collection['awss'] - $collection['amount'];
+                $collection['status']   = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
                                             onclick="InvStatus(' . $collection['id'] . ')">
                                             ' . $statusimg . '
                                         </a>';
-                                        
+
                 $collections[] = $collection;
             }
         }
         echo json_encode($collections);
-    }    
+    }
 } catch (PDOException $e) {
     echo 'Database error: ' . $e->getMessage() . ' in ' .
     $e->getFile() . ':' . $e->getLine();
