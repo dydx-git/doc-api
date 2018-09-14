@@ -22,6 +22,12 @@
                     <label for="email">Price</label>
                     <input type="text" id="price" placeholder="$" class="form-control"/>
                 </div><br>
+                <p>
+                  <label>
+                    <input id="rush" type="checkbox" />
+                    <span>Rush?</span>
+                  </label>
+                </p>
                 <div class="form-group">
                     <select class="customer-select" name="Clients" id="vendor" style="width:200px;">
                         <option value="" disabled selected>Select Vendor</option>
