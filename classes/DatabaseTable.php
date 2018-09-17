@@ -51,7 +51,7 @@ class CRUD
             $query .= '`' . $field . '`,';
         }
         $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 400';
+        $query .= ' FROM ' . $this->table . ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 380';
 
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);

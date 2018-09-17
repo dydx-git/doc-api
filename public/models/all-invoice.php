@@ -27,14 +27,11 @@ try {
             }
 
             if ($collection['status'] == 0) {
-                $statusimg = 'DUE';
-                $statusclr = '#c70000';
+                $status = 'DUE';
             } else if ($collection['status'] == 1) {
-                $statusimg = 'PAID';
-                $statusclr = 'green';
+                $status = 'PAID';
             } else {
-                $statusimg = 'LATE';
-                $statusclr = '#EF7010';
+                $status = 'LATE';
             }
 
             if ($client['paym'] == 'tc') {
@@ -49,6 +46,7 @@ try {
             $collection['clientid'] = $client['name'];
             $collection['company']  = $company;
             $collection['paym']     = $client['paym'];
+            $collection['status']   = $status;
             $collections[] = $collection;
         }
     }

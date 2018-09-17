@@ -13,7 +13,7 @@ try {
 
     if ($_GET['action'] == 'design') {
         $result = $designsTable->findAll([
-            'id', 'name', 'price', 'clientid', 'vendorid', 'status', 'date',
+            'id', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush'
         ]);
 //var_dump($result);
         //echo json_encode($result);
@@ -23,10 +23,18 @@ try {
             $client = $clientsTable->findById($design['clientid'], ['name']);
             $vendor = $vendorsTable->findById($design['vendorid'], ['name']);
 
-            if ($design['status'] == 0) {
-                $statusimg = 'img\0.png';
-            } else {
-                $statusimg = 'img\1.png';
+            if ($design['status'] == 0 && $design['rush'] == 0) {
+                $statusimg = 'img/0.png';
+                $design['stat'] = 'pending';
+            } else if ($design['status'] == 1 && $design['rush'] == 0){
+                $statusimg = 'img/1.png';
+                $design['stat'] = 'completed';
+            } else if ($design['status'] == 0 && $design['rush'] == 1){
+                $statusimg = 'img/rush/0.png';
+                $design['stat'] = 'pending';
+            } else if ($design['status'] == 1 && $design['rush'] == 1){
+                $statusimg = 'img/1.png';
+                $design['stat'] = 'completed';
             }
 
             $design['status'] = '<a class="btn-small z-depth-0" style="background-color: Transparent; border: none;" onclick="Status(' . $design['id'] . ')">

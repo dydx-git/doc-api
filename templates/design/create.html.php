@@ -20,8 +20,8 @@
                 </div><br>
                 <div class="form-group">
                     <label for="email">Price</label>
-                    <input type="text" id="price" placeholder="$" class="form-control"/>
-                </div><br>
+                    <input type="number" id="price" placeholder="$" class="form-control"/>
+                </div>
                 <p>
                   <label>
                     <input id="rush" type="checkbox" />

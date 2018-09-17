@@ -67,11 +67,11 @@
 <div class="container">
     <div class="row" style="padding: 10px;">
       <div class="card #424242 grey darken-3 col s12 m6 offset-m3 center">
-        <h3>Total revenue for <?=$now->format('M')?></h3>
+        <h3>Total revenue for <?=$now->format('M Y')?></h3>
         <h1 class="#1b5e20 green-text darken-4">$<?=$total?></h1>
       </div>
       <div class="card #424242 grey darken-3 col s4 center">
-        <h4>Buffalo Web Work</h4>
+        <h4>BWW</h4>
         <div class="icon" style="margin-top: -20px; margin-bottom: -10px;">
             <div class="circle">
                 <h3 class="green-text" style="margin-top: 68px;">
@@ -103,19 +103,8 @@
     </div>
 </div>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-<script src='https://cdnjs.cloudflare.com/ajax/libs/materialize/0.97.0/js/materialize.min.js'></script>
-<script>
-        $( document ).ready(function() {
-            $('.dropdown-button').dropdown({
-              inDuration: 300,
-              outDuration: 225,
-              constrain_width: false, // Does not change width of dropdown to that of the activator
-              hover: false, // Activate on click
-              alignment: 'left', // Aligns dropdown to left or right edge (works with constrain_width)
-              gutter: 0, // Spacing from edge
-              belowOrigin: false // Displays dropdown below the button
-            });
-        });
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0-rc.2/js/materialize.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
+<script  src="/doc/js/script.js"></script>
 
 </body>

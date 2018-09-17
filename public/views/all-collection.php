@@ -26,7 +26,7 @@ include __DIR__ . "/../../templates/nav.html.php"?>
               <th>Inv. Number</th>
               <th>Month</th>
               <th>Method</th>
-              <th>W/o S. Ch.</th>
+              <th>Status</th>
               <th>Company</th>
             </tr>
           </thead>

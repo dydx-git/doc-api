@@ -46,7 +46,8 @@
                   <th>Client</th>
                   <th>Vendor</th>
                   <th>Time</th>
-                  <th>Date</th>
+                  <!-- <th>Date</th> -->
+                  <th>Stat</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>

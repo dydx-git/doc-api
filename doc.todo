@@ -20,7 +20,7 @@
  ✔ Fix 'Add Client' modal @done (6/2/2018, 1:48:23 PM)
  ✔ Alter 'invoice' table to increment ids @done (6/2/2018, 1:09:06 PM)
  ✔ Fix 'Invoice' to only contain designs from previous month @done (18-05-01 12:16)
- ☐ Set up *RUSH* indicator on table rows in Main-DOC and Stats
- ☐ Set up *All Invoices* page to show status as well
+ ✔ Set up *RUSH* indicator on table rows in Main-DOC and Stats @done (18-09-18 00:21)
+ ✔ Set up *All Invoices* page to show status as well @done (18-09-18 01:11)
  ☐ Set up a better system for revision of orders
  
