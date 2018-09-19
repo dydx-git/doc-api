@@ -2,7 +2,7 @@
 try {
     include __DIR__ . "/../includes/DatabaseConnection.php";
     require __DIR__ . "/../classes/DatabaseTable.php";
-    if (2 == 2) {
+    if (isset($_POST['order_name']) && isset($_POST['client_id']) && isset($_POST['price'])) {
         $object = new CRUD($pdo, 'design', 'id');
         var_dump($_POST);
         
