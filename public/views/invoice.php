@@ -8,10 +8,10 @@ $clientsTable = new CRUD($pdo, 'client', 'id');
 $designsTable = new CRUD($pdo, 'design', 'id');
 $invoicesTable = new Invoice($pdo, 'invoice', 'id');
 $clientid = $_GET['id'];
-$client = $clientsTable->findById($clientid, ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
-$designs = $designsTable->findAllByIdDate($clientid, $now->format('Y-m-d'),[
+$client = $clientsTable->findById($value = $clientid, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
+$designs = $designsTable->findById($clientid, [
 	'id', 'name', 'price', 'clientid', 'date',
-]);
+], $time = $now->format('Y-m-d'));
 $amount = 0;
 $scount = 1;
 

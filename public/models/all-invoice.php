@@ -13,7 +13,7 @@ try {
 
     $result = $invoicesTable->allCollection(['id', 'clientid', 'amount', 'awss', 'status', 'date']);
     foreach ($result as $collection) {
-        $client = $clientsTable->findById($collection['clientid'], ['companyid', 'name', 'paym']);
+        $client = $clientsTable->findById($value = $collection['clientid'], $fields = ['companyid', 'name', 'paym']);
 
         if (empty($client)) {
             unset($collection);

@@ -9,14 +9,14 @@ try {
     $clientsTable = new CRUD($pdo, 'client', 'id');
     $vendorsTable = new CRUD($pdo, 'vendor', 'id');
 
-    $result = $designsTable->findAllByAll([
+    $result = $designsTable->findAll([
         'id', 'name', 'price', 'clientid', 'vendorid', 'date'
     ]);
 
     $designs = [];
         foreach ($result as $design) {
-            $client = $clientsTable->findById($design['clientid'], ['name']);
-            $vendor = $vendorsTable->findById($design['vendorid'], ['name']);
+            $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
+            $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
             $design['clientid'] = $client['name'];
             $design['vendorid'] = $vendor['name'];
             $designs[] = $design;

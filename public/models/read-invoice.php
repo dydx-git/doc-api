@@ -15,7 +15,7 @@ try {
     if ($_GET['action'] == 'pending') {
         $result = $invoicesTable->findPending(['id', 'clientid', 'awss', 'status', 'date']);
         foreach ($result as $pending) {
-            $client = $clientsTable->findById($pending['clientid'], ['companyid', 'name', 'paym']);
+            $client = $clientsTable->findById($value = $pending['clientid'], $fields = ['companyid', 'name', 'paym']);
             if (empty($client)) {
                 unset($pending);
             } else {

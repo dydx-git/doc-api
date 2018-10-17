@@ -7,11 +7,11 @@ $clientsTable = new CRUD($pdo, 'client', 'id');
 $designsTable = new CRUD($pdo, 'design', 'id');
 
 if ($_GET['action'] == 'client') {
-    $client = $clientsTable->findById($user_id, ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', 'employeeid']);
+    $client = $clientsTable->findById($value = $user_id, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', 'employeeid']);
     echo json_encode($client);
 } else {
-    $design = $designsTable->findById($user_id, ['id', 'name', 'price', 'clientid', 'vendorid', 'date']);
-    $client = $clientsTable->findById($design['clientid'], ['name']);
+    $design = $designsTable->findById($value = $user_id, $fields = ['id', 'name', 'price', 'clientid', 'vendorid', 'date']);
+    $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
 
     $design['clientname'] = $client['name'];
     echo json_encode($design);

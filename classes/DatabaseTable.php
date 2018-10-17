@@ -44,45 +44,67 @@ class CRUD
         return $this->pdo->lastInsertId();
     }
 
-    public function findAll($fields)
+    public function findAll($fields, $option = null, $value = null)
     {
         $query = 'SELECT ';
         foreach ($fields as $field) {
             $query .= '`' . $field . '`,';
         }
         $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 380';
-
+        $query .= ' FROM ' . $this->table;
+        //Sorting Options
+        if ($option == 'limit'){
+            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 400';
+        } else if ($option == 'alphabet'){
+            $query .=  ' ORDER BY name';
+        } else {
+            $query .=  ' ORDER BY ' . $this->primaryKey;
+        }
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findAllByAll($fields)
+    public function findById($value = null, $fields, $client_id = null, $time = null)
     {
         $query = 'SELECT ';
         foreach ($fields as $field) {
             $query .= '`' . $field . '`,';
         }
         $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' ORDER BY ' . $this->primaryKey;
-
-        $result = $this->query($query);
-        return $result->fetchAll(PDO::FETCH_ASSOC);
-    }
-    
-    public function findAllByAlphabet($fields) 
-    {
-    	$query = 'SELECT ';
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
+        $query .= ' FROM `' . $this->table;
+        if (isset($value)){
+            $query .= '` WHERE `' . $this->primaryKey . '` = :value';
+            $parameters = [
+            'value' => $value,
+            ];
+            $query = $this->query($query, $parameters);
+            return $query->fetch(PDO::FETCH_ASSOC);
+        } else if (isset($client_id)){
+            $query .= '` WHERE `clientid` = :value';
+            if (isset($time)){
+                $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($time)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($time));
+            }
+            $parameters = [
+            'value' => $client_id,
+            ];
+            $query = $this->query($query, $parameters);
+            return $query->fetchAll(PDO::FETCH_ASSOC);
         }
-        $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' ORDER BY name LIMIT 400';
-
-        $result = $this->query($query);
-        return $result->fetchAll(PDO::FETCH_ASSOC);
     }
-    
+
+    // public function findAllByIdDate($client_id, $now, $fields)
+    // {
+    //     $query = 'SELECT ';
+    //     foreach ($fields as $field) {
+    //         $query .= '`' . $field . '`,';
+    //     }
+    //     $query = rtrim($query, ',');
+    //     $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
+    //     $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now));
+
+    //     $result = $this->query($query);
+    //     return $result->fetchAll(PDO::FETCH_ASSOC);
+    // }
 
     public function status($id)
     {
@@ -96,19 +118,6 @@ class CRUD
         $parameters = [':id' => $id];
         $this->query('DELETE FROM `' . $this->table . '` WHERE `' . $this->primaryKey . '` = :id', $parameters);
     }
-
-    /*
-     * Delete Record
-     *
-     * @param $user_id
-     *
-    public function Delete($user_id)
-    {
-    $query = $this->db->prepare("DELETE FROM users WHERE id = :id");
-    $query->bindParam("id", $user_id, PDO::PARAM_STR);
-    $query->execute();
-    }
-     */
 
     public function update($fields)
     {
@@ -137,49 +146,6 @@ class CRUD
         }
 
         return $fields;
-    }
-
-    public function findById($value, $fields)
-    {
-        $query = 'SELECT ';
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
-        }
-        $query = rtrim($query, ',');
-        $query .= 'FROM `' . $this->table . '` WHERE `' . $this->primaryKey . '` = :value';
-        $parameters = [
-            'value' => $value,
-        ];
-        $query = $this->query($query, $parameters);
-
-        return $query->fetch(PDO::FETCH_ASSOC);
-    }
-
-    public function findAllById($client_id, $fields)
-    {
-        $query = 'SELECT ';
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
-        }
-        $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
-
-        $result = $this->query($query);
-        return $result->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    public function findAllByIdDate($client_id, $now, $fields)
-    {
-        $query = 'SELECT ';
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
-        }
-        $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
-        $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now));
-
-        $result = $this->query($query);
-        return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function findByCompany($value, $company_id, $fields)

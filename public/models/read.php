@@ -14,14 +14,14 @@ try {
     if ($_GET['action'] == 'design') {
         $result = $designsTable->findAll([
             'id', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush'
-        ]);
+        ], 'limit');
 //var_dump($result);
         //echo json_encode($result);
 
         $designs = [];
         foreach ($result as $design) {
-            $client = $clientsTable->findById($design['clientid'], ['name']);
-            $vendor = $vendorsTable->findById($design['vendorid'], ['name']);
+            $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
+            $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
 
             if ($design['status'] == 0 && $design['rush'] == 0) {
                 $statusimg = 'img/0.png';
@@ -50,7 +50,7 @@ try {
         $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym', 'employeeid']);        
 
         foreach ($result as $client) {
-            $employees = $employeesTable->findById($client['employeeid'], ['name']);
+            $employees = $employeesTable->findById($value = $client['employeeid'], $fields = ['name']);
 
             $client['employeeid'] = $employees['name'];
 

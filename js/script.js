@@ -591,7 +591,7 @@ var allOTable = $('#all-order').dataTable({
     }, ]
 });
 var oTable = $('#datatable').dataTable({
-    "pageLength": 15,
+    "pageLength": 20,
     "ordering": !1,
     "ajax": 'public/models/read.php?action=design',
     sAjaxDataProp: "",
@@ -662,11 +662,14 @@ var oTable = $('#datatable').dataTable({
 });
 $('#datatable').on('click', 'button.deleteButton', function() {
     var id = $(this).attr('id');
-    $.post("public/delete.php?action=design", {
+    var ask = confirm("You sure you want to delete?");
+    if (ask){
+        $.post("public/delete.php?action=design", {
         id: id
-    }, function(data, status) {
-        oTable.api().ajax.reload()
-    })
+        }, function(data, status) {
+            oTable.api().ajax.reload()
+        })
+    }
 });
 $('#datatable_c').on('click', 'button.invoiceButton', function() {
     var id = $(this).attr('id');
