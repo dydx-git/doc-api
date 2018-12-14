@@ -103,3 +103,10 @@ Stack trace:
 #2 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/delete.php(11): CRUD->delete('239')
 #3 {main}
   thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/classes/DatabaseTable.php on line 22
+[24-Oct-2018 00:37:46 Asia/Karachi] PHP Fatal error:  Uncaught PDOException: SQLSTATE[23000]: Integrity constraint violation: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`buffalow_doc`.`design`, CONSTRAINT `fk_design_client` FOREIGN KEY (`clientid`) REFERENCES `client` (`id`)) in /home/buffalowebworkae/public_html/threadtapes.com/doc/classes/DatabaseTable.php:22
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/classes/DatabaseTable.php(22): PDOStatement->execute(Array)
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/classes/DatabaseTable.php(119): CRUD->query('DELETE FROM `cl...', Array)
+#2 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/delete.php(11): CRUD->delete('282')
+#3 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/classes/DatabaseTable.php on line 22

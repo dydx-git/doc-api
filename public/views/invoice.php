@@ -9,9 +9,9 @@ $designsTable = new CRUD($pdo, 'design', 'id');
 $invoicesTable = new Invoice($pdo, 'invoice', 'id');
 $clientid = $_GET['id'];
 $client = $clientsTable->findById($value = $clientid, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
-$designs = $designsTable->findById($clientid, [
+$designs = $designsTable->findById($value = null, $fields = [
 	'id', 'name', 'price', 'clientid', 'date',
-], $time = $now->format('Y-m-d'));
+], $client_id = $clientid, $time = $now->format('Y-m-d'));
 $amount = 0;
 $scount = 1;
 
@@ -35,6 +35,7 @@ if (is_numeric($result)) {
 	global $inv_number;
 	$result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
 }
+
 if ($client['companyid'] == 1){
 	include __DIR__ . "/../../templates/client/invoice/itec.html.php";
 }

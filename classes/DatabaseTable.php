@@ -58,7 +58,7 @@ class CRUD
         } else if ($option == 'alphabet'){
             $query .=  ' ORDER BY name';
         } else {
-            $query .=  ' ORDER BY ' . $this->primaryKey;
+            $query .=  ' ORDER BY ' . $this->primaryKey . ' DESC';
         }
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);
@@ -80,12 +80,12 @@ class CRUD
             $query = $this->query($query, $parameters);
             return $query->fetch(PDO::FETCH_ASSOC);
         } else if (isset($client_id)){
-            $query .= '` WHERE `clientid` = :value';
+            $query .= '` WHERE `clientid` = :client_id';
             if (isset($time)){
                 $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($time)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($time));
             }
             $parameters = [
-            'value' => $client_id,
+            'client_id' => $client_id,
             ];
             $query = $this->query($query, $parameters);
             return $query->fetchAll(PDO::FETCH_ASSOC);

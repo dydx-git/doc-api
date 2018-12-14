@@ -15,8 +15,6 @@ try {
         $result = $designsTable->findAll([
             'id', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush'
         ], 'limit');
-//var_dump($result);
-        //echo json_encode($result);
 
         $designs = [];
         foreach ($result as $design) {
