@@ -1,16 +1,16 @@
 <?php
-  include __DIR__ . "/includes/DatabaseConnection.php";
-  require __DIR__ . "/classes/DatabaseTable.php";
-  $clientsTable = new CRUD($pdo, 'client', 'id');
-  $companiesTable = new CRUD($pdo, 'company', 'id');
-  $vendorsTable = new CRUD($pdo, 'vendor', 'id');
-  $employeesTable = new CRUD($pdo, 'employee', 'id');
-  $clients = $clientsTable->findAll(['id', 'name', 'paym'], 'alphabet');
-  $companies = $companiesTable->findAll(['id', 'name']);
-  $vendors = $vendorsTable->findAll(['id', 'name']);
-  $employees = $employeesTable->findAll(['id', 'name']);
-  
-  include __DIR__."/templates/nav.html.php"
+include __DIR__ . "/includes/DatabaseConnection.php";
+require __DIR__ . "/classes/DatabaseTable.php";
+$clientsTable = new CRUD($pdo, 'client', 'id');
+$companiesTable = new CRUD($pdo, 'company', 'id');
+$vendorsTable = new CRUD($pdo, 'vendor', 'id');
+$employeesTable = new CRUD($pdo, 'employee', 'id');
+$clients = $clientsTable->findAll(['id', 'name', 'paym'], 'alphabet');
+$companies = $companiesTable->findAll(['id', 'name']);
+$vendors = $vendorsTable->findAll(['id', 'name']);
+$employees = $employeesTable->findAll(['id', 'name']);
+
+include __DIR__ . "/templates/nav.html.php"
 ?>
 <!-- FAB BUTTON -->
 <div class="fixed-action-btn">
@@ -33,12 +33,13 @@
                 <a href="#" class="search-toggle waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Search"><i class="material-icons" style="font-size: 32px;">search</i></a>
               </div>
         </div>
-            <?php include __DIR__."/templates/design/create.html.php"?>
-            <?php include __DIR__."/templates/design/update.html.php"?>
-            <?php include __DIR__."/templates/duplicate.html.php"?>
+            <?php include __DIR__ . "/templates/design/create.html.php"?>
+            <?php include __DIR__ . "/templates/design/update.html.php"?>
+            <?php include __DIR__ . "/templates/duplicate.html.php"?>
             <table id="datatable" class="responsive-table highlight">
               <thead>
                 <tr>
+                  <th></th>
                   <th>Name</th>
                   <th>Price</th>
                   <th>Client</th>
@@ -58,10 +59,10 @@
               <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
             </div>
         </div>
-            <?php include __DIR__."/templates/client/create.html.php"?>
-            <?php include __DIR__."/templates/client/update.html.php"?>
-            <?php include __DIR__."/templates/design/create.html.php"?>
-            <?php include __DIR__."/templates/duplicate.html.php"?>
+            <?php include __DIR__ . "/templates/client/create.html.php"?>
+            <?php include __DIR__ . "/templates/client/update.html.php"?>
+            <?php include __DIR__ . "/templates/design/create.html.php"?>
+            <?php include __DIR__ . "/templates/duplicate.html.php"?>
             <table id="datatable_c">
             <thead>
               <tr>
@@ -75,7 +76,7 @@
               </tr>
             </thead>
           </table>
-        <?php endif; ?>
+        <?php endif;?>
     </div>
   </div>
 </div>
@@ -84,6 +85,7 @@
 <script src='https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0-rc.2/js/materialize.min.js"></script>
+<script src="https://cdn.datatables.net/rowreorder/1.2.5/js/dataTables.rowReorder.min.js"></script>
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/buttons.html5.min.js'></script>
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/buttons.print.min.js'></script>
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/dataTables.buttons.min.js'></script>

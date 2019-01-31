@@ -53,18 +53,18 @@ class CRUD
         $query = rtrim($query, ',');
         $query .= ' FROM ' . $this->table;
         //Sorting Options
-        if ($option == 'limit'){
-            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 400';
-        } else if ($option == 'alphabet'){
-            $query .=  ' ORDER BY name';
+        if ($option == 'limit') {
+            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 450';
+        } else if ($option == 'alphabet') {
+            $query .= ' ORDER BY name';
         } else {
-            $query .=  ' ORDER BY ' . $this->primaryKey . ' DESC';
+            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
         }
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findById($value = null, $fields, $client_id = null, $time = null)
+    public function findById($value = null, $fields, $client_id = null, $time = null, $option = null)
     {
         $query = 'SELECT ';
         foreach ($fields as $field) {
@@ -72,39 +72,30 @@ class CRUD
         }
         $query = rtrim($query, ',');
         $query .= ' FROM `' . $this->table;
-        if (isset($value)){
+        if (isset($value)) {
             $query .= '` WHERE `' . $this->primaryKey . '` = :value';
             $parameters = [
-            'value' => $value,
+                'value' => $value,
             ];
             $query = $this->query($query, $parameters);
             return $query->fetch(PDO::FETCH_ASSOC);
-        } else if (isset($client_id)){
+        } else if (isset($client_id)) {
             $query .= '` WHERE `clientid` = :client_id';
-            if (isset($time)){
+            if (isset($time)) {
                 $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($time)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($time));
+                if ($option == 'date') {
+                    $query .= ' ORDER BY `date`';
+                } else {
+
+                }
             }
             $parameters = [
-            'client_id' => $client_id,
+                'client_id' => $client_id,
             ];
             $query = $this->query($query, $parameters);
             return $query->fetchAll(PDO::FETCH_ASSOC);
         }
     }
-
-    // public function findAllByIdDate($client_id, $now, $fields)
-    // {
-    //     $query = 'SELECT ';
-    //     foreach ($fields as $field) {
-    //         $query .= '`' . $field . '`,';
-    //     }
-    //     $query = rtrim($query, ',');
-    //     $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
-    //     $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now));
-
-    //     $result = $this->query($query);
-    //     return $result->fetchAll(PDO::FETCH_ASSOC);
-    // }
 
     public function status($id)
     {
@@ -148,6 +139,8 @@ class CRUD
         return $fields;
     }
 
+    // private function processOrderNames()
+
     public function findByCompany($value, $company_id, $fields)
     {
         $query = 'SELECT ';
@@ -159,13 +152,14 @@ class CRUD
         $query .= ' AND `companyid` = :company_id';
         $parameters = [
             'value' => $value,
-            'company_id' => $company_id
+            'company_id' => $company_id,
         ];
         $result = $this->query($query, $parameters);
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findAllByStatus($fields) {
+    public function findAllByStatus($fields)
+    {
         $query = 'SELECT ';
         foreach ($fields as $field) {
             $query .= '`' . $field . '`,';
@@ -177,7 +171,8 @@ class CRUD
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findLastDate($client_id) {
+    public function findLastDate($client_id)
+    {
 
         $query = 'SELECT `date`';
         $query .= ' FROM ' . $this->table . ' WHERE clientid =' . $client_id;
@@ -187,7 +182,8 @@ class CRUD
         return $result->fetchColumn();
     }
 
-    public function findAllByRegular($fields) {
+    public function findAllByRegular($fields)
+    {
         $query = 'SELECT ';
         foreach ($fields as $field) {
             $query .= '`' . $field . '`,';
@@ -199,10 +195,11 @@ class CRUD
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findDuplicate($now) {
+    public function findDuplicate($now)
+    {
         $query = 'SELECT `name`';
         $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' WHERE MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now)) .' AND `name` IN (SELECT `name` FROM ' . $this->table . ' GROUP BY `name` HAVING count(`name`)>1) ORDER BY `name`';
+        $query .= ' FROM ' . $this->table . ' WHERE MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now)) . ' AND `name` IN (SELECT `name` FROM ' . $this->table . ' GROUP BY `name` HAVING count(`name`)>1) ORDER BY `name`';
 
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);

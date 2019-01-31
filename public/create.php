@@ -5,7 +5,7 @@ try {
     if (isset($_POST['order_name']) && isset($_POST['client_id']) && isset($_POST['price'])) {
         $object = new CRUD($pdo, 'design', 'id');
         var_dump($_POST);
-        
+
         $object->insert([
             'name' => $_POST['order_name'],
             'clientid' => $_POST['client_id'],
@@ -13,7 +13,7 @@ try {
             'date' => new DateTime(),
             'rush' => $_POST['rush'],
             'price' => $_POST['price']]);
-    } else{
+    } else {
         $object = new CRUD($pdo, 'client', 'id');
         $object->insert([
             'name' => $_POST['client_name'],

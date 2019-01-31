@@ -13,7 +13,7 @@ try {
 
     if ($_GET['action'] == 'design') {
         $result = $designsTable->findAll([
-            'id', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush'
+            'id', 'serial', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush',
         ], 'limit');
 
         $designs = [];
@@ -24,13 +24,13 @@ try {
             if ($design['status'] == 0 && $design['rush'] == 0) {
                 $statusimg = 'img/0.png';
                 $design['stat'] = 'pending';
-            } else if ($design['status'] == 1 && $design['rush'] == 0){
+            } else if ($design['status'] == 1 && $design['rush'] == 0) {
                 $statusimg = 'img/1.png';
                 $design['stat'] = 'completed';
-            } else if ($design['status'] == 0 && $design['rush'] == 1){
+            } else if ($design['status'] == 0 && $design['rush'] == 1) {
                 $statusimg = 'img/rush/0.png';
                 $design['stat'] = 'pending';
-            } else if ($design['status'] == 1 && $design['rush'] == 1){
+            } else if ($design['status'] == 1 && $design['rush'] == 1) {
                 $statusimg = 'img/1.png';
                 $design['stat'] = 'completed';
             }
@@ -43,25 +43,23 @@ try {
             $designs[] = $design;
         }
         echo json_encode($designs);
+
     } else if ($_GET['action'] == 'client') {
         $clients = [];
-        $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym', 'employeeid']);        
+        $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym', 'employeeid']);
 
         foreach ($result as $client) {
             $employees = $employeesTable->findById($value = $client['employeeid'], $fields = ['name']);
 
             $client['employeeid'] = $employees['name'];
 
-            if ($client['paym'] == 'pp'){
+            if ($client['paym'] == 'pp') {
                 $client['paym'] == 'PayPal';
-            }
-            elseif ($client['paym'] == 'cc'){
+            } elseif ($client['paym'] == 'cc') {
                 $client['paym'] == 'Credit Card';
-            }
-            elseif ($client['paym'] == 'ch'){
+            } elseif ($client['paym'] == 'ch') {
                 $client['paym'] == 'Check';
-            }
-            else {
+            } else {
                 $client['paym'] == 'Not available';
             }
             $clients[] = $client;

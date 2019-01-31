@@ -21,8 +21,8 @@ $(document).ready(function() {
     });
 });
 setInterval(function() {
-    oTable.api().ajax.reload(null, !1)
-}, 10000);
+    oTable.ajax.reload(null, !1)
+}, 100000);
 $.ajaxSetup({
     beforeSend: function(xmlHttpRequest) {
         NProgress.start()
@@ -61,7 +61,7 @@ function addDesign() {
             rush: rush,
         }, function(data, status) {
             $("#add_new_record_modal").modal('close');
-            oTable.api().ajax.reload(null, !1);
+            oTable.ajax.reload(null, !1);
             $("#order_name").val("");
             $("#client_id").val("");
             $("#price").val("");
@@ -590,12 +590,12 @@ var allOTable = $('#all-order').dataTable({
         targets: 0
     }, ]
 });
-var oTable = $('#datatable').dataTable({
+var oTable = $('#datatable').DataTable({
     "pageLength": 20,
-    "ordering": !1,
+    "order": [0, 'desc'],
     "ajax": 'public/models/read.php?action=design',
     sAjaxDataProp: "",
-    
+    rowReorder: true,
     buttons: [{
         text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
         extend: 'print',
@@ -615,8 +615,10 @@ var oTable = $('#datatable').dataTable({
         text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
         extend: 'copyHtml5',
     }, ],
-    "columns": [{
-        "data": "name"
+    "columns": [{   
+        "data": "serial",
+    }, {
+        "data": 'name'
     }, {
         "data": "price",
         render: $.fn.dataTable.render.number(',', '.', 2, '$')
@@ -648,18 +650,45 @@ var oTable = $('#datatable').dataTable({
             return '<button id="' + row.id + '" class="editButton btn z-depth-0 material-icons" style="background-color:transparent; color:orange">edit</button>' + '<button id="' + row.id + '" class="deleteButton z-depth-0 btn material-icons" style="background-color:transparent; color: red">delete_forever</button>'
         }
     }, ],
+    rowReorder: {
+            dataSrc: 'serial',
+            selector: 'tr.move td:nth-child(6)',
+            snapX: 10
+        },
     bAutoWidth: !1,
-    columnDefs: [{
+    columnDefs: [{ 
+        "orderable": false, "className": 'reorder', "targets": 5
+    }, {
         "className": "text-center",
-        "targets": "_all"
+        "targets": [0, 1, 2, 3, 4, 6, 7, 8]
     }, {
         "searchable": !0,
-        "orderable": !1,
-        "targets": 0
+        "orderable": false,
+        "targets": [1, 2, 3, 4, 6, 7]
     }, {
-        targets: 0
-    }, ]
+        targets: 0,
+        width: "0%"
+    }, ],
+    createdRow: function ( row, data, dataIndex, cells ) {
+                if ( data['stat'] === 'pending' ) {
+                  $(row).addClass('move')
+                }
+      }
 });
+
+oTable.on('row-reorder', function ( e, diff, edit) {
+    for (var i = 0; i < diff.length; i++) {
+        var rowData = oTable.row( diff[i].node ).data();
+
+        $.post("/doc/public/update.php?action=reorder", {
+            id: rowData['id'],
+            newRowId: diff[i].newData
+        }, function(data, status) {
+            
+        })
+    }       
+});
+
 $('#datatable').on('click', 'button.deleteButton', function() {
     var id = $(this).attr('id');
     var ask = confirm("You sure you want to delete?");
@@ -667,7 +696,7 @@ $('#datatable').on('click', 'button.deleteButton', function() {
         $.post("public/delete.php?action=design", {
         id: id
         }, function(data, status) {
-            oTable.api().ajax.reload()
+            oTable.ajax.reload()
         })
     }
 });
@@ -690,7 +719,7 @@ function Status(id) {
     $.post("public/status.php", {
         id: id
     }, function(data, status) {
-        oTable.api().ajax.reload(null, !1)
+        oTable.ajax.reload(null, !1)
     })
 }
 
@@ -730,7 +759,7 @@ function UpdateDesignDetails() {
         }, function(data, status) {
             $("#update_design_modal").modal('close');
             $('#lean-overlay').remove();
-            oTable.api().ajax.reload(null, !1)
+            oTable.ajax.reload(null, !1)
         })
     }
 }

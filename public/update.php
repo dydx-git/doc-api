@@ -12,17 +12,21 @@ try {
             'vendorid' => $_POST['vendor'],
             'date' => $_POST['date'],
             'price' => $_POST['price']]);
+    } elseif ($_GET['action'] == 'reorder') {
+        $object = new CRUD($pdo, 'design', 'id');
+        $object->update(['id' => $_POST['id'],
+            'serial' => $_POST['newRowId']]);
     } else {
         $object = new CRUD($pdo, 'client', 'id');
 
         $object->update(['id' => $_POST['id'],
-        'name' => $_POST['client_name'],
-        'email' => $_POST['client_email'],
-        'phone' => $_POST['client_phone'],
-        'employeeid' => $_POST['employee'],
-        'companyid' => $_POST['company'],
-        'paym' => $_POST['paym'],
-        'address' => $_POST['client_address']]);
+            'name' => $_POST['client_name'],
+            'email' => $_POST['client_email'],
+            'phone' => $_POST['client_phone'],
+            'employeeid' => $_POST['employee'],
+            'companyid' => $_POST['company'],
+            'paym' => $_POST['paym'],
+            'address' => $_POST['client_address']]);
     }
 } catch (PDOException $e) {
     echo 'Database error: ' . $e->getMessage() . ' in ' .

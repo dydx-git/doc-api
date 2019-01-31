@@ -406,3 +406,12 @@ td.dt-center {
     background-color: #212121;
     color: white
 }
+
+table.dt-rowReorder-float {
+    outline: 1px solid #039BE6;
+    opacity: 0;
+}
+
+tr.dt-rowReorder-moving {
+    outline: 2px solid #039BE6;
+}

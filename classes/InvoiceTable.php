@@ -107,7 +107,8 @@ class Invoice
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function findPending($fields){
+    public function findPending($fields)
+    {
 
         $now = new DateTime();
         $now = $now->format('Y-m-d');
@@ -127,12 +128,12 @@ class Invoice
     public function status($id)
     {
         $parameters = [':id' => $id];
-        $query = 'UPDATE `invoice` SET `status` = 
-            CASE 
-                WHEN `status` = 0 THEN 1 
-                WHEN `status` = 1 THEN -1 
-                WHEN `status` = 1 THEN 0 
-            END 
+        $query = 'UPDATE `invoice` SET `status` =
+            CASE
+                WHEN `status` = 0 THEN 1
+                WHEN `status` = 1 THEN -1
+                WHEN `status` = 1 THEN 0
+            END
             WHERE `id` = :id';
         $this->query($query, $parameters);
     }

@@ -3,18 +3,19 @@
   <head>
     <meta charset="UTF-8">
     <title>DISIGN-DOC 3.1</title>
-    
-    
+
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0-rc.2/css/materialize.min.css">
     <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,500" rel="stylesheet">
     <link rel="stylesheet" href="/../doc/css/nprogress.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/rowreorder/1.2.5/css/rowReorder.dataTables.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="/../doc/css/style.css">
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32" />
-    
+
   </head>
   <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">
