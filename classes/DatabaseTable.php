@@ -44,7 +44,7 @@ class CRUD
         return $this->pdo->lastInsertId();
     }
 
-    public function findAll($fields, $option = null, $value = null)
+    public function findAll($fields, $option = null, $time = null)
     {
         $query = 'SELECT ';
         foreach ($fields as $field) {
@@ -55,6 +55,9 @@ class CRUD
         //Sorting Options
         if ($option == 'limit') {
             $query .= ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 450';
+        } elseif ($option == 'date' && isset($time)) {
+            $query .= ' WHERE MONTH(`date`) = ' . date('n', strtotime($time)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($time));
+            $query .= ' ORDER BY `date`';
         } else if ($option == 'alphabet') {
             $query .= ' ORDER BY name';
         } else {
