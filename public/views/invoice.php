@@ -7,11 +7,14 @@ $now->modify('-1 month');
 $clientsTable = new CRUD($pdo, 'client', 'id');
 $designsTable = new CRUD($pdo, 'design', 'id');
 $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-$clientid = $_GET['id'];
-$client = $clientsTable->findById($value = $clientid, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
+if (!isset($clientid)) {
+    $clientid = $_GET['id'];
+} else {
+    $is_generate_all = true;
+}
 $designs = $designsTable->findById($value = null, $fields = [
-    'id', 'name', 'price', 'clientid', 'date',
-], $client_id = $clientid, $time = $now->format('Y-m-d'), $option = 'date');
+    'id', 'name', 'price', 'clientid', 'date'], $client_id = $clientid, $time = $now->format('Y-m-d'), $option = 'date');
+$client = $clientsTable->findById($value = $clientid, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
 $amount = 0;
 $scount = 1;
 
@@ -35,19 +38,34 @@ if (is_numeric($result)) {
     $result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
 }
 
-if ($client['companyid'] == 1) {
-    include __DIR__ . "/../../templates/client/invoice/itec.html.php";
-} elseif ($client['companyid'] == 2) {
-    include __DIR__ . "/../../templates/client/invoice/bww.html.php";
-} elseif ($client['companyid'] == 3) {
-    include __DIR__ . "/../../templates/client/invoice/itec.html.php";
+if (!isset($is_generate_all)) {
+    if ($client['companyid'] == 1) {
+        include __DIR__ . "/../../templates/client/invoice/itec.html.php";
+    } elseif ($client['companyid'] == 2) {
+        include __DIR__ . "/../../templates/client/invoice/bww.html.php";
+    } elseif ($client['companyid'] == 3) {
+        include __DIR__ . "/../../templates/client/invoice/itec.html.php";
+    }
 }
 ?>
+
 
 <?php
 if (empty($designs)) {
 
 } else {
+    foreach ($designs as $design) {
+        $amount += $design['price'];
+    }
+    if ($client['paym'] == 'tc') {
+        $charges = $amount * (3.2 / 100);
+    } elseif ($client['paym'] == 'pp') {
+        $charges = $amount * (2.9 / 100);
+    } elseif ($client['paym'] == 'cc') {
+        $charges = $amount * (2.39 / 100);
+    } elseif ($client['paym'] == 'ch') {
+        $charges = 0;
+    }
     $invoicesTable->update([
         'id' => $result,
         'amount' => $amount,

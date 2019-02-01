@@ -9,54 +9,16 @@ $designsTable = new CRUD($pdo, 'design', 'id');
 $invoicesTable = new Invoice($pdo, 'invoice', 'id');
 
 $designs = $designsTable->findAll($fields = [
-    'id', 'name', 'price', 'clientid', 'date',
+    'clientid',
 ], $option = 'date', $time = $now->format('Y-m-d'));
-$clients = [];
+$clientids = [];
 
 foreach ($designs as $design) {
-    $clients[] = $design['clientid'];
+    if (!in_array($design['clientid'], $clientids)) {
+        $clientids[] = $design['clientid'];
+    }
 }
 
-var_dump($clients);
-// $amount = 0;
-// $scount = 1;
-
-// $result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
-// if (is_numeric($result)) {
-//     $invoicesTable->update([
-//         'id' => $result,
-//         'amount' => $amount,
-//     ]);
-// } else {
-//     if (empty($designs)) {
-//         //pass
-//     } else {
-//         $invoicesTable->insert([
-//             'clientid' => $clientid,
-//             'date' => $now,
-//             'amount' => $amount,
-//         ]);
-//     }
-//     global $inv_number;
-//     $result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
-// }
-
-// if ($client['companyid'] == 1) {
-//     include __DIR__ . "/../../templates/client/invoice/itec.html.php";
-// } elseif ($client['companyid'] == 2) {
-//     include __DIR__ . "/../../templates/client/invoice/bww.html.php";
-// } elseif ($client['companyid'] == 3) {
-//     include __DIR__ . "/../../templates/client/invoice/itec.html.php";
-// }
-?>
-
-// <?php
-// if (empty($designs)) {
-
-// } else {
-//     $invoicesTable->update([
-//         'id' => $result,
-//         'amount' => $amount,
-//         'awss' => $amount + $charges,
-//     ]);
-// }
+foreach ($clientids as $clientid) {
+    include __DIR__ . "/../views/invoice.php";
+}

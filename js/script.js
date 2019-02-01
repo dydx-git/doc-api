@@ -32,6 +32,11 @@ $.ajaxSetup({
     }
 });
 
+function generateAllInvoices() {
+    $.get("public/models/generate-invoice.php");
+    return false;
+}
+
 function addDesign() {
     var order_name = $("#order_name").val();
     order_name = order_name.trim();

@@ -55,6 +55,7 @@ include __DIR__ . "/templates/nav.html.php"
             <?php elseif ($_GET['action'] == 'client'): ?>
             <span class="table-title">Clients</span>
             <div class="actions">
+              <a onclick="generateAllInvoices()" class="waves-effect waves-light btn N/A transparent">Generate All Invoices</a>
               <a onclick="triggercm()" class="waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">person_add</i></a>
               <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
             </div>
