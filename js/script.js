@@ -1,3 +1,4 @@
+serialsDict = [];
 $(document).ready(function() {
     $('.customer-select').select2({
         dropdownParent: $('#add_new_record_modal'),
@@ -672,7 +673,7 @@ var oTable = $('#datatable').DataTable({
         "targets": [1, 2, 3, 4, 6, 7]
     }, {
         targets: 0,
-        width: "0%"
+        width: "8%"
     }, ],
     createdRow: function ( row, data, dataIndex, cells ) {
                 if ( data['stat'] === 'pending' ) {
@@ -684,14 +685,20 @@ var oTable = $('#datatable').DataTable({
 oTable.on('row-reorder', function ( e, diff, edit) {
     for (var i = 0; i < diff.length; i++) {
         var rowData = oTable.row( diff[i].node ).data();
+        serialsDict.push({
+            oldData: rowData['serial'],
+            newData: diff[i].newData
+        });
+    }
+});
 
-        $.post("/doc/public/update.php?action=reorder", {
-            id: rowData['id'],
-            newRowId: diff[i].newData
-        }, function(data, status) {
-            
-        })
-    }       
+oTable.on('draw', function () {
+    $.post("public/update.php?action=reorder", {
+        serialsDict: serialsDict
+    }, function(data, status) {
+        console.log(data);
+        console.log('Was redrawn');
+    })
 });
 
 $('#datatable').on('click', 'button.deleteButton', function() {
@@ -714,9 +721,7 @@ $('#datatable_c').on('click', 'button.deletecButton', function() {
     $.post("public/delete.php?action=client", {
         id: id
     }, function(data, status) {
-        console.log(data);
         cTable.api().ajax.reload();
-        console.log('Delete was called')
     })
 });
 

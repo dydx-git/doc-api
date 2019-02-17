@@ -13,9 +13,11 @@ try {
             'date' => $_POST['date'],
             'price' => $_POST['price']]);
     } elseif ($_GET['action'] == 'reorder') {
-        $object = new CRUD($pdo, 'design', 'id');
-        $object->update(['id' => $_POST['id'],
-            'serial' => $_POST['newRowId']]);
+        echo json_encode($_POST['serialsDict']);
+        //$object = new CRUD($pdo, 'design', 'id');
+        // $object->update(['id' => $_POST['id'],
+        //     'serial' => $_POST['newRowId']]);
+        //var_dump(expression)
     } else {
         $object = new CRUD($pdo, 'client', 'id');
 
