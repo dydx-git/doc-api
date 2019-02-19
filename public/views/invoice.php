@@ -9,6 +9,11 @@ $designsTable = new CRUD($pdo, 'design', 'id');
 $invoicesTable = new Invoice($pdo, 'invoice', 'id');
 if (!isset($clientid)) {
     $clientid = $_GET['id'];
+    if ($_GET['month'] != 'null') {
+        //$month = [01=>'january', 02=>'february', 03=>'march', 04=]
+        $monthName = DateTime::createFromFormat('m', $_GET['month'])->format('F');
+        $now->modify($monthName);
+    }
 } else {
     $is_generate_all = true;
 }
@@ -18,7 +23,7 @@ $client = $clientsTable->findById($value = $clientid, $fields = ['id', 'name', '
 $amount = 0;
 $scount = 1;
 
-$result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
+$result = $invoicesTable->getInvoice(['clientid' => $clientid], $now->format('Y-m-d'));
 if (is_numeric($result)) {
     $invoicesTable->update([
         'id' => $result,
@@ -35,7 +40,7 @@ if (is_numeric($result)) {
         ]);
     }
     global $inv_number;
-    $result = $invoicesTable->getInvoice($clientid, $now->format('Y-m-d'));
+    $result = $invoicesTable->getInvoice(['clientid' => $clientid], $now->format('Y-m-d'));
 }
 
 if (!isset($is_generate_all)) {

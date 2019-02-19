@@ -45,7 +45,6 @@ include __DIR__ . "/templates/nav.html.php"
                   <th>Client</th>
                   <th>Vendor</th>
                   <th>Time</th>
-                  <!-- <th>Date</th> -->
                   <th>Stat</th>
                   <th>Status</th>
                   <th>Actions</th>
@@ -55,7 +54,24 @@ include __DIR__ . "/templates/nav.html.php"
             <?php elseif ($_GET['action'] == 'client'): ?>
             <span class="table-title">Clients</span>
             <div class="actions">
-              <a onclick="generateAllInvoices()" class="waves-effect waves-light btn N/A transparent">Generate All Invoices</a>
+              <div class="form-group" style="margin-left: -10%">
+                    <select id="inv_month" style="width:200px;">
+                        <option value="" disabled selected>Choose Invoicing Month</option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+              <a onclick="generateAllInvoices()" class="waves-effect waves-light btn N/A transparent" style="margin-left: 5%">Generate All Invoices</a>
               <a onclick="triggercm()" class="waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px; color: white">person_add</i></a>
               <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
             </div>
@@ -85,7 +101,7 @@ include __DIR__ . "/templates/nav.html.php"
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 <script src='https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0-rc.2/js/materialize.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 <script src="https://cdn.datatables.net/rowreorder/1.2.5/js/dataTables.rowReorder.min.js"></script>
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/buttons.html5.min.js'></script>
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/buttons.print.min.js'></script>

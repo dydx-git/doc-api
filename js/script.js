@@ -1,4 +1,5 @@
 serialsDict = [];
+month = null;
 $(document).ready(function() {
     $('.customer-select').select2({
         dropdownParent: $('#add_new_record_modal'),
@@ -9,6 +10,11 @@ $(document).ready(function() {
         dropdownParent: $('#add_new_client_modal'),
         width: 'resolve',
         theme: "bootstrap"
+    });
+    //$('#inv_month').select2("val", moment().month()+1);
+    $('#inv_month').select2({
+        width: 'resolve',
+        theme: "bootstrap",
     });
     $('.tooltipped').tooltip();
     $('.modal').modal();
@@ -21,9 +27,10 @@ $(document).ready(function() {
         belowOrigin: !1
     });
 });
+
 setInterval(function() {
     oTable.ajax.reload(null, !1)
-}, 100000);
+}, 20000);
 $.ajaxSetup({
     beforeSend: function(xmlHttpRequest) {
         NProgress.start()
@@ -34,8 +41,12 @@ $.ajaxSetup({
 });
 
 function generateAllInvoices() {
-    $.get("public/models/generate-invoice.php");
-    return false;
+    var ask = confirm("All invoices for the previous month will be generated. Are you sure?");
+    if (ask){
+        $.get("public/models/generate-invoice.php");
+        $.get("public/models/total.php");
+        M.toast({html: 'Invoices have been successfully generated'});
+    }
 }
 
 function addDesign() {
@@ -75,6 +86,16 @@ function addDesign() {
         })
     }
 }
+
+$('#inv_month').on('select2:select', function (e) {
+    var data = e.params.data;
+    if (data['id'] <= moment().month()+1) {
+        month = data['id'];
+    } else {
+        M.toast({html: 'Please select a month before ' + moment().month(moment().month()).format('MMMM')});
+        $("#inv_month").val("");
+    }
+});
 
 function addClient() {
     var client_name = $("#client_name").val();
@@ -637,15 +658,7 @@ var oTable = $('#datatable').DataTable({
         render: function(d) {
             return moment(d, "YYYY-MM-DD HH:mm:ss").fromNow()
         }
-    }, 
-    // {
-    //     "data": "date",
-    //     render: function(d) {
-    //         return moment(d).format('Do MMMM YYYY')
-    //     },
-    //     "bVisible": !1,
-    // },
-    {
+    }, {
         "data": "stat",
         "bVisible": !1,
     }, {
@@ -673,7 +686,7 @@ var oTable = $('#datatable').DataTable({
         "targets": [1, 2, 3, 4, 6, 7]
     }, {
         targets: 0,
-        width: "8%"
+        width: "0%"
     }, ],
     createdRow: function ( row, data, dataIndex, cells ) {
                 if ( data['stat'] === 'pending' ) {
@@ -686,7 +699,7 @@ oTable.on('row-reorder', function ( e, diff, edit) {
     for (var i = 0; i < diff.length; i++) {
         var rowData = oTable.row( diff[i].node ).data();
         serialsDict.push({
-            oldData: rowData['serial'],
+            oldData: rowData['id'],
             newData: diff[i].newData
         });
     }
@@ -714,7 +727,7 @@ $('#datatable').on('click', 'button.deleteButton', function() {
 });
 $('#datatable_c').on('click', 'button.invoiceButton', function() {
     var id = $(this).attr('id');
-    window.open('/doc/public/views/invoice.php?id=' + id)
+    window.open('/doc/public/views/invoice.php?id=' + id + '&month=' + month)
 });
 $('#datatable_c').on('click', 'button.deletecButton', function() {
     var id = $(this).attr('id');

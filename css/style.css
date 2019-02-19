@@ -415,3 +415,14 @@ table.dt-rowReorder-float {
 tr.dt-rowReorder-moving {
     outline: 2px solid #039BE6;
 }
+
+#toast-container {
+  top: 6.25% !important;
+  right: auto !important;
+  bottom: auto !important;
+  left:42%;  
+}
+
+.picker__box{
+    background-color: #000;
+}

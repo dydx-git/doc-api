@@ -45,6 +45,7 @@
                                 <tbody>
                                     <?php foreach ($designs as $design):
                                     $amount += $design['price'];
+                                    $date = new DateTime($design['date'])?>
                                     <tr class="item">
                                         <td class="id num"><?=$scount++?></td>
                                         <td class="desc"><?=$design['name']?></td>

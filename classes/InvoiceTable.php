@@ -20,13 +20,18 @@ class Invoice
         return $query;
     }
 
-    public function getInvoice($clientid, $now)
+    public function getInvoice($fields, $now, $option = null)
     {
-        $query = 'SELECT `' . $this->primaryKey . '` FROM `' . $this->table . '` WHERE clientid = ' . $clientid;
+        $query = 'SELECT * FROM `' . $this->table . '` WHERE `';
+        $query .= key($fields) . '` = '. $fields[key($fields)];
         $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now));
         $query .= ' ORDER BY `' . $this->primaryKey . '`';
         $result = $this->query($query);
-        return $result->fetchColumn();
+        if ($option == 'id' || $option == null) {
+            return $result->fetchColumn();
+        } else if ($option == 'detail') {
+            return $result->fetchAll(PDO::FETCH_ASSOC);
+        }
     }
 
     public function insert($fields)
