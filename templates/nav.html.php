@@ -21,11 +21,11 @@
   <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #212121 grey darken-4">
-        <a href="#" class="brand-logo right">DISIGN-DOC 3.2</a>
+        <a href="#" class="brand-logo right">DISIGN-DOC 3.7</a>
         <ul id="nav-mobile" class="left hide-on-med-and-down">
           <li><a href="/doc/index.php">DOC</a></li>
           <li><a href="/doc/index.php?action=client">Clients</a></li>
-          <li><a href="/doc/public/total.php">Revenue</a></li>
+          <li><a href="/doc/public/views/revenue.php">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='#' data-target='dropdown1' style="color: LightGreen;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">

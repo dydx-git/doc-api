@@ -1,0 +1,12 @@
+add serial column
+copy serial column
+
+CREATE TRIGGER make_serial
+      BEFORE INSERT ON design
+      FOR EACH ROW 
+      SET NEW.serial = (
+            SELECT AUTO_INCREMENT 
+            FROM information_schema.TABLES 
+            WHERE TABLE_SCHEMA = DATABASE() 
+            AND TABLE_NAME = 'notes'
+      );

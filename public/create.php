@@ -4,8 +4,6 @@ try {
     require __DIR__ . "/../classes/DatabaseTable.php";
     if (isset($_POST['order_name']) && isset($_POST['client_id']) && isset($_POST['price'])) {
         $object = new CRUD($pdo, 'design', 'id');
-        var_dump($_POST);
-
         $object->insert([
             'name' => $_POST['order_name'],
             'clientid' => $_POST['client_id'],
@@ -15,6 +13,7 @@ try {
             'price' => $_POST['price']]);
     } else {
         $object = new CRUD($pdo, 'client', 'id');
+        var_dump($_POST);
         $object->insert([
             'name' => $_POST['client_name'],
             'email' => $_POST['email'],

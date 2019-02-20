@@ -82,7 +82,8 @@ function addDesign() {
             $("#order_name").val("");
             $("#client_id").val("");
             $("#price").val("");
-            $("#vendor").val("")
+            $("#vendor").val("");
+            console.log(data);
         })
     }
 }
@@ -709,8 +710,6 @@ oTable.on('draw', function () {
     $.post("public/update.php?action=reorder", {
         serialsDict: serialsDict
     }, function(data, status) {
-        console.log(data);
-        console.log('Was redrawn');
     })
 });
 

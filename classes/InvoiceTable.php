@@ -23,7 +23,7 @@ class Invoice
     public function getInvoice($fields, $now, $option = null)
     {
         $query = 'SELECT * FROM `' . $this->table . '` WHERE `';
-        $query .= key($fields) . '` = '. $fields[key($fields)];
+        $query .= key($fields) . '` = ' . $fields[key($fields)];
         $query .= ' AND MONTH(`date`) = ' . date('n', strtotime($now)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($now));
         $query .= ' ORDER BY `' . $this->primaryKey . '`';
         $result = $this->query($query);

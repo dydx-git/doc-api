@@ -1,52 +1,65 @@
 <?php
-	include __DIR__ . "/../../includes/DatabaseConnection.php";
-    require __DIR__ . "/../../classes/DatabaseTable.php";
-    require_once __DIR__ . "/../../classes/InvoiceTable.php";
-    include __DIR__."/../../templates/nav.html.php";
+include __DIR__ . "/../../includes/DatabaseConnection.php";
+require __DIR__ . "/../../classes/DatabaseTable.php";
+require_once __DIR__ . "/../../classes/InvoiceTable.php";
+include __DIR__ . "/../../templates/nav.html.php";
 
-    $revenueTable = new Invoice($pdo, 'revenue', 'id');
-    $designsTable = new CRUD($pdo, 'design', 'id');
-    $companies = ['bww'=>2, 'itec'=>1, 'thread'=>3];
-    $result = $revenueTable->allCollection(['companyid', 'revenue', 'date'], $option = 'revenue');
-    $designs = $designsTable->findAll($fields = [
-    	'id', 'price'], $option = null, $time = null);
-    $now = new DateTime();
-    $now->modify('-1 month');
-    $prices = array_column($designs, 'price');	
-    $averagePrice = round(array_sum($prices)/count($designs));
-    $lengthOfResult = count($result);
-    $tempRevenue = [];
-    $totalRev = [];
-    $tempDatapoints = [];
-    $dataPoints = [];
-    for ($i=0; $i < $lengthOfResult; $i++) { 
-    	$revenue = 0;
-    	$date = $result[$i]['date'];
-    	for ($j=0; $j < $lengthOfResult; $j++) { 
-    		if ($result[$j]['date'] == $date) {
-    			$revenue += $result[$j]['revenue'];
-    		}
-    	}
-    	if (!in_array($date, $tempRevenue)) {
-    		$tempRevenue['date'] = $date;
-    		$tempRevenue['revenue'] = $revenue;
-    		$totalRev[] = $tempRevenue;
-    	}
+$revenueTable = new Invoice($pdo, 'revenue', 'id');
+$designsTable = new CRUD($pdo, 'design', 'id');
+$companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
+$result = $revenueTable->allCollection(['companyid', 'revenue', 'date'], $option = 'revenue');
+$designs = $designsTable->findAll($fields = [
+    'id', 'price'], $option = null, $time = null);
+$companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
+$now = new DateTime();
+$now->modify('-1 month');
+$prices = array_column($designs, 'price');
+$averagePrice = round(array_sum($prices) / count($designs));
+$lengthOfResult = count($result);
+$tempRevenue = [];
+$totalRev = [];
+$tempDatapoints = [];
+$dataPoints = [];
+$now = new DateTime();
+$now->modify('-1 month');
+for ($i = 0; $i < $lengthOfResult; $i++) {
+    $revenue = 0;
+    $date = $result[$i]['date'];
+    $resultDate = new DateTime($result[$i]['date']);
+    if ($resultDate->format('my') == $now->format('my')) {
+        if ($result[$i]['companyid'] == $companies['bww']) {
+            $buffaloTotal = $result[$i]['revenue'];
+        } elseif ($result[$i]['companyid'] == $companies['itec']) {
+            $itecTotal = $result[$i]['revenue'];
+        } elseif ($result[$i]['companyid'] == $companies['thread']) {
+            $threadTotal = $result[$i]['revenue'];
+        }
+    }
+    for ($j = 0; $j < $lengthOfResult; $j++) {
+        if ($result[$j]['date'] == $date) {
+            $revenue += $result[$j]['revenue'];
+        }
+    }
+    if (!in_array($date, $tempRevenue)) {
+        $tempRevenue['date'] = $date;
+        $tempRevenue['revenue'] = $revenue;
+        $totalRev[] = $tempRevenue;
+    }
 
-    }
-    foreach ($totalRev as $revenue) {
-    	$date = new DateTime($revenue['date']);
-    	$tempDatapoints['x'] = $date->getTimestamp()*1000;
-    	$tempDatapoints['y'] = $revenue['revenue'];
-    	$dataPoints[] = $tempDatapoints;
-    }
+}
+foreach ($totalRev as $revenue) {
+    $date = new DateTime($revenue['date']);
+    $tempDatapoints['x'] = $date->getTimestamp() * 1000;
+    $tempDatapoints['y'] = $revenue['revenue'];
+    $dataPoints[] = $tempDatapoints;
+}
 ?>
 <!DOCTYPE HTML>
 <html>
 <head>
 <script>
 window.onload = function () {
- 
+
 var chart = new CanvasJS.Chart("chartContainer", {
 	animationEnabled: true,
 	theme: "dark1",
@@ -74,9 +87,9 @@ var chart = new CanvasJS.Chart("chartContainer", {
 		dataPoints: <?php echo json_encode($dataPoints, JSON_NUMERIC_CHECK); ?>
 	}]
 });
- 
+
 chart.render();
- 
+
 }
 </script>
 </head>
@@ -89,23 +102,20 @@ chart.render();
 	  <h3 class="white-text">Further Stats</h3>
 	  <ul class="timeline">
 	    <li class="event" data-date=<?=$now->format('F')?>>
-	      <h3>Dinosaurs Roamed the Earth</h3>
-	      <p>RAWWWWWWRRR 🐢🦂</p>
+	      <h3>Buffalo Web Work</h3>
+	      <h2 class="green-text">$<?=$buffaloTotal?></h2>
 	    </li>
-	    <li class="event" data-date="2005">
-	      <h3>Creative Component Launched</h3>
-	      <p>"We can be all things to all people!" 📣</p>    
+	    <li class="event" data-date=//>
+	      <h3>iTec Designs</h3>
+	      <h2 class="green-text">$<?=$itecTotal?></h2>
 	    </li>
-	    <li class="event" data-date="2009">
-	      <h3>Squareflair was Born</h3>
-	      <p></p> <p>"We can be all things to Squarespace users!" 📣</p>    
+	    <li class="event" data-date=//>
+	      <h3>Thread Tapes</h3>
+	      <h2 class="green-text">$<?=$threadTotal?></h2>
 	    </li>
-	    <li class="event" data-date="November 15, 2018">
-	      <h3>Squareflair Today</h3>
-	      	<p>"When we say <em><strong>100% custom</strong></em> we mean it— and we build all sites on the Squarespace Developer platform.<p/>
-			<p>Did you know that all of our pixels are hand-forged from the rarest of subpixels grown and harvested in the <em>Nerd Forest</em>? <br>🤜💥🤛</p>
-	     	<p><strong>Our success can be measured by lives and brands enhanced by 9+ years of 100% Squarespace-focused service!</strong></p>
-			<p><a href="https://www.squareflair.com">squareflair.com</a></p>
+	    <li class="event" data-date="All Time">
+	      <p>Average Price of a Single Design</p>
+	      <h2 class="green-text">$<?=$averagePrice?></h2>
 	    </li>
 	  </ul>
 	</div>
