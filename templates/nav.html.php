@@ -13,6 +13,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.datatables.net/rowreorder/1.2.5/css/rowReorder.dataTables.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="/../doc/css/style.css">
+    <link rel="stylesheet" href="/../doc/css/revenue.css">
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32" />
 

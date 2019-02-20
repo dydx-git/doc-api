@@ -2,12 +2,23 @@
 	include __DIR__ . "/../../includes/DatabaseConnection.php";
     require __DIR__ . "/../../classes/DatabaseTable.php";
     require_once __DIR__ . "/../../classes/InvoiceTable.php";
+    include __DIR__."/../../templates/nav.html.php";
 
     $revenueTable = new Invoice($pdo, 'revenue', 'id');
+    $designsTable = new CRUD($pdo, 'design', 'id');
     $companies = ['bww'=>2, 'itec'=>1, 'thread'=>3];
-    $result = $revenueTable->allCollection(['companyid', 'revenue', 'date']);
+    $result = $revenueTable->allCollection(['companyid', 'revenue', 'date'], $option = 'revenue');
+    $designs = $designsTable->findAll($fields = [
+    	'id', 'price'], $option = null, $time = null);
+    $now = new DateTime();
+    $now->modify('-1 month');
+    $prices = array_column($designs, 'price');	
+    $averagePrice = round(array_sum($prices)/count($designs));
     $lengthOfResult = count($result);
-    $allRevenue = [];
+    $tempRevenue = [];
+    $totalRev = [];
+    $tempDatapoints = [];
+    $dataPoints = [];
     for ($i=0; $i < $lengthOfResult; $i++) { 
     	$revenue = 0;
     	$date = $result[$i]['date'];
@@ -16,43 +27,19 @@
     			$revenue += $result[$j]['revenue'];
     		}
     	}
-    	if (!array_key_exists($allRevenue[$date], $allRevenue)) {
-    		$allRevenue[$date] = $revenue;
+    	if (!in_array($date, $tempRevenue)) {
+    		$tempRevenue['date'] = $date;
+    		$tempRevenue['revenue'] = $revenue;
+    		$totalRev[] = $tempRevenue;
     	}
-    }
-    foreach ($allRevenue as $revenue) {
-    	$newDate = new DateTime($revenue[$date]);
-    	$revenue[$date] = $revenue[$revenue[$date]];
-    }
-    var_dump($allRevenue);
 
- $dataPoints = array(
-	array("x" => 1451586600000, "y" => 96700009),
-	array("x" => 1454265000000, "y" => 94900018),
-	array("x" => 1456770600000, "y" => 95150002),
-	array("x" => 1459449000000, "y" => 97070000),
-	array("x" => 1462041000000, "y" => 97300005),
-	array("x" => 1464719400000, "y" => 89850004),
-	array("x" => 1467311400000, "y" => 88100058),
-	array("x" => 1469989800000, "y" => 87900089),
-	array("x" => 1472668200000, "y" => 86300066),
-	array("x" => 1475260200000, "y" => 8160005),
-	array("x" => 1477938600000, "y" => 85700089),
-	array("x" => 1480530600000, "y" => 83000846),
-	array("x" => 1483209000000, "y" => 84900027),
-	array("x" => 1485887400000, "y" => 82600009),
-	array("x" => 1488306600000, "y" => 81400028),
-	array("x" => 1490985000000, "y" => 83200059),
-	array("x" => 1493577000000, "y" => 83100053),
-	array("x" => 1496255400000, "y" => 84100080),
-	array("x" => 1498847400000, "y" => 84800040),
-	array("x" => 1501525800000, "y" => 82600071),
-	array("x" => 1504204200000, "y" => 87400096),
-	array("x" => 1506796200000, "y" => 86000007),
-	array("x" => 1509474600000, "y" => 87000233),
-	array("x" => 1512066600000, "y"=> 86200076)
- );
- 
+    }
+    foreach ($totalRev as $revenue) {
+    	$date = new DateTime($revenue['date']);
+    	$tempDatapoints['x'] = $date->getTimestamp()*1000;
+    	$tempDatapoints['y'] = $revenue['revenue'];
+    	$dataPoints[] = $tempDatapoints;
+    }
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -62,19 +49,26 @@ window.onload = function () {
  
 var chart = new CanvasJS.Chart("chartContainer", {
 	animationEnabled: true,
+	theme: "dark1",
+	backgroundColor: 'transparent',
+	fontFamily: "Roboto",
 	title:{
-		text: "Company Revenue by Year"
+		text: "Total Revenue by Month",
+		fontFamily: "Roboto",
 	},
 	axisY: {
 		title: "Revenue in USD",
-		valueFormatString: "#0,,.",
-		suffix: "mn",
+		valueFormatString: "#0.",
 		prefix: "$"
 	},
+	axisX:{
+       title: "Months",
+       valueFormatString:" " //comment this to show numeric values
+    },
 	data: [{
+		color: '#039BE6',
 		type: "spline",
-		markerSize: 5,
-		xValueFormatString: "MMMM YYYY",
+		markerSize: 8,
 		yValueFormatString: "$#,##0.##",
 		xValueType: "dateTime",
 		dataPoints: <?php echo json_encode($dataPoints, JSON_NUMERIC_CHECK); ?>
@@ -87,7 +81,35 @@ chart.render();
 </script>
 </head>
 <body>
-<div id="chartContainer" style="height: 370px; width: 100%;"></div>
+<div class="container">
+	<div class="row">
+		<div  id="chartContainer" style="height: 370px; width: 100%;"></div>
+	</div>
+	<div id="content">
+	  <h3 class="white-text">Further Stats</h3>
+	  <ul class="timeline">
+	    <li class="event" data-date=<?=$now->format('F')?>>
+	      <h3>Dinosaurs Roamed the Earth</h3>
+	      <p>RAWWWWWWRRR 🐢🦂</p>
+	    </li>
+	    <li class="event" data-date="2005">
+	      <h3>Creative Component Launched</h3>
+	      <p>"We can be all things to all people!" 📣</p>    
+	    </li>
+	    <li class="event" data-date="2009">
+	      <h3>Squareflair was Born</h3>
+	      <p></p> <p>"We can be all things to Squarespace users!" 📣</p>    
+	    </li>
+	    <li class="event" data-date="November 15, 2018">
+	      <h3>Squareflair Today</h3>
+	      	<p>"When we say <em><strong>100% custom</strong></em> we mean it— and we build all sites on the Squarespace Developer platform.<p/>
+			<p>Did you know that all of our pixels are hand-forged from the rarest of subpixels grown and harvested in the <em>Nerd Forest</em>? <br>🤜💥🤛</p>
+	     	<p><strong>Our success can be measured by lives and brands enhanced by 9+ years of 100% Squarespace-focused service!</strong></p>
+			<p><a href="https://www.squareflair.com">squareflair.com</a></p>
+	    </li>
+	  </ul>
+	</div>
+</div>
 <script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
 </body>
 </html>

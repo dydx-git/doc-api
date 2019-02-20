@@ -11,7 +11,7 @@
     $companies = ['bww'=>2, 'itec'=>1, 'thread'=>3];
     $revenueTotal = 0;
 
-    for ($i=1; $i <= 12; $i++) { 
+    for ($i=1; $i <= 10; $i++) { 
         $now->modify('-1 month');
         $result = $invoicesTable->findAll(['awss', 'clientid'], $now->format('Y-m-d'));
         foreach ($companies as $company) {

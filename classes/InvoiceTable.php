@@ -83,7 +83,7 @@ class Invoice
         return $fields;
     }
 
-    public function allCollection($fields)
+    public function allCollection($fields, $option = null)
     {
         $query = 'SELECT ';
         foreach ($fields as $field) {
@@ -91,7 +91,11 @@ class Invoice
         }
         $query = rtrim($query, ',');
         $query .= ' FROM ' . $this->table;
-        $query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
+        if ($option == null) {
+            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
+        } else if ($option == 'revenue') {
+            $query .= ' ORDER BY ' . $this->primaryKey . ' ASC LIMIT 30';
+        }
 
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);
