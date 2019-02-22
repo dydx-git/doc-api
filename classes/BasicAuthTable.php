@@ -39,8 +39,30 @@ class BasicAuth
         }
         $query = rtrim($query, ',');
         $query .= ')';
-        $fields = $this->processDates($fields);
         $this->query($query, $fields);
         return $this->pdo->lastInsertId();
+    }
+
+    public function findAll($fields, $option = null, $time = null)
+    {
+        $query = 'SELECT ';
+        foreach ($fields as $field) {
+            $query .= '`' . $field . '`,';
+        }
+        $query = rtrim($query, ',');
+        $query .= ' FROM ' . $this->table;
+        //Sorting Options
+        if ($option == 'limit') {
+            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC LIMIT 450';
+        } elseif ($option == 'date' && isset($time)) {
+            $query .= ' WHERE MONTH(`date`) = ' . date('n', strtotime($time)) . ' AND YEAR(`date`) = ' . date('Y', strtotime($time));
+            $query .= ' ORDER BY `date`';
+        } else if ($option == 'alphabet') {
+            $query .= ' ORDER BY name';
+        } else {
+            $query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
+        }
+        $result = $this->query($query);
+        return $result->fetchAll(PDO::FETCH_NUM);
     }
 }

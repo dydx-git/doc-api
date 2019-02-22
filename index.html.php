@@ -5,19 +5,13 @@
         <form action="index.php" method="POST">
           <div class="row">
             <div class="input-field col s12">
-              <input name="username" type="text" class="validate">
-              <label for="username">Username</label>
-            </div>
-          </div>
-          <div class="row">
-            <div class="input-field col s12">
               <input name="password" type="password" class="validate">
-              <label for="password">Password</label>
+              <label for="password">Please enter the 2FA password</label>
             </div>
           </div>
           <div class="row">
             <div class="col m6">
-              <button type="submit" class="waves-effect waves-light btn teal darken-3"> Login
+              <button type="submit" class="waves-effect waves-light btn teal darken-3"> Enter
               </button>
             </div>
           </div>
@@ -29,5 +23,3 @@
 </body>
 
 72hhx@IoE*Se57
-
-<?php var_dump($_SERVER['REMOTE_ADDR']);
