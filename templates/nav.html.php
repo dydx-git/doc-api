@@ -14,6 +14,7 @@
     <link href="https://cdn.datatables.net/rowreorder/1.2.5/css/rowReorder.dataTables.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="/../doc/css/style.css">
     <link rel="stylesheet" href="/../doc/css/revenue.css">
+    <script src="/doc/js/svg-inject.min.js"></script>
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
     <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32" />
 
@@ -22,9 +23,9 @@
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #212121 grey darken-4">
         <a href="#" class="brand-logo right">DISIGN-DOC 3.7</a>
-        <ul id="nav-mobile" class="left hide-on-med-and-down">
-          <li><a href="/doc/index.php">DOC</a></li>
-          <li><a href="/doc/index.php?action=client">Clients</a></li>
+        <ul class="left hide-on-med-and-down">
+          <li><a href="/doc/public/home.php">DOC</a></li>
+          <li><a href="/doc/public/home.php?action=client">Clients</a></li>
           <li><a href="/doc/public/views/revenue.php">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='#' data-target='dropdown1' style="color: LightGreen;">Collection</a>
           <!-- Dropdown Structure -->

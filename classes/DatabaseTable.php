@@ -185,19 +185,6 @@ class CRUD
         return $result->fetchColumn();
     }
 
-    public function findAllByRegular($fields)
-    {
-        $query = 'SELECT ';
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
-        }
-        $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table . ' WHERE `regular` = 1 ORDER BY ' . $this->primaryKey . ' DESC';
-
-        $result = $this->query($query);
-        return $result->fetchAll(PDO::FETCH_ASSOC);
-    }
-
     public function findDuplicate($now)
     {
         $query = 'SELECT `name`';

@@ -1,5 +1,5 @@
 <?php
-include __DIR__ . "/../../includes/DatabaseConnection.php";
+include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
 require __DIR__ . "/../../classes/DatabaseTable.php";
 require_once __DIR__ . "/../../classes/InvoiceTable.php";
 include __DIR__ . "/../../templates/nav.html.php";
@@ -13,8 +13,11 @@ $designs = $designsTable->findAll($fields = [
 $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
 $now = new DateTime();
 $now->modify('-1 month');
+$firstMonth = new DateTime('2018-05-01');
 $prices = array_column($designs, 'price');
 $averagePrice = round(array_sum($prices) / count($designs));
+$monthDifference = $firstMonth->diff($now);
+$averageWeeklyDesigns = round(count($designs)/($monthDifference->m*4.3452381));
 $lengthOfResult = count($result);
 $tempRevenue = [];
 $totalRev = [];
@@ -117,9 +120,18 @@ chart.render();
 	      <p>Average Price of a Single Design</p>
 	      <h2 class="green-text">$<?=$averagePrice?></h2>
 	    </li>
+	    <li class="event" data-date="Weekly">
+	      <p>Average Number of Designs in a Week</p>
+	      <h2 class="green-text"><?=$averageWeeklyDesigns?></h2>
+	      <p style="margin-top: -15px;">Digitizing and Vector Jobs</p>
+	    </li>
 	  </ul>
 	</div>
 </div>
 <script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
+<script  src="/doc/js/script.js"></script>
 </body>
 </html>

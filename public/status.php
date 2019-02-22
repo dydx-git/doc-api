@@ -1,6 +1,6 @@
 <?php
 
-include __DIR__ . "/../includes/DatabaseConnection.php";
+include __DIR__ . "/../../doc_includes/DatabaseConnection.php";
 require __DIR__ . "/../classes/DatabaseTable.php";
 require_once __DIR__ . "/../classes/InvoiceTable.php";
 

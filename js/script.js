@@ -43,8 +43,8 @@ $.ajaxSetup({
 function generateAllInvoices() {
     var ask = confirm("All invoices for the previous month will be generated. Are you sure?");
     if (ask){
-        $.get("public/models/generate-invoice.php");
-        $.get("public/models/total.php");
+        $.get("models/generate-invoice.php");
+        $.get("models/total.php");
         M.toast({html: 'Invoices have been successfully generated'});
     }
 }
@@ -153,7 +153,7 @@ function makeUL(array) {
 }
 
 function findduplicate() {
-    $.get("public/duplicate.php", function(data, status) {
+    $.get("duplicate.php", function(data, status) {
         data = JSON.parse(data);
         var o = data;
         var arr = $.map(o, function(el) {
@@ -295,7 +295,7 @@ function triggercm() {
 var cTable = $('#datatable_c').dataTable({
     "pageLength": 25,
     "ordering": !1,
-    "ajax": 'public/models/read.php?action=client',
+    "ajax": 'models/read.php?action=client',
     sAjaxDataProp: "",
     buttons: [],
     responsive: !0,
@@ -338,7 +338,6 @@ var lTable = $('#datatable_al').dataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -387,7 +386,6 @@ var lTable = $('#datatable_l').dataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -436,7 +434,6 @@ var pTable = $('#datatable_p').dataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -484,7 +481,6 @@ var sTable = $('#datatable_pend').dataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -525,7 +521,6 @@ var rTable = $('#datatable_stat').dataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -578,7 +573,6 @@ var allOTable = $('#all-order').dataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -621,7 +615,7 @@ var allOTable = $('#all-order').dataTable({
 var oTable = $('#datatable').DataTable({
     "pageLength": 20,
     "order": [0, 'desc'],
-    "ajax": 'public/models/read.php?action=design',
+    "ajax": 'models/read.php?action=design',
     sAjaxDataProp: "",
     rowReorder: true,
     buttons: [{
@@ -630,7 +624,6 @@ var oTable = $('#datatable').DataTable({
         className: '',
         title: '',
         customize: function(win) {
-            $(win.document.body).css('font-size', '10pt').prepend('<h4>Title Test</h4>', '<img src="http://i.imgur.com/w931ov4.png" style="position: fixed;  top: 50%;  left: 50%;  transform: translate(-50%, -50%);" />');
             $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
         }
     }, {
@@ -707,7 +700,7 @@ oTable.on('row-reorder', function ( e, diff, edit) {
 });
 
 oTable.on('draw', function () {
-    $.post("public/update.php?action=reorder", {
+    $.post("update.php?action=reorder", {
         serialsDict: serialsDict
     }, function(data, status) {
     })
@@ -717,7 +710,7 @@ $('#datatable').on('click', 'button.deleteButton', function() {
     var id = $(this).attr('id');
     var ask = confirm("You sure you want to delete?");
     if (ask){
-        $.post("public/delete.php?action=design", {
+        $.post("delete.php?action=design", {
         id: id
         }, function(data, status) {
             oTable.ajax.reload()
@@ -730,7 +723,7 @@ $('#datatable_c').on('click', 'button.invoiceButton', function() {
 });
 $('#datatable_c').on('click', 'button.deletecButton', function() {
     var id = $(this).attr('id');
-    $.post("public/delete.php?action=client", {
+    $.post("delete.php?action=client", {
         id: id
     }, function(data, status) {
         cTable.api().ajax.reload();
@@ -738,7 +731,7 @@ $('#datatable_c').on('click', 'button.deletecButton', function() {
 });
 
 function Status(id) {
-    $.post("public/status.php", {
+    $.post("status.php", {
         id: id
     }, function(data, status) {
         oTable.ajax.reload(null, !1)
@@ -771,7 +764,7 @@ function UpdateDesignDetails() {
         alert("Price field cannot be empty")
     } else {
         var id = $("#hidden_design_id").val();
-        $.post("public/update.php?action=design", {
+        $.post("update.php?action=design", {
             id: id,
             order_name: order_name,
             client_id: client_id,
@@ -787,7 +780,7 @@ function UpdateDesignDetails() {
 }
 $('#datatable').on('click', 'button.editButton', function() {
     var id = $(this).attr('id');
-    $.post("public/details.php?action=design", {
+    $.post("details.php?action=design", {
         id: id
     }, function(data, status) {
         var design = JSON.parse(data);
@@ -806,7 +799,7 @@ $('#datatable').on('click', 'button.editButton', function() {
 });
 $('#datatable_c').on('click', 'button.editcButton', function() {
     var id = $(this).attr('id');
-    $.post("public/details.php?action=client", {
+    $.post("details.php?action=client", {
         id: id
     }, function(data, status) {
         var client = JSON.parse(data);
@@ -851,7 +844,7 @@ function UpdateClientDetails() {
         alert("Company field cannot be empty")
     } else {
         var id = $("#hidden_client_id").val();
-        $.post("public/update.php?action=client", {
+        $.post("update.php?action=client", {
             id: id,
             client_name: client_name,
             client_email: client_email,

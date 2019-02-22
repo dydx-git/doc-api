@@ -1,5 +1,5 @@
 <?php
-include __DIR__ . "/../includes/DatabaseConnection.php";
+include __DIR__ . "/../../doc_includes/DatabaseConnection.php";
 require __DIR__ . "/../classes/DatabaseTable.php";
 
 $user_id = $_POST['id'];

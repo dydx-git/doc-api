@@ -1,7 +1,7 @@
 <?php
 
 try {
-    include __DIR__ . "/../../includes/DatabaseConnection.php";
+    include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
     require __DIR__ . "/../../classes/DatabaseTable.php";
     require_once __DIR__ . "/../../classes/InvoiceTable.php";
 
@@ -22,22 +22,27 @@ try {
             $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
 
             if ($design['status'] == 0 && $design['rush'] == 0) {
-                $statusimg = 'img/0.png';
+                $statusimg = '../img/0.png';
                 $design['stat'] = 'pending';
             } else if ($design['status'] == 1 && $design['rush'] == 0) {
-                $statusimg = 'img/1.png';
+                $statusimg = '../img/1.png';
                 $design['stat'] = 'completed';
             } else if ($design['status'] == 0 && $design['rush'] == 1) {
-                $statusimg = 'img/rush/0.png';
+                $statusimg = '../img/rush/0.png';
                 $design['stat'] = 'pending';
             } else if ($design['status'] == 1 && $design['rush'] == 1) {
-                $statusimg = 'img/1.png';
+                $statusimg = '../img/1.png';
                 $design['stat'] = 'completed';
             }
 
-            $design['status'] = '<a class="btn-small z-depth-0" style="background-color: Transparent; border: none;" onclick="Status(' . $design['id'] . ')">
-                            <img src="' . $statusimg . '" alt="submit">
-                            </a>';
+            $design['status'] = '<a class="btn-small z-depth-0" style="background-color: Transparent; border: none;" onclick="Status(' . $design['id'] . ')">';
+            if ($statusimg == '../img/0.png') {
+                $design['status'] .= '<img src="../img/pending.svg" onload="SVGInject(this)" alt="submit">
+                                 </a>';    
+            } else {
+                $design['status'] .= '<img align="right" src="' . $statusimg . '" alt="submit">
+                                 </a>';
+            }
             $design['clientid'] = $client['name'];
             $design['vendorid'] = $vendor['name'];
             $designs[] = $design;

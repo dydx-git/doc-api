@@ -1,6 +1,6 @@
 <?php
 try {
-    include __DIR__ . "/../includes/DatabaseConnection.php";
+    include __DIR__ . "/../../doc_includes/DatabaseConnection.php";
     require __DIR__ . "/../classes/DatabaseTable.php";
     if (isset($_POST['order_name']) && isset($_POST['client_id']) && isset($_POST['price'])) {
         $object = new CRUD($pdo, 'design', 'id');
