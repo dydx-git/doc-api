@@ -2,7 +2,7 @@
 <html lang="en" >
   <head>
     <meta charset="UTF-8">
-    <title>DISIGN-DOC 3.1</title>
+    <title>DISIGN-DOC</title>
 
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
@@ -16,15 +16,15 @@
     <link rel="stylesheet" href="/../doc/css/revenue.css">
     <script src="/doc/js/svg-inject.min.js"></script>
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
-    <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/doc/public/favicon-32x32.png" sizes="32x32" />
 
   </head>
   <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #212121 grey darken-4">
-        <a href="#" class="brand-logo right">DISIGN-DOC 3.7</a>
+        <a href="#" class="brand-logo right"><img src="/doc/img/doc-logo.png" height="70px"></a>
         <ul class="left hide-on-med-and-down">
-          <li><a href="/doc/public/home.php">DOC</a></li>
+          <li><a href="/doc/">DOC</a></li>
           <li><a href="/doc/public/home.php?action=client">Clients</a></li>
           <li><a href="/doc/public/views/revenue.php">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='#' data-target='dropdown1' style="color: LightGreen;">Collection</a>

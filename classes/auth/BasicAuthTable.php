@@ -63,6 +63,6 @@ class BasicAuth
             $query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
         }
         $result = $this->query($query);
-        return $result->fetchAll(PDO::FETCH_NUM);
+        return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 }

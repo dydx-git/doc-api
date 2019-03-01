@@ -1,61 +1,68 @@
 <?php
-include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
-require __DIR__ . "/../../classes/DatabaseTable.php";
-require_once __DIR__ . "/../../classes/InvoiceTable.php";
-include __DIR__ . "/../../templates/nav.html.php";
+$url = 'model';
+require_once __DIR__ . "/../../index.php";
+if ($isAuthenticated == 'True') {
+	include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
+	require __DIR__ . "/../../classes/DatabaseTable.php";
+	require_once __DIR__ . "/../../classes/InvoiceTable.php";
+	include __DIR__ . "/../../templates/nav.html.php";
 
-$revenueTable = new Invoice($pdo, 'revenue', 'id');
-$designsTable = new CRUD($pdo, 'design', 'id');
-$companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
-$result = $revenueTable->allCollection(['companyid', 'revenue', 'date'], $option = 'revenue');
-$designs = $designsTable->findAll($fields = [
-    'id', 'price'], $option = null, $time = null);
-$companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
-$now = new DateTime();
-$now->modify('-1 month');
-$firstMonth = new DateTime('2018-05-01');
-$prices = array_column($designs, 'price');
-$averagePrice = round(array_sum($prices) / count($designs));
-$monthDifference = $firstMonth->diff($now);
-$averageWeeklyDesigns = round(count($designs)/($monthDifference->m*4.3452381));
-$lengthOfResult = count($result);
-$tempRevenue = [];
-$totalRev = [];
-$tempDatapoints = [];
-$dataPoints = [];
-$now = new DateTime();
-$now->modify('-1 month');
-for ($i = 0; $i < $lengthOfResult; $i++) {
-    $revenue = 0;
-    $date = $result[$i]['date'];
-    $resultDate = new DateTime($result[$i]['date']);
-    if ($resultDate->format('my') == $now->format('my')) {
-        if ($result[$i]['companyid'] == $companies['bww']) {
-            $buffaloTotal = $result[$i]['revenue'];
-        } elseif ($result[$i]['companyid'] == $companies['itec']) {
-            $itecTotal = $result[$i]['revenue'];
-        } elseif ($result[$i]['companyid'] == $companies['thread']) {
-            $threadTotal = $result[$i]['revenue'];
-        }
-    }
-    for ($j = 0; $j < $lengthOfResult; $j++) {
-        if ($result[$j]['date'] == $date) {
-            $revenue += $result[$j]['revenue'];
-        }
-    }
-    if (!in_array($date, $tempRevenue)) {
-        $tempRevenue['date'] = $date;
-        $tempRevenue['revenue'] = $revenue;
-        $totalRev[] = $tempRevenue;
-    }
+	$revenueTable = new Invoice($pdo, 'revenue', 'id');
+	$designsTable = new CRUD($pdo, 'design', 'id');
+	$companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
+	$result = $revenueTable->allCollection(['companyid', 'revenue', 'date'], $option = 'revenue');
+	$designs = $designsTable->findAll($fields = [
+	    'id', 'price'], $option = null, $time = null);
+	$companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
+	$now = new DateTime();
+	$now->modify('-1 month');
+	$firstMonth = new DateTime('2018-05-01');
+	$prices = array_column($designs, 'price');
+	$averagePrice = round(array_sum($prices) / count($designs));
+	$monthDifference = $firstMonth->diff($now);
+	$averageWeeklyDesigns = round(count($designs)/($monthDifference->m*4.3452381));
+	$lengthOfResult = count($result);
+	$tempRevenue = [];
+	$totalRev = [];
+	$tempDatapoints = [];
+	$dataPoints = [];
+	$now = new DateTime();
+	$now->modify('-1 month');
+	for ($i = 0; $i < $lengthOfResult; $i++) {
+	    $revenue = 0;
+	    $date = $result[$i]['date'];
+	    $resultDate = new DateTime($result[$i]['date']);
+	    if ($resultDate->format('my') == $now->format('my')) {
+	        if ($result[$i]['companyid'] == $companies['bww']) {
+	            $buffaloTotal = $result[$i]['revenue'];
+	        } elseif ($result[$i]['companyid'] == $companies['itec']) {
+	            $itecTotal = $result[$i]['revenue'];
+	        } elseif ($result[$i]['companyid'] == $companies['thread']) {
+	            $threadTotal = $result[$i]['revenue'];
+	        }
+	    }
+	    for ($j = 0; $j < $lengthOfResult; $j++) {
+	        if ($result[$j]['date'] == $date) {
+	            $revenue += $result[$j]['revenue'];
+	        }
+	    }
+	    if (!in_array($date, $tempRevenue)) {
+	        $tempRevenue['date'] = $date;
+	        $tempRevenue['revenue'] = $revenue;
+	        $totalRev[] = $tempRevenue;
+	    }
 
+	}
+	foreach ($totalRev as $revenue) {
+	    $date = new DateTime($revenue['date']);
+	    $tempDatapoints['x'] = $date->getTimestamp() * 1000;
+	    $tempDatapoints['y'] = $revenue['revenue'];
+	    $dataPoints[] = $tempDatapoints;
+	}	
+} else {
+	exit("The file that you're looking for could not be found");
 }
-foreach ($totalRev as $revenue) {
-    $date = new DateTime($revenue['date']);
-    $tempDatapoints['x'] = $date->getTimestamp() * 1000;
-    $tempDatapoints['y'] = $revenue['revenue'];
-    $dataPoints[] = $tempDatapoints;
-}
+
 ?>
 <!DOCTYPE HTML>
 <html>

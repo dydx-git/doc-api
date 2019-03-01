@@ -299,16 +299,6 @@ div.material-table table tr{
     border: 0px solid white;
 }
 
-div.material-table tbody:hover td{
-    color: transparent;
-    text-shadow: 0 0 3px #039BE6;
-}
-
-div.material-table tbody:hover tr:hover td{
-    color: #f5f5f5;
-    text-shadow: none;
-}
-
 .dropdown-content{
     background-color: transparent;
 }
@@ -435,9 +425,4 @@ tr.dt-rowReorder-moving {
 
 .picker__box{
     background-color: #000;
-}
-
-svg path,
-svg rect {
-  fill: #C9594F;
 }

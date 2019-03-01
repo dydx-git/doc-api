@@ -30,7 +30,7 @@ $(document).ready(function() {
 
 setInterval(function() {
     oTable.ajax.reload(null, !1)
-}, 20000);
+}, 50000);
 $.ajaxSetup({
     beforeSend: function(xmlHttpRequest) {
         NProgress.start()
@@ -639,28 +639,34 @@ var oTable = $('#datatable').DataTable({
     "columns": [{   
         "data": "serial",
     }, {
-        "data": 'name'
+        "data": 'name',
+        "width": '18%'
     }, {
         "data": "price",
-        render: $.fn.dataTable.render.number(',', '.', 2, '$')
+        render: $.fn.dataTable.render.number(',', '.', 2, '$'),
+        "width": '12%'
     }, {
-        "data": "clientid"
+        "data": "clientid",
+        "width": '18%'
     }, {
-        "data": "vendorid"
+        "data": "vendorid",
+        "width": '16%'
     }, {
         "data": "date",
         render: function(d) {
             return moment(d, "YYYY-MM-DD HH:mm:ss").fromNow()
-        }
+        },
+        "width": '16%'
     }, {
         "data": "stat",
         "bVisible": !1,
     }, {
-        "data": "status"
+        "data": "status",
+        "width": '13%'
     }, {
         'data': null,
         'render': function(data, type, row) {
-            return '<button id="' + row.id + '" class="editButton btn z-depth-0 material-icons" style="background-color:transparent; color:orange">edit</button>' + '<button id="' + row.id + '" class="deleteButton z-depth-0 btn material-icons" style="background-color:transparent; color: red">delete_forever</button>'
+            return '<button id="' + row.id + '" class="editButton btn z-depth-0 material-icons" style="background-color:transparent; color:orange; padding: 1%">edit</button>' + '<button id="' + row.id + '" class="deleteButton z-depth-0 btn material-icons" style="background-color:transparent; color: red; padding: 1%">delete_forever</button>'
         }
     }, ],
     rowReorder: {
@@ -700,10 +706,13 @@ oTable.on('row-reorder', function ( e, diff, edit) {
 });
 
 oTable.on('draw', function () {
-    $.post("update.php?action=reorder", {
+    if (serialsDict.length) {
+        $.post("/doc/public/update.php?action=reorder", {
         serialsDict: serialsDict
-    }, function(data, status) {
-    })
+        }, function(data, status) {
+            serialsDict = [];
+        })
+    } ;
 });
 
 $('#datatable').on('click', 'button.deleteButton', function() {

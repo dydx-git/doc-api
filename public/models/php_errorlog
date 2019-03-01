@@ -1,1 +1,72 @@
-[10-Sep-2018 10:45:14 CST6CDT] PHP Parse error:  syntax error, unexpected '$pendings' (T_VARIABLE), expecting ',' or ';' in /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read-invoice.php on line 58
+[26-Feb-2019 05:05:01 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:05:04 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:05:51 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:05:54 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:06:41 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:06:44 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:07:31 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:07:34 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[28000] [1045] Access denied for user 'root'@'localhost' (using password: NO) in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'root', '')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:08:21 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42000] [1044] Access denied for user 'buffalow_root'@'localhost' to database 'doc' in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'buffalow_root', 'O2]#RsPwBd08')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:08:24 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42000] [1044] Access denied for user 'buffalow_root'@'localhost' to database 'doc' in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'buffalow_root', 'O2]#RsPwBd08')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:09:11 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42000] [1044] Access denied for user 'buffalow_root'@'localhost' to database 'doc' in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'buffalow_root', 'O2]#RsPwBd08')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5
+[26-Feb-2019 05:09:14 CST6CDT] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42000] [1044] Access denied for user 'buffalow_root'@'localhost' to database 'doc' in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php:5
+Stack trace:
+#0 /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php(5): PDO->__construct('mysql:host=loca...', 'buffalow_root', 'O2]#RsPwBd08')
+#1 /home/buffalowebworkae/public_html/threadtapes.com/doc/public/models/read.php(4): require_once('/home/buffalowe...')
+#2 {main}
+  thrown in /home/buffalowebworkae/public_html/threadtapes.com/doc/index.php on line 5

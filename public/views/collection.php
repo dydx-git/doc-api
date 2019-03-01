@@ -1,13 +1,20 @@
 <?php
-include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
-require __DIR__ . "/../../classes/DatabaseTable.php";
-$now = new DateTime();
-$now->modify('-1 month');
-$clientsTable = new CRUD($pdo, 'client', 'id');
-$clients = $clientsTable->findAll([
-'id', 'name',
-]);
-include __DIR__ . "/../../templates/nav.html.php"?>
+$url = 'model';
+require_once __DIR__ . "/../../index.php";
+if ($isAuthenticated == 'True') {
+  include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
+  require __DIR__ . "/../../classes/DatabaseTable.php";
+  $now = new DateTime();
+  $now->modify('-1 month');
+  $clientsTable = new CRUD($pdo, 'client', 'id');
+  $clients = $clientsTable->findAll([
+  'id', 'name',
+  ]);
+  include_once __DIR__ . "/../../templates/nav.html.php";
+} else {
+  exit("The file that you're looking for could not be found");
+}
+?>
 <div class="container">
   <div class="row">
     <div id="admin" class="col s12">
@@ -69,5 +76,5 @@ include __DIR__ . "/../../templates/nav.html.php"?>
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/dataTables.buttons.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
-<script  src="/js/script.js"></script>
+<script  src="/doc/js/script.js"></script>
   </body>

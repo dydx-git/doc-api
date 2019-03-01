@@ -1,16 +1,21 @@
 <?php
-include __DIR__ . "/../../doc_includes/DatabaseConnection.php";
-require __DIR__ . "/../classes/DatabaseTable.php";
-$clientsTable = new CRUD($pdo, 'client', 'id');
-$companiesTable = new CRUD($pdo, 'company', 'id');
-$vendorsTable = new CRUD($pdo, 'vendor', 'id');
-$employeesTable = new CRUD($pdo, 'employee', 'id');
-$clients = $clientsTable->findAll(['id', 'name', 'paym'], 'alphabet');
-$companies = $companiesTable->findAll(['id', 'name']);
-$vendors = $vendorsTable->findAll(['id', 'name']);
-$employees = $employeesTable->findAll(['id', 'name']);
+$url = 'model';
+require_once __DIR__ . "/../index.php";
+if ($isAuthenticated == 'True') {
+    require __DIR__ . "/../classes/DatabaseTable.php";
+    $clientsTable = new CRUD($pdo, 'client', 'id');
+    $companiesTable = new CRUD($pdo, 'company', 'id');
+    $vendorsTable = new CRUD($pdo, 'vendor', 'id');
+    $employeesTable = new CRUD($pdo, 'employee', 'id');
+    $clients = $clientsTable->findAll(['id', 'name', 'paym'], 'alphabet');
+    $companies = $companiesTable->findAll(['id', 'name']);
+    $vendors = $vendorsTable->findAll(['id', 'name']);
+    $employees = $employeesTable->findAll(['id', 'name']);
 
-include __DIR__ . "/../templates/nav.html.php"
+    include_once __DIR__ . "/../templates/nav.html.php";
+} else {
+    exit("The file that you're looking for could not be found");
+}
 ?>
 <!-- FAB BUTTON -->
 <div class="fixed-action-btn">
@@ -19,14 +24,14 @@ include __DIR__ . "/../templates/nav.html.php"
   </a>
 </div>
 
-<div class="container">
-  <div class="row" id="admin">
+<div class="container" style="margin-left: -0.01%;">
+  <div class="row" id="admin" style="width: 110%; margin-left: 15%">
     <div class="card material-table #212121 grey darken-4 col s12">
       <div class="table-header">
         <?php if (!isset($_GET['action'])): ?>
           <span class="table-title">Main DOC / Designs</span>
               <div class="actions" style="margin-top: 10px">
-                <span class="table-title"><a href="public/views/all-order.php" class="tooltipped" data-position="top" data-tooltip="All Orders"><i class="material-icons" style="font-size: 27px; margin-top: 3px">format_list_numbered_rtl</i></a>
+                <span class="table-title"><a href="views/all-order.php" class="tooltipped" data-position="top" data-tooltip="All Orders"><i class="material-icons" style="font-size: 27px; margin-top: 3px">format_list_numbered_rtl</i></a>
                 <a class="waves-effect tooltipped btn" onclick="findduplicate()" style="margin-bottom: 10px; background-color:transparent; box-shadow: none  !important;" data-position="top" data-tooltip="Find Duplicates">
                   <i class="material-icons" style="font-size: 26px;">file_copy</i></a></span>
                 <a onclick="triggerdm()" class="waves-effect btn-flat tooltipped" data-position="top" data-tooltip="Add New Design"><i class="material-icons" style="font-size: 32px; color: white; margin-bottom: 10px; background-color: transparent;">add</i></a>
@@ -108,5 +113,5 @@ include __DIR__ . "/../templates/nav.html.php"
 <script src='https://cdn.datatables.net/buttons/1.3.1/js/dataTables.buttons.min.js'></script>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
-<script  src="/doc/js/script.js"></script>
+<script src="/doc/js/script.js"></script>
 </body>
