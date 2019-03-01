@@ -4,7 +4,6 @@ $url = 'model';
 require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
     try {
-        include __DIR__ . "/../../doc_includes/DatabaseConnection.php";
         require __DIR__ . "/../classes/DatabaseTable.php";
 
         if ($_GET['action'] == 'design') {
@@ -22,7 +21,11 @@ if ($isAuthenticated == 'True') {
                 $object->update(['id' => $rowId['oldData'],
                     'serial' => $rowId['newData']]);
             }
-        } else {
+        } elseif ($_GET['action'] == 'reorder-reset') {
+            $object = new CRUD($pdo, 'design', 'id');
+            $object->resetRowReorder();
+        }
+        else {
             $object = new CRUD($pdo, 'client', 'id');
 
             $object->update(['id' => $_POST['id'],

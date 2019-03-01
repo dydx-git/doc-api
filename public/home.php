@@ -31,11 +31,14 @@ if ($isAuthenticated == 'True') {
         <?php if (!isset($_GET['action'])): ?>
           <span class="table-title">Main DOC / Designs</span>
               <div class="actions" style="margin-top: 10px">
-                <span class="table-title"><a href="views/all-order.php" class="tooltipped" data-position="top" data-tooltip="All Orders"><i class="material-icons" style="font-size: 27px; margin-top: 3px">format_list_numbered_rtl</i></a>
-                <a class="waves-effect tooltipped btn" onclick="findduplicate()" style="margin-bottom: 10px; background-color:transparent; box-shadow: none  !important;" data-position="top" data-tooltip="Find Duplicates">
-                  <i class="material-icons" style="font-size: 26px;">file_copy</i></a></span>
-                <a onclick="triggerdm()" class="waves-effect btn-flat tooltipped" data-position="top" data-tooltip="Add New Design"><i class="material-icons" style="font-size: 32px; color: white; margin-bottom: 10px; background-color: transparent;">add</i></a>
-                <a href="#" class="search-toggle waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Search"><i class="material-icons" style="font-size: 32px;">search</i></a>
+                <span class="table-title">
+                  <a onclick="resetRowReorder()" class="waves-effect btn-flat tooltipped" data-position="top" data-tooltip="Reset designs order">
+                    <i class="material-icons" style="font-size: 31px; padding-right: 8px">sync_problem</i></a></span>
+                  <span class="table-title"><a href="views/all-order.php" class="tooltipped" data-position="top" data-tooltip="All Orders"><i class="material-icons" style="font-size: 27px; margin-top: 3px">format_list_numbered_rtl</i></a>
+                  <a class="waves-effect tooltipped btn" onclick="findduplicate()" style="margin-bottom: 10px; background-color:transparent; box-shadow: none  !important;" data-position="top" data-tooltip="Find Duplicates">
+                    <i class="material-icons" style="font-size: 26px;">file_copy</i></a></span>
+                  <a onclick="triggerdm()" class="waves-effect btn-flat tooltipped" data-position="top" data-tooltip="Add New Design"><i class="material-icons" style="font-size: 32px; color: white; margin-bottom: 10px; background-color: transparent;">add</i></a>
+                  <a href="#" class="search-toggle waves-effect btn-flat nopadding tooltipped" data-position="top" data-tooltip="Search"><i class="material-icons" style="font-size: 32px;">search</i></a>
               </div>
         </div>
             <?php include __DIR__ . "/../templates/design/create.html.php"?>

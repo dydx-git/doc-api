@@ -142,6 +142,12 @@ function triggerdm() {
     $("#add_new_record_modal").modal('open')
 }
 
+function resetRowReorder() {
+    $.get("update.php?action=reorder-reset", function(data, status) {
+        oTable.ajax.reload(null, !1);
+    })
+}
+
 function makeUL(array) {
     var list = document.createElement('ol');
     for (var i = 0; i < array.length; i++) {

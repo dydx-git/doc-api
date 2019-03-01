@@ -185,6 +185,11 @@ class CRUD
         return $result->fetchColumn();
     }
 
+    public function resetRowReorder() {
+        $query = 'UPDATE ' . $this->table . ' SET `serial` = ' . $this->primaryKey;
+        $result = $this->query($query);
+    }
+
     public function findDuplicate($now)
     {
         $query = 'SELECT `name`';
