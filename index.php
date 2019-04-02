@@ -11,7 +11,6 @@ foreach ($trusted_IPs as $trusted_IP) {
         $isAuthenticated = 'True';
         if (!isset($url)) {
             header('Location: /doc/public/home.php');} elseif (isset($url) && $url == 'model') {
-            # leave empty
         }
         break;
     } else {

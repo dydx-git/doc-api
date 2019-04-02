@@ -25,7 +25,7 @@ if ($isAuthenticated == 'True') {
 </div>
 
 <div class="container" style="margin-left: -0.01%;">
-  <div class="row" id="admin" style="width: 110%; margin-left: 15%">
+  <div class="row" id="admin" style="width: 110%; margin-left: 18%">
     <div class="card material-table #212121 grey darken-4 col s12">
       <div class="table-header">
         <?php if (!isset($_GET['action'])): ?>
