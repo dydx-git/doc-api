@@ -15,12 +15,16 @@ if ($isAuthenticated == 'True') {
     $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
     $revenueTotal = 0;
 
-    for ($i = 1; $i <= 10; $i++) {
-        $now->modify('-1 month');
+    for ($i = 1; $i <= 1; $i++) {
+        //$now->modify('-1 month');
         $result = $invoicesTable->findAll(['awss', 'clientid'], $now->format('Y-m-d'));
+        echo '<pre>', var_dump('Result is: '), '</pre>';
+        var_dump($result);
         foreach ($companies as $company) {
             $revenue = $revenueTable->getInvoice(['companyid' => $company], $now->format('Y-m-d'), $option = 'detail');
             $total = 0;
+            echo '<pre>', var_dump('This is the ' . $i . 'th month'), '</pre>';
+            var_dump($revenue);
             foreach ($result as $collection) {
                 $client = $clientsTable->findByCompany($collection['clientid'], $company, ['name']);
 
