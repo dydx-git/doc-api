@@ -55,10 +55,7 @@ if ($isAuthenticated == 'True') {
             include __DIR__ . "/../../templates/client/invoice/itec.html.php";
         }
     }
-    ?>
 
-
-    <?php
     if (empty($designs)) {
 
     } else {

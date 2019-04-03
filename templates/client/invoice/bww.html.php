@@ -7,7 +7,7 @@
         <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/foundation/6.3.1/css/foundation-flex.min.css'>
         <link rel='stylesheet prefetch' href='https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css'>
         <link rel="stylesheet" href="/../doc/css/invoice/bww.css">
-        
+
     </head>
     <body>
         <section class="row">
@@ -44,15 +44,15 @@
                                 </thead>
                                 <tbody>
                                     <?php foreach ($designs as $design):
-                                    $amount += $design['price'];
-                                    $date = new DateTime($design['date'])?>
-                                    <tr class="item">
-                                        <td class="id num"><?=$scount++?></td>
-                                        <td class="desc"><?=$design['name']?></td>
-                                        <td><?=$date->format('jS F')?></td>
-                                        <td class="amt">$<?=$design['price']?></td>
-                                    </tr>
-                                    <?php endforeach;?>
+    $amount += $design['price'];
+    $date = new DateTime($design['date'])?>
+	                                    <tr class="item">
+	                                        <td class="id num"><?=$scount++?></td>
+	                                        <td class="desc"><?=$design['name']?></td>
+	                                        <td><?=$date->format('jS F')?></td>
+	                                        <td class="amt">$<?=$design['price']?></td>
+	                                    </tr>
+	                                    <?php endforeach;?>
                                 </tbody>
                             </table>
                         </td>
@@ -65,58 +65,58 @@
                                     <td class="num">Subtotal</td>
                                     <td class="num">$<?=$amount?></td>
                                 </tr>
-                                <?php if ($client['paym'] == 'tc'): 
-                                    $client['paym'] = 'Not Available'?>
-                                <tr class="fees">
-                                    <td class="num">Transaction Charges</td>
-                                    <td class="num">3.2% is <?php
-                                        $charges = $amount*(3.2/100);
-                                        echo money_format('%.2n', $charges);?>
-                                    </td>
-                                </tr>
-                                <?php elseif ($client['paym'] == 'pp'): 
-                                    $client['paym'] = 'PayPal'?>
-                                <tr class="fees">
-                                    <td class="num">PayPal Charges</td>
-                                    <td class="num">2.9% is <?php
-                                        $charges = $amount*(2.9/100);
-                                        echo money_format('%.2n', $charges);?>
-                                    </td>
-                                </tr>
-                                <?php elseif ($client['paym'] == 'cc'): 
-                                    $client['paym'] = 'Credit Card'?>
-                                <tr class="fees">
-                                    <td class="num">CC Processing Fees</td>
-                                    <td class="num">2.39% is <?php
-                                        $charges = $amount*(2.39/100);
-                                        echo money_format('%.2n', $charges);?>
-                                    </td>
-                                </tr>
-                                <?php elseif ($client['paym'] == 'ch'):
-                                $charges=0;
-                                $client['paym'] = 'Check'?>
-                                <?php endif; ?>
+                                <?php if ($client['paym'] == 'tc'):
+    $client['paym'] = 'Not Available'?>
+	                                <tr class="fees">
+	                                    <td class="num">Transaction Charges</td>
+	                                    <td class="num">3.2% is <?php
+    $charges = $amount * (3.2 / 100);
+    echo $charges?>
+	                                    </td>
+	                                </tr>
+	                                <?php elseif ($client['paym'] == 'pp'):
+    $client['paym'] = 'PayPal'?>
+	                                <tr class="fees">
+	                                    <td class="num">PayPal Charges</td>
+	                                    <td class="num">2.9% is <?php
+    $charges = $amount * (2.9 / 100);
+    echo $charges?>
+	                                    </td>
+	                                </tr>
+	                                <?php elseif ($client['paym'] == 'cc'):
+    $client['paym'] = 'Credit Card'?>
+	                                <tr class="fees">
+	                                    <td class="num">CC Processing Fees</td>
+	                                    <td class="num">2.39% is <?php
+    $charges = $amount * (2.39 / 100);
+    echo $charges?>
+	                                    </td>
+	                                </tr>
+	                                <?php elseif ($client['paym'] == 'ch'):
+    $charges = 0;
+    $client['paym'] = 'Check'?>
+	                                <?php endif;?>
                                 <tr class="total">
                                     <td>Balance Due</td>
-                                    <td>$<?=money_format('%.2n', $amount+$charges);?></td>
+                                    <td>$<?=$amount + $charges?></td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
                 </table>
-                
+
                 <section class="additional-info">
                     <div class="row">
                         <div class="columns">
                             <h5>Billing Information</h5>
                             <p><?php
-                            if (strlen($client['email']) > 25) {
-                                $email = explode("/", $client['email']);
-                                echo $email[0] . "\n and \n" .count($email) . " more";
-                            } else {
-                                echo $client['email'];
-                            }
-                                ?><br>
+if (strlen($client['email']) > 25) {
+    $email = explode("/", $client['email']);
+    echo $email[0] . "\n and \n" . count($email) . " more";
+} else {
+    echo $client['email'];
+}
+?><br>
                                 <?=$client['phone']?><br>
                                 <?=$client['address']?><br>
                             </p>
@@ -133,7 +133,7 @@
                             P.O. Box 721<br>
                             Stone Mountain, GA 30086<br>
                             Phone: (347) 308-7374<br>
-                        </div>  
+                        </div>
                     </div>
                 </section>
             </div>
