@@ -28,9 +28,14 @@ $(document).ready(function() {
     });
 });
 
-setInterval(function() {
-    oTable.ajax.reload(null, !1)
-}, 50000);
+document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+        // pass
+    } else {
+        oTable.ajax.reload(null, !1);
+    }
+});
+
 $.ajaxSetup({
     beforeSend: function(xmlHttpRequest) {
         NProgress.start()

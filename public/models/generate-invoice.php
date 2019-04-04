@@ -25,9 +25,6 @@ if ($isAuthenticated == 'True') {
 
     foreach ($clientids as $clientid) {
         include __DIR__ . "/../views/invoice.php";
-        var_dump('The amount is ' . $amount);
-        echo "<pre>", var_dump(expression), '</pre>';
-        var_dump('The charge is ' . $charges);
     }
 } else {
     exit("The file that you're looking for could not be found");

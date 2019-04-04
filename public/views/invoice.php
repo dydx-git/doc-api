@@ -13,7 +13,6 @@ if ($isAuthenticated == 'True') {
     if (!isset($clientid)) {
         $clientid = $_GET['id'];
         if ($_GET['month'] != 'null') {
-            //$month = [01=>'january', 02=>'february', 03=>'march', 04=]
             $monthName = DateTime::createFromFormat('m', $_GET['month'])->format('F');
             $now->modify($monthName);
         }
@@ -28,10 +27,7 @@ if ($isAuthenticated == 'True') {
 
     $result = $invoicesTable->getInvoice(['clientid' => $clientid], $now->format('Y-m-d'));
     if (is_numeric($result)) {
-        $invoicesTable->update([
-            'id' => $result,
-            'amount' => $amount,
-        ]);
+        
     } else {
         if (empty($designs)) {
             //pass
