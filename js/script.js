@@ -48,9 +48,10 @@ $.ajaxSetup({
 function generateAllInvoices() {
     var ask = confirm("All invoices for the previous month will be generated. Are you sure?");
     if (ask){
-        $.get("models/generate-invoice.php");
-        $.get("models/total.php");
-        M.toast({html: 'Invoices have been successfully generated'});
+        $.get("models/generate-invoice.php", function() {
+            M.toast({html: 'Invoices have been successfully generated'});
+            $.get("models/total.php");
+        })        
     }
 }
 

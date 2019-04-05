@@ -26,7 +26,7 @@
         <ul class="left hide-on-med-and-down">
           <li><a href="/doc/">DOC</a></li>
           <li><a href="/doc/public/home.php?action=client">Clients</a></li>
-          <li><a href="/doc/public/views/revenue.php">Revenue + Stats</a></li>
+          <li><a href="/doc/public/views/stats.php">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='#' data-target='dropdown1' style="color: LightGreen;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">

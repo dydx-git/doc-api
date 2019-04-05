@@ -1,9 +1,9 @@
 <?php include_once 'templates/nav.html.php'?>
   <div class="row container">
-    <div class="col s4.5 offset-s4 form">
+    <div class="col s5 offset-s4 form">
       <div class="card-panel #212121 grey darken-4 z-depth-4">
-        <h3 class="brand-logo white-text text-darken-3">2FA Authentication</h3>
-        <p class="brand-logo grey-text darken-1">It seems this is the first time you're trying to login</p>
+        <h3 class="brand-logo white-text text-darken-3">Two-Factor Authentication</h3>
+        <p class="brand-logo grey-text darken-1">Unfortunately, we do not recognize this place.</p>
         <form action="/doc/index.php" method="POST">
           <div class="row">
             <div class="input-field col s12">

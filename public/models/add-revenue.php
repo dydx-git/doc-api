@@ -17,7 +17,7 @@ if ($isAuthenticated == 'True') {
 
     $invoice = $invoicesTable->findAll(['awss', 'clientid'], $now->format('Y-m-d'));
     foreach ($companies as $company) {
-        $revenue = $revenueTable->getInvoice(['companyid' => $company], $now->format('Y-m-04'), $option = 'detail');
+        $revenue = $revenueTable->getInvoice(['companyid' => $company], $now->format('Y-m-d'), $option = 'detail');
         $total = 0;
         foreach ($invoice as $collection) {
             $client = $clientsTable->findByCompany($collection['clientid'], $company, ['id']);
@@ -35,9 +35,11 @@ if ($isAuthenticated == 'True') {
         if (count($revenue)) {
             $revenueTable->update([
                 'id' => $revenue[0]['id'],
-                'date' => $now,
-                'revenue' => $total,
+                'date' => $now->format('Y-m-04'),
+                'revenue' => $totalByCompany[$company],
             ]);
+            var_dump('Update was called');
+            var_dump($totalByCompany[$company]);
         } else {
             $revenueTable->insert([
                 'companyid' => $company,
