@@ -2,37 +2,47 @@
 
 require_once __DIR__ . "/../get-stats.php";
 
+$vendorPerformanceStartMonth = new DateTime('-' . $_GET['performanceMonth'] . ' months');
+
+$timePassedSinceVendorPerformanceStartMonth = $firstTime->diff(
+	$vendorPerformanceStartMonth);
+
+$effectiveDesigns = $designsTable->findAll($fields = [
+	'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
+	$option = 'range',
+	$time = [$firstTime->format('Y-m-d'),
+		$vendorPerformanceStartMonth->format('Y-m-d')]);
+
 $numberOfDesigns = count($designs);
 
 $averageDesignPrice = round(array_sum(
-    array_column($designs, 'price')) / $numberOfDesigns);
+	array_column($designs, 'price')) / $numberOfDesigns);
 
 $averageDesignPerWeek = round(
-    $numberOfDesigns / ($timePassedSinceStart->days / 7));
+	$numberOfDesigns / ($timePassedSinceStart->days / 7));
 
-// $averageWorkByVendor =
-foreach ($designs as $key => $value) {
-    if (stripos($designs[$key]['name'], 'fullback') || $designs[$key]['price'] >= 15) {
-        $complicatedDesigns[] = $designs[$key]['vendorid'];
-    } else {
-        $simpleDesigns[] = $designs[$key]['vendorid'];
-    }
+foreach ($effectiveDesigns as $key => $value) {
+	if (stripos($effectiveDesigns[$key]['name'],
+		'fullback') || $effectiveDesigns[$key]['price'] >= 15) {
+		//separates fullback and higher cost designs from usual ones
+		$complicatedDesigns[] = $effectiveDesigns[$key]['vendorid'];
+
+	} else {
+		$simpleDesigns[] = $effectiveDesigns[$key]['vendorid'];
+	}
 }
+
+foreach (array_count_values($complicatedDesigns) as $key => $value) {
+	$effectiveComplicatedDesigns[$key] = $value * 2;
+}
+
+unset($vendors[0], $vendors[5]);
 
 foreach ($vendors as $key => $value) {
-    $totalDesignsByVendor[$key + 1] = array_count_values($complicatedDesigns)[$key + 1]
-     + array_count_values($simpleDesigns)[$key + 1];
-    $vendorDesigns[$vendors[$key]['name']] = array_count_values($complicatedDesigns)[$vendors[$key]['id']];
-    // $vendors[$key]['id']
-
+	$vendorDesignsPerMonth[$vendors[$key]['name']] =
+		round(($effectiveComplicatedDesigns[$vendors[$key]['id']]
+		 + array_count_values($simpleDesigns)[$vendors[$key]['id']])
+		/ ($timePassedSinceVendorPerformanceStartMonth->days / 30));
 }
-echo '<pre>', var_dump(array_count_values($simpleDesigns)), '</pre>';
-echo '<pre>', var_dump(array_count_values($complicatedDesigns)), '</pre>';
-echo '<pre>', var_dump($totalDesignsByVendor), '</pre>';
-// var_dump($vendors);
-// foreach (array_count_values($complicatedDesigns) as $key => $value) {
 
-//     // $vendors[$key]['numberOfDesigns'] = $value;
-// }
-// var_dump($complicatedDesigns);
-var_dump($designs);
+var_dump($vendorDesignsPerMonth);die();

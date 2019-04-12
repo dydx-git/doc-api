@@ -55,6 +55,9 @@ class CRUD {
 			$query .= ' ORDER BY `date`';
 		} else if ($option == 'alphabet') {
 			$query .= ' ORDER BY name';
+		} else if ($option == 'range' && count($time) == 2) {
+			$query .= " WHERE `date` BETWEEN '" . $time[0] . "' AND date_add('" . $time[1] . "', INTERVAL 1 DAY)";
+			$query .= ' ORDER BY `date`';
 		} else {
 			$query .= ' ORDER BY ' . $this->primaryKey . ' DESC';
 		}
