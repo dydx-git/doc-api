@@ -4,27 +4,27 @@ $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     try {
-        include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
-        require __DIR__ . "/../../classes/DatabaseTable.php";
-        require_once __DIR__ . "/../../classes/InvoiceTable.php";
+        require __DIR__ . '/../../vendor/autoload.php';
 
-        $designsTable = new CRUD($pdo, 'design', 'id');
-        $clientsTable = new CRUD($pdo, 'client', 'id');
-        $vendorsTable = new CRUD($pdo, 'vendor', 'id');
+        $designsTable = new DatabaseTable($pdo, 'design', 'id');
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
 
-        $result = $designsTable->findAll([
-            'id', 'name', 'price', 'clientid', 'vendorid', 'date'
-        ]);
+        $result = $designsTable->read([
+            'id', 'name', 'price', 'clientid', 'vendorid', 'date',
+        ], ['id', 'DESC']);
 
         $designs = [];
-            foreach ($result as $design) {
-                $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
-                $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
-                $design['clientid'] = $client['name'];
-                $design['vendorid'] = $vendor['name'];
-                $designs[] = $design;
-            }
-            echo json_encode($designs);
+
+        foreach ($result as $design) {
+            $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
+            $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
+            $design['clientid'] = $client['name'];
+            $design['vendorid'] = $vendor['name'];
+            $designs[] = $design;
+        }
+
+        echo json_encode($designs);
 
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .

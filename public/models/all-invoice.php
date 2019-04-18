@@ -4,13 +4,11 @@ $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     try {
-        include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
-        require __DIR__ . "/../../classes/DatabaseTable.php";
-        require_once __DIR__ . "/../../classes/InvoiceTable.php";
+        require __DIR__ . '/../../vendor/autoload.php';
 
-        $clientsTable  = new CRUD($pdo, 'client', 'id');
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
         $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-        $now           = new DateTime();
+        $now = new DateTime();
         $now->modify('-1 month');
         $collections = [];
 
@@ -47,9 +45,9 @@ if ($isAuthenticated == 'True') {
                     $client['paym'] = 'Check';}
 
                 $collection['clientid'] = $client['name'];
-                $collection['company']  = $company;
-                $collection['paym']     = $client['paym'];
-                $collection['status']   = $status;
+                $collection['company'] = $company;
+                $collection['paym'] = $client['paym'];
+                $collection['status'] = $status;
                 $collections[] = $collection;
             }
         }

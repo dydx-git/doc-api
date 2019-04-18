@@ -1,4 +1,4 @@
-<?php 
+<?php
 $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
@@ -18,9 +18,9 @@ if ($isAuthenticated == 'True') {
                     <a href="#" class="search-toggle waves-effect btn-flat"><i class="material-icons" style="font-size: 32px;">search</i></a>
                 </div>
             </div>
-            
-        <?php include __DIR__."/../../templates/design/create.html.php"?>
-        <?php include __DIR__."/../../templates/design/update.html.php"?>
+
+        <?php include __DIR__ . "/../../templates/design/create.html.php"?>
+        <?php include __DIR__ . "/../../templates/design/update.html.php"?>
         <table id="all-order">
             <thead>
               <tr>

@@ -4,31 +4,34 @@ $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     try {
-        include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
-        require __DIR__ . "/../../classes/DatabaseTable.php";
-        require_once __DIR__ . "/../../classes/InvoiceTable.php";
+        require __DIR__ . '/../../vendor/autoload.php';
 
-        $clientsTable  = new CRUD($pdo, 'client', 'id');
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $companiesTable = new DatabaseTable($pdo, 'company', 'id');
         $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-        $now           = new DateTime();
-        $now->modify('-1 month');
+
+        $now = new DateTime('-1 month');
+
         $collections = [];
-        $pendings    = [];
+        $pendings = [];
 
         if ($_GET['action'] == 'pending') {
             $result = $invoicesTable->findPending(['id', 'clientid', 'awss', 'status', 'date']);
             foreach ($result as $pending) {
-                $client = $clientsTable->findById($value = $pending['clientid'], $fields = ['companyid', 'name', 'paym']);
+                $client = $clientsTable->find_by_id(['companyid', 'name', 'paym'], $pending['clientid']);
+
                 if (empty($client)) {
                     unset($pending);
                 } else {
-                    if ($client['companyid'] == 1) {
-                        $company = 'iTec Designs';
-                    } else if ($client['companyid'] == 2) {
-                        $company = 'Buffalo Web Work';
-                    } else {
-                        $company = 'Thread Tapes';
-                    }
+                    // if ($client['companyid'] == 1) {
+                    //     $company = 'iTec Designs';
+                    // } else if ($client['companyid'] == 2) {
+                    //     $company = 'Buffalo Web Work';
+                    // } else {
+                    //     $company = 'Thread Tapes';
+                    // }
+
+                    $company = $companiesTable->find_by_id(['name'], $client['name']);
 
                     if ($pending['status'] == 0) {
                         $statusimg = 'DUE';
@@ -51,9 +54,9 @@ if ($isAuthenticated == 'True') {
                     }
 
                     $pending['clientid'] = $client['name'];
-                    $pending['company']  = $company;
-                    $pending['paym']     = $client['paym'];
-                    $pending['status']   = '<a class="btn btn-small" style="background-color: ' . $statusclr . '; border: none;"
+                    $pending['company'] = $company;
+                    $pending['paym'] = $client['paym'];
+                    $pending['status'] = '<a class="btn btn-small" style="background-color: ' . $statusclr . '; border: none;"
                                                 onclick="InvStatus(' . $pending['id'] . ')">
                                                 ' . $statusimg . '
                                         </a>';
@@ -97,9 +100,9 @@ if ($isAuthenticated == 'True') {
                         $client[0]['paym'] = 'Check';}
 
                     $collection['clientid'] = $client[0]['name'];
-                    $collection['paym']     = $client[0]['paym'];
-                    $collection['charges']  = $collection['awss'] - $collection['amount'];
-                    $collection['status']   = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
+                    $collection['paym'] = $client[0]['paym'];
+                    $collection['charges'] = $collection['awss'] - $collection['amount'];
+                    $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
                                                 onclick="InvStatus(' . $collection['id'] . ')">
                                                 ' . $statusimg . '
                                             </a>';

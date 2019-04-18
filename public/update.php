@@ -4,10 +4,10 @@ $url = 'model';
 require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
     try {
-        require __DIR__ . "/../classes/DatabaseTable.php";
+        require __DIR__ . '/../vendor/autoload.php';
 
         if ($_GET['action'] == 'design') {
-            $object = new CRUD($pdo, 'design', 'id');
+            $object = new DatabaseTable($pdo, 'design', 'id');
 
             $object->update(['id' => $_POST['id'],
                 'name' => $_POST['order_name'],
@@ -16,17 +16,16 @@ if ($isAuthenticated == 'True') {
                 'date' => $_POST['date'],
                 'price' => $_POST['price']]);
         } elseif ($_GET['action'] == 'reorder') {
-            $object = new CRUD($pdo, 'design', 'id');
+            $object = new DatabaseTable($pdo, 'design', 'id');
             foreach ($_POST['serialsDict'] as $rowId) {
                 $object->update(['id' => $rowId['oldData'],
                     'serial' => $rowId['newData']]);
             }
         } elseif ($_GET['action'] == 'reorder-reset') {
-            $object = new CRUD($pdo, 'design', 'id');
+            $object = new DatabaseTable($pdo, 'design', 'id');
             $object->resetRowReorder();
-        }
-        else {
-            $object = new CRUD($pdo, 'client', 'id');
+        } else {
+            $object = new DatabaseTable($pdo, 'client', 'id');
 
             $object->update(['id' => $_POST['id'],
                 'name' => $_POST['client_name'],

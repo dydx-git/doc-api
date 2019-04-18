@@ -1,27 +1,30 @@
 <?php
 
 $url = 'model';
-require_once __DIR__ . "/../../index.php";
+$isAuthenticated = 'True';
+// require_once __DIR__ . "/../../index.php";
+require_once __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
 if ($isAuthenticated == 'True') {
     try {
-        require __DIR__ . "/../../classes/DatabaseTable.php";
-        require_once __DIR__ . "/../../classes/InvoiceTable.php";
+        require __DIR__ . '/../../vendor/autoload.php';
 
-        $designsTable = new CRUD($pdo, 'design', 'id');
-        $clientsTable = new CRUD($pdo, 'client', 'id');
-        $vendorsTable = new CRUD($pdo, 'vendor', 'id');
-        $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-        $employeesTable = new CRUD($pdo, 'employee', 'id');
+        $pastMonth = new DateTime('-1 month');
+        $now = new DateTime();
+
+        $designsTable = new DatabaseTable($pdo, 'design', 'id');
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
+        $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
 
         if ($_GET['action'] == 'design') {
-            $result = $designsTable->findAll([
+            $result = $designsTable->read([
                 'id', 'serial', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush',
-            ], 'limit');
+            ], [$pastMonth, $now]);
 
             $designs = [];
             foreach ($result as $design) {
-                $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
-                $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
+                $client = $clientsTable->find_by_id(['name'], $design['clientid']);
+                $vendor = $vendorsTable->find_by_id(['name'], $design['vendorid']);
 
                 if ($design['status'] == 0 && $design['rush'] == 0) {
                     $statusimg = '../img/0.png';
@@ -48,20 +51,21 @@ if ($isAuthenticated == 'True') {
                     $design['status'] .= '<img align="right" src="' . $statusimg . '" alt="submit">
                                  </a>';
                 }
-                $design['clientid'] = $client['name'];
-                $design['vendorid'] = $vendor['name'];
+                $design['clientid'] = $client[0]['name'];
+                $design['vendorid'] = $vendor[0]['name'];
                 $designs[] = $design;
             }
             echo json_encode($designs);
 
         } else if ($_GET['action'] == 'client') {
             $clients = [];
-            $result = $clientsTable->findAll(['id', 'name', 'email', 'phone', 'paym', 'employeeid']);
+            $result = $clientsTable->read(['id', 'name', 'email', 'phone', 'paym', 'employeeid'],
+                ['id', 'DESC']);
 
             foreach ($result as $client) {
-                $employees = $employeesTable->findById($value = $client['employeeid'], $fields = ['name']);
+                $employees = $employeesTable->find_by_id($fields = ['name'], $client['employeeid']);
 
-                $client['employeeid'] = $employees['name'];
+                $client['employeeid'] = $employees[0]['name'];
 
                 if ($client['paym'] == 'pp') {
                     $client['paym'] == 'PayPal';

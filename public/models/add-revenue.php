@@ -3,19 +3,17 @@
 $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
-    include __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
-    require __DIR__ . "/../../classes/DatabaseTable.php";
-    require_once __DIR__ . "/../../classes/InvoiceTable.php";
+    require __DIR__ . '/../../vendor/autoload.php';
 
     $now = new DateTime();
     $now->modify('-1 month');
     $invoicesTable = new Invoice($pdo, 'invoice', 'id');
     $revenueTable = new Invoice($pdo, 'revenue', 'id');
-    $companiesTable = new CRUD($pdo, 'company', 'id');
-    $clientsTable = new CRUD($pdo, 'client', 'id');
+    $companiesTable = new DatabaseTable($pdo, 'company', 'id');
+    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
 
-    $invoice = $invoicesTable->findAll(['awss', 'clientid'], $now->format('Y-m-d'));
+    $invoice = $invoicesTable->read(['awss', 'clientid'], $time = $now->format('Y-m-d'));
     foreach ($companies as $company) {
         $revenue = $revenueTable->getInvoice(['companyid' => $company], $now->format('Y-m-d'), $option = 'detail');
         $total = 0;

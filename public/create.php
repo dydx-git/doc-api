@@ -4,10 +4,10 @@ $url = 'model';
 require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
     try {
-        include __DIR__ . "/../../doc_includes/DatabaseConnection.php";
-        require __DIR__ . "/../classes/DatabaseTable.php";
+        require __DIR__ . '/../vendor/autoload.php';
+
         if (isset($_POST['order_name']) && isset($_POST['client_id']) && isset($_POST['price'])) {
-            $object = new CRUD($pdo, 'design', 'id');
+            $object = new DatabaseTable($pdo, 'design', 'id');
             $object->insert([
                 'name' => $_POST['order_name'],
                 'clientid' => $_POST['client_id'],
@@ -16,7 +16,7 @@ if ($isAuthenticated == 'True') {
                 'rush' => $_POST['rush'],
                 'price' => $_POST['price']]);
         } else {
-            $object = new CRUD($pdo, 'client', 'id');
+            $object = new DatabaseTable($pdo, 'client', 'id');
             var_dump($_POST);
             $object->insert([
                 'name' => $_POST['client_name'],

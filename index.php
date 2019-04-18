@@ -1,11 +1,12 @@
 <?php
 
 require_once __DIR__ . "/../doc_includes/DatabaseConnection.php";
-require_once __DIR__ . "/classes/auth/BasicAuthTable.php";
-require_once __DIR__ . "/classes/auth/rfc6238.php";
+require __DIR__ . '/vendor/autoload.php';
 
-$authenticator = new BasicAuth($pdo, 'authentication', 'id');
-$trusted_IPs = array_values($authenticator->findAll(['ip_address']));
+$authenticator = new DatabaseTable($pdo, 'authentication', 'id');
+
+$trusted_IPs = array_values($authenticator->read(['ip_address']));
+
 foreach ($trusted_IPs as $trusted_IP) {
     if (substr($trusted_IP['ip_address'], 0, 8) == substr($_SERVER['REMOTE_ADDR'], 0, 8)) {
         $isAuthenticated = 'True';
