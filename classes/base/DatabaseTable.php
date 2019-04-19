@@ -31,36 +31,24 @@ class DatabaseTable
         return $fields;
     }
 
-    protected function where($query, $whereOption = null)
+    protected function where($query, $whereOption)
     {
-        if (isset($whereOption)) {
-            if (strpos($query, 'WHERE')) {
-                $conditionalWord = ' AND ';
-            } else {
-                $conditionalWord = ' WHERE ';
-            }
-            if (!is_array($whereOption)) {
-                $query .= $conditionalWord . 'MONTH(`date`) = ' . $whereOption->format('n') .
-                ' AND YEAR(`date`) = ' . $whereOption->format('Y');
-            } else {
-                foreach ($whereOption as $key => $value) {
-                    if ($value instanceof DateTime) {
-                        $query .= $conditionalWord . "`date` BETWEEN '" . $whereOption[0]->format('Y-m-d') .
-                        "' AND date_add('" . $whereOption[1]->format('Y-m-d') . "', INTERVAL 1 DAY)";
-                    }
-                    break;
-                }
-            }
+        $conditionalWord = ($strpos($query, 'WHERE')) ? ' AND ' : ' WHERE ';
+
+        if (!is_array($whereOption)) {
+            $query .= $conditionalWord . 'MONTH(`date`) = ' . $whereOption->format('n') .
+            ' AND YEAR(`date`) = ' . $whereOption->format('Y');
+        } else {
+            $query .= $conditionalWord . "`date` BETWEEN '" . $whereOption[0]->format('Y-m-d') .
+            "' AND date_add('" . $whereOption[1]->format('Y-m-d') . "', INTERVAL 1 DAY)";
         }
 
         return $query;
     }
 
-    protected function order($query, $sortOption = null)
+    protected function order($query, $sortOption)
     {
-        if (isset($sortOption)) {
-            $query .= ' ORDER BY `' . $whereOption[0] . '` ' . $whereOption[1];
-        }
+        $query .= ' ORDER BY `' . $sortOption[0] . '` ' . $sortOption[1];
     }
 
     public function insert($fields)
@@ -109,7 +97,7 @@ class DatabaseTable
             $this->primaryKey . '` = :id', $parameters);
     }
 
-    public function read($fields, $whereOption = null)
+    public function read($fields, $whereOption = null, $sortOption = null)
     {
         $query = 'SELECT ';
 
@@ -120,14 +108,17 @@ class DatabaseTable
         $query = rtrim($query, ',');
         $query .= ' FROM ' . $this->table;
 
-        $query = $this->where($query, $whereOption);
+        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
+        $query = (!is_null($sortOption)) ? $this->where($query, $sortOption) : $query;
+
+        // $query = $this->where($query, $whereOption);
 
         $result = $this->query($query);
 
         return $result->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function find_by_id($fields, $value, $searchBy = null, $whereOption = null)
+    public function find_by_id($fields, $value, $searchBy = null, $whereOption = null, $sortOption = null)
     {
         $query = 'SELECT ';
         foreach ($fields as $field) {
@@ -141,7 +132,10 @@ class DatabaseTable
         $parameters = [
             'value' => $value,
         ];
-        $query = $this->where($query, $whereOption);
+        // $query = $this->where($query, $whereOption);
+
+        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
+        $query = (!is_null($sortOption)) ? $this->where($query, $sortOption) : $query;
 
         $query = $this->query($query, $parameters);
         return $query->fetchAll(PDO::FETCH_ASSOC);
