@@ -7,116 +7,68 @@ if ($isAuthenticated == 'True') {
         require __DIR__ . '/../../vendor/autoload.php';
 
         $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-        $companiesTable = new DatabaseTable($pdo, 'company', 'id');
-        $invoicesTable = new Invoice($pdo, 'invoice', 'id');
+        $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
 
         $now = new DateTime('-1 month');
 
         $collections = [];
         $pendings = [];
 
-        if ($_GET['action'] == 'pending') {
-            $result = $invoicesTable->findPending(['id', 'clientid', 'awss', 'status', 'date']);
-            foreach ($result as $pending) {
-                $client = $clientsTable->find_by_id(['companyid', 'name', 'paym'], $pending['clientid']);
+        $result = $invoicesTable->read(['id', 'clientid', 'amount', 'awss', 'status'], $now);
 
-                if (empty($client)) {
-                    unset($pending);
-                } else {
-                    // if ($client['companyid'] == 1) {
-                    //     $company = 'iTec Designs';
-                    // } else if ($client['companyid'] == 2) {
-                    //     $company = 'Buffalo Web Work';
-                    // } else {
-                    //     $company = 'Thread Tapes';
-                    // }
-
-                    $company = $companiesTable->find_by_id(['name'], $client['name']);
-
-                    if ($pending['status'] == 0) {
-                        $statusimg = 'DUE';
-                        $statusclr = '#c70000';
-                    } else if ($pending['status'] == 1) {
-                        $statusimg = 'PAID';
-                        $statusclr = 'green';
-                    } else {
-                        $statusimg = 'LATE';
-                        $statusclr = '#EF7010';
-                    }
-                    if ($client['paym'] == 'tc') {
-                        $client['paym'] = 'Not Available';
-                    } elseif ($client['paym'] == 'pp') {
-                        $client['paym'] = 'PayPal';
-                    } elseif ($client['paym'] == 'cc') {
-                        $client['paym'] = 'Credit Card';
-                    } elseif ($client['paym'] == 'CH') {
-                        $client['paym'] = 'Check';
-                    }
-
-                    $pending['clientid'] = $client['name'];
-                    $pending['company'] = $company;
-                    $pending['paym'] = $client['paym'];
-                    $pending['status'] = '<a class="btn btn-small" style="background-color: ' . $statusclr . '; border: none;"
-                                                onclick="InvStatus(' . $pending['id'] . ')">
-                                                ' . $statusimg . '
-                                        </a>';
-                    $pendings[] = $pending;
-                }
-            }
-            echo json_encode($pendings);
-        } else {
-            $result = $invoicesTable->findAll(['id', 'clientid', 'amount', 'awss', 'status'], $now->format('Y-m-d'));
-            if ($_GET['action'] == 'itec') {
-                $company = 1;
-            } elseif ($_GET['action'] == 'bww') {
-                $company = 2;
-            } elseif ($_GET['action'] == 'thread') {
-                $company = 3;
-            }
-            foreach ($result as $collection) {
-                $client = $clientsTable->findByCompany($collection['clientid'], $company, ['name', 'paym']);
-
-                if (empty($client)) {
-                    unset($collection);
-                } else {
-                    if ($collection['status'] == 0) {
-                        $statusimg = 'DUE';
-                        $statusclr = '#c70000';
-                    } else if ($collection['status'] == 1) {
-                        $statusimg = 'PAID';
-                        $statusclr = 'green';
-                    } else {
-                        $statusimg = 'Late';
-                        $statusclr = '#EF7010';
-                    }
-
-                    if ($client[0]['paym'] == 'tc') {
-                        $client[0]['paym'] = 'Not Available';
-                    } elseif ($client[0]['paym'] == 'pp') {
-                        $client[0]['paym'] = 'PayPal';
-                    } elseif ($client[0]['paym'] == 'cc') {
-                        $client[0]['paym'] = 'Credit Card';
-                    } elseif ($client[0]['paym'] == 'CH') {
-                        $client[0]['paym'] = 'Check';}
-
-                    $collection['clientid'] = $client[0]['name'];
-                    $collection['paym'] = $client[0]['paym'];
-                    $collection['charges'] = $collection['awss'] - $collection['amount'];
-                    $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
-                                                onclick="InvStatus(' . $collection['id'] . ')">
-                                                ' . $statusimg . '
-                                            </a>';
-
-                    $collections[] = $collection;
-                }
-            }
-            echo json_encode($collections);
+        if ($_GET['action'] == 'itec') {
+            $company = 1;
+        } elseif ($_GET['action'] == 'bww') {
+            $company = 2;
+        } elseif ($_GET['action'] == 'thread') {
+            $company = 3;
         }
+
+        foreach ($result as $collection) {
+            $client = $clientsTable->find_by_id(['companyid', 'name', 'paym'], $collection['clientid']);
+
+            if (empty($client)) {
+                unset($collection);
+            } else {
+                if ($collection['status'] == 0) {
+                    $statusimg = 'DUE';
+                    $statusclr = '#c70000';
+                } else if ($collection['status'] == 1) {
+                    $statusimg = 'PAID';
+                    $statusclr = 'green';
+                } else {
+                    $statusimg = 'Late';
+                    $statusclr = '#EF7010';
+                }
+
+                if ($client[0]['paym'] == 'tc') {
+                    $client[0]['paym'] = 'Not Available';
+                } elseif ($client[0]['paym'] == 'pp') {
+                    $client[0]['paym'] = 'PayPal';
+                } elseif ($client[0]['paym'] == 'cc') {
+                    $client[0]['paym'] = 'Credit Card';
+                } elseif ($client[0]['paym'] == 'CH') {
+                    $client[0]['paym'] = 'Check';}
+
+                $collection['clientid'] = $client[0]['name'];
+                $collection['paym'] = $client[0]['paym'];
+                $collection['charges'] = $collection['awss'] - $collection['amount'];
+                $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
+                                            onclick="InvStatus(' . $collection['id'] . ')">
+                                            ' . $statusimg . '
+                                        </a>';
+
+                $collections[] = $collection;
+            }
+        }
+
+        echo json_encode($collections);
+
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
         $e->getFile() . ':' . $e->getLine();
-
     }
+
 } else {
     exit("The file that you're looking for could not be found");
 }

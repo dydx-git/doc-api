@@ -32,4 +32,9 @@
  ☐ Compartmentalize main js files
  ☐ Set up an offline temporary database system
  ☐ A better tool tip system to show truncated texts
+ ☐ Fix class methods using where() and order()
+ ☐ Fix average month subtracting
+ ☐ Rebuild Invoice class
+ ☐ Set up keyboard shortcuts for common tasks
+ ☐ Retain Vendor and Client values after design insert
  

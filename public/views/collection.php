@@ -6,10 +6,7 @@ if ($isAuthenticated == 'True') {
 
     $now = new DateTime();
     $now->modify('-1 month');
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-    $clients = $clientsTable->findAll([
-        'id', 'name',
-    ]);
+
     include_once __DIR__ . "/../../templates/nav.html.php";
 } else {
     exit("The file that you're looking for could not be found");
@@ -41,27 +38,6 @@ if ($isAuthenticated == 'True') {
               <th>Method</th>
               <th >W/o S. Ch.</th>
               <th>S. Charges</th>
-            </tr>
-          </thead>
-        </table>
-      </div>
-      <div class="card material-table #212121 grey darken-4">
-        <div class="table-header">
-          <span class="table-title">Pending Payments/Bad Debt.</span>
-          <div class="actions">
-            <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
-          </div>
-        </div>
-        <table id="datatable_p">
-          <thead>
-            <tr>
-              <th>Clients</th>
-              <th>Amount Due</th>
-              <th>Status</th>
-              <th>Inv. Number</th>
-              <th>Month</th>
-              <th>Method</th>
-              <th>Company</th>
             </tr>
           </thead>
         </table>
