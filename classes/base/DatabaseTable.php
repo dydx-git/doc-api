@@ -1,143 +1,133 @@
 <?php
 
-class DatabaseTable
-{
-    protected $pdo;
-    protected $table;
-    protected $primaryKey;
+class DatabaseTable {
+	protected $pdo;
+	protected $table;
+	protected $primaryKey;
 
-    public function __construct(PDO $pdo, string $table, string $primaryKey)
-    {
-        $this->pdo = $pdo;
-        $this->table = $table;
-        $this->primaryKey = $primaryKey;
-    }
+	public function __construct(PDO $pdo, string $table, string $primaryKey) {
+		$this->pdo = $pdo;
+		$this->table = $table;
+		$this->primaryKey = $primaryKey;
+	}
 
-    protected function query($sql, $parameters = [])
-    {
-        $query = $this->pdo->prepare($sql);
-        $query->execute($parameters);
-        return $query;
-    }
+	protected function query($sql, $parameters = []) {
+		$query = $this->pdo->prepare($sql);
+		$query->execute($parameters);
+		return $query;
+	}
 
-    protected function processDates($fields)
-    {
-        foreach ($fields as $key => $value) {
-            if ($value instanceof DateTime) {
-                $fields[$key] = $value->format('Y-m-d H:i:s');
-            }
-        }
+	protected function processDates($fields) {
+		foreach ($fields as $key => $value) {
+			if ($value instanceof DateTime) {
+				$fields[$key] = $value->format('Y-m-d H:i:s');
+			}
+		}
 
-        return $fields;
-    }
+		return $fields;
+	}
 
-    protected function where($query, $whereOption)
-    {
-        $conditionalWord = ($strpos($query, 'WHERE')) ? ' AND ' : ' WHERE ';
+	protected function where($query, $whereOption) {
+		$conditionalWord = (strpos($query, 'WHERE')) ? ' AND ' : ' WHERE ';
 
-        if (!is_array($whereOption)) {
-            $query .= $conditionalWord . 'MONTH(`date`) = ' . $whereOption->format('n') .
-            ' AND YEAR(`date`) = ' . $whereOption->format('Y');
-        } else {
-            $query .= $conditionalWord . "`date` BETWEEN '" . $whereOption[0]->format('Y-m-d') .
-            "' AND date_add('" . $whereOption[1]->format('Y-m-d') . "', INTERVAL 1 DAY)";
-        }
+		if (!is_array($whereOption)) {
+			$query .= $conditionalWord . 'MONTH(`date`) = ' . $whereOption->format('n') .
+			' AND YEAR(`date`) = ' . $whereOption->format('Y');
+		} else {
+			$query .= $conditionalWord . "`date` BETWEEN '" . $whereOption[0]->format('Y-m-d') .
+			"' AND date_add('" . $whereOption[1]->format('Y-m-d') . "', INTERVAL 1 DAY)";
+		}
 
-        return $query;
-    }
+		return $query;
+	}
 
-    protected function order($query, $sortOption)
-    {
-        $query .= ' ORDER BY `' . $sortOption[0] . '` ' . $sortOption[1];
-    }
+	protected function order($query, $sortOption) {
+		$query .= ' ORDER BY `' . $sortOption[0] . '` ' . $sortOption[1];
 
-    public function insert($fields)
-    {
-        $query = 'INSERT INTO `' . $this->table . '` (';
+		return $query;
+	}
 
-        foreach ($fields as $key => $value) {
-            $query .= '`' . $key . '`,';
-        }
+	public function insert($fields) {
+		$query = 'INSERT INTO `' . $this->table . '` (';
 
-        $query = rtrim($query, ',');
-        $query .= ') VALUES (';
+		foreach ($fields as $key => $value) {
+			$query .= '`' . $key . '`,';
+		}
 
-        foreach ($fields as $key => $value) {
-            $query .= ':' . $key . ',';
-        }
+		$query = rtrim($query, ',');
+		$query .= ') VALUES (';
 
-        $query = rtrim($query, ',');
-        $query .= ')';
-        $fields = $this->processDates($fields);
-        $this->query($query, $fields);
+		foreach ($fields as $key => $value) {
+			$query .= ':' . $key . ',';
+		}
 
-        return $this->pdo->lastInsertId();
-    }
+		$query = rtrim($query, ',');
+		$query .= ')';
+		$fields = $this->processDates($fields);
+		$this->query($query, $fields);
 
-    public function update($fields)
-    {
-        $query = ' UPDATE `' . $this->table . '` SET ';
+		return $this->pdo->lastInsertId();
+	}
 
-        foreach ($fields as $key => $value) {
-            $query .= '`' . $key . '` = :' . $key . ',';
-        }
+	public function update($fields) {
+		$query = ' UPDATE `' . $this->table . '` SET ';
 
-        $query = rtrim($query, ',');
-        $query .= ' WHERE `' . $this->primaryKey . '` = :primaryKey';
-        $fields['primaryKey'] = $fields['id'];
-        $fields = $this->processDates($fields);
+		foreach ($fields as $key => $value) {
+			$query .= '`' . $key . '` = :' . $key . ',';
+		}
 
-        $this->query($query, $fields);
-    }
+		$query = rtrim($query, ',');
+		$query .= ' WHERE `' . $this->primaryKey . '` = :primaryKey';
+		$fields['primaryKey'] = $fields['id'];
+		$fields = $this->processDates($fields);
 
-    public function delete($id)
-    {
-        $parameters = [':id' => $id];
-        $this->query('DELETE FROM `' . $this->table . '` WHERE `' .
-            $this->primaryKey . '` = :id', $parameters);
-    }
+		$this->query($query, $fields);
+	}
 
-    public function read($fields, $whereOption = null, $sortOption = null)
-    {
-        $query = 'SELECT ';
+	public function delete($id) {
+		$parameters = [':id' => $id];
+		$this->query('DELETE FROM `' . $this->table . '` WHERE `' .
+			$this->primaryKey . '` = :id', $parameters);
+	}
 
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
-        }
+	public function read($fields, $whereOption = null, $sortOption = null) {
+		$query = 'SELECT ';
 
-        $query = rtrim($query, ',');
-        $query .= ' FROM ' . $this->table;
+		foreach ($fields as $field) {
+			$query .= '`' . $field . '`,';
+		}
 
-        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
-        $query = (!is_null($sortOption)) ? $this->where($query, $sortOption) : $query;
+		$query = rtrim($query, ',');
+		$query .= ' FROM ' . $this->table;
 
-        // $query = $this->where($query, $whereOption);
+		$query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
 
-        $result = $this->query($query);
+		$query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
 
-        return $result->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$result = $this->query($query);
 
-    public function find_by_id($fields, $value, $searchBy = null, $whereOption = null, $sortOption = null)
-    {
-        $query = 'SELECT ';
-        foreach ($fields as $field) {
-            $query .= '`' . $field . '`,';
-        }
+		return $result->fetchAll(PDO::FETCH_ASSOC);
+	}
 
-        $query = rtrim($query, ',');
+	public function find_by_id($fields, $value, $searchBy = null, $whereOption = null, $sortOption = null) {
+		$query = 'SELECT ';
+		foreach ($fields as $field) {
+			$query .= '`' . $field . '`,';
+		}
 
-        $query .= ' FROM `' . $this->table;
-        $query .= '` WHERE `' . $searchBy . $this->primaryKey . '` = :value';
-        $parameters = [
-            'value' => $value,
-        ];
-        // $query = $this->where($query, $whereOption);
+		$query = rtrim($query, ',');
 
-        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
-        $query = (!is_null($sortOption)) ? $this->where($query, $sortOption) : $query;
+		$query .= ' FROM `' . $this->table;
+		$query .= '` WHERE `' . $searchBy . $this->primaryKey . '` = :value';
+		$parameters = [
+			'value' => $value,
+		];
 
-        $query = $this->query($query, $parameters);
-        return $query->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
+
+		$query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
+
+		$query = $this->query($query, $parameters);
+		return $query->fetchAll(PDO::FETCH_ASSOC);
+	}
 }
