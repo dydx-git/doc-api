@@ -1,4 +1,5 @@
 <?php
+
 $url = 'model';
 require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
@@ -8,7 +9,7 @@ if ($isAuthenticated == 'True') {
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
     $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
     $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
-    $clients = $clientsTable->read(['id', 'name', 'paym'], ['name', 'ASC']);
+    $clients = $clientsTable->read(['id', 'name', 'paym'], null, ['name', 'ASC']);
     $companies = $companiesTable->read(['id', 'name']);
     $vendors = $vendorsTable->read(['id', 'name']);
     $employees = $employeesTable->read(['id', 'name']);

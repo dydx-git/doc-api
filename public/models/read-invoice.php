@@ -41,17 +41,17 @@ if ($isAuthenticated == 'True') {
                     $statusclr = '#EF7010';
                 }
 
-                if ($client[0]['paym'] == 'tc') {
-                    $client[0]['paym'] = 'Not Available';
-                } elseif ($client[0]['paym'] == 'pp') {
-                    $client[0]['paym'] = 'PayPal';
-                } elseif ($client[0]['paym'] == 'cc') {
-                    $client[0]['paym'] = 'Credit Card';
-                } elseif ($client[0]['paym'] == 'CH') {
-                    $client[0]['paym'] = 'Check';}
+                if ($client['paym'] == 'tc') {
+                    $client['paym'] = 'Not Available';
+                } elseif ($client['paym'] == 'pp') {
+                    $client['paym'] = 'PayPal';
+                } elseif ($client['paym'] == 'cc') {
+                    $client['paym'] = 'Credit Card';
+                } elseif ($client['paym'] == 'CH') {
+                    $client['paym'] = 'Check';}
 
-                $collection['clientid'] = $client[0]['name'];
-                $collection['paym'] = $client[0]['paym'];
+                $collection['clientid'] = $client['name'];
+                $collection['paym'] = $client['paym'];
                 $collection['charges'] = $collection['awss'] - $collection['amount'];
                 $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
                                             onclick="InvStatus(' . $collection['id'] . ')">

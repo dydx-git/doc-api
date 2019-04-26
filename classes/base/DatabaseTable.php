@@ -42,7 +42,8 @@ class DatabaseTable {
 	}
 
 	protected function order($query, $sortOption) {
-		$query .= ' ORDER BY `' . $sortOption[0] . '` ' . $sortOption[1];
+		$query .= ' ORDER BY `' . $sortOption[0] . '` ';
+		$query .=  (empty($sortOption[1])) ? ' ASC' : $sortOption[1];
 
 		return $query;
 	}
@@ -114,20 +115,22 @@ class DatabaseTable {
 		foreach ($fields as $field) {
 			$query .= '`' . $field . '`,';
 		}
+		$values = (is_array($value)) ? implode(',',array_map('intval', $value)) : $value;
 
 		$query = rtrim($query, ',');
+		$parameters = null;
 
 		$query .= ' FROM `' . $this->table;
-		$query .= '` WHERE `' . $searchBy . $this->primaryKey . '` = :value';
-		$parameters = [
-			'value' => $value,
-		];
+		$query .= '` WHERE `' . $searchBy . $this->primaryKey . '` IN(' . $values . ')';
 
 		$query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
 
 		$query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
-
+		// return $query;
 		$query = $this->query($query, $parameters);
-		return $query->fetchAll(PDO::FETCH_ASSOC);
+		$query = $query->fetchAll(PDO::FETCH_ASSOC);
+
+		$query = (empty($query[0]) && !empty($query[1])) ? $query[0] : $query; // Fix this statement to output the correct data without the need of extra indices
+		return $query;
 	}
 }

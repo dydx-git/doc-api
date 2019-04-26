@@ -5,13 +5,13 @@ require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../vendor/autoload.php';
 
-    $user_id = $_POST['id'];
+    $itemID = $_POST['id'];
     if ($_GET['action'] == 'collection') {
         $object = new Invoice($pdo, 'invoice', 'id');
-        $object->status($user_id);
+        $object->status($itemID);
     } else {
         $object = new DatabaseTable($pdo, 'design', 'id');
-        $object->status($user_id);
+        $object->status($itemID);
     }
 } else {
     exit("The file that you're looking for could not be found");

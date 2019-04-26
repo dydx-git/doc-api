@@ -5,16 +5,18 @@ require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../vendor/autoload.php';
 
-    $user_id = $_POST['id'];
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-    $designsTable = new DatabaseTable($pdo, 'design', 'id');
+    $itemID = 19;
+    $table = (empty($_GET['action'])) ? 'design' : $_GET['action'];
+    $objectTable = new DatabaseTable($pdo, $table, 'id');
 
-    if ($_GET['action'] == 'client') {
-        $client = $clientsTable->findById($value = $user_id, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', 'employeeid']);
+    $clientTable = new DatabaseTable($pdo, 'client', 'id');
+
+    if ($table == 'client') {
+        $client = $objectTable->find_by_id(['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', 'employeeid'], $itemID);
         echo json_encode($client);
     } else {
-        $design = $designsTable->findById($value = $user_id, $fields = ['id', 'name', 'price', 'clientid', 'vendorid', 'date']);
-        $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
+        $design = $objectTable->find_by_id(['id', 'name', 'price', 'clientid', 'vendorid', 'date'], $itemID);
+        $client = $clientTable->find_by_id(['name'], $design['clientid']);
 
         $design['clientname'] = $client['name'];
         echo json_encode($design);
