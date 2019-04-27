@@ -130,7 +130,8 @@ class DatabaseTable {
 		$query = $this->query($query, $parameters);
 		$query = $query->fetchAll(PDO::FETCH_ASSOC);
 
-		$query = (empty($query[0]) && !empty($query[1])) ? $query[0] : $query; // Fix this statement to output the correct data without the need of extra indices
+		$query = (!empty($query[0]) && empty($query[1])) ? $query[0] : $query;
+		
 		return $query;
 	}
 }

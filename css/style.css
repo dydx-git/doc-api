@@ -429,6 +429,11 @@ tr.dt-rowReorder-moving {
     border: none;
 }
 
+.statusBtn:hover {
+    background-color: transparent;
+    border: none;
+}
+
 .path {
   stroke-dasharray: 1000;
   stroke-dashoffset: 0;

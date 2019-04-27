@@ -11,65 +11,76 @@ if ($isAuthenticated == 'True') {
         $pastMonth = new DateTime('-1 month');
         $now = new DateTime();
 
-        $designsTable = new DatabaseTable($pdo, 'design', 'id');
         $clientsTable = new DatabaseTable($pdo, 'client', 'id');
 
         if ($_GET['action'] == 'design') {
 
+            $designsTable = new DatabaseTable($pdo, 'design', 'id');
+
             $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
 
-            $result = $designsTable->read([
+            $vendors = $vendorsTable->read(['id', 'name']);
+            $vendor_ids = array_column($vendors, 'id');
+
+            $designs = $designsTable->read([
                 'id', 'serial', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush',
             ], [$pastMonth, $now]);
 
-            $designs = [];
-            foreach ($result as $design) {
-                $client = $clientsTable->find_by_id(['name'], $design['clientid']);
-                $vendor = $vendorsTable->find_by_id(['name'], $design['vendorid']);
+            $client_ids = array_column($designs, 'clientid');
+
+            $clients = $clientsTable->find_by_id(['id', 'name'],
+                        array_unique($client_ids));
+
+            $client_ids = array_column($clients, 'id');
+            
+            foreach ($designs as $design) {
+                $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
+                $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendor_ids)]['name'];
 
                 $design['stat'] = ($design['status'] == 0) ? 'pending' : '';
+
                 $rush = ($design['rush'] == 1) ? 'rush/' : '';
 
                 $statusimg = '../img/' . $rush . $design['status'] . '.svg';
 
                 $design['status'] = '<a class="btn-small z-depth-0 statusBtn" onclick="Status(' . $design['id'] . ')">';
                 $design['status'] .= '<img src="' . $statusimg . '" onload="SVGInject(this)" alt="design-status"></a>';
-                $design['clientid'] = $client['name'];
-                $design['vendorid'] = $vendor['name'];
-                
 
-                $designs[] = $design;
+                $result[] = $design;
+
 
             }
-            // echo json_encode($designs);
-            var_dump($client);
 
         } else if ($_GET['action'] == 'client') {
 
             $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+            $payment_methods = ['pp' => 'PayPal',
+                            'cc' => 'Credit Card',
+                            'ch' => 'Check',
+                            'tc' => 'Not Available'];
 
-            $clients = [];
-            $result = $clientsTable->read(['id', 'name', 'email', 'phone', 'paym', 'employeeid'],
+            $clients = $clientsTable->read([
+                'id', 'name', 'email', 'phone', 'paym', 'employeeid'], 
+                null,
                 ['id', 'DESC']);
 
-            foreach ($result as $client) {
-                $employees = $employeesTable->find_by_id($fields = ['name'], $client['employeeid']);
+            $employee_ids = array_column($clients, 'employeeid');
 
-                $client['employeeid'] = $employees['name'];
+            $employees = $employeesTable->find_by_id(['id', 'name'], 
+                array_unique($employee_ids));
 
-                if ($client['paym'] == 'pp') {
-                    $client['paym'] == 'PayPal';
-                } elseif ($client['paym'] == 'cc') {
-                    $client['paym'] == 'Credit Card';
-                } elseif ($client['paym'] == 'ch') {
-                    $client['paym'] == 'Check';
-                } else {
-                    $client['paym'] == 'Not available';
-                }
-                $clients[] = $client;
+            $employees_ids = array_column($employees, 'id');
+
+            foreach ($clients as $client) {
+                $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
+                $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payment_methods[$client['paym']];
+
+                $result[] = $client;
             }
-            echo json_encode($clients);
         }
+
+        echo json_encode($result);
+
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
         $e->getFile() . ':' . $e->getLine();

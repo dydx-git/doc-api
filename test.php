@@ -20,8 +20,8 @@ $designsTable = new OrdersTable($pdo, 'client', 'id');
 
 // $test3 = $designsTable->where('Hi', [$now, $pastMonth]);
 
-$ids = range(1, 24);
-$test4 = $designsTable->find_by_id(['name'], [19, 1]);
+// $ids = range(1, 24);
+// $test4 = $designsTable->find_by_id(['name'], $ids);
 
 
 var_dump($test4);
