@@ -28,11 +28,10 @@ if ($isAuthenticated == 'True') {
 
             $client_ids = array_column($designs, 'clientid');
 
-            $clients = $clientsTable->find_by_id(['id', 'name'],
-                        array_unique($client_ids));
+            $clients = $clientsTable->find_by_id(['id', 'name'], ['' => $client_ids]);
 
             $client_ids = array_column($clients, 'id');
-            
+
             foreach ($designs as $design) {
                 $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
                 $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendor_ids)]['name'];
@@ -48,25 +47,24 @@ if ($isAuthenticated == 'True') {
 
                 $result[] = $design;
 
-
             }
 
         } else if ($_GET['action'] == 'client') {
 
             $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
             $payment_methods = ['pp' => 'PayPal',
-                            'cc' => 'Credit Card',
-                            'ch' => 'Check',
-                            'tc' => 'Not Available'];
+                'cc' => 'Credit Card',
+                'ch' => 'Check',
+                'tc' => 'Not Available'];
 
             $clients = $clientsTable->read([
-                'id', 'name', 'email', 'phone', 'paym', 'employeeid'], 
+                'id', 'name', 'email', 'phone', 'paym', 'employeeid'],
                 null,
                 ['id', 'DESC']);
 
             $employee_ids = array_column($clients, 'employeeid');
 
-            $employees = $employeesTable->find_by_id(['id', 'name'], 
+            $employees = $employeesTable->find_by_id(['id', 'name'],
                 array_unique($employee_ids));
 
             $employees_ids = array_column($employees, 'id');

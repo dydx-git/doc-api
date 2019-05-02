@@ -6,10 +6,14 @@ require __DIR__ . '/vendor/autoload.php';
 $pastMonth = new DateTime('-1 month');
 $now = new DateTime();
 
-$designsTable = new OrdersTable($pdo, 'client', 'id');
+$designsTable = new DatabaseTable($pdo, 'client', 'id');
+$invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+$clientsTable = new ClientTable($pdo, 'client', 'id');
+
+// $invoice = $designsTable->find_by_company_id(['name'], 19, ['', 'company'], 2);
 
 // $result = $designsTable->read([
-// 	'id', 'name',
+//     'id', 'name',
 // ], [$pastMonth, $now], ['name', 'ASC']);
 
 // $testTable = new OrdersTable($pdo, 'design', 'id');
@@ -23,5 +27,9 @@ $designsTable = new OrdersTable($pdo, 'client', 'id');
 // $ids = range(1, 24);
 // $test4 = $designsTable->find_by_id(['name'], $ids);
 
+// Workout the new find_by_company_id
+// to be more efficient
 
-var_dump($test4);
+// $searchBy = ['' => [19], 'company' => 2]; //    where empty string kley represents the table's primary key
+
+// var_dump($clientsTable->find_by_multiple_ids(['name'], $searchBy));

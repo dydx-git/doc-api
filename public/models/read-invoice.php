@@ -6,40 +6,36 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../../vendor/autoload.php';
 
-        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $clientsTable = new ClientTable($pdo, 'client', 'id');
         $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
 
         $now = new DateTime('-1 month');
 
-        $collections = [];
-        $pendings = [];
+        $designs = $invoicesTable->read(['id', 'clientid', 'amount', 'awss', 'status'], $now);
 
-        $result = $invoicesTable->read(['id', 'clientid', 'amount', 'awss', 'status'], $now);
+        $companies = ['itec' => 1, 'bww' => 2, 'thread' => 3];
 
-        if ($_GET['action'] == 'itec') {
-            $company = 1;
-        } elseif ($_GET['action'] == 'bww') {
-            $company = 2;
-        } elseif ($_GET['action'] == 'thread') {
-            $company = 3;
-        }
+        $company = $companies[$_GET['action']];
 
-        foreach ($result as $collection) {
-            $client = $clientsTable->find_by_id(['companyid', 'name', 'paym'], $collection['clientid']);
+        $client_ids = array_column($designs, 'clientid');
+
+        $clients = $clientsTable->find_by_multiple_ids(['id', 'companyid', 'name', 'paym'], ['' => $client_ids, 'company' => $company], $now);
+
+        $client_ids = array_column($clients, 'id');
+
+        foreach ($designs as $collection) {
+            $client = $clients[array_search($collection['clientid'], $client_ids)];
+            $status = ['DUE' => '#C70000',
+                'PAID' => 'green',
+                'LATE' => '#EF7010'];
+
+            $collection['status'] = ($collection['status'] == -1) ? 2 : $collection['status'];
 
             if (empty($client)) {
                 unset($collection);
             } else {
-                if ($collection['status'] == 0) {
-                    $statusimg = 'DUE';
-                    $statusclr = '#c70000';
-                } else if ($collection['status'] == 1) {
-                    $statusimg = 'PAID';
-                    $statusclr = 'green';
-                } else {
-                    $statusimg = 'Late';
-                    $statusclr = '#EF7010';
-                }
+                $statusimg = array_keys($status)[$collection['status']];
+                $statusclr = array_values($status)[$collection['status']];
 
                 if ($client['paym'] == 'tc') {
                     $client['paym'] = 'Not Available';
@@ -61,7 +57,6 @@ if ($isAuthenticated == 'True') {
                 $collections[] = $collection;
             }
         }
-
         echo json_encode($collections);
 
     } catch (PDOException $e) {

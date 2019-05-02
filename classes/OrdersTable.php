@@ -11,8 +11,8 @@ class OrdersTable extends DatabaseTable
     public function status($id)
     {
         $parameters = [':id' => $id];
-        $this->query('UPDATE `design` SET `status` = 
-            IF(`status` = 1, 0, 1) 
+        $this->query('UPDATE `design` SET `status` =
+            IF(`status` = 1, 0, 1)
             WHERE `id` = :id', $parameters);
     }
 
@@ -21,10 +21,10 @@ class OrdersTable extends DatabaseTable
         $query = 'SELECT `name`';
         $query = rtrim($query, ',');
         $query .= ' FROM ' . $this->table;
-        $query = parent::where($query, $now);
-        $query .= ' AND `name` IN (SELECT `name` FROM ' . $this->table 
-                . ' GROUP BY `name` HAVING count(`name`)>1)';
-        $query = parent::order($query, ['name']);
+        $query = $this->where($query, $now);
+        $query .= ' AND `name` IN (SELECT `name` FROM ' . $this->table
+            . ' GROUP BY `name` HAVING count(`name`)>1)';
+        $query = $this->order($query, ['name']);
 
         $result = $this->query($query);
         return $result->fetchAll(PDO::FETCH_ASSOC);
