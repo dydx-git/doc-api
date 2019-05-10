@@ -10,7 +10,7 @@ if ($isAuthenticated == 'True') {
         $object = new Invoice($pdo, 'invoice', 'id');
         $object->status($itemID);
     } else {
-        $object = new DatabaseTable($pdo, 'design', 'id');
+        $object = new OrdersTable($pdo, 'design', 'id');
         $object->status($itemID);
     }
 } else {

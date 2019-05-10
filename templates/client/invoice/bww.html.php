@@ -18,7 +18,7 @@
                             <img src="https://www.buffalowebwork.org/img/logo.png" alt="Buffalo Web Work" />
                         </td>
                         <td class="align-right">
-                            <h2>Invoice #<?=$result?></h2>
+                            <h2>Invoice #<?=$result['id']?></h2>
                         </td>
                     </tr>
                     <tr class="intro">
@@ -46,13 +46,13 @@
                                     <?php foreach ($designs as $design):
     $amount += $design['price'];
     $date = new DateTime($design['date'])?>
-	                                    <tr class="item">
-	                                        <td class="id num"><?=$scount++?></td>
-	                                        <td class="desc"><?=$design['name']?></td>
-	                                        <td><?=$date->format('jS F')?></td>
-	                                        <td class="amt">$<?=$design['price']?></td>
-	                                    </tr>
-	                                    <?php endforeach;?>
+			                                    <tr class="item">
+			                                        <td class="id num"><?=$scount++?></td>
+			                                        <td class="desc"><?=$design['name']?></td>
+			                                        <td><?=$date->format('jS F')?></td>
+			                                        <td class="amt">$<?=$design['price']?></td>
+			                                    </tr>
+			                                    <?php endforeach;?>
                                 </tbody>
                             </table>
                         </td>
@@ -67,35 +67,35 @@
                                 </tr>
                                 <?php if ($client['paym'] == 'tc'):
     $client['paym'] = 'Not Available'?>
-	                                <tr class="fees">
-	                                    <td class="num">Transaction Charges</td>
-	                                    <td class="num">3.2% is <?php
+			                                <tr class="fees">
+			                                    <td class="num">Transaction Charges</td>
+			                                    <td class="num">3.2% is <?php
     $charges = $amount * (3.2 / 100);
     echo $charges?>
-	                                    </td>
-	                                </tr>
-	                                <?php elseif ($client['paym'] == 'pp'):
+			                                    </td>
+			                                </tr>
+			                                <?php elseif ($client['paym'] == 'pp'):
     $client['paym'] = 'PayPal'?>
-	                                <tr class="fees">
-	                                    <td class="num">PayPal Charges</td>
-	                                    <td class="num">2.9% is <?php
+			                                <tr class="fees">
+			                                    <td class="num">PayPal Charges</td>
+			                                    <td class="num">2.9% is <?php
     $charges = $amount * (2.9 / 100);
     echo $charges?>
-	                                    </td>
-	                                </tr>
-	                                <?php elseif ($client['paym'] == 'cc'):
+			                                    </td>
+			                                </tr>
+			                                <?php elseif ($client['paym'] == 'cc'):
     $client['paym'] = 'Credit Card'?>
-	                                <tr class="fees">
-	                                    <td class="num">CC Processing Fees</td>
-	                                    <td class="num">2.39% is <?php
+			                                <tr class="fees">
+			                                    <td class="num">CC Processing Fees</td>
+			                                    <td class="num">2.39% is <?php
     $charges = $amount * (2.39 / 100);
     echo $charges?>
-	                                    </td>
-	                                </tr>
-	                                <?php elseif ($client['paym'] == 'ch'):
+			                                    </td>
+			                                </tr>
+			                                <?php elseif ($client['paym'] == 'ch'):
     $charges = 0;
     $client['paym'] = 'Check'?>
-	                                <?php endif;?>
+			                                <?php endif;?>
                                 <tr class="total">
                                     <td>Balance Due</td>
                                     <td>$<?=$amount + $charges?></td>

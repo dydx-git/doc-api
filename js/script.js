@@ -752,10 +752,11 @@ $('#datatable_c').on('click', 'button.deletecButton', function() {
 });
 
 function Status(id) {
-    $.post("status.php", {
+    console.log(id);
+    $.post("status.php?action=design", {
         id: id
     }, function(data, status) {
-        oTable.ajax.reload(null, !1)
+        oTable.ajax.reload(null, !1);
     })
 }
 

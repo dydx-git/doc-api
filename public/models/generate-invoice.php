@@ -9,10 +9,10 @@ if ($isAuthenticated == 'True') {
     $now->modify('-1 month');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
-    $invoicesTable = new Invoice($pdo, 'invoice', 'id');
+    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
 
-    $designs = $designsTable->read(['clientid'],
-        $time = $now->format('Y-m-d'));
+    $designs = $designsTable->read(['clientid'], $now);
+
     $clientids = [];
 
     foreach ($designs as $design) {

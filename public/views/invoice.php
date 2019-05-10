@@ -4,13 +4,15 @@ require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../vendor/autoload.php';
 
-    $now = new DateTime();
-    $now->modify('-1 month');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
-    $invoicesTable = new Invoice($pdo, 'invoice', 'id');
+    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
     if (!isset($clientid)) {
+        $now = new DateTime();
+        $now->modify('-1 month');
+
         $clientid = $_GET['id'];
+
         if ($_GET['month'] != 'null') {
             $monthName = DateTime::createFromFormat('m', $_GET['month'])->format('F');
             $now->modify($monthName);
@@ -18,13 +20,20 @@ if ($isAuthenticated == 'True') {
     } else {
         $is_generate_all = true;
     }
-    $designs = $designsTable->findById($value = null, $fields = [
-        'id', 'name', 'price', 'clientid', 'date'], $client_id = $clientid, $time = $now->format('Y-m-d'), $option = 'date');
-    $client = $clientsTable->findById($value = $clientid, $fields = ['id', 'name', 'email', 'phone', 'address', 'paym', 'companyid']);
+    $designs = $designsTable->find_by_id([
+        'id', 'name', 'price', 'clientid', 'date'],
+        ['' => $clientid], $now);
+    $client = $clientsTable->find_by_id([
+        'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid'],
+        ['' => $clientid]);
+
     $amount = 0;
     $scount = 1;
 
-    $result = $invoicesTable->getInvoice(['clientid' => $clientid], $now->format('Y-m-d'));
+    $result = $invoicesTable->find_by_id([
+        'id', 'clientid', 'date', 'amount', 'awss', 'status'],
+        ['client' => $clientid], $now);
+
     if (is_numeric($result)) {
 
     } else {
@@ -38,7 +47,9 @@ if ($isAuthenticated == 'True') {
             ]);
         }
         global $inv_number;
-        $result = $invoicesTable->getInvoice(['clientid' => $clientid], $now->format('Y-m-d'));
+
+        $result = $invoicesTable->find_by_id(['id'],
+            ['client' => $clientid], $now);
     }
 
     if (!isset($is_generate_all)) {

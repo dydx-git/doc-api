@@ -11,29 +11,29 @@ if ($isAuthenticated == 'True') {
 
         $now = new DateTime('-1 month');
 
-        $designs = $invoicesTable->read(['id', 'clientid', 'amount', 'awss', 'status'], $now);
+        $invoices = $invoicesTable->read(['id', 'clientid', 'amount', 'awss', 'status'], $now);
 
         $companies = ['itec' => 1, 'bww' => 2, 'thread' => 3];
 
         $company = $companies[$_GET['action']];
 
-        $client_ids = array_column($designs, 'clientid');
+        $client_ids = array_column($invoices, 'clientid');
 
-        $clients = $clientsTable->find_by_multiple_ids(['id', 'companyid', 'name', 'paym'], ['' => $client_ids, 'company' => $company], $now);
+        $clients = $clientsTable->find_by_multiple_ids(
+            ['id', 'companyid', 'name', 'paym'],
+            ['' => $client_ids, 'company' => $company]);
 
         $client_ids = array_column($clients, 'id');
 
-        foreach ($designs as $collection) {
-            $client = $clients[array_search($collection['clientid'], $client_ids)];
-            $status = ['DUE' => '#C70000',
-                'PAID' => 'green',
-                'LATE' => '#EF7010'];
+        foreach ($invoices as $collection) {
+            $client_id = array_search($collection['clientid'], $client_ids);
 
-            $collection['status'] = ($collection['status'] == -1) ? 2 : $collection['status'];
-
-            if (empty($client)) {
-                unset($collection);
-            } else {
+            if (is_int($client_id)) {
+                $client = $clients[$client_id];
+                $status = ['DUE' => '#C70000',
+                    'PAID' => 'green',
+                    'LATE' => '#EF7010'];
+                $collection['status'] = ($collection['status'] == -1) ? 2 : $collection['status'];
                 $statusimg = array_keys($status)[$collection['status']];
                 $statusclr = array_values($status)[$collection['status']];
 
