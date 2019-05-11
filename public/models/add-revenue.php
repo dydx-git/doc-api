@@ -7,21 +7,24 @@ if ($isAuthenticated == 'True') {
 
     $now = new DateTime();
     $now->modify('-1 month');
-    $invoicesTable = new Invoice($pdo, 'invoice', 'id');
-    $revenueTable = new Invoice($pdo, 'revenue', 'id');
+    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+    $revenueTable = new InvoiceTable($pdo, 'revenue', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+    $clientsTable = new ClientTable($pdo, 'client', 'id');
     $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
 
-    $invoice = $invoicesTable->read(['awss', 'clientid'], $time = $now->format('Y-m-d'));
+    $invoice = $invoicesTable->read(['awss', 'clientid'], $now);
     foreach ($companies as $company) {
-        $revenue = $revenueTable->getInvoice(['companyid' => $company], $now->format('Y-m-d'), $option = 'detail');
+        $revenue = $revenueTable->find_by_id([
+            'id', 'companyid', 'revenue', 'date'], 
+            ['' => $company], $now);
+
         $total = 0;
         foreach ($invoice as $collection) {
-            $client = $clientsTable->findByCompany($collection['clientid'], $company, ['id']);
-            if (empty($client)) {
-                unset($collection);
-            } else {
+            $client = $clientsTable->find_by_multiple_ids(['id'], 
+                ['' => $collection['clientid'], 'company' => $company]);
+
+            if (!empty($client)) {
                 $collection['awss'] = floatval($collection['awss']);
                 unset($collection['clientid']);
                 foreach ($collection as $each) {
@@ -30,14 +33,13 @@ if ($isAuthenticated == 'True') {
                 $totalByCompany[$company] = $total;
             }
         }
+
         if (count($revenue)) {
             $revenueTable->update([
-                'id' => $revenue[0]['id'],
+                'id' => $revenue['id'],
                 'date' => $now->format('Y-m-04'),
                 'revenue' => $totalByCompany[$company],
             ]);
-            var_dump('Update was called');
-            var_dump($totalByCompany[$company]);
         } else {
             $revenueTable->insert([
                 'companyid' => $company,
@@ -46,6 +48,7 @@ if ($isAuthenticated == 'True') {
             ]);
         }
     }
+
 } else {
     exit("The file that you're looking for could not be found");
 }

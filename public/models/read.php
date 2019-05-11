@@ -23,7 +23,9 @@ if ($isAuthenticated == 'True') {
             $vendor_ids = array_column($vendors, 'id');
 
             $designs = $designsTable->read([
-                'id', 'serial', 'name', 'price', 'clientid', 'vendorid', 'status', 'date', 'rush',
+                'id', 'serial', 'name', 'price', 
+                'clientid', 'vendorid', 'status', 
+                'date', 'rush',
             ], [$pastMonth, $now]);
 
             $client_ids = array_column($designs, 'clientid');
@@ -64,8 +66,7 @@ if ($isAuthenticated == 'True') {
 
             $employee_ids = array_column($clients, 'employeeid');
 
-            $employees = $employeesTable->find_by_id(['id', 'name'],
-                array_unique($employee_ids));
+            $employees = $employeesTable->find_by_id(['id', 'name'], ['' => $employee_ids]);
 
             $employees_ids = array_column($employees, 'id');
 

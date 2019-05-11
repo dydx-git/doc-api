@@ -11,7 +11,8 @@ if ($isAuthenticated == 'True') {
 
         $now = new DateTime('-1 month');
 
-        $invoices = $invoicesTable->read(['id', 'clientid', 'amount', 'awss', 'status'], $now);
+        $invoices = $invoicesTable->read(
+            ['id', 'clientid', 'amount', 'awss', 'status'], $now);
 
         $companies = ['itec' => 1, 'bww' => 2, 'thread' => 3];
 
@@ -23,31 +24,29 @@ if ($isAuthenticated == 'True') {
             ['id', 'companyid', 'name', 'paym'],
             ['' => $client_ids, 'company' => $company]);
 
-        $client_ids = array_column($clients, 'id');
+        $client_ids = array_column($clients, 'id'); //throws empty if only one invoice is found
 
         foreach ($invoices as $collection) {
             $client_id = array_search($collection['clientid'], $client_ids);
 
             if (is_int($client_id)) {
                 $client = $clients[$client_id];
-                $status = ['DUE' => '#C70000',
+                $status = [
+                    'DUE' => '#C70000',
                     'PAID' => 'green',
                     'LATE' => '#EF7010'];
                 $collection['status'] = ($collection['status'] == -1) ? 2 : $collection['status'];
                 $statusimg = array_keys($status)[$collection['status']];
                 $statusclr = array_values($status)[$collection['status']];
 
-                if ($client['paym'] == 'tc') {
-                    $client['paym'] = 'Not Available';
-                } elseif ($client['paym'] == 'pp') {
-                    $client['paym'] = 'PayPal';
-                } elseif ($client['paym'] == 'cc') {
-                    $client['paym'] = 'Credit Card';
-                } elseif ($client['paym'] == 'CH') {
-                    $client['paym'] = 'Check';}
+                $paym = [
+                    'tc' => 'Not Available',
+                    'pp' => 'PayPal',
+                    'cc' => 'Credit Card',
+                    'ch' => 'Check'];
 
                 $collection['clientid'] = $client['name'];
-                $collection['paym'] = $client['paym'];
+                $collection['paym'] = $paym[$client['paym']];
                 $collection['charges'] = $collection['awss'] - $collection['amount'];
                 $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
                                             onclick="InvStatus(' . $collection['id'] . ')">

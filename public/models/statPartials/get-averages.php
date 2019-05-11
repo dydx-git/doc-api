@@ -2,16 +2,15 @@
 
 require_once __DIR__ . "/../get-stats.php";
 
-$vendorPerformanceStartMonth = new DateTime('-' . $_GET['performanceMonth'] . ' months');
+$evaluation_time = new DateTime('-' . $_GET['performanceMonth'] . ' months');
 
-$timePassedSinceVendorPerformanceStartMonth = $firstTime->diff(
-    $vendorPerformanceStartMonth);
+$evaluation_period = $firstTime->diff(
+    $evaluation_time);
 
-$effectiveDesigns = $designsTable->findAll($fields = [
+$effectiveDesigns = $designsTable->read($fields = [
     'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
-    $option = 'range',
-    $time = [$firstTime->format('Y-m-d'),
-        $vendorPerformanceStartMonth->format('Y-m-d')]);
+    [$firstTime,
+        $evaluation_time]);
 
 $numberOfDesigns = count($designs);
 
@@ -42,7 +41,7 @@ foreach ($vendors as $key => $value) {
     $vendorDesignsPerMonth[$vendors[$key]['name']] =
         round(($effectiveComplicatedDesigns[$vendors[$key]['id']]
          + array_count_values($simpleDesigns)[$vendors[$key]['id']])
-        / ($timePassedSinceVendorPerformanceStartMonth->days / 30));
+        / ($evaluation_period->days / 30));
 }
 
-var_dump($vendorDesignsPerMonth);die();
+//produces vendor averages

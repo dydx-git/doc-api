@@ -13,8 +13,6 @@ if ($isAuthenticated == 'True') {
 
     $designs = $designsTable->read(['clientid'], $now);
 
-    $clientids = [];
-
     foreach ($designs as $design) {
         if (!in_array($design['clientid'], $clientids)) {
             $clientids[] = $design['clientid'];

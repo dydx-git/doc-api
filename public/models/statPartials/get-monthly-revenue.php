@@ -23,4 +23,4 @@ foreach ($revenueByMonth as $key => $value) {
     $totalRevenueByMonth[$key]['date'] = $revenueDates[$key * 3];
 }
 
-//stores total monthly revenue across all companies
+//produces total monthly revenue across all companies

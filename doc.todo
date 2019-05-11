@@ -37,4 +37,6 @@
  ☐ Rebuild Invoice class
  ☐ Set up keyboard shortcuts for common tasks
  ☐ Retain Vendor and Client values after design insert
+ ☐ Check why paym is not added as "tc" by default
+ ☐ Fix client adder modal
  

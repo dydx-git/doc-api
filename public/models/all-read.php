@@ -10,21 +10,28 @@ if ($isAuthenticated == 'True') {
         $clientsTable = new DatabaseTable($pdo, 'client', 'id');
         $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
 
-        $result = $designsTable->read([
+        $designs = $designsTable->read([
             'id', 'name', 'price', 'clientid', 'vendorid', 'date',
-        ], ['id', 'DESC']);
+        ], null, ['id', 'DESC']);
 
-        $designs = [];
+        $vendors = $vendorsTable->read(['id', 'name']);
+        $vendor_ids = array_column($vendors, 'id');
 
-        foreach ($result as $design) {
-            $client = $clientsTable->findById($value = $design['clientid'], $fields = ['name']);
-            $vendor = $vendorsTable->findById($value = $design['vendorid'], $fields = ['name']);
-            $design['clientid'] = $client['name'];
-            $design['vendorid'] = $vendor['name'];
-            $designs[] = $design;
+        $client_ids = array_column($designs, 'clientid');
+        $clients = $clientsTable->find_by_id(['id', 'name'], ['' => $client_ids]);
+        $client_ids = array_column($clients, 'id');
+
+        foreach ($designs as $design) {
+            $design['clientid'] = $clients[array_search(
+                $design['clientid'], $client_ids)]['name'];
+
+            $design['vendorid'] = $vendors[array_search(
+                $design['vendorid'], $vendor_ids)]['name'];
+
+            $result[] = $design;
         }
 
-        echo json_encode($designs);
+        echo json_encode($result);
 
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .

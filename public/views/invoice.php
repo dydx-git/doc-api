@@ -22,34 +22,57 @@ if ($isAuthenticated == 'True') {
     }
     $designs = $designsTable->find_by_id([
         'id', 'name', 'price', 'clientid', 'date'],
-        ['' => $clientid], $now);
+        ['client' => $clientid], $now);
+
     $client = $clientsTable->find_by_id([
         'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid'],
         ['' => $clientid]);
 
+    $paym = [
+            'tc' => [
+                'method_name' => 'Not Available',
+                'definition' => (3.2 / 100)],
+            'pp' => [
+                'method_name' => 'PayPal',
+                'definition' => (2.9 / 100)],
+            'cc' => [
+                'method_name' => 'Not Available',
+                'definition' => (2.39 / 100)],
+            'ch' => [
+                'method_name' => 'Check',
+                'definition' => 0]];
+
     $amount = 0;
     $scount = 1;
 
-    $result = $invoicesTable->find_by_id([
-        'id', 'clientid', 'date', 'amount', 'awss', 'status'],
+    $result = $invoicesTable->find_by_id(['id'],
         ['client' => $clientid], $now);
+    $result = empty($result) ? $result : $result['id'];
 
-    if (is_numeric($result)) {
+    if (!is_numeric($result)) {
 
-    } else {
-        if (empty($designs)) {
-            //pass
-        } else {
+        if (!empty($designs)) {
             $invoicesTable->insert([
                 'clientid' => $clientid,
                 'date' => $now,
                 'amount' => $amount,
             ]);
         }
-        global $inv_number;
 
         $result = $invoicesTable->find_by_id(['id'],
             ['client' => $clientid], $now);
+        $result = empty($result) ? $result : $result['id'];
+    }
+
+    if (!empty($designs)) {
+        $amount = array_sum(array_column($designs, 'price'));
+        $charges = $amount * $paym[$client['paym']]['definition'];
+
+        $invoicesTable->update([
+            'id' => $result,
+            'amount' => $amount,
+            'awss' => $amount + $charges,
+        ]);
     }
 
     if (!isset($is_generate_all)) {
@@ -62,29 +85,6 @@ if ($isAuthenticated == 'True') {
         }
     }
 
-    if (empty($designs)) {
-
-    } else {
-        if ($amount == 0) {
-            foreach ($designs as $design) {
-                $amount += $design['price'];
-            }
-        }
-        if ($client['paym'] == 'tc') {
-            $charges = $amount * (3.2 / 100);
-        } elseif ($client['paym'] == 'pp') {
-            $charges = $amount * (2.9 / 100);
-        } elseif ($client['paym'] == 'cc') {
-            $charges = $amount * (2.39 / 100);
-        } elseif ($client['paym'] == 'ch') {
-            $charges = 0;
-        }
-        $invoicesTable->update([
-            'id' => $result,
-            'amount' => $amount,
-            'awss' => $amount + $charges,
-        ]);
-    }
 } else {
     exit("The file that you're looking for could not be found");
 }

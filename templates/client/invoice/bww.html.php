@@ -18,7 +18,7 @@
                             <img src="https://www.buffalowebwork.org/img/logo.png" alt="Buffalo Web Work" />
                         </td>
                         <td class="align-right">
-                            <h2>Invoice #<?=$result['id']?></h2>
+                            <h2>Invoice #<?=$result?></h2>
                         </td>
                     </tr>
                     <tr class="intro">
