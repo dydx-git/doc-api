@@ -3,13 +3,13 @@ $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../vendor/autoload.php';
+    require __DIR__ . '/../../bootstrap.php';
 
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
     $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
     if (!isset($clientid)) {
-        $now = new DateTime();
-        $now->modify('-1 month');
+        $now = new DateTime('-1 month');
 
         $clientid = $_GET['id'];
 
@@ -30,20 +30,19 @@ if ($isAuthenticated == 'True') {
 
     $paym = [
             'tc' => [
-                'method_name' => 'Not Available',
+                'method_name' => 'Transaction',
                 'definition' => (3.2 / 100)],
             'pp' => [
                 'method_name' => 'PayPal',
                 'definition' => (2.9 / 100)],
             'cc' => [
-                'method_name' => 'Not Available',
+                'method_name' => 'Credit Card',
                 'definition' => (2.39 / 100)],
             'ch' => [
                 'method_name' => 'Check',
                 'definition' => 0]];
 
     $amount = 0;
-    $scount = 1;
 
     $result = $invoicesTable->find_by_id(['id'],
         ['client' => $clientid], $now);
@@ -75,13 +74,32 @@ if ($isAuthenticated == 'True') {
         ]);
     }
 
+    $client['paym'] = $paym[$client['paym']]['method_name'];
     if (!isset($is_generate_all)) {
         if ($client['companyid'] == 1) {
-            include __DIR__ . "/../../templates/client/invoice/itec.html.php";
+            echo $twig->render('client/invoice/itec.html.php', [
+                'result' => $result, 
+                'client' => $client,
+                'designs' => $designs,
+                'amount' => $amount,
+                'charges' => $charges,
+                'now' => $now]);
         } elseif ($client['companyid'] == 2) {
-            include __DIR__ . "/../../templates/client/invoice/bww.html.php";
+            echo $twig->render('client/invoice/bww.html.php', [
+                'result' => $result, 
+                'client' => $client,
+                'designs' => $designs,
+                'amount' => $amount,
+                'charges' => $charges,
+                'now' => $now]);
         } elseif ($client['companyid'] == 3) {
-            include __DIR__ . "/../../templates/client/invoice/itec.html.php";
+            echo $twig->render('client/invoice/itec.html.php', [
+                'result' => $result, 
+                'client' => $client,
+                'designs' => $designs,
+                'amount' => $amount,
+                'charges' => $charges,
+                'now' => $now]);
         }
     }
 

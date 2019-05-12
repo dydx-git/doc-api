@@ -11,6 +11,7 @@ if ($isAuthenticated == 'True') {
     $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
+    $statistics = new Statistics();
 
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date']);
@@ -35,6 +36,15 @@ if ($isAuthenticated == 'True') {
     $firstTime = new DateTime('2018-05-04');
 
     $timePassedSinceStart = $firstTime->diff($now);
+
+    $evaluation_time = new DateTime('-' . $_GET['performanceMonth'] . ' months');
+
+
+    $effectiveDesigns = $designsTable->read([
+    'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
+    [$firstTime, $evaluation_time]);
+
+    var_dump($statistics->get_averages($designs, $effectiveDesigns, $vendors, $firstTime, $evaluation_time));
 
 } else {
     exit("The file that you're looking for could not be found");

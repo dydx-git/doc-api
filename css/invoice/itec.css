@@ -26,3 +26,24 @@
   .visibleMobile { display: block !important; }
   .hiddenMobile { display: none !important; }
   }
+
+  th{ 
+    font-size: 14px; 
+    font-family: 'Open Sans', sans-serif; 
+    color: #5b5b5b; 
+    font-weight: normal; 
+    line-height: 1; 
+    vertical-align: top; 
+    padding: 0 10px 7px 0; }
+  tr.item td{
+    font-size: 14px; font-family: 'Open Sans', sans-serif; color: #646a6e;  line-height: 18px;  vertical-align: center; padding:10px 0;
+  }
+  tr.detail td{
+    text-align:right; padding:1px 0;
+  }
+  tr.heading td{
+    font-size: 11px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 1; vertical-align: top;
+  }
+  tr.headingitem td{
+    font-size: 14px; font-family: 'Open Sans', sans-serif; color: #5b5b5b; line-height: 20px; vertical-align: top;
+  }

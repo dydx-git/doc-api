@@ -6,7 +6,7 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../vendor/autoload.php';
 
-        $object = new DatabaseTable($pdo, $_POST['action'], 'id');
+        $object = new OrdersTable($pdo, $_GET['action'], 'id');
 
         if ($_GET['action'] == 'design') {
 
@@ -19,15 +19,15 @@ if ($isAuthenticated == 'True') {
 
 
         } elseif ($_GET['action'] == 'reorder') {
-
+            $object = new OrdersTable($pdo, 'design', 'id');
             foreach ($_POST['serialsDict'] as $rowId) {
                 $object->update(['id' => $rowId['oldData'],
                     'serial' => $rowId['newData']]);
             }
 
         } elseif ($_GET['action'] == 'reorder-reset') {
-
-            $object->resetRowReorder();
+            $object = new OrdersTable($pdo, 'design', 'id');
+            $object->reset_order();
 
         } else {
 
@@ -39,7 +39,6 @@ if ($isAuthenticated == 'True') {
                 'companyid' => $_POST['company'],
                 'paym' => $_POST['paym'],
                 'address' => $_POST['client_address']]);
-
         }
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .

@@ -8,7 +8,9 @@
             "email": "al.dighton@outlook.com"
         }
     ],
-    "require": {},
+    "require": {
+        "twig/twig": "^2.9"
+    },
     "autoload": {
         "classmap": [
             "classes/",

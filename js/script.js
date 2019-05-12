@@ -32,7 +32,7 @@ document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
         // pass
     } else {
-        oTable.ajax.reload(null, !1);
+        reloadOrdersTable()
     }
 });
 
@@ -53,6 +53,12 @@ function generateAllInvoices() {
             $.get("models/total.php");
         })        
     }
+}
+
+function reloadOrdersTable() {
+    setTimeout(function () {
+        oTable.ajax.reload(null, !1);
+    }, 500);
 }
 
 function addDesign() {
@@ -84,12 +90,9 @@ function addDesign() {
             rush: rush,
         }, function(data, status) {
             $("#add_new_record_modal").modal('close');
-            oTable.ajax.reload(null, !1);
             $("#order_name").val("");
-            $("#client_id").val("");
             $("#price").val("");
-            $("#vendor").val("");
-            console.log(data);
+            reloadOrdersTable();
         })
     }
 }
@@ -120,6 +123,10 @@ function addClient() {
         alert("Client name field is required!")
     } else if (email == "") {
         alert("Email field is required!")
+    } else if (pay_m == "") {
+        alert("Payment Method field cannot be empty")
+    } else if (employee_id == "") {
+        alert("Employee field cannot be empty")
     } else if (company_id == "") {
         alert("Company field cannot be empty")
     } else {
@@ -150,7 +157,7 @@ function triggerdm() {
 
 function resetRowReorder() {
     $.get("update.php?action=reorder-reset", function(data, status) {
-        oTable.ajax.reload(null, !1);
+        reloadOrdersTable();
     })
 }
 
@@ -183,7 +190,8 @@ function findduplicate() {
 
 function triggercm() {
     $("#add_new_client_modal").modal('open')
-}(function(window, document, undefined) {
+}
+(function(window, document, undefined) {
     var factory = function($, DataTable) {
         "use strict";
         $('.search-toggle').click(function() {
@@ -372,7 +380,7 @@ var lTable = $('#datatable_al').dataTable({
     }, {
         "data": "date",
         render: function(d) {
-            return moment(d).format("MMMM")
+            return moment(d).format("MMMM YYYY")
         }
     }, {
         "data": "paym"
@@ -756,7 +764,7 @@ function Status(id) {
     $.post("status.php?action=design", {
         id: id
     }, function(data, status) {
-        oTable.ajax.reload(null, !1);
+        reloadOrdersTable()
     })
 }
 
@@ -853,11 +861,8 @@ function UpdateClientDetails() {
     var client_address = $("#update_client_address").val();
     client_address = client_address.trim();
     var paym = $("#update_paym").val();
-    paym = paym.trim();
     var company = $("#update_company").val();
-    company = company.trim();
     var employee = $("#update_employee").val();
-    employee = employee.trim();
     if (client_name == "") {
         alert("Client name field is required!")
     } else if (client_email == "") {
@@ -876,8 +881,9 @@ function UpdateClientDetails() {
             employee: employee,
             paym: paym,
         }, function(data, status) {
-            $("#update_client_modal").modal('open');
-            $('#lean-overlay').remove()
+            $("#update_client_modal").modal('close');
+            console.log(data);
+            // $('#lean-overlay').remove()
             cTable.api().ajax.reload()
         })
     }

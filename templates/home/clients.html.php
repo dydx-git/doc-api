@@ -42,8 +42,8 @@
             </div>
           </div>
 
-          <?php include_once __DIR__ . "/../../templates/design/create.html.php"?>
-          <?php include_once __DIR__ . "/../../templates/design/update.html.php"?>
+          <?php include_once __DIR__ . "/../../templates/client/create.html.php"?>
+          <?php include_once __DIR__ . "/../../templates/client/update.html.php"?>
 
 
           <table id="datatable_c" class="highlight">

@@ -13,7 +13,7 @@ if ($isAuthenticated == 'True') {
         $collections = [];
 
         $invoices = $invoicesTable->read(
-            ['id', 'clientid', 'amount', 'awss', 'status', 'date']);
+            ['id', 'clientid', 'amount', 'awss', 'status', 'date'], null, ['id', 'DESC']);
 
         $payment_methods = [
             'pp' => 'PayPal',
@@ -45,6 +45,7 @@ if ($isAuthenticated == 'True') {
                 $collection['company'] = $companies[$client['companyid']];
                 $collection['status'] = $status[$collection['status']];
                 $collection['clientid'] = $client['name'];
+                $collection['paym'] = $payment_methods[$client['paym']];
                 $collections[] = $collection;
             }
         }
