@@ -11,7 +11,8 @@ if ($isAuthenticated == 'True') {
     $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
-    $statistics = new Statistics();
+    $evaluation_time = new DateTime('-6 months');
+    $statistics = new Statistics($evaluation_time);
 
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date']);
@@ -33,18 +34,47 @@ if ($isAuthenticated == 'True') {
 
     $now = new DateTime();
 
-    $firstTime = new DateTime('2018-05-04');
+    $six_months_ago = new DateTime('-6 months');
 
-    $timePassedSinceStart = $firstTime->diff($now);
+    $time_since_six_months = $six_months_ago->diff($now);
 
-    $evaluation_time = new DateTime('-' . $_GET['performanceMonth'] . ' months');
+    // $evaluation_time = new DateTime('-' . $_GET['performanceMonth'] . ' months');
 
+    // $evaluation_time = new DateTime('January 2018');
 
-    $effectiveDesigns = $designsTable->read([
-    'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
-    [$firstTime, $evaluation_time]);
+    $client_monthly = $statistics->client_monthly_jobs($designs, $clients);
 
-    var_dump($statistics->get_averages($designs, $effectiveDesigns, $vendors, $firstTime, $evaluation_time));
+    $client_average = $statistics->client_average($designs, $clients);
+
+    // var_dump($client_monthly);
+    // var_dump($client_average);
+
+    $leaving_clients = array_diff_key($client_average, $client_monthly);
+
+    foreach ($leaving_clients as $key => $value) {
+        if ($value >= 8) {
+            $value_clients[$key] = $value;
+        }
+    }
+
+    foreach ($client_monthly as $key => $value) {
+        $difference[$key] = $client_average[$key] - $value;
+        if ($difference[$key] > 10)
+        {
+            $slower_now[$key] = $difference[$key];
+        }
+    }
+
+    $client_names = array_column($clients, 'name', 'id');
+    foreach ($slower_now as $key => $value) {
+        $new_array[$client_names[$key]] = $value;
+    }
+
+    var_dump($new_array);
+
+    // echo '<br>';
+    // var_dump('Processed designs between ' . $evaluation_time->format('M Y')
+    //             . ' to ' . $now->format('M Y'));
 
 } else {
     exit("The file that you're looking for could not be found");

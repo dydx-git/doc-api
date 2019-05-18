@@ -2,6 +2,13 @@
 
 class Statistics
 {
+    protected $evaluation_time;
+
+    public function __construct(DateTime $evaluation_time)
+    {
+        $this->evaluation_time = $evaluation_time;
+    }
+
     public function get_monthly_revenue($revenue) 
     {
         $revenueDates = array_unique(array_column($revenue, 'date'));
@@ -35,34 +42,75 @@ class Statistics
         return $lastRevenue;
     }
 
-    public function get_averages($designs, $effectiveDesigns, $vendors, $firstTime, $evaluation_time)
+    public function relevant_designs($designs) 
     {
         $now = new DateTime();
 
-        $timePassedSinceStart = $firstTime->diff($now);
-        $evaluation_period = $firstTime->diff($evaluation_time);
+        foreach ($designs as $design) {
+            $design['date'] = new DateTime($design['date']);
+
+            if ($design['date'] >= $this->evaluation_time
+                 & $design['date'] <= $now) {
+                
+                $relevant_designs[] = $design;
+            }
+        }
+
+        return $relevant_designs;
+    }
+
+    public function weekly_design_averge($designs)
+    {
+        $now = new DateTime();
+        
+        $evaluation_period = $this->evaluation_time->diff($now);
+
+        $designs = $this->relevant_designs($designs);
+
+        $numberOfDesigns = count($designs);
+
+        $averageDesignPerWeek = round(
+            $numberOfDesigns / ($evaluation_period->days / 7));
+
+        return $averageDesignPerWeek;
+
+    }
+
+    public function average_design_price($designs)
+    {
+        $now = new DateTime();
+        
+        $designs = $this->relevant_designs($designs);
 
         $numberOfDesigns = count($designs);
 
         $averageDesignPrice = round(array_sum(
             array_column($designs, 'price')) / $numberOfDesigns);
 
-        $averageDesignPerWeek = round(
-            $numberOfDesigns / ($timePassedSinceStart->days / 7));
+        return $averageDesignPrice;
+    }
 
-        foreach ($effectiveDesigns as $key => $value) {
-            if (stripos($effectiveDesigns[$key]['name'],
-                'fullback') || $effectiveDesigns[$key]['price'] >= 15) {
+    public function average_vendor_jobs($designs, $vendors)
+    {
+        $now = new DateTime();
+
+        $evaluation_period = $this->evaluation_time->diff($now);
+
+        $designs = $this->relevant_designs($designs);
+
+        foreach ($designs as $key => $value) {
+            if (stripos($designs[$key]['name'],
+                'fullback') || $designs[$key]['price'] >= 15) {
                 //separates fullback and higher cost designs from usual ones
-                $complicatedDesigns[] = $effectiveDesigns[$key]['vendorid'];
+                $complicatedDesigns[] = $designs[$key]['vendorid'];
 
             } else {
-                $simpleDesigns[] = $effectiveDesigns[$key]['vendorid'];
+                $simpleDesigns[] = $designs[$key]['vendorid'];
             }
         }
 
         foreach (array_count_values($complicatedDesigns) as $key => $value) {
-            $effectiveComplicatedDesigns[$key] = $value * 2;
+            $effectiveComplicatedDesigns[$key] = $value * 1;
         }
 
         unset($vendors[0], $vendors[5]);
@@ -73,18 +121,13 @@ class Statistics
                  + array_count_values($simpleDesigns)[$vendors[$key]['id']])
                 / ($evaluation_period->days / 30));
         }
-
-        $averages['price'] = $averageDesignPrice;
-        $averages['weekly'] = $averageDesignPerWeek;
-        $averages['vendors'] = $vendorDesignsPerMonth;
-        $averages['vendors']['month'] = 'From ' . $firstTime->format('M Y') . ' to ' . $evaluation_time->format('M Y');
-
-        return $averages;
+        
+        return $vendorDesignsPerMonth;
     }
 
     public function compare_weekly($designs)
     {
-        $now = new DateTime('+1 Day');
+        $now = new DateTime();
 
         $last_week_count = 0;
         $previous_week_count = 0;
@@ -118,18 +161,21 @@ class Statistics
         return $weekly_statement;
     }
 
-    public function sales_contribution($designs, $clients, $employees, $evaluation_period) 
+    public function jobs_contribution($designs, $clients, $employees, $evaluation_period) 
     {
         $now = new DateTime($evaluation_period);
 
         foreach ($designs as $key => $value) {
             $designs[$key]['date'] = new DateTime($designs[$key]['date']);
+            
             if ($designs[$key]['date']->format('m Y') == $now->format('m Y')) {
                 $effective_clients[] = $designs[$key]['clientid'];
             }
         }
 
         $effective_clients = array_count_values($effective_clients);
+
+        return $effective_clients;
 
         foreach ($employees as $key => $value) {
             $employees[$key]['monthly'] = 0;
@@ -143,6 +189,41 @@ class Statistics
             $employees[$employee_key-1]['monthly'] += $effective_clients[$key];
         }
 
-        return $employees;
+        $employees = array_column($employees, 'monthly', 'name');
+        return array_filter($employees);
+    }
+
+    public function client_average($designs, $clients) 
+    {
+        $previous_month = new DateTime('-2 months');
+
+        $time_since = $this->evaluation_time->diff($previous_month);
+
+        $designs = $this->relevant_designs($designs);
+
+        $designs_by_clients = array_count_values(array_column($designs, 'clientid'));
+
+        foreach ($designs_by_clients as $key => $value) {
+            $designs_by_clients[$key] = $value/($time_since->days / 30);
+        }
+
+        return $designs_by_clients;
+    }
+
+    public function client_monthly_jobs($designs, $clients)
+    {
+        $now = new DateTime('-1 month');
+
+        foreach ($designs as $design) {
+            $design['date'] = new DateTime($design['date']);
+
+            if ($design['date']->format('Y-m') == $now->format('Y-m')){
+                $relevant_designs[] = $design;
+            }
+        }
+
+        $designs_by_clients = array_count_values(array_column($relevant_designs, 'clientid'));
+
+        return $designs_by_clients;
     }
 }
