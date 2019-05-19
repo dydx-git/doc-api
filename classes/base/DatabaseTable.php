@@ -154,4 +154,15 @@ class DatabaseTable
 
         return $this->fetchData($query);
     }
+
+    public function name_finder($keys_as_ids, $entity)
+    {
+        $entity_names = array_column($entity, 'name', 'id');
+
+        foreach ($keys_as_ids as $key => $value) {
+            $named_array[$entity_names[$key]] = $value;
+        }
+
+        return $named_array;
+    }
 }

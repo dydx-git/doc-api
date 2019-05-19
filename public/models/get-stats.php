@@ -2,16 +2,17 @@
 $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
+
     require __DIR__ . '/../../vendor/autoload.php';
 
     $revenueTable = new InvoiceTable($pdo, 'revenue', 'id');
     $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
     $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
-    $designsTable = new DatabaseTable($pdo, 'design', 'id');
+    $designsTable = new OrdersTable($pdo, 'design', 'id');
     $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+    $clientsTable = new ClientTable($pdo, 'client', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
-    $evaluation_time = new DateTime('-6 months');
+    $evaluation_time = new DateTime('-8 months');
     $statistics = new Statistics($evaluation_time);
 
     $revenue = $revenueTable->read([
@@ -34,47 +35,68 @@ if ($isAuthenticated == 'True') {
 
     $now = new DateTime();
 
-    $six_months_ago = new DateTime('-6 months');
+    $revenue_by_month = $statistics->get_monthly_revenue($revenue);
+    
+    $revenue_last_month = $statistics->get_last_revenue($revenue);
 
-    $time_since_six_months = $six_months_ago->diff($now);
+    $avg_weekly_jobs = $statistics->weekly_design_average($designs);
 
-    // $evaluation_time = new DateTime('-' . $_GET['performanceMonth'] . ' months');
-
-    // $evaluation_time = new DateTime('January 2018');
+    $avg_job_price = $statistics->average_design_price($designs);
 
     $client_monthly = $statistics->client_monthly_jobs($designs, $clients);
 
     $client_average = $statistics->client_average($designs, $clients);
 
-    // var_dump($client_monthly);
-    // var_dump($client_average);
+    $avg_vendor_jobs = $statistics->average_vendor_jobs($designs, $vendors);
 
-    $leaving_clients = array_diff_key($client_average, $client_monthly);
+    $week_performance = $statistics->compare_weekly($designs);
 
-    foreach ($leaving_clients as $key => $value) {
-        if ($value >= 8) {
-            $value_clients[$key] = $value;
+    for ($i=1; $i <= 12; $i++) { 
+        $sales_performance[] = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
+    }
+
+    // $sales_performance = $statistics->jobs_contribution($designs, $clients, $employees, 'April 2019');
+    // var_dump($sales_performance);
+
+    $avg_jobs_per_client = $statistics->client_average($designs, $clients);
+
+    $jobs_per_client = $statistics->client_monthly_jobs($designs, $clients);
+
+    $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
+
+    $clients_joining = array_diff_key($jobs_per_client, $avg_jobs_per_client);
+
+    foreach ($clients_leaving as $key => $value) {
+        if ($value >= 6) {
+            $value_clients_leaving[$key] = $value;
         }
     }
 
-    foreach ($client_monthly as $key => $value) {
+    $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
+    arsort($clients_staying);
+
+
+    foreach ($clients_staying as $key => $value) {
         $difference[$key] = $client_average[$key] - $value;
+
         if ($difference[$key] > 10)
         {
             $slower_now[$key] = $difference[$key];
         }
     }
 
-    $client_names = array_column($clients, 'name', 'id');
-    foreach ($slower_now as $key => $value) {
-        $new_array[$client_names[$key]] = $value;
-    }
+    $value_clients_leaving = $clientsTable->name_finder($value_clients_leaving, $clients);
+    $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
+    $clients_staying = $clientsTable->name_finder($clients_staying, $clients);
+    $slower_now = $clientsTable->name_finder($slower_now, $clients);
 
-    var_dump($new_array);
+    $most_frequent_clients = array_slice($clients_staying, 0, 5);
 
-    // echo '<br>';
-    // var_dump('Processed designs between ' . $evaluation_time->format('M Y')
-    //             . ' to ' . $now->format('M Y'));
+    // var_dump($most_frequent_clients);
+    // var_dump($clients_joining);
+    // var_dump($value_clients_leaving);
+    // var_dump($slower_now);
+
 
 } else {
     exit("The file that you're looking for could not be found");

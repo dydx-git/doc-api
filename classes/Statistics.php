@@ -42,15 +42,18 @@ class Statistics
         return $lastRevenue;
     }
 
-    public function relevant_designs($designs) 
+    protected function relevant_designs($designs, $base_time = null, $head_time = null)
     {
         $now = new DateTime();
+
+        $base_time = (!is_null($base_time)) ? $base_time : $this->evaluation_time;
+        $head_time = (!is_null($head_time)) ? $head_time : $now;
 
         foreach ($designs as $design) {
             $design['date'] = new DateTime($design['date']);
 
-            if ($design['date'] >= $this->evaluation_time
-                 & $design['date'] <= $now) {
+            if ($design['date'] >= $base_time
+                 & $design['date'] <= $head_time) {
                 
                 $relevant_designs[] = $design;
             }
@@ -59,7 +62,7 @@ class Statistics
         return $relevant_designs;
     }
 
-    public function weekly_design_averge($designs)
+    public function weekly_design_average($designs)
     {
         $now = new DateTime();
         
@@ -116,7 +119,8 @@ class Statistics
         unset($vendors[0], $vendors[5]);
 
         foreach ($vendors as $key => $value) {
-            $vendorDesignsPerMonth[$vendors[$key]['name']] =
+            $vendorDesignsPerMonth[$key]['name'] = $vendors[$key]['name'];
+            $vendorDesignsPerMonth[$key]['designs'] =
                 round(($effectiveComplicatedDesigns[$vendors[$key]['id']]
                  + array_count_values($simpleDesigns)[$vendors[$key]['id']])
                 / ($evaluation_period->days / 30));
@@ -142,7 +146,7 @@ class Statistics
             $last_week = new DateTime();
             $previous_week = new DateTime('-1 week');
         } else {
-            return 'The current week is being recorded. Check back on Mondays or Fridays';
+            return 'The current week is being recorded. Check back on Mondays and Fridays';
         }
 
         foreach ($designs as $design) {
@@ -155,15 +159,13 @@ class Statistics
         }
 
         $weekly_gain = $last_week_count - $previous_week_count;
-        $weekly_statement = abs($weekly_gain);
-        $weekly_statement .= ($weekly_gain < 0) ? " less " : " more ";
 
-        return $weekly_statement;
+        return $weekly_gain;
     }
 
-    public function jobs_contribution($designs, $clients, $employees, $evaluation_period) 
+    public function jobs_contribution($designs, $clients, $employees, $assess_month)
     {
-        $now = new DateTime($evaluation_period);
+        $now = new DateTime($assess_month);
 
         foreach ($designs as $key => $value) {
             $designs[$key]['date'] = new DateTime($designs[$key]['date']);
@@ -175,10 +177,8 @@ class Statistics
 
         $effective_clients = array_count_values($effective_clients);
 
-        return $effective_clients;
-
         foreach ($employees as $key => $value) {
-            $employees[$key]['monthly'] = 0;
+            $employees[$key]['jobs'] = 0;
         }
 
         foreach ($effective_clients as $key => $value) {
@@ -186,20 +186,22 @@ class Statistics
                 array_search(
                     $key, array_column(
                         $clients, 'id'))]['employeeid'];
-            $employees[$employee_key-1]['monthly'] += $effective_clients[$key];
+            $employees[$employee_key-1]['jobs'] += $effective_clients[$key];
+            $employees[$employee_key-1]['month'] = $now;
         }
 
-        $employees = array_column($employees, 'monthly', 'name');
+        // $employees = array_column($employees, 'monthly', 'name');
+
         return array_filter($employees);
     }
 
     public function client_average($designs, $clients) 
     {
-        $previous_month = new DateTime('-2 months');
+        $previous_month = new DateTime('-1 month');
 
         $time_since = $this->evaluation_time->diff($previous_month);
 
-        $designs = $this->relevant_designs($designs);
+        $designs = $this->relevant_designs($designs, null, $previous_month);
 
         $designs_by_clients = array_count_values(array_column($designs, 'clientid'));
 
@@ -212,17 +214,11 @@ class Statistics
 
     public function client_monthly_jobs($designs, $clients)
     {
-        $now = new DateTime('-1 month');
+        $previous_month = new DateTime('-1 month');
 
-        foreach ($designs as $design) {
-            $design['date'] = new DateTime($design['date']);
+        $designs = $this->relevant_designs($designs, $previous_month);
 
-            if ($design['date']->format('Y-m') == $now->format('Y-m')){
-                $relevant_designs[] = $design;
-            }
-        }
-
-        $designs_by_clients = array_count_values(array_column($relevant_designs, 'clientid'));
+        $designs_by_clients = array_count_values(array_column($designs, 'clientid'));
 
         return $designs_by_clients;
     }
