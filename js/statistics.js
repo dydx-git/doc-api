@@ -11,7 +11,9 @@ window.onload = function () {
                 data[5],
                 data[6],
                 data[7],
-                data[8]
+                data[8],
+                data[9],
+                data[10]
                 );
   }
 
@@ -27,7 +29,9 @@ window.onload = function () {
                 sales_performance_je,
                 sales_performance_dc,
                 sales_performance_mc,
-                sales_performance_jt){
+                sales_performance_jt,
+                current_sales,
+                vendor_jobs){
 
     var monthly_revenue = new CanvasJS.Chart("monthly_revenue", {
         animationEnabled: true,
@@ -41,6 +45,8 @@ window.onload = function () {
         axisY: {
             title: "Revenue in USD",
             valueFormatString: "#0.",
+            gridThickness: 1,
+            gridColor: "grey",
             prefix: "$"
         },
         axisX:{
@@ -103,6 +109,7 @@ window.onload = function () {
         data: [{
             type: "spline",
             name: "Allen Dighton",
+            color: "red",
             markerSize: 5,
             axisYType: "secondary",
             xValueType: "dateTime",
@@ -113,6 +120,7 @@ window.onload = function () {
         {
             type: "spline",
             name: "Max Anderson",
+            color: "#3ECAE8",
             markerSize: 5,
             axisYType: "secondary",
             xValueType: "dateTime",
@@ -123,6 +131,7 @@ window.onload = function () {
         {
             type: "spline",
             name: "Jeff Terrance",
+            color: "royalblue",
             markerSize: 5,
             axisYType: "secondary",
             xValueType: "dateTime",
@@ -134,6 +143,7 @@ window.onload = function () {
             type: "spline",
             showInLegend: true,
             name: "Marc Smith",
+            color: "yellow",
             markerSize: 5,
             axisYType: "secondary",
             xValueType: "dateTime",
@@ -144,6 +154,7 @@ window.onload = function () {
             type: "spline",
             name: "Danny Cruz",
             markerSize: 5,
+            color: "green",
             axisYType: "secondary",
             xValueType: "dateTime",
             xValueFormatString: "MMMM YYYY",
@@ -154,6 +165,7 @@ window.onload = function () {
             type: "spline",
             name: "Jack Elbert",
             markerSize: 5,
+            color: "hotpink",
             axisYType: "secondary",
             xValueType: "dateTime",
             xValueFormatString: "MMMM YYYY",
@@ -174,7 +186,8 @@ window.onload = function () {
         axisY: {
             title: "Revenue in USD",
             valueFormatString: "#0.",
-            gridThickness: 0,
+            gridThickness: 1,
+            gridColor: "grey",
             prefix: "$"
         },
         legend:{
@@ -185,19 +198,15 @@ window.onload = function () {
         },
         data: [{
             type: "column",
-            name: moment().month(moment().month()-1).format('MMMM Y'),
+            name: moment().month(moment().month()-2).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
             legendMarkerType: "circle",
             showInLegend: true,
-            dataPoints: [
-                {label: "Buffalo Web Work", y: 1547.63, x: 0}, 
-                {label: "Thread Tapes", y: 835.78, x: 1}, 
-                {label: "iTec Designs", y: 1077.65, x: 2}
-        ]
+            dataPoints: before_last_revenue_datapoints
         }, {
             color: '#039BE6',
             type: "column",
-            name: moment().month(moment().month()).format('MMMM Y'),
+            name: moment().month(moment().month()-1).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
             legendMarkerType: "triangle",
             showInLegend: true,
@@ -205,9 +214,54 @@ window.onload = function () {
         }]
     });
 
+    var current_sales = new CanvasJS.Chart("current_sales", {
+        animationEnabled: true,
+        theme: "dark1", // "light1", "light2", "dark1", "dark2"
+        backgroundColor: 'transparent',
+        title: {
+            text: "Current Month Sales Performance",
+            fontFamily: "Roboto",
+            fontSize: 20,
+        },
+        axisY: {
+            title: "Number of Orders",
+            valueFormatString: "#0.",
+            gridThickness: 1,
+            gridColor: "grey",
+        },
+        data: [{
+            type: "column",
+            color: "#3ECAE8",
+            dataPoints: current_sales
+        }]
+    });
+
+    var vendor_jobs = new CanvasJS.Chart("vendor_jobs", {
+        animationEnabled: true,
+        theme: "dark1",
+        backgroundColor: 'transparent',
+        title: {
+            text: "Average Vendor Jobs Since Last 8 Months",
+            fontFamily: "Roboto",
+            fontSize: 20,
+        },
+        axisY: {
+            gridThickness: 1,
+            gridColor: "grey",
+            title: "Number of Orders"
+        },
+        data: [{
+            type: "column",
+            color: "#3BD80D",
+            dataPoints: vendor_jobs
+        }]
+    });
+
     monthly_revenue.render();
     last_revenue.render();
-    sales_performance.render();    
+    sales_performance.render();
+    current_sales.render();
+    vendor_jobs.render();
 
     function toggleDataSeries(e){
         if (typeof(e.dataSeries.visible) === "undefined" || e.dataSeries.visible) {

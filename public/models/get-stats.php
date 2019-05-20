@@ -36,7 +36,7 @@ if ($isAuthenticated == 'True') {
     $now = new DateTime();
 
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
-    
+
     $revenue_last_month = $statistics->get_last_revenue($revenue);
     $revenue_month_before_last = $statistics->get_last_revenue($revenue, '-1 month');
 
@@ -52,7 +52,7 @@ if ($isAuthenticated == 'True') {
 
     $week_performance = $statistics->compare_weekly($designs);
 
-    for ($i=0; $i <= 12; $i++) { 
+    for ($i = 0; $i <= 12; $i++) {
         $sales_performance[] = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
     }
 
@@ -76,12 +76,10 @@ if ($isAuthenticated == 'True') {
     $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
     arsort($clients_staying);
 
-
     foreach ($clients_staying as $key => $value) {
         $difference[$key] = $client_average[$key] - $value;
 
-        if ($difference[$key] > 10)
-        {
+        if ($difference[$key] > 10) {
             $slower_now[$key] = $difference[$key];
         }
     }
@@ -106,7 +104,6 @@ if ($isAuthenticated == 'True') {
 
     // var_dump($new_array);
     // var_dump($sales_performance);
-
 
 } else {
     exit("The file that you're looking for could not be found");

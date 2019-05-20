@@ -5,6 +5,11 @@ if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../../vendor/autoload.php';
     require __DIR__ . '/../../models/get-stats.php';
 
+    foreach ($avg_vendor_jobs as $key => $value) {
+        $vendor_jobs[$key]['label'] = $value['name'];
+        $vendor_jobs[$key]['y'] = $value['designs'];
+    }
+
     $current_sales_performance = $sales_performance[0];
     unset($sales_performance[0]);
 
@@ -12,13 +17,13 @@ if ($isAuthenticated == 'True') {
         $current_sales[$key]['label'] = $value['name'];
         $current_sales[$key]['y'] = $value['jobs'];
     }
-    
+
     $i = 0;
     foreach ($sales_performance as $sales) {
         foreach ($sales as $key => $value) {
             $sales_perfomance[$value['name']][$i]['y'] = $value['jobs'];
             $sales_perfomance[$value['name']][$i]['x'] = $value['month']->getTimestamp() * 1000;
-            $i +=1;
+            $i += 1;
         }
     }
 
@@ -49,7 +54,6 @@ if ($isAuthenticated == 'True') {
 
     // var_dump($current_sales);
 
-
     echo json_encode([
         $monthly_revenue_datapoints,
         $before_last_revenue_datapoints,
@@ -60,11 +64,10 @@ if ($isAuthenticated == 'True') {
         array_values($sales_perfomance['Danny Cruz']),
         array_values($sales_perfomance['Marc Smith']),
         array_values($sales_perfomance['Jeff Terrance']),
-        $current_sales
+        array_values($current_sales),
+        array_values($vendor_jobs),
     ], JSON_NUMERIC_CHECK);
 
 } else {
     exit("The file that you're looking for could not be found");
 }
-
-?>
