@@ -35,11 +35,20 @@ class Statistics
 
     public function get_last_revenue($revenue)
     {
+        $revenue = array_reverse($revenue);
+
         for ($i=0; $i < 3; $i++) { 
             $lastRevenue[] = $revenue[$i];
         }
 
-        return $lastRevenue;
+        for ($i=3; $i < 6; $i++) { 
+            $before_lastRevenue[] = $revenue[$i];
+        }
+
+        $lastRevenue = array_column($lastRevenue, 'revenue', 'companyid');
+        $before_lastRevenue = array_column($before_lastRevenue, 'revenue', 'companyid');
+
+        return [$before_lastRevenue, $lastRevenue];
     }
 
     protected function relevant_designs($designs, $base_time = null, $head_time = null)
@@ -179,7 +188,10 @@ class Statistics
 
         foreach ($employees as $key => $value) {
             $employees[$key]['jobs'] = 0;
+            $employees[$key]['month'] = $now;
         }
+
+        // unset($employees[4]);
 
         foreach ($effective_clients as $key => $value) {
             $employee_key = $clients[
@@ -187,11 +199,11 @@ class Statistics
                     $key, array_column(
                         $clients, 'id'))]['employeeid'];
             $employees[$employee_key-1]['jobs'] += $effective_clients[$key];
-            $employees[$employee_key-1]['month'] = $now;
+            // $employees[$employee_key-1]['month'] = $now->format('Y-m');
         }
 
         // $employees = array_column($employees, 'monthly', 'name');
-
+        unset($employees[4]);
         return array_filter($employees);
     }
 

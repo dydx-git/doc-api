@@ -37,13 +37,13 @@ if ($isAuthenticated == 'True') {
         if (count($revenue)) {
             $revenueTable->update([
                 'id' => $revenue['id'],
-                'date' => $now->format('Y-m-04'),
+                'date' => $now->format('Y-m-02'),
                 'revenue' => $totalByCompany[$company],
             ]);
         } else {
             $revenueTable->insert([
                 'companyid' => $company,
-                'date' => $now->format('Y-m-04'),
+                'date' => $now->format('Y-m-02'),
                 'revenue' => $totalByCompany[$company],
             ]);
         }

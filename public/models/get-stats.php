@@ -38,6 +38,7 @@ if ($isAuthenticated == 'True') {
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
     
     $revenue_last_month = $statistics->get_last_revenue($revenue);
+    $revenue_month_before_last = $statistics->get_last_revenue($revenue, '-1 month');
 
     $avg_weekly_jobs = $statistics->weekly_design_average($designs);
 
@@ -51,7 +52,7 @@ if ($isAuthenticated == 'True') {
 
     $week_performance = $statistics->compare_weekly($designs);
 
-    for ($i=1; $i <= 12; $i++) { 
+    for ($i=0; $i <= 12; $i++) { 
         $sales_performance[] = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
     }
 
@@ -85,6 +86,12 @@ if ($isAuthenticated == 'True') {
         }
     }
 
+    $before_last_revenue = $revenue_last_month[0];
+    $before_last_revenue = $clientsTable->name_finder($before_last_revenue, $companies);
+
+    $last_revenue = $revenue_last_month[1];
+    $last_revenue = $clientsTable->name_finder($revenue_last_month[1], $companies);
+
     $value_clients_leaving = $clientsTable->name_finder($value_clients_leaving, $clients);
     $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
     $clients_staying = $clientsTable->name_finder($clients_staying, $clients);
@@ -96,6 +103,9 @@ if ($isAuthenticated == 'True') {
     // var_dump($clients_joining);
     // var_dump($value_clients_leaving);
     // var_dump($slower_now);
+
+    // var_dump($new_array);
+    // var_dump($sales_performance);
 
 
 } else {

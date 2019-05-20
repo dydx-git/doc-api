@@ -50,7 +50,7 @@ function generateAllInvoices() {
     if (ask){
         $.get("models/generate-invoice.php", function() {
             M.toast({html: 'Invoices have been successfully generated'});
-            $.get("models/total.php");
+            $.get("models/add-revenue.php");
         })        
     }
 }

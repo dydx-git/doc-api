@@ -1,0 +1,70 @@
+<?php
+$url = 'model';
+require_once __DIR__ . "/../../../index.php";
+if ($isAuthenticated == 'True') {
+    require __DIR__ . '/../../../vendor/autoload.php';
+    require __DIR__ . '/../../models/get-stats.php';
+
+    $current_sales_performance = $sales_performance[0];
+    unset($sales_performance[0]);
+
+    foreach ($current_sales_performance as $key => $value) {
+        $current_sales[$key]['label'] = $value['name'];
+        $current_sales[$key]['y'] = $value['jobs'];
+    }
+    
+    $i = 0;
+    foreach ($sales_performance as $sales) {
+        foreach ($sales as $key => $value) {
+            $sales_perfomance[$value['name']][$i]['y'] = $value['jobs'];
+            $sales_perfomance[$value['name']][$i]['x'] = $value['month']->getTimestamp() * 1000;
+            $i +=1;
+        }
+    }
+
+    foreach ($revenue_by_month as $revenue) {
+        $date = new DateTime($revenue['date']);
+        $monthly_revenue_data['x'] = $date->getTimestamp() * 1000;
+        $monthly_revenue_data['y'] = $revenue['revenue'];
+        $monthly_revenue_datapoints[] = $monthly_revenue_data;
+    }
+
+    foreach ($last_revenue as $key => $value) {
+        $last_revenue_data['label'] = $key;
+        $last_revenue_data['y'] = $value;
+        $last_revenue_datapoints[] = $last_revenue_data;
+    }
+
+    foreach ($before_last_revenue as $key => $value) {
+        $before_last_revenue_data['label'] = $key;
+        $before_last_revenue_data['y'] = $value;
+        $before_last_revenue_datapoints[] = $before_last_revenue_data;
+    }
+
+    asort($last_revenue_datapoints);
+    asort($before_last_revenue_datapoints);
+
+    $before_last_revenue_datapoints = array_values($before_last_revenue_datapoints);
+    $last_revenue_datapoints = array_values($last_revenue_datapoints);
+
+    // var_dump($current_sales);
+
+
+    echo json_encode([
+        $monthly_revenue_datapoints,
+        $before_last_revenue_datapoints,
+        $last_revenue_datapoints,
+        array_values($sales_perfomance['Allen Dighton']),
+        array_values($sales_perfomance['Max Anderson']),
+        array_values($sales_perfomance['Jack Elbert']),
+        array_values($sales_perfomance['Danny Cruz']),
+        array_values($sales_perfomance['Marc Smith']),
+        array_values($sales_perfomance['Jeff Terrance']),
+        $current_sales
+    ], JSON_NUMERIC_CHECK);
+
+} else {
+    exit("The file that you're looking for could not be found");
+}
+
+?>
