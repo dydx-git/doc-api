@@ -228,9 +228,17 @@ class Statistics
     {
         $previous_month = new DateTime('-1 month');
 
-        $designs = $this->relevant_designs($designs, $previous_month);
+        // $designs = $this->relevant_designs($designs, $previous_month);
 
-        $designs_by_clients = array_count_values(array_column($designs, 'clientid'));
+        foreach ($designs as $key => $value) {
+            $value['date'] = new DateTime($value['date']);
+
+            if ($value['date']->format('m Y') == $previous_month->format('m Y')) {
+                $relevant_designs[] = $designs[$key];
+            }
+        }
+
+        $designs_by_clients = array_count_values(array_column($relevant_designs, 'clientid'));
 
         return $designs_by_clients;
     }

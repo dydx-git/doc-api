@@ -5,6 +5,13 @@ if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../../vendor/autoload.php';
     require __DIR__ . '/../../models/get-stats.php';
 
+    $j = 0;
+    foreach ($most_frequent_clients as $key => $value) {
+        $frequent_clients[$j]['label'] = $key;
+        $frequent_clients[$j]['y'] = $value;
+        $j += 1;
+    }
+
     foreach ($avg_vendor_jobs as $key => $value) {
         $vendor_jobs[$key]['label'] = $value['name'];
         $vendor_jobs[$key]['y'] = $value['designs'];
@@ -52,8 +59,6 @@ if ($isAuthenticated == 'True') {
     $before_last_revenue_datapoints = array_values($before_last_revenue_datapoints);
     $last_revenue_datapoints = array_values($last_revenue_datapoints);
 
-    // var_dump($current_sales);
-
     echo json_encode([
         $monthly_revenue_datapoints,
         $before_last_revenue_datapoints,
@@ -66,6 +71,7 @@ if ($isAuthenticated == 'True') {
         array_values($sales_perfomance['Jeff Terrance']),
         array_values($current_sales),
         array_values($vendor_jobs),
+        array_values($frequent_clients),
     ], JSON_NUMERIC_CHECK);
 
 } else {

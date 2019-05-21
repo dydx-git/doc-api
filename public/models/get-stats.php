@@ -33,8 +33,6 @@ if ($isAuthenticated == 'True') {
 
     $companies = $companiesTable->read(['id', 'name']);
 
-    $now = new DateTime();
-
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 
     $revenue_last_month = $statistics->get_last_revenue($revenue);

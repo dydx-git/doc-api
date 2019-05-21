@@ -1,5 +1,29 @@
 window.onload = function () {
 
+    CanvasJS.addColorSet("blue46", 
+                [
+                "#BEE0CC",
+                "#70C3D0",
+                "#419DC5",
+                "#316BA7",
+                "#223B89",
+                "#151E5E",
+                ]);
+    CanvasJS.addColorSet("blue45",
+                [
+                "#BEE0CC",
+                "#5ABAD1",
+                "#3984B6",
+                "#264992",
+                "#161F63"
+                ]);
+    CanvasJS.addColorSet("blue44", 
+                [
+                "#9ED5CD",
+                "#44A7CB",
+                "#2E62A1",
+                "#192574"
+                ]);
 
   function handleResponse(data) {
 
@@ -13,11 +37,12 @@ window.onload = function () {
                 data[7],
                 data[8],
                 data[9],
-                data[10]
+                data[10],
+                data[11],
                 );
   }
 
-  fetch('../public/views/stats/visual-stats.php')
+  fetch('/doc/public/views/stats/visual-stats.php')
     .then(response => response.json())
     .then(handleResponse)
 
@@ -31,7 +56,8 @@ window.onload = function () {
                 sales_performance_mc,
                 sales_performance_jt,
                 current_sales,
-                vendor_jobs){
+                vendor_jobs,
+                frequent_clients){
 
     var monthly_revenue = new CanvasJS.Chart("monthly_revenue", {
         animationEnabled: true,
@@ -197,6 +223,7 @@ window.onload = function () {
             itemclick: toggleDataSeries
         },
         data: [{
+            color: "#BEE0CC",
             type: "column",
             name: moment().month(moment().month()-2).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
@@ -204,7 +231,7 @@ window.onload = function () {
             showInLegend: true,
             dataPoints: before_last_revenue_datapoints
         }, {
-            color: '#039BE6',
+            color: "#223B89",
             type: "column",
             name: moment().month(moment().month()-1).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
@@ -215,8 +242,9 @@ window.onload = function () {
     });
 
     var current_sales = new CanvasJS.Chart("current_sales", {
+        colorSet: "blue46",
         animationEnabled: true,
-        theme: "dark1", // "light1", "light2", "dark1", "dark2"
+        theme: "dark1",
         backgroundColor: 'transparent',
         title: {
             text: "Current Month Sales Performance",
@@ -231,17 +259,17 @@ window.onload = function () {
         },
         data: [{
             type: "column",
-            color: "#3ECAE8",
             dataPoints: current_sales
         }]
     });
 
     var vendor_jobs = new CanvasJS.Chart("vendor_jobs", {
+        colorSet: "blue44",
         animationEnabled: true,
         theme: "dark1",
         backgroundColor: 'transparent',
         title: {
-            text: "Average Vendor Jobs Since Last 8 Months",
+            text: "Average Vendor Jobs",
             fontFamily: "Roboto",
             fontSize: 20,
         },
@@ -252,8 +280,28 @@ window.onload = function () {
         },
         data: [{
             type: "column",
-            color: "#3BD80D",
             dataPoints: vendor_jobs
+        }]
+    });
+
+    var frequent_clients = new CanvasJS.Chart("frequent_clients", {
+        colorSet: "blue45",
+        animationEnabled: true,
+        theme: "dark1",
+        backgroundColor: 'transparent',
+        title: {
+            text: "Top Clients From Last Month",
+            fontFamily: "Roboto",
+            fontSize: 20,
+        },
+        axisY: {
+            gridThickness: 1,
+            gridColor: "grey",
+            title: "Number of Orders"
+        },
+        data: [{
+            type: "column",
+            dataPoints: frequent_clients
         }]
     });
 
@@ -262,6 +310,7 @@ window.onload = function () {
     sales_performance.render();
     current_sales.render();
     vendor_jobs.render();
+    frequent_clients.render();
 
     function toggleDataSeries(e){
         if (typeof(e.dataSeries.visible) === "undefined" || e.dataSeries.visible) {
