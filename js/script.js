@@ -26,6 +26,12 @@ $(document).ready(function() {
         gutter: 0,
         belowOrigin: !1
     });
+
+    document.onkeyup = function(e) {
+      if (e.ctrlKey && e.shiftKey && e.which == 65) {
+        triggerdm();
+      }
+    };
 });
 
 document.addEventListener('visibilitychange', function () {
@@ -760,11 +766,10 @@ $('#datatable_c').on('click', 'button.deletecButton', function() {
 });
 
 function Status(id) {
-    console.log(id);
     $.post("status.php?action=design", {
         id: id
     }, function(data, status) {
-        reloadOrdersTable()
+        reloadOrdersTable();
     })
 }
 

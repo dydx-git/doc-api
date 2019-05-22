@@ -1,5 +1,5 @@
 <!-- Modal - Add New Design -->
-<div class="modal fade #212121 grey darken-4" id="add_new_record_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+<div class="modal fade #212121 grey darken-4" id="add_new_record_modal" tabindex="0" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">

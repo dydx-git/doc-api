@@ -112,17 +112,26 @@
                       </tr>
                     </thead>
                     <tbody>
-                      {% for design in designs %}
-                      <tr class="item">
-                        <td class="article" style="color: #ff0000">{{ loop.index }}</td>
-                        <td>{{ design.name }}</td>
-                        <td align="center">{{ design.date | date('dS F') }}</td>
-                        <td align="right" style="color: #1e2b33">${{ design.price }}</td>
-                      </tr>
-                      <tr>
-                        <td colspan="4" height="1" style="border-bottom:1px solid #e4e4e4"></td>
-                      </tr>
-                      {% endfor %}
+                      {% if designs.0 is defined %}
+                        {% for design in designs %}
+                        <tr class="item">
+                          <td class="article" style="color: #ff0000">{{ loop.index }}</td>
+                          <td>{{ design.name }}</td>
+                          <td align="center">{{ design.date | date('dS F') }}</td>
+                          <td align="right" style="color: #1e2b33">${{ design.price }}</td>
+                        </tr>
+                        <tr>
+                          <td colspan="4" height="1" style="border-bottom:1px solid #e4e4e4"></td>
+                        </tr>
+                        {% endfor %}
+                      {% else %}
+                        <tr class="item">
+                            <td class="id num">1</td>
+                            <td class="desc">{{ designs.name }}</td>
+                            <td>{{ designs.date | date('dS F') }}</td>
+                            <td class="amt">${{ designs.price }}</td>
+                        </tr>
+                      {% endif %}
                     </tbody>
                   </table>
                 </td>

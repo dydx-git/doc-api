@@ -32,11 +32,11 @@
  ☐ Compartmentalize main js files
  ☐ Set up an offline temporary database system
  ☐ A better tool tip system to show truncated texts
- ☐ Fix class methods using where() and order()
- ☐ Fix average month subtracting
- ☐ Rebuild Invoice class
- ☐ Set up keyboard shortcuts for common tasks
- ☐ Retain Vendor and Client values after design insert
+ ✔ Fix class methods using where() and order() @done (19-05-22 19:02)
+ ✔ Fix average month subtracting @done (19-05-22 19:02)
+ ✔ Rebuild Invoice class @done (19-05-22 19:02)
+ ✔ Set up keyboard shortcuts for common tasks @done (19-05-22 19:02)
+ ✔ Retain Vendor and Client values after design insert @done (19-05-22 18:52)
  ☐ Check why paym is not added as "tc" by default
- ☐ Fix client adder modal
+ ✔ Fix client adder modal @done (19-05-22 18:52)
  
