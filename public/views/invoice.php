@@ -63,8 +63,20 @@ if ($isAuthenticated == 'True') {
         $result = empty($result) ? $result : $result['id'];
     }
 
-    if (!empty($designs)) {
-        $amount = array_sum(array_column($designs, 'price'));
+    // The following conditional was used because if a single
+    // design is returned from the db, it isn't presented as a
+    // multi-dimensional array but all the operations in twig
+    // are 2D array based.. so this check converts the 1D returned
+    // to 2D for invoice processing 
+
+    if (array_key_exists(0, $designs)) {
+        $jobs = $designs;
+    } else {
+        $jobs[] = $designs;
+    }
+
+    if (!empty($jobs)) {
+        $amount = array_sum(array_column($jobs, 'price'));
         $charges = $amount * $paym[$client['paym']]['definition'];
 
         $invoicesTable->update([
@@ -75,6 +87,7 @@ if ($isAuthenticated == 'True') {
     }
 
     $client['paym'] = $paym[$client['paym']]['method_name'];
+
     if (!isset($is_generate_all)) {
         if ($client['companyid'] == 1) {
             echo $twig->render('client/invoice/itec.html.php', [

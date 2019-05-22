@@ -30,7 +30,7 @@
                     </td>
                     <td class="text-right">
                         <span class="num">Invoice for the month of</span>
-                        <br> {{ now | date('F Y') }}
+                        <br> {{ result }}
                     </td>
                 </tr>
                 <tr class="details">
@@ -45,14 +45,24 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for design in designs %}
-                                <tr class="item">
-                                    <td class="id num">{{ loop.index }}</td>
-                                    <td class="desc">{{ design.name }}</td>
-                                    <td>{{ design.date | date('dS F') }}</td>
-                                    <td class="amt">${{ design.price }}</td>
-                                </tr>
-                                {% endfor %}
+                                {% if designs.0 is defined %}
+                                    {% for design in designs %}
+                                    <tr class="item">
+                                        <td class="id num">{{ loop.index }}</td>
+                                        <td class="desc">{{ design.name }}</td>
+                                        <td>{{ design.date | date('dS F') }}</td>
+                                        <td class="amt">${{ design.price }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr class="item">
+                                        <td class="id num">1</td>
+                                        <td class="desc">{{ designs.name }}</td>
+                                        <td>{{ designs.date | date('dS F') }}</td>
+                                        <td class="amt">${{ designs.price }}</td>
+                                    </tr>
+                                {% endif %}
+                                
                             </tbody>
                         </table>
                     </td>
@@ -64,7 +74,7 @@
                             <tr class="subtotal">
                                 <td class="num">Subtotal</td>
                                 <td class="num">$
-                                    {{ amount }}
+                                    {{ "%.2f" | format(amount) }}
                                 </td>
                             </tr>
                             {% if client.paym != 'Check' %}
@@ -79,13 +89,13 @@
                                 {% endif %}
                                 <td class="num">{{ percent }}% is ${{ "%.2f"|format(charges) }}</td>
                             </tr>
+                            {% endif %}
                             <tr class="total">
                                 <td>Balance Due</td>
                                 <td>$
                                     {{ "%.2f" | format(amount + charges) }}
                                 </td>
                             </tr>
-                            {% endif %}
                         </table>
                     </td>
                 </tr>
