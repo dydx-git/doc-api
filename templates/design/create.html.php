@@ -1,5 +1,5 @@
 <!-- Modal - Add New Design -->
-<div class="modal fade #212121 grey darken-4" id="add_new_record_modal" tabindex="0" role="dialog" aria-labelledby="myModalLabel">
+<div class="modal fade #212121 grey darken-4" id="add_new_record_modal" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -8,7 +8,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="first_name">Order Name</label>
-                    <input type="text" id="order_name" placeholder="Order Name" class="form-control"/>
+                    <input type="text" id="order_name" placeholder="Order Name" class="form-control" autofocus />
                 </div><br>
                 <div class="form-group">
                     <select class="customer-select browser-default" name="Clients" id="client_id" style="width:200px;">

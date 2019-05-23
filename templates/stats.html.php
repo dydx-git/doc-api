@@ -52,7 +52,7 @@
 		  <div class="col m4">
 				<ul class="collection with-header">
 		          <li class="collection-header transparent white-text" style="border-color: black">
-		          	<h5>Clients Taking Off ❌</h5>
+		          	<h5>Clients Taking Off 🚀</h5>
 		          </li>
 		          {% for key, value in clients_leaving %}
 		        	<li class="collection-item transparent white-text" style="border-color: black">{{ key }}</li>

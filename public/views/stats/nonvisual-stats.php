@@ -7,9 +7,7 @@ if ($isAuthenticated == 'True') {
     require_once __DIR__ . '/../../models/get-stats.php';
     require __DIR__ . "/../../../bootstrap.php";
     include_once __DIR__ . "/../../../templates/nav.html.php";
-
-    var_dump($clients_joining);
-
+    
     echo $twig->render('stats.html.php', [
         'avg_weekly_jobs' => $avg_weekly_jobs,
         'avg_job_price' => $avg_job_price,

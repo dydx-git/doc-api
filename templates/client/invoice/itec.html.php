@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Invoice #<?=$result?>
+  <title>Invoice #{{ result }}
   </title>
 </head>
 <body>

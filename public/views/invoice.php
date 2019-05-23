@@ -75,7 +75,7 @@ if ($isAuthenticated == 'True') {
         $jobs[] = $designs;
     }
 
-    if (!empty($jobs)) {
+    if (!empty($designs)) {
         $amount = array_sum(array_column($jobs, 'price'));
         $charges = $amount * $paym[$client['paym']]['definition'];
 
@@ -88,33 +88,39 @@ if ($isAuthenticated == 'True') {
 
     $client['paym'] = $paym[$client['paym']]['method_name'];
 
-    if (!isset($is_generate_all)) {
-        if ($client['companyid'] == 1) {
-            echo $twig->render('client/invoice/itec.html.php', [
-                'result' => $result, 
-                'client' => $client,
-                'designs' => $designs,
-                'amount' => $amount,
-                'charges' => $charges,
-                'now' => $now]);
-        } elseif ($client['companyid'] == 2) {
-            echo $twig->render('client/invoice/bww.html.php', [
-                'result' => $result, 
-                'client' => $client,
-                'designs' => $designs,
-                'amount' => $amount,
-                'charges' => $charges,
-                'now' => $now]);
-        } elseif ($client['companyid'] == 3) {
-            echo $twig->render('client/invoice/itec.html.php', [
-                'result' => $result, 
-                'client' => $client,
-                'designs' => $designs,
-                'amount' => $amount,
-                'charges' => $charges,
-                'now' => $now]);
+    if (!empty($designs)) {
+        if (!isset($is_generate_all)) {
+            if ($client['companyid'] == 1) {
+                echo $twig->render('client/invoice/itec.html.php', [
+                    'result' => $result, 
+                    'client' => $client,
+                    'designs' => $designs,
+                    'amount' => $amount,
+                    'charges' => $charges,
+                    'now' => $now]);
+            } elseif ($client['companyid'] == 2) {
+                echo $twig->render('client/invoice/bww.html.php', [
+                    'result' => $result, 
+                    'client' => $client,
+                    'designs' => $designs,
+                    'amount' => $amount,
+                    'charges' => $charges,
+                    'now' => $now]);
+            } elseif ($client['companyid'] == 3) {
+                echo $twig->render('client/invoice/itec.html.php', [
+                    'result' => $result, 
+                    'client' => $client,
+                    'designs' => $designs,
+                    'amount' => $amount,
+                    'charges' => $charges,
+                    'now' => $now]);
+            }
         }
+    } else {
+        echo '<h1>' . 'No jobs found for ' . $client['name'] . ' in ' . $now->format('M Y');
+        echo '<br />' . 'Invoice generation will be skipped.' . '</h1>';
     }
+    
 
 } else {
     exit("The file that you're looking for could not be found");

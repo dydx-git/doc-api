@@ -30,7 +30,7 @@
                     </td>
                     <td class="text-right">
                         <span class="num">Invoice for the month of</span>
-                        <br> {{ result }}
+                        <br> {{ now | date("F Y") }}
                     </td>
                 </tr>
                 <tr class="details">

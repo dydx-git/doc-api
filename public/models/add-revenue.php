@@ -17,7 +17,9 @@ if ($isAuthenticated == 'True') {
     foreach ($companies as $company) {
         $revenue = $revenueTable->find_by_id([
             'id', 'companyid', 'revenue', 'date'], 
-            ['' => $company], $now);
+            ['company' => $company], $now);
+
+        var_dump($revenue);
 
         $total = 0;
         foreach ($invoice as $collection) {

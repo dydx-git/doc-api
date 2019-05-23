@@ -8,7 +8,7 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../../vendor/autoload.php';
 
-        $pastMonth = new DateTime('-1 month');
+        $pastMonth = new DateTime('-40 days');
         $now = new DateTime();
 
         $clientsTable = new DatabaseTable($pdo, 'client', 'id');
