@@ -33,6 +33,7 @@
             <li><a href="/doc/public/views/collection.php?action=bww">BWW</a></li>
             <li><a href="/doc/public/views/collection.php?action=itec">iTec</a></li>
             <li><a href="/doc/public/views/collection.php?action=thread">Thread</a></li>
+            <li><a href="/doc/public/views/pending-collection.php">Pending</a></li>
           </ul>
         </ul>
         <li><a href="/doc/public/views/all-collection.php">Total Collection</a></li>

@@ -67,6 +67,10 @@ function reloadOrdersTable() {
     }, 500);
 }
 
+function emailIsValid (email) {
+  return /\S+@\S+\.\S+/.test(email)
+}
+
 function addDesign() {
     var order_name = $("#order_name").val();
     order_name = order_name.trim();
@@ -98,6 +102,7 @@ function addDesign() {
             $("#add_new_record_modal").modal('close');
             $("#order_name").val("");
             $("#price").val("");
+            $("#rush").val("");
             reloadOrdersTable();
         })
     }
@@ -129,22 +134,23 @@ function addClient() {
         alert("Client name field is required!")
     } else if (email == "") {
         alert("Email field is required!")
-    } else if (pay_m == "") {
-        alert("Payment Method field cannot be empty")
+    } else if (!emailIsValid(email)) {
+        alert("Invalid email. Please check for typos")
     } else if (employee_id == "") {
         alert("Employee field cannot be empty")
     } else if (company_id == "") {
         alert("Company field cannot be empty")
     } else {
         $.post("/doc/public/create.php", {
-            client_name: client_name,
+            name: client_name,
             email: email,
             phone: phone,
             address: address,
-            pay_m: pay_m,
-            company_id: company_id,
-            employee_id: employee_id,
+            paym: pay_m,
+            companyid: company_id,
+            employeeid: employee_id,
         }, function(data, status) {
+            console.log(data);
             $("#add_new_client_modal").modal('close');
             cTable.api().ajax.reload();
             $("#client_name").val("");
@@ -449,9 +455,9 @@ var lTable = $('#datatable_l').dataTable({
     }],
 })
 var pTable = $('#datatable_p').dataTable({
-    "pageLength": 10,
+    "pageLength": 25,
     "ordering": !1,
-    "ajax": '../models/read-invoice.php?action=pending',
+    "ajax": '../models/read-pending-invoice.php',
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -496,82 +502,7 @@ var pTable = $('#datatable_p').dataTable({
         "targets": [5, 6]
     }],
 })
-var sTable = $('#datatable_pend').dataTable({
-    "pageLength": 25,
-    "ordering": !1,
-    "ajax": '../models/read-stats.php?action=pend',
-    sAjaxDataProp: "",
-    buttons: [{
-        text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
-        extend: 'print',
-        className: '',
-        title: '',
-        customize: function(win) {
-            $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
-        }
-    }, {
-        text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
-        extend: 'excelHtml5',
-    }, {
-        text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
-        extend: 'csvHtml5',
-    }, {
-        text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
-        extend: 'copyHtml5',
-    }, ],
-    "columns": [{
-        "data": "name"
-    }, {
-        "data": "clientid"
-    }, {
-        "data": "vendorid"
-    }, {
-        "data": "date",
-        render: function(d) {
-            return moment(d, "YYYY-MM-DD HH:mm:ss").fromNow()
-        }
-    }],
-    columnDefs: [{
-        "className": "dt-center",
-        "targets": [3]
-    }],
-});
-var rTable = $('#datatable_stat').dataTable({
-    "pageLength": 25,
-    "ordering": !1,
-    "ajax": '../models/read-stats.php?action=stat',
-    sAjaxDataProp: "",
-    buttons: [{
-        text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
-        extend: 'print',
-        className: '',
-        title: '',
-        customize: function(win) {
-            $(win.document.body).find('table').addClass('compact').css('font-size', 'inherit', )
-        }
-    }, {
-        text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
-        extend: 'excelHtml5',
-    }, {
-        text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
-        extend: 'csvHtml5',
-    }, {
-        text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
-        extend: 'copyHtml5',
-    }, ],
-    "columns": [{
-        "data": "name"
-    }, {
-        "data": "date",
-        render: function(d) {
-            return moment(d, "YYYY-MM-DD HH:mm:ss").fromNow()
-        }
-    }],
-    columnDefs: [{
-        "className": "dt-center",
-        "targets": [1]
-    }],
-});
+
 var allOTable = $('#all-order').dataTable({
     "footerCallback": function(row, data, start, end, display) {
         var api = this.api(),
@@ -777,6 +708,7 @@ function InvStatus(id) {
     $.post("../status.php?action=collection", {
         id: id
     }, function(data, status) {
+        console.log(data);
         lTable.api().ajax.reload();
         pTable.api().ajax.reload()
     })

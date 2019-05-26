@@ -7,7 +7,7 @@ if ($isAuthenticated == 'True') {
 
     $itemID = $_POST['id'];
     if ($_GET['action'] == 'collection') {
-        $object = new Invoice($pdo, 'invoice', 'id');
+        $object = new InvoiceTable($pdo, 'invoice', 'id');
         $object->status($itemID);
     } else {
         $object = new OrdersTable($pdo, 'design', 'id');

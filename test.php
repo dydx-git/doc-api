@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . "/../doc_includes/DatabaseConnection.php";
+require_once __DIR__ . "/../../doc_includes/DatabaseConnection.php";
 require __DIR__ . '/vendor/autoload.php';
 
 $pastMonth = new DateTime('-1 month');
@@ -9,6 +9,8 @@ $now = new DateTime();
 $designsTable = new DatabaseTable($pdo, 'client', 'id');
 $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
 $clientsTable = new ClientTable($pdo, 'client', 'id');
+
+// var_dump();
 
 // $invoice = $designsTable->find_by_company_id(['name'], 19, ['', 'company'], 2);
 

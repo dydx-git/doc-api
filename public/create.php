@@ -17,15 +17,24 @@ if ($isAuthenticated == 'True') {
                 'price' => $_POST['price']]);
         } else {
             $object = new DatabaseTable($pdo, 'client', 'id');
-            var_dump($_POST);
-            $object->insert([
-                'name' => $_POST['client_name'],
-                'email' => $_POST['email'],
-                'phone' => $_POST['phone'],
-                'address' => $_POST['address'],
-                'paym' => $_POST['pay_m'],
-                'companyid' => $_POST['company_id'],
-                'employeeid' => $_POST['employee_id']]);
+            $_POST = array_filter($_POST);
+            $parameters = [
+                'name' => null,
+                'email' => null,
+                'phone' => null,
+                'address' => null,
+                'paym' => null,
+                'companyid' => null,
+                'employeeid' => null];
+
+            foreach ($parameters as $key => $value) {
+                if (array_key_exists($key, $_POST)) {
+                    $parameters[$key] = $_POST[$key];
+                } else {
+                    unset($parameters[$key]);
+                }
+            }
+            $object->insert($parameters);
         }
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .

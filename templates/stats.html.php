@@ -82,5 +82,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
 <script  src="/doc/js/statistics.js"></script>
+<script src="/doc/js/script.js"></script>
 </body>
 </html>
