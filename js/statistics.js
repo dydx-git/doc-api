@@ -38,7 +38,7 @@ window.onload = function () {
                 data[8],
                 data[9],
                 data[10],
-                data[11],
+                data[11]
                 );
   }
 

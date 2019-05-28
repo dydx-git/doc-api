@@ -28,7 +28,6 @@
 		        	{% else %}
 		        		<p>We received {{ week_performance }} more designs than the previous week 📉</p>
 		        	{% endif %}
-
 		        {% else %}
 		        	<p>{{ week_performance }}</p>
 		        {% endif %}
@@ -36,44 +35,11 @@
 		    </div>
 		  </div>
 		</div>
-		<div id="last_revenue" style="width: 35%; height: 370px; display: inline-block;"></div>
+		<div id="current_sales" style="width: 33%; height: 370px; display: inline-block"></div>
 	    <div id="sales_performance" style="width: 64%; height: 370px; display: inline-block;"></div>
-		<div class="row" style="margin-top: 4%">
-			<div class="col m4">
-				<ul class="collection with-header">
-		          <li class="collection-header transparent white-text" style="border-color: black">
-		          		<h5>New/Returning Clients 🎉</h5>
-		          </li>
-		          {% for key, value in clients_joining %}
-		        	<li class="collection-item transparent white-text" style="border-color: black">{{ key }}</li>
-		          {% endfor %}
-			    </ul>
-		    </div>
-		  <div class="col m4">
-				<ul class="collection with-header">
-		          <li class="collection-header transparent white-text" style="border-color: black">
-		          	<h5>Clients Taking Off 🚀</h5>
-		          </li>
-		          {% for key, value in clients_leaving %}
-		        	<li class="collection-item transparent white-text" style="border-color: black">{{ key }}</li>
-		          {% endfor %}
-			    </ul>
-		  </div>
-		  <div class="col m4">
-				<ul class="collection with-header">
-		          <li class="collection-header transparent white-text" style="border-color: black">
-		          	<h5>Clients w/ Slower Business 🐌</h5>
-		          </li>
-		          {% for key, value in slower_now %}
-		        	<li class="collection-item transparent white-text" style="border-color: black">{{ key }}</li>
-		          {% endfor %}
-			    </ul>
-		  </div>
-		</div>
-		  
-	    <div id="current_sales" style="width: 30%; height: 370px; display: inline-block"></div>
+	    <div id="last_revenue" style="width: 40%; height: 370px; display: inline-block;"></div>
 	    <div id="vendor_jobs" style="width: 25%; height: 370px; display: inline-block; margin-left: 2%"></div>
-	    <div id="frequent_clients" style="width: 38%; height: 370px; display: inline-block; margin-left: 1%"></div>
+	    <div id="frequent_clients" style="width: 30%; height: 370px; display: inline-block; margin-left: 1%"></div>
 	</div>
 </div>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>

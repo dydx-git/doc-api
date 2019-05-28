@@ -234,7 +234,7 @@
                               </tr>
                               <tr class="headingitem">
                                 <td>
-                                  {{ (client.paym == 'Transaction') ? 'Not Available' : client.paym ~ 'Charges'}}
+                                  {{ (client.paym == 'Transaction') ? 'Not Available' : client.paym ~ ' Charges'}}
                                 </td>
                               </tr>
                             </tbody>

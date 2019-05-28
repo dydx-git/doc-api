@@ -163,6 +163,6 @@ class DatabaseTable
             $named_array[$entity_names[$key]] = $value;
         }
 
-        return $named_array;
+        return (!empty($keys_as_ids)) ? $named_array : 'No new data available';
     }
 }

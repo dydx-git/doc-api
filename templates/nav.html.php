@@ -16,8 +16,17 @@
     <link rel="stylesheet" href="/../doc/css/revenue.css">
     <script src="/doc/js/svg-inject.min.js"></script>
     <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
+    <link rel="manifest" href="../manifest.json">
     <link rel="icon" type="image/png" href="/doc/public/favicon-32x32.png" sizes="32x32" />
-
+    <script>
+    // Check that service workers are registered
+    if ('serviceWorker' in navigator) {
+      // Use the window load event to keep the page load performant
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/doc/sw.js');
+      });
+    }
+    </script>
   </head>
   <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">

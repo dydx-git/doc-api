@@ -117,8 +117,12 @@ if ($isAuthenticated == 'True') {
             }
         }
     } else {
-        echo '<h1>' . 'No jobs found for ' . $client['name'] . ' in ' . $now->format('M Y');
-        echo '<br />' . 'Invoice generation will be skipped.' . '</h1>';
+        include_once __DIR__ . "/../../templates/nav.html.php";
+        echo $twig->render('client/invoice/zero.html.php', [
+            'client' => $client['name'],
+            'now' => $now]);
+        // echo '<h1 style="">' . 'No jobs found for ' . $client['name'] . ' in ' . $now->format('M Y');
+        // echo '<br />' . 'Invoice generation will be skipped.' . '</h1>';
     }
     
 

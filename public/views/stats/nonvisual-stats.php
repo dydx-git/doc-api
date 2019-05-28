@@ -12,9 +12,6 @@ if ($isAuthenticated == 'True') {
         'avg_weekly_jobs' => $avg_weekly_jobs,
         'avg_job_price' => $avg_job_price,
         'week_performance' => $week_performance,
-        'clients_joining' => $clients_joining,
-        'clients_leaving' => $value_clients_leaving,
-        'slower_now' => $slower_now,
         ]);
 
 } else {
