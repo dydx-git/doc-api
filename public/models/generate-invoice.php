@@ -11,12 +11,19 @@ if ($isAuthenticated == 'True') {
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
     $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
 
-    $designs = $designsTable->read(['clientid'], $now);
+    $clients = $designsTable->read(['clientid'], $now);
+    $clientids = [];
 
-    foreach ($designs as $design) {
-        if (!in_array($design['clientid'], $clientids)) {
-            $clientids[] = $design['clientid'];
+    // This conditional is to avoid processing a single element associative array
+    // inside a for loop as it can break the result and produce warnings
+    if (count($clients) > 1) {
+        foreach ($clients as $client) {
+            if (!in_array($client['clientid'], $clientids)) {
+                $clientids[] = $client['clientid'];
+            }
         }
+    } else {
+        $clientids[] = $clients['clientid'];
     }
 
     foreach ($clientids as $clientid) {

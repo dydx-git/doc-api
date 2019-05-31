@@ -184,7 +184,8 @@ class Statistics
             }
         }
 
-        $effective_clients = array_count_values($effective_clients);
+        return $effective_clients;
+        $effective_clients = array_filter(array_count_values($effective_clients));
 
         foreach ($employees as $key => $value) {
             $employees[$key]['jobs'] = 0;

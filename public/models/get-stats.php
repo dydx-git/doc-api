@@ -54,6 +54,8 @@ if ($isAuthenticated == 'True') {
         $sales_performance[] = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
     }
 
+    var_dump($sales_performance);
+
     // $sales_performance = $statistics->jobs_contribution($designs, $clients, $employees, 'April 2019');
     // var_dump($sales_performance);
 
@@ -81,7 +83,7 @@ if ($isAuthenticated == 'True') {
 
     $last_revenue = $revenue_last_month[1];
 
-    /* Alright so look there's a pretty big problem on calculating the averages. 
+    /* Alright so look there's a pretty big problem on calculating the averages.
     The average is being calculated for each client without taking in regards the months
     that they've stayed with us. This actuall causes to be a pretty big issue as the
     averages are highly inaccurate. Abandoning averages and clients insights.*/
