@@ -150,7 +150,7 @@ class Statistics
             $last_week = new DateTime('-1 week');
             $previous_week = new DateTime('-2 week');
 
-        } elseif ($now->format('D') == 'Fri') {
+        } elseif ($now->format('D') == 'Fri' || $now->format('D') == 'Sat') {
 
             $last_week = new DateTime();
             $previous_week = new DateTime('-1 week');
