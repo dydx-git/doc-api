@@ -50,14 +50,11 @@ if ($isAuthenticated == 'True') {
 
     $week_performance = $statistics->compare_weekly($designs);
 
-    for ($i = 0; $i <= 12; $i++) {
+    for ($i = 1; $i <= 13; $i++) {
         $sales_performance[] = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
     }
-
-    var_dump($sales_performance);
-
+    
     // $sales_performance = $statistics->jobs_contribution($designs, $clients, $employees, 'April 2019');
-    // var_dump($sales_performance);
 
     // $avg_jobs_per_client = $statistics->client_average($designs, $clients);
 
@@ -85,12 +82,10 @@ if ($isAuthenticated == 'True') {
 
     /* Alright so look there's a pretty big problem on calculating the averages.
     The average is being calculated for each client without taking in regards the months
-    that they've stayed with us. This actuall causes to be a pretty big issue as the
+    that they've stayed with us. This actually causes to be a pretty big issue as the
     averages are highly inaccurate. Abandoning averages and clients insights.*/
 
     $last_revenue = $clientsTable->name_finder($revenue_last_month[1], $companies);
-
-    // var_dump($before_last_revenue);
 
     // $value_clients_leaving = $clientsTable->name_finder($value_clients_leaving, $clients);
 

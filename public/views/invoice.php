@@ -23,9 +23,7 @@ if ($isAuthenticated == 'True') {
 
     $designs = $designsTable->find_by_id([
         'id', 'name', 'price', 'clientid', 'date'],
-        ['client' => $clientid], $now);
-
-    var_dump($designs);
+        ['client' => $clientid], $now, ['date']);
 
     $client = $clientsTable->find_by_id([
         'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid'],
@@ -88,6 +86,8 @@ if ($isAuthenticated == 'True') {
             'awss' => $amount + $charges,
         ]);
     }
+
+    unset($jobs);
 
     $client['paym'] = $paym[$client['paym']]['method_name'];
 

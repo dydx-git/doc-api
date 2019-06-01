@@ -184,7 +184,6 @@ class Statistics
             }
         }
 
-        return $effective_clients;
         $effective_clients = array_filter(array_count_values($effective_clients));
 
         foreach ($employees as $key => $value) {

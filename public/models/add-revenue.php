@@ -19,8 +19,6 @@ if ($isAuthenticated == 'True') {
             'id', 'companyid', 'revenue', 'date'], 
             ['company' => $company], $now);
 
-        var_dump($revenue);
-
         $total = 0;
         foreach ($invoice as $collection) {
             $client = $clientsTable->find_by_multiple_ids(['id'], 
