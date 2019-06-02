@@ -42,38 +42,34 @@ if ($isAuthenticated == 'True') {
 
     $avg_job_price = $statistics->average_design_price($designs);
 
-    $clients_monthly = $statistics->client_monthly_jobs($designs, $clients);
-
     // $client_average = $statistics->client_average($designs, $clients);
 
     $avg_vendor_jobs = $statistics->average_vendor_jobs($designs, $vendors);
 
     $week_performance = $statistics->compare_weekly($designs);
 
-    for ($i = 1; $i <= 13; $i++) {
-        $sales_performance[] = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
+    for ($i = 0; $i <= 13; $i++) {
+        $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
+        if (!is_null($jobs_contribution)) {
+            $sales_performance[] = $jobs_contribution;
+        }
     }
     
     // $sales_performance = $statistics->jobs_contribution($designs, $clients, $employees, 'April 2019');
 
-    // $avg_jobs_per_client = $statistics->client_average($designs, $clients);
+    $avg_jobs_per_client = $statistics->client_average($designs, $clients);
 
-    // $jobs_per_client = $statistics->clients_monthly_jobs($designs, $clients);
+    $jobs_per_client = $statistics->client_monthly_jobs($designs, $clients);
 
-    // $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
+    $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
 
-    // $clients_joining = array_diff_key($jobs_per_client, $avg_jobs_per_client);
+    $clients_joining = array_diff_key($jobs_per_client, $avg_jobs_per_client);
 
-    // $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
-    // arsort($clients_staying);
+    arsort($clients_leaving);
+    $clients_leaving = $clientsTable->name_finder($clients_leaving, $clients);
+    $value_clients_leaving = array_slice($clients_leaving, 0, 5);
 
-    // foreach ($clients_staying as $key => $value) {
-    //     $difference[$key] = $client_average[$key] - $value;
-
-    //     if ($difference[$key] > 10) {
-    //         $slower_now[$key] = $difference[$key];
-    //     }
-    // }
+    $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
 
     $before_last_revenue = $revenue_last_month[0];
     $before_last_revenue = $clientsTable->name_finder($before_last_revenue, $companies);
@@ -83,26 +79,14 @@ if ($isAuthenticated == 'True') {
     /* Alright so look there's a pretty big problem on calculating the averages.
     The average is being calculated for each client without taking in regards the months
     that they've stayed with us. This actually causes to be a pretty big issue as the
-    averages are highly inaccurate. Abandoning averages and clients insights.*/
+    averages are highly inaccurate. Abandoning averages and some client insights but keeping some.*/
 
     $last_revenue = $clientsTable->name_finder($revenue_last_month[1], $companies);
 
-    // $value_clients_leaving = $clientsTable->name_finder($value_clients_leaving, $clients);
+    arsort($jobs_per_client);
+    $jobs_per_client = $clientsTable->name_finder($jobs_per_client, $clients);
 
-    // $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
-    // $clients_staying = $clientsTable->name_finder($clients_staying, $clients);
-    // $slower_now = $clientsTable->name_finder($slower_now, $clients);
-
-    arsort($clients_monthly);
-    $clients_monthly = $clientsTable->name_finder($clients_monthly, $clients);
-
-    $most_frequent_clients = array_slice($clients_monthly, 0, 5);
-
-    // var_dump($most_frequent_clients);
-    // var_dump($clients_joining);
-    // var_dump($value_clients_leaving);
-    // var_dump($slower_now);
-    // var_dump($sales_performance);
+    $most_frequent_clients = array_slice($jobs_per_client, 0, 5);
 
 } else {
     exit("The file that you're looking for could not be found");

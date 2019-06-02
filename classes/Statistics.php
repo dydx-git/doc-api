@@ -184,27 +184,27 @@ class Statistics
             }
         }
 
-        $effective_clients = array_filter(array_count_values($effective_clients));
+        if (!empty($effective_clients)) {
+            $effective_clients = array_filter(array_count_values($effective_clients));
 
-        foreach ($employees as $key => $value) {
-            $employees[$key]['jobs'] = 0;
-            $employees[$key]['month'] = $now;
+            foreach ($employees as $key => $value) {
+                $employees[$key]['jobs'] = 0;
+                $employees[$key]['month'] = $now;
+            }
+
+            foreach ($effective_clients as $key => $value) {
+                $employee_key = $clients[
+                    array_search(
+                        $key, array_column(
+                            $clients, 'id'))]['employeeid'];
+                $employees[$employee_key - 1]['jobs'] += $effective_clients[$key];
+            }
+
+            unset($employees[4]);
+            return array_filter($employees);
+        } else {
+            return null;
         }
-
-        // unset($employees[4]);
-
-        foreach ($effective_clients as $key => $value) {
-            $employee_key = $clients[
-                array_search(
-                    $key, array_column(
-                        $clients, 'id'))]['employeeid'];
-            $employees[$employee_key - 1]['jobs'] += $effective_clients[$key];
-            // $employees[$employee_key-1]['month'] = $now->format('Y-m');
-        }
-
-        // $employees = array_column($employees, 'monthly', 'name');
-        unset($employees[4]);
-        return array_filter($employees);
     }
 
     public function client_average($designs, $clients)

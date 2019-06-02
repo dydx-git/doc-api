@@ -1,16 +1,21 @@
 <div class="container">
 	<div class="row">
 		<div id="monthly_revenue" style="width: 105%; height: 370px; display: inline-block;"></div><br/><br/>
-		<div class="row">
-			<div class="col m4">
+		
+		<div id="current_sales" style="width: 33%; height: 370px; display: inline-block"></div>
+	    <div id="sales_performance" style="width: 64%; height: 370px; display: inline-block;"></div>
+	    <div id="last_revenue" style="width: 40%; height: 370px; display: inline-block;"></div>
+	    <div id="vendor_jobs" style="width: 25%; height: 370px; display: inline-block; margin-left: 2%"></div>
+	    <div id="frequent_clients" style="width: 30%; height: 370px; display: inline-block; margin-left: 1%"></div>
+
+	    <div class="row">
+		  <div class="col m3">
 		    <div class="card transparent white-text">
 		      <div class="card-content">
 		      	<span class="card-title">Average Jobs in a Week </span>
 		        <h3>📊 {{ avg_weekly_jobs }}</h3>
 		      </div>
 		    </div>
-		  </div>
-		  <div class="col m4">
 		    <div class="card transparent white-text">
 		      <div class="card-content">
 		      	<span class="card-title">Average Price for One Job</span>
@@ -18,8 +23,28 @@
 		      </div>
 		    </div>
 		  </div>
-		  <div class="col m4">
-		    <div class="card transparent white-text" style="padding-bottom: 5%">
+		  <div class="col m3">
+				<ul class="collection with-header" style="border: none">
+		          <li class="collection-header transparent white-text" style="border: none">
+		          		<h5>New/Returning Clients 🎉</h5>
+		          </li>
+		          {% for key, value in clients_joining %}
+		        	<li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
+		          {% endfor %}
+			    </ul>
+		  </div>
+		  <div class="col m3">
+				<ul class="collection with-header" style="border: none">
+		          <li class="collection-header transparent white-text" style="border: none">
+		          	<h5>Clients Taking Off ❌</h5>
+		          </li>
+		          {% for key, value in clients_leaving %}
+		        	<li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
+		          {% endfor %}
+			    </ul>
+		  </div>
+		  <div class="col m3">
+		    <div class="card transparent white-text">
 		      <div class="card-content">
 		      	<span class="card-title">Weekly Performance Statement</span>
 		        {% if week_performance | length < 4 %}
@@ -35,11 +60,6 @@
 		    </div>
 		  </div>
 		</div>
-		<div id="current_sales" style="width: 33%; height: 370px; display: inline-block"></div>
-	    <div id="sales_performance" style="width: 64%; height: 370px; display: inline-block;"></div>
-	    <div id="last_revenue" style="width: 40%; height: 370px; display: inline-block;"></div>
-	    <div id="vendor_jobs" style="width: 25%; height: 370px; display: inline-block; margin-left: 2%"></div>
-	    <div id="frequent_clients" style="width: 30%; height: 370px; display: inline-block; margin-left: 1%"></div>
 	</div>
 </div>
 <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>
