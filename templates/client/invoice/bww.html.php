@@ -9,9 +9,23 @@
     <link rel='stylesheet prefetch' href='https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css'>
     <link rel="stylesheet" href="/../doc/css/invoice/bww.css">
 
+    <style type="text/css" media="print">
+        @page 
+        {
+            size: auto;   /* auto is the initial value */
+            margin: 0mm;  /* this affects the margin in the printer settings */
+        }
+
+        body 
+        {
+            background-color:#FFFFFF; 
+            border: solid 1px black ;
+            margin: 0px;  /* this affects the margin on the content before sending to printer */
+       }
+    </style>
 </head>
 
-<body>
+<body style="max-width: none; width: 800px; margin-left: -20px">
     <section class="row">
         <div class="callout large invoice-container">
             <table class="invoice">
@@ -146,7 +160,8 @@
         </div>
     </section>
     <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js'></script>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/foundation/6.3.1/js/foundation.js'></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.5/jspdf.min.js"></script>
+    <script type="text/javascript" src="/doc/js/pdf-gen.js"></script>
 </body>
 
 </html>
