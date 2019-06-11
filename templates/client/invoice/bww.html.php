@@ -1,167 +1,178 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Untitled</title>
 
-<head>
-    <meta charset="UTF-8">
-    <title>BWW Invoice</title>
+
     <link href="https://fonts.googleapis.com/css?family=Comfortaa:300,400" rel="stylesheet">
-    <link rel='stylesheet prefetch' href='https://cdnjs.cloudflare.com/ajax/libs/foundation/6.3.1/css/foundation-flex.min.css'>
-    <link rel='stylesheet prefetch' href='https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css'>
-    <link rel="stylesheet" href="/../doc/css/invoice/bww.css">
+    <!-- <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2017.2.621/styles/kendo.material.min.css" /> -->
+    <!-- <link rel="stylesheet" href="https://kendo.cdn.telerik.com/2017.2.621/styles/kendo.common-material.min.css" /> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta.2/css/bootstrap.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/doc/css/invoice/bww.css">
+    <script src="https://kendo.cdn.telerik.com/2017.1.118/js/jquery.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2017.1.118/js/kendo.all.min.js"></script>
+  </head>
+  <body>
+    <div class="container" id="myCanvas">
+        <div class="card">
+            <div class="card-header">
+                Invoice
+                <strong>01/01/01/2018</strong>
+                <span class="float-right"> <strong>Status:</strong> Pending</span>
 
-    <style type="text/css" media="print">
-        @page 
-        {
-            size: auto;   /* auto is the initial value */
-            margin: 0mm;  /* this affects the margin in the printer settings */
-        }
+            </div>
+            <div class="card-body p-0">
+                <div class="d-flex text-white p-3 bg-dark">
+                    <div class="col-sm-6">
+                        <h6 class="mb-3">From:</h6> Logo
+                        <div>
+                            <strong>Webz Poland</strong>
+                        </div>
+                        <div>Madalinskiego 8</div>
+                        <div>71-101 Szczecin, Poland</div>
+                        <div>Email: info@webz.com.pl</div>
+                        <div>Phone: +48 444 666 3333</div>
+                    </div>
 
-        body 
-        {
-            background-color:#FFFFFF; 
-            border: solid 1px black ;
-            margin: 0px;  /* this affects the margin on the content before sending to printer */
-       }
-    </style>
-</head>
+                    <div class="col-sm-6 text-right">
+                        <h6 class="mb-3">To:</h6> Logo
+                        <div>
+                            <strong>Bob Mart</strong>
+                        </div>
+                        <div>Attn: Daniel Marek</div>
+                        <div>43-190 Mikolow, Poland</div>
+                        <div>Email: marek@daniel.com</div>
+                        <div>Phone: +48 123 456 789</div>
+                    </div>
 
-<body style="max-width: none; width: 800px; margin-left: -20px">
-    <section class="row">
-        <div class="callout large invoice-container">
-            <table class="invoice">
-                <tr class="header">
-                    <td class="">
-                        <img src="https://www.buffalowebwork.org/img/logo.png" alt="Buffalo Web Work" />
-                    </td>
-                    <td class="align-right">
-                        <h2>Invoice #{{ result }}</h2>
-                    </td>
-                </tr>
-                <tr class="intro">
-                    <td class="">
-                        Hello {{ client.name }},
-                        <br> Thank you for your business.
-                    </td>
-                    <td class="text-right">
-                        <span class="num">Invoice for the month of</span>
-                        <br> {{ now | date("F Y") }}
-                    </td>
-                </tr>
-                <tr class="details">
-                    <td colspan="2">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th class="id">Serial No.</th>
-                                    <th>Order Name</th>
-                                    <th>Date</th>
-                                    <th>Price</th>
-                                </tr>
-                            </thead>
+                </div>
+
+                <div class="table-responsive-sm">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th class="center">#</th>
+                                <th>Item</th>
+                                <th>Description</th>
+
+                                <th class="right">Unit Cost</th>
+                                <th class="center">Qty</th>
+                                <th class="right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="center">1</td>
+                                <td class="left strong">Origin License</td>
+                                <td class="left">Extended License</td>
+
+                                <td class="right">$999,00</td>
+                                <td class="center">1</td>
+                                <td class="right">$999,00</td>
+                            </tr>
+                            <tr>
+                                <td class="center">2</td>
+                                <td class="left">Custom Services</td>
+                                <td class="left">Instalation and Customization (cost per hour)</td>
+
+                                <td class="right">$150,00</td>
+                                <td class="center">20</td>
+                                <td class="right">$3.000,00</td>
+                            </tr>
+                            <tr>
+                                <td class="center">2</td>
+                                <td class="left">Custom Services</td>
+                                <td class="left">Instalation and Customization (cost per hour)</td>
+
+                                <td class="right">$150,00</td>
+                                <td class="center">20</td>
+                                <td class="right">$3.000,00</td>
+                            </tr>
+                            <tr>
+                                <td class="center">2</td>
+                                <td class="left">Custom Services</td>
+                                <td class="left">Instalation and Customization (cost per hour)</td>
+
+                                <td class="right">$150,00</td>
+                                <td class="center">20</td>
+                                <td class="right">$3.000,00</td>
+                            </tr>
+                            <tr>
+                                <td class="center">2</td>
+                                <td class="left">Custom Services</td>
+                                <td class="left">Instalation and Customization (cost per hour)</td>
+
+                                <td class="right">$150,00</td>
+                                <td class="center">20</td>
+                                <td class="right">$3.000,00</td>
+                            </tr>
+                            <tr>
+                                <td class="center">3</td>
+                                <td class="left">Hosting</td>
+                                <td class="left">1 year subcription</td>
+
+                                <td class="right">$499,00</td>
+                                <td class="center">1</td>
+                                <td class="right">$499,00</td>
+                            </tr>
+                            <tr>
+                                <td class="center">4</td>
+                                <td class="left">Platinum Support</td>
+                                <td class="left">1 year subcription 24/7</td>
+
+                                <td class="right">$3.999,00</td>
+                                <td class="center">1</td>
+                                <td class="right">$3.999,00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <div class="col-lg-4 col-sm-5">
+
+                    </div>
+
+                    <div class="col-lg-4 col-sm-5 ml-auto">
+                        <table class="table table-clear">
                             <tbody>
-                                {% if designs.0 is defined %}
-                                    {% for design in designs %}
-                                    <tr class="item">
-                                        <td class="id num">{{ loop.index }}</td>
-                                        <td class="desc">{{ design.name }}</td>
-                                        <td>{{ design.date | date('dS F') }}</td>
-                                        <td class="amt">${{ design.price }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                {% else %}
-                                    <tr class="item">
-                                        <td class="id num">1</td>
-                                        <td class="desc">{{ designs.name }}</td>
-                                        <td>{{ designs.date | date('dS F') }}</td>
-                                        <td class="amt">${{ designs.price }}</td>
-                                    </tr>
-                                {% endif %}
-                                
+                                <tr>
+                                    <td class="left">
+                                        <strong>Subtotal</strong>
+                                    </td>
+                                    <td class="right">$8.497,00</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">
+                                        <strong>Discount (20%)</strong>
+                                    </td>
+                                    <td class="right">$1,699,40</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">
+                                        <strong>VAT (10%)</strong>
+                                    </td>
+                                    <td class="right">$679,76</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td class="right">
+                                        <strong>$7.477,36</strong>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
-                    </td>
-                </tr>
-                <tr class="totals">
-                    <td></td>
-                    <td>
-                        <table>
-                            <tr class="subtotal">
-                                <td class="num">Subtotal</td>
-                                <td class="num">$
-                                    {{ "%.2f" | format(amount) }}
-                                </td>
-                            </tr>
-                            {% if client.paym != 'Check' %}
-                            <tr class="fees">
-                                <td class="num">{{ client.paym }} Charges</td>
-                                {% if client.paym == 'Transaction' %}
-                                    {% set percent = 3.2 %}
-                                {% elseif client.paym == 'PayPal' %}
-                                    {% set percent = 2.9 %}
-                                {% elseif client.paym == 'Credit Card' %}
-                                    {% set percent = 2.39 %}
-                                {% endif %}
-                                <td class="num">{{ percent }}% is ${{ "%.2f"|format(charges) }}</td>
-                            </tr>
-                            {% endif %}
-                            <tr class="total">
-                                <td>Balance Due</td>
-                                <td>$
-                                    {{ "%.2f" | format(amount + charges) }}
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
 
-            <section class="additional-info">
-                <div class="row">
-                    <div class="columns">
-                        <h5>Billing Information</h5>
-                        <p>
-                            {% set email = client.email|split('/') %}
-                            {% set length = email|length %}
-                            {% if length >= 2 %}
-                                {% set length = length-1 %}
-                                {{ email[0] }}
-                                <br>
-                                {{ "and " ~ length ~ ' more email(s)'}}
-                            {% else %}
-                                {{ client.email|length > 25 ? client.email|slice(0, 20) ~ '...' : client.email }}
-                            {% endif %}
-                            <br>
-                            Phone: {{ client.phone }}
-                                    <br>
-                                    {% set address = client.address|split(',') %}
-                                    {{ address[0] }}
-                                    <br>
-                                    {{ address[1:]|join(', ') }}
-                        </p>
                     </div>
-                    <div class="columns">
-                        <h5>Payment Method</h5>
-                        <p>
-                            {{ client.paym }}
-                        </p>
-                    </div>
+
                 </div>
-                <div class="row" style="margin-top: -100px">
-                    <div class="columns"></div>
-                    <div class="columns">
-                        <br>
-                        <h5>Our Address</h5> P.O. Box 721
-                        <br> Stone Mountain, GA 30086
-                        <br> Phone: (347) 308-7374
-                        <br>
-                    </div>
-                </div>
-            </section>
+
+            </div>
         </div>
-    </section>
-    <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js'></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.3.5/jspdf.min.js"></script>
-    <script type="text/javascript" src="/doc/js/pdf-gen.js"></script>
-</body>
+    </div>
 
+    <script src="/doc/js/pdf-gen.js"></script>
+  </body>
 </html>
