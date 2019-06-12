@@ -12,14 +12,15 @@
     <link rel="stylesheet" href="/doc/css/invoice/bww.css">
     <script src="https://kendo.cdn.telerik.com/2017.1.118/js/jquery.min.js"></script>
     <script src="https://kendo.cdn.telerik.com/2017.1.118/js/kendo.all.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2019.2.514/js/pako_deflate.min.js"></script>
   </head>
   <body>
-    <div class="container" id="myCanvas">
-        <div class="card">
+    <div class="container">
+        <div class="card" id="myCanvas">
             <div class="card-header">
-                <span class="float-right"><img src="/doc/img/bww-logo.png" alt="Company Logo" height="50px"></span>
+                <span class="float-right" id="company" data-id="BWW"><img src="/doc/img/bww-logo.png" alt="Company Logo" height="50px"></span>
                 Invoice
-                <strong>#{{ result }}</strong>
+                <strong data-id="{{ result }}" id="inv_num">#{{ result }}</strong>
                 <br>
                 For the month of <strong>{{ now | date("F Y") }}</strong>
             </div>
@@ -62,7 +63,7 @@
                     <table class="table table-striped">
                         <thead>
                             <tr>
-                                <th class="center">#</th>
+                                <th class="right">#</th>
                                 <th>Order Name</th>
                                 <th>Date</th>
                                 <th class="right">Price</th>
@@ -72,7 +73,7 @@
                             {% if designs.0 is defined %}
                                 {% for design in designs %}
                                 <tr>
-                                    <td class="center">{{ loop.index }}</td>
+                                    <td class="right">{{ loop.index }}</td>
                                     <td class="left strong">{{ design.name }}</td>
                                     <td class="left">{{ design.date | date('dS F') }}</td>
                                     <td class="right">${{ design.price }}</td>
@@ -138,5 +139,6 @@
     </div>
 
     <script src="/doc/js/pdf-gen.js"></script>
+
   </body>
 </html>

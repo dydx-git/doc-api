@@ -3,18 +3,22 @@ kendo.pdf.defineFont({
     "Comfortaa|Bold": "/doc/fonts/Comfortaa-Bold.ttf",
 });
 
+var inv_num = document.querySelector('#inv_num').dataset.id;
+var company = document.querySelector('#company').dataset.id;
+
 function ExportPdf(){ 
     kendo.drawing
     .drawDOM("#myCanvas", 
-    { 
+    {
     paperSize: "A4",
-    margin: { top: "1cm", bottom: "1cm" },
+    margin: { top: "0.5cm", bottom: "0.5cm", left: "0.5cm", right: "0.5cm" },
     scale: 0.8,
     height: 500
     })
     .then(function(group){
-    kendo.drawing.pdf.saveAs(group, "Exported2.pdf")
+    kendo.drawing.pdf.saveAs(group,company + " | Invoice #" + inv_num + ".pdf")
     });
+
 }
 
 ExportPdf();
