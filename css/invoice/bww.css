@@ -13,3 +13,7 @@ html .container {
   font-family: 'Comfortaa',cursive;
   font-weight: 400;
 }
+
+.accentColor {
+	background-color: #0F1D42;
+}

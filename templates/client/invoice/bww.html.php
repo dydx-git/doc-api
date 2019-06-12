@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Untitled</title>
+    <title>{{ client.name }} | {{ result }}</title>
 
 
     <link href="https://fonts.googleapis.com/css?family=Comfortaa:300,400" rel="stylesheet">
@@ -17,33 +17,43 @@
     <div class="container" id="myCanvas">
         <div class="card">
             <div class="card-header">
+                <span class="float-right"><img src="/doc/img/bww-logo.png" alt="Company Logo" height="50px"></span>
                 Invoice
-                <strong>01/01/01/2018</strong>
-                <span class="float-right"> <strong>Status:</strong> Pending</span>
-
+                <strong>#{{ result }}</strong>
+                <br>
+                For the month of <strong>{{ now | date("F Y") }}</strong>
             </div>
             <div class="card-body p-0">
-                <div class="d-flex text-white p-3 bg-dark">
+                <div class="d-flex text-white p-3 accentColor">
                     <div class="col-sm-6">
-                        <h6 class="mb-3">From:</h6> Logo
+                        <h6 class="mb-3">From:</h6>
                         <div>
-                            <strong>Webz Poland</strong>
+                            <strong>Buffalo Web Work</strong>
                         </div>
-                        <div>Madalinskiego 8</div>
-                        <div>71-101 Szczecin, Poland</div>
-                        <div>Email: info@webz.com.pl</div>
-                        <div>Phone: +48 444 666 3333</div>
+                        <div>Email: buffalowebwork@gmail.com</div>
+                        <div>Phone: (347) 308-7374</div>
+                        <div>P.O. Box 721</div>
+                        <div>Stone Mountain, GA 30086</div>
                     </div>
 
                     <div class="col-sm-6 text-right">
-                        <h6 class="mb-3">To:</h6> Logo
+                        <h6 class="mb-3">To:</h6>
                         <div>
-                            <strong>Bob Mart</strong>
+                            <strong>{{ client.name }}</strong>
                         </div>
-                        <div>Attn: Daniel Marek</div>
-                        <div>43-190 Mikolow, Poland</div>
-                        <div>Email: marek@daniel.com</div>
-                        <div>Phone: +48 123 456 789</div>
+                        {% set email = client.email|split('/') %}
+                            {% set length = email|length %}
+                            {% if length >= 2 %}
+                                {% set length = length-1 %}
+                                <div>{{ email[0] }}</div>
+                                <div>{{ "and " ~ length ~ ' more email(s)'}}</div>
+                            {% else %}
+                                <div>{{ client.email|length > 30 ? client.email|slice(0, 30) ~ '...' : client.email }}</div>
+                            {% endif %}
+                        <div>Phone: {{ client.phone }}</div>
+                        {% set address = client.address|split(',') %}
+                        <div> {{ address[0] }} </div>
+                        <div> {{ address[1:]|join(', ') }} </div>
                     </div>
 
                 </div>
@@ -53,78 +63,29 @@
                         <thead>
                             <tr>
                                 <th class="center">#</th>
-                                <th>Item</th>
-                                <th>Description</th>
-
-                                <th class="right">Unit Cost</th>
-                                <th class="center">Qty</th>
-                                <th class="right">Total</th>
+                                <th>Order Name</th>
+                                <th>Date</th>
+                                <th class="right">Price</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td class="center">1</td>
-                                <td class="left strong">Origin License</td>
-                                <td class="left">Extended License</td>
-
-                                <td class="right">$999,00</td>
-                                <td class="center">1</td>
-                                <td class="right">$999,00</td>
-                            </tr>
-                            <tr>
-                                <td class="center">2</td>
-                                <td class="left">Custom Services</td>
-                                <td class="left">Instalation and Customization (cost per hour)</td>
-
-                                <td class="right">$150,00</td>
-                                <td class="center">20</td>
-                                <td class="right">$3.000,00</td>
-                            </tr>
-                            <tr>
-                                <td class="center">2</td>
-                                <td class="left">Custom Services</td>
-                                <td class="left">Instalation and Customization (cost per hour)</td>
-
-                                <td class="right">$150,00</td>
-                                <td class="center">20</td>
-                                <td class="right">$3.000,00</td>
-                            </tr>
-                            <tr>
-                                <td class="center">2</td>
-                                <td class="left">Custom Services</td>
-                                <td class="left">Instalation and Customization (cost per hour)</td>
-
-                                <td class="right">$150,00</td>
-                                <td class="center">20</td>
-                                <td class="right">$3.000,00</td>
-                            </tr>
-                            <tr>
-                                <td class="center">2</td>
-                                <td class="left">Custom Services</td>
-                                <td class="left">Instalation and Customization (cost per hour)</td>
-
-                                <td class="right">$150,00</td>
-                                <td class="center">20</td>
-                                <td class="right">$3.000,00</td>
-                            </tr>
-                            <tr>
-                                <td class="center">3</td>
-                                <td class="left">Hosting</td>
-                                <td class="left">1 year subcription</td>
-
-                                <td class="right">$499,00</td>
-                                <td class="center">1</td>
-                                <td class="right">$499,00</td>
-                            </tr>
-                            <tr>
-                                <td class="center">4</td>
-                                <td class="left">Platinum Support</td>
-                                <td class="left">1 year subcription 24/7</td>
-
-                                <td class="right">$3.999,00</td>
-                                <td class="center">1</td>
-                                <td class="right">$3.999,00</td>
-                            </tr>
+                            {% if designs.0 is defined %}
+                                {% for design in designs %}
+                                <tr>
+                                    <td class="center">{{ loop.index }}</td>
+                                    <td class="left strong">{{ design.name }}</td>
+                                    <td class="left">{{ design.date | date('dS F') }}</td>
+                                    <td class="right">${{ design.price }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td class="center">1</td>
+                                    <td class="left strong">{{ designs.name }}</td>
+                                    <td class="left">{{ designs.date | date('dS F') }}</td>
+                                    <td class="right">${{ designs.price }}</td>
+                                </tr>
+                            {% endif %}
                         </tbody>
                     </table>
                 </div>
@@ -140,26 +101,29 @@
                                     <td class="left">
                                         <strong>Subtotal</strong>
                                     </td>
-                                    <td class="right">$8.497,00</td>
+                                    <td class="right">${{ "%.2f" | format(amount) }}</td>
                                 </tr>
+                                {% if client.paym != 'Check' %}
                                 <tr>
                                     <td class="left">
-                                        <strong>Discount (20%)</strong>
+                                        <strong> {{ client.paym }} Charges </strong>
                                     </td>
-                                    <td class="right">$1,699,40</td>
+                                    {% if client.paym == 'Transaction' %}
+                                        {% set percent = 3.2 %}
+                                    {% elseif client.paym == 'PayPal' %}
+                                        {% set percent = 2.9 %}
+                                    {% elseif client.paym == 'Credit Card' %}
+                                        {% set percent = 2.39 %}
+                                    {% endif %}
+                                    <td class="right">{{ percent }}% is ${{ "%.2f"|format(charges) }}</td>
                                 </tr>
-                                <tr>
-                                    <td class="left">
-                                        <strong>VAT (10%)</strong>
-                                    </td>
-                                    <td class="right">$679,76</td>
-                                </tr>
+                                {% endif %}
                                 <tr>
                                     <td class="left">
                                         <strong>Total</strong>
                                     </td>
                                     <td class="right">
-                                        <strong>$7.477,36</strong>
+                                        <strong>${{ "%.2f" | format(amount + charges) }}</strong>
                                     </td>
                                 </tr>
                             </tbody>

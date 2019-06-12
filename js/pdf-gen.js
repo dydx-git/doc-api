@@ -1,5 +1,6 @@
 kendo.pdf.defineFont({
-    "Comfortaa": "/doc/fonts/Comfortaa.ttf", // this is a URL
+    "Comfortaa": "/doc/fonts/Comfortaa-Regular.ttf",
+    "Comfortaa|Bold": "/doc/fonts/Comfortaa-Bold.ttf",
 });
 
 function ExportPdf(){ 
