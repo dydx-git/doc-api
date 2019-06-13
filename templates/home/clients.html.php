@@ -6,7 +6,10 @@
 
                 <div class="actions" style="margin-top: 10px">
 
-                  <div class="form-group" style="margin-left: -10%">
+                  <div class="form-group tooltipped"
+                  data-position="top"
+                  data-tooltip="This only works for individual invoice generation"
+                  style="margin-left: -10%">
                     <select id="inv_month" style="width:200px;">
                         <option value="" disabled selected>Choose Invoicing Month</option>
                         <option value="01">January</option>
@@ -25,8 +28,21 @@
                   </div>
 
                 <a onclick="generateAllInvoices()"
-                class="waves-effect waves-light btn N/A transparent"
-                style="margin-left: 5%">Generate All Invoices
+                class="waves-effect waves-light btn-flat white-text transparent tooltipped"
+                data-position="top"
+                data-tooltip="Generate Collections"
+                style="margin-left: 5%">
+                <i class="material-icons"
+                    style="font-size: 32px; color: white">collections_bookmark</i>
+                </a>
+
+                <a onclick="generateInvoicePdfs()"
+                class="waves-effect waves-light btn-flat white-text transparent tooltipped"
+                data-position="top"
+                data-tooltip="Download All Invoices"
+                style="margin-left: 1%">
+                  <i class="material-icons"
+                    style="font-size: 32px; color: white">picture_as_pdf</i>
                 </a>
 
                 <a onclick="triggercm()"

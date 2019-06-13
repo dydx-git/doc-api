@@ -12,7 +12,7 @@
                     data-position="top"
                     data-tooltip="Reset designs order">
                         <i class="material-icons"
-                        style="font-size: 31px; padding-right: 8px">sync_problem</i>
+                        style="font-size: 31px; padding-right: 8px">cached</i>
                     </a>
                   </span>
 

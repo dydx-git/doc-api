@@ -26,9 +26,14 @@ if ($isAuthenticated == 'True') {
         $clientids[] = $clients['clientid'];
     }
 
-    foreach ($clientids as $clientid) {
-        include __DIR__ . "/../views/invoice.php";
+    if ($_GET['action'] ?? false) {
+        echo json_encode($clientids);
+    } else {
+        foreach ($clientids as $clientid) {
+            include __DIR__ . "/../views/invoice.php";
+        }
     }
+
 } else {
     exit("The file that you're looking for could not be found");
 }

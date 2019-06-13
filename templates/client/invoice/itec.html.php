@@ -1,331 +1,158 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Invoice #{{ result }}
-  </title>
-</head>
-<body>
-  <link href="/../doc/css/invoice/itec.css" rel="stylesheet"><!-- Header -->
-  <table align="center" bgcolor="#E1E1E1" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="100%">
-    <tr>
-      <td height="20"></td>
-    </tr>
-    <tr>
-      <td>
-        <table align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" class="fullTable" style="border-radius: 10px 10px 0 0;" width="600">
-          <tr class="hiddenMobile">
-            <td height="40"></td>
-          </tr>
-          <tr class="visibleMobile">
-            <td height="30"></td>
-          </tr>
-          <tr>
-            <td>
-              <table align="center" border="0" cellpadding="0" cellspacing="0" class="fullPadding" width="480">
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>{{ client.name }} | {{ result }}</title>
+
+
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta.2/css/bootstrap.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/doc/css/invoice/itec.css">
+    <script src="https://kendo.cdn.telerik.com/2017.1.118/js/jquery.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2017.1.118/js/kendo.all.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2019.2.514/js/pako_deflate.min.js"></script>
+  </head>
+  <body>
+    <br/>
+    <br/>
+    <div class="container" id="myCanvas">
+      <div class="row  iheader top-part">
+        <div class="col-md-3" style="margin-top: 3%">
+          <span id="company" data-id="iTec"><img src="/doc/img/itec-logo.webp" alt="Company Logo" height="50px"></span>
+        </div>
+
+        {% if client.paym != 'Check' %}
+            {% if client.paym == 'Transaction' %}
+                {% set percent = 3.2 %}
+            {% elseif client.paym == 'PayPal' %}
+                {% set percent = 2.9 %}
+            {% elseif client.paym == 'Credit Card' %}
+                {% set percent = 2.39 %}
+            {% endif %}
+        {% endif %}
+
+        <div class="col-md-6">
+          <h1>INVOICE</h1>
+      
+        </div>
+        
+        <div class="col-md-3">
+           <address>
+              <strong>iTec Designs<br></strong>
+              PO Box 721<br>
+              Stone Mountain, GA<br>
+              30086, United States<br>
+              T: 347-472-0066 
+            </address>
+        </div>
+        
+        
+      </div>
+      <div class="row info-section ">
+          <div class="col-md-4 text-left">
+            <small class="title-text">Billed To</small>
+                <div>
+      <strong>{{ client.name }}</strong><br>
+        {% set email = client.email|split('/') %}
+        {% set length = email|length %}
+        {% if length >= 2 %}
+            {% set length = length-1 %}
+            <div>{{ email[0] }}</div>
+            <div>{{ "and " ~ length ~ ' more email(s)'}}</div>
+        {% else %}
+            <div>{{ client.email|length > 30 ? client.email|slice(0, 30) ~ '...' : client.email }}</div>
+        {% endif %}
+        <div>Phone: {{ client.phone }}</div>
+        {% set address = client.address|split(',') %}
+        <div> {{ address[0] }} </div>   
+        <div> {{ address[1:]|join(', ') }} </div>
+    </div>
+          </div>
+           <div class="col-md-4  text-justify">
+         <small class="title-text">Invoice Number</small><br/>
+           <strong data-id="{{ result }}" id="inv_num">{{ result }}</strong>
+             <br/>
+              <small class="title-text">Invoice Month</small><br/>
+           <strong>{{ now | date("F Y") }}</strong>
+        </div>
+           <div class="col-md-4 total">
+        <small class="title-text">Invoice Total</small><br/>
+             <h1 class="total-amt">${{ "%.2f" | format(amount + charges) }}</h1>
+             <small class="title-text">Due on {{ now | date("m")+1 }}/15/{{ now | date("Y") }}</small>
+            
+        </div>
+        </div>
+
+     
+      <div class="middle-part">
+      
+          <div class="table-responsive-sm">
+              <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th class="right color-timeper">Serial No.</th>
+                        <th class="color-timeper">Order Name</th>
+                        <th class="color-timeper">Date</th>
+                        <th class="right color-timeper">Price</th>
+                    </tr>
+                </thead>
+
+                <hr class="line">
+
                 <tbody>
-                  <tr>
-                    <td>
-                      <table align="left" border="0" cellpadding="0" cellspacing="0" class="col" width="220">
-                        <tbody>
-                          <tr>
-                            <td align="left">{% if client.companyid == 1 %} <img alt="logo" border="0" height="52" src="http://itecdesigns.com/images/logo.png" width="220"> {% elseif client.companyid == 3 %} <img alt="logo" border="0" src="/doc/img/tt.png"> {% endif %}</td>
-                          </tr>
-                          <tr class="hiddenMobile">
-                            <td height="40"></td>
-                          </tr>
-                          <tr class="visibleMobile">
-                            <td height="20"></td>
-                          </tr>
-                          <tr>
-                            <td style="font-size: 14px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: left;">Hello <strong>{{ client.name }}</strong>,<br>
-                            Thank you for using us for your outsourcing needs.</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <table align="right" border="0" cellpadding="0" cellspacing="0" class="col" width="220">
-                        <tbody>
-                          <tr class="visibleMobile">
-                            <td height="20"></td>
-                          </tr>
-                          <tr>
-                            <td height="5"></td>
-                          </tr>
-                          <tr>
-                            <td style="font-size: 21px; color: #ff0000; font-family: 'Open Sans', sans-serif; text-align: right;">Invoice #{{ result }}</td>
-                          </tr>
-                          <tr>
-                            <td></td>
-                          </tr>
-                          <tr class="hiddenMobile">
-                            <td height="50"></td>
-                          </tr>
-                          <tr class="visibleMobile">
-                            <td height="20"></td>
-                          </tr>
-                          <tr>
-                            <td style="font-size: 14px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 20px; vertical-align: top; text-align: right;"><span>Invoice for the month of<br></span> <strong><span>{{ now | date('F Y') }}</span></strong></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table><!-- /Header -->
-  <!-- Order Details -->
-  <table align="center" bgcolor="#E1E1E1" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="600">
-            <tbody>
-              <tr>
-                <td></td>
-              </tr>
-              <tr class="hiddenMobile">
-                <td height="60"></td>
-              </tr>
-              <tr class="visibleMobile">
-                <td height="40"></td>
-              </tr>
-              <tr>
-                <td>
-                  <table align="center" border="0" cellpadding="0" cellspacing="0" class="fullPadding" width="480">
-                    <thead>
-                      <tr>
-                        <th align="left">Serial No.</th>
-                        <th align="left">Order Name</th>
-                        <th align="center">Date</th>
-                        <th align="right">Price</th>
-                      </tr>
-                      <tr>
-                        <td colspan="4" height="1" style="background: #bebebe;"></td>
-                      </tr>
-                      <tr>
-                        <td colspan="4" height="10"></td>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% if designs.0 is defined %}
+                    {% if designs.0 is defined %}
                         {% for design in designs %}
-                        <tr class="item">
-                          <td class="article" style="color: #ff0000">{{ loop.index }}</td>
-                          <td>{{ design.name }}</td>
-                          <td align="center">{{ design.date | date('dS F') }}</td>
-                          <td align="right" style="color: #1e2b33">${{ design.price }}</td>
-                        </tr>
                         <tr>
-                          <td colspan="4" height="1" style="border-bottom:1px solid #e4e4e4"></td>
+                            <td class="right">{{ loop.index }}</td>
+                            <td class="left strong">{{ design.name }}</td>
+                            <td class="left">{{ design.date | date('dS F') }}</td>
+                            <td class="right">${{ design.price }}</td>
                         </tr>
                         {% endfor %}
-                      {% else %}
-                        <tr class="item">
-                            <td class="id num">1</td>
-                            <td class="desc">{{ designs.name }}</td>
-                            <td>{{ designs.date | date('dS F') }}</td>
-                            <td class="amt">${{ designs.price }}</td>
+                    {% else %}
+                        <tr>
+                            <td class="right">1</td>
+                            <td class="left strong">{{ designs.name }}</td>
+                            <td class="left">{{ designs.date | date('dS F') }}</td>
+                            <td class="right">${{ designs.price }}</td>
                         </tr>
-                      {% endif %}
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <tr>
-                <td height="20"></td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table><!-- /Order Details -->
-  <!-- Total -->
-  <table align="center" bgcolor="#E1E1E1" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="600">
-            <tbody>
-              <tr>
-                <td>
-                  <!-- Table Total -->
-                  {% if client.paym != 'Check' %} {% if client.paym == 'Transaction' %} {% set percent = 3.2 %} {% elseif client.paym == 'PayPal' %} {% set percent = 2.9 %} {% elseif client.paym == 'Credit Card' %} {% set percent = 2.39 %} {% endif %} {% endif %}
-                  <table align="center" border="0" cellpadding="0" cellspacing="0" class="fullPadding" width="480">
-                    <tbody>
-                      <tr class="item detail">
-                        <td>Subtotal</td>
-                        <td class="item detail" width="80">${{ amount }}</td>
-                      </tr>
-                      <tr class="item detail">
-                        <td>{{ client.paym }} Charges ({{ percent }}%)</td>
-                        <td>${{ "%.2f"|format(charges) }}</td>
-                      </tr>
-                      <tr class="item detail">
-                        <td style="color: #000;"><strong>Grand Total</strong></td>
-                        <td style="color: #000"><strong>${{ "%.2f" | format(amount + charges) }}</strong></td>
-                      </tr>
-                    </tbody>
-                  </table><!-- /Table Total -->
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table><!-- /Total -->
-  <!-- Information -->
-  <table align="center" bgcolor="#E1E1E1" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="600">
-            <tbody>
-              <tr>
-                <td></td>
-              </tr>
-              <tr class="hiddenMobile">
-                <td height="60"></td>
-              </tr>
-              <tr class="visibleMobile">
-                <td height="40"></td>
-              </tr>
-              <tr>
-                <td>
-                  <table align="center" border="0" cellpadding="0" cellspacing="0" class="fullPadding" width="480">
-                    <tbody>
-                      <tr>
-                        <td>
-                          <table align="left" border="0" cellpadding="0" cellspacing="0" class="col" width="220">
-                            <tbody>
-                              <tr class="heading">
-                                <td><strong>BILLING INFORMATION</strong></td>
-                              </tr>
-                              <tr>
-                                <td height="10" width="100%"></td>
-                              </tr>
-                              <tr class="headingitem">
-                                <td>{{ client.name }}
-                                <br>
-                                {{ client.address }}
-                                <br>
-                                United States<br>
-                                Phone: {{ client.phone }}
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <table align="right" border="0" cellpadding="0" cellspacing="0" class="col" width="220">
-                            <tbody>
-                              <tr class="visibleMobile">
-                                <td height="20"></td>
-                              </tr>
-                              <tr class="heading">
-                                <td><strong>PAYMENT METHOD</strong></td>
-                              </tr>
-                              <tr>
-                                <td height="10" width="100%"></td>
-                              </tr>
-                              <tr class="headingitem">
-                                <td>
-                                  {{ (client.paym == 'Transaction') ? 'Not Available' : client.paym ~ ' Charges'}}
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <table align="center" border="0" cellpadding="0" cellspacing="0" class="fullPadding" width="480">
-                    <tbody>
-                      <tr>
-                        <td>
-                          <table align="left" border="0" cellpadding="0" cellspacing="0" class="col" width="220">
-                            <tbody>
-                              <tr class="hiddenMobile">
-                                <td height="35"></td>
-                              </tr>
-                              <tr class="visibleMobile">
-                                <td height="20"></td>
-                              </tr>
-                              <tr class="heading">
-                                <td><strong>OUR INFORMATION</strong></td>
-                              </tr>
-                              <tr>
-                                <td height="10" width="100%"></td>
-                              </tr>
-                              <tr class="headingitem">
-                                <td>
-                                  {% if client.companyid == 1 %}
-                                    iTec Designs<br>
-                                    PO Box 721<br>
-                                    Stone Mountain, GA<br>
-                                    30086, United States<br>
-                                    T: 347-472-0066 
-                                  {% elseif client.companyid == 3%}
-                                    Thread Tapes<br>
-                                    PO Box 721<br>
-                                    Stone Mountain, GA<br>
-                                    30086, United States<br>
-                                    T: 404-382-0651
-                                  {% endif %}
-                                  </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <tr class="hiddenMobile">
-                <td height="60"></td>
-              </tr>
-              <tr class="visibleMobile">
-                <td height="30"></td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table><!-- /Information -->
-  <table align="center" bgcolor="#E1E1E1" border="0" cellpadding="0" cellspacing="0" class="fullTable" width="100%">
-    <tr>
-      <td>
-        <table align="center" bgcolor="#FFFFFF" border="0" cellpadding="0" cellspacing="0" class="fullTable" style="border-radius: 0 0 10px 10px;" width="600">
-          <tr>
-            <td>
-              <table align="center" border="0" cellpadding="0" cellspacing="0" class="fullPadding" width="480">
-                <tbody>
-                  <tr>
-                    <td style="font-size: 14px; color: #5b5b5b; font-family: 'Open Sans', sans-serif; line-height: 18px; vertical-align: top; text-align: left;">Have a nice day.</td>
-                  </tr>
+                    {% endif %}
                 </tbody>
               </table>
-            </td>
-          </tr>
-          <tr class="spacer">
-            <td height="50"></td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-    <tr>
-      <td height="20"></td>
-    </tr>
-  </table>
-</body>
+          </div>
+    </div>
+      
+      <div class="bottom-part">
+        <div class="row">
+          <div class="col-md-7"></div>
+          <div class="col-md-3 text-right color-timeper"><strong>Subtotal</strong></div>
+          <div class="col-md-2">${{ "%.2f" | format(amount) }}</div>
+        </div>
+        
+         <div class="row">
+          <div class="col-md-7 text-right"> <div class="col-md-6" style="position:relative"> 
+          <div id="watermark">Thank you!</div>
+      </div></div>
+          <div class="col-md-3 text-right color-timeper"><strong>{{ client.paym }} Charges ({{ percent }}%)</strong></div>
+          <div class="col-md-2">${{ "%.2f"|format(charges) }}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-7"></div>
+          <div class="col-md-3 text-right color-timeper"><strong>Total</strong></div>
+          <div class="col-md-2">${{ "%.2f" | format(amount + charges) }}</div>
+        </div>
+      </div>
+       <div class="row footer-section">
+         <div class="col-md-6"><strong>Notes:</strong><br/>
+        
+         Please make sure to send us the mail by USPS.
+          </div>
+
+       
+
+    </div>
+
+    <script src="/doc/js/pdf-gen.js"></script>
+
+  </body>
 </html>

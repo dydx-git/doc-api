@@ -61,6 +61,28 @@ function generateAllInvoices() {
     }
 }
 
+async function generateInvoicePdfs() {
+    $.get("models/generate-invoice.php?action=clientids", async function(clientids) {
+        clientids = JSON.parse(clientids);
+        var ask = confirm("A new tabs will open up to download invoices across all companies for the previous month. This will trap your browser on one tab only. Are you sure?");
+        console.log(clientids.length);
+        let count = 0
+        if (ask) {
+            for (index = 0; index < clientids.length; ++index) {
+                win = window.open('/doc/public/views/invoice.php?id=' + clientids[index] + '&month=' + null, clientids[index]);
+                await new Promise(resolve => setTimeout(resolve, 1));
+                count += 1;
+                win.close();
+            }
+            if (count == clientids.length) {
+                M.toast({html: 'All ' + count + ' invoices have been successfully downloaded'});
+            } else {
+                M.toast({html: 'Only ' + count + ' invoices were downloaded. It is recommended to use the manual approach.'});
+            }
+        }
+    })
+}
+
 function reloadOrdersTable() {
     setTimeout(function () {
         oTable.ajax.reload(null, !1);

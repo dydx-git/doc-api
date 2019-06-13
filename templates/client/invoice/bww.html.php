@@ -81,7 +81,7 @@
                                 {% endfor %}
                             {% else %}
                                 <tr>
-                                    <td class="center">1</td>
+                                    <td class="right">1</td>
                                     <td class="left strong">{{ designs.name }}</td>
                                     <td class="left">{{ designs.date | date('dS F') }}</td>
                                     <td class="right">${{ designs.price }}</td>
