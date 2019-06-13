@@ -110,7 +110,7 @@ if ($isAuthenticated == 'True') {
                     'charges' => $charges,
                     'now' => $now]);
             } elseif ($client['companyid'] == 3) {
-                echo $twig->render('client/invoice/itec.html.php', [
+                echo $twig->render('client/invoice/thread.html.php', [
                     'result' => $result,
                     'client' => $client,
                     'designs' => $designs,

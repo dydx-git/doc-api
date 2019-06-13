@@ -64,7 +64,7 @@ function generateAllInvoices() {
 async function generateInvoicePdfs() {
     $.get("models/generate-invoice.php?action=clientids", async function(clientids) {
         clientids = JSON.parse(clientids);
-        var ask = confirm("A new tabs will open up to download invoices across all companies for the previous month. This will trap your browser on one tab only. Are you sure?");
+        var ask = confirm("A new tab will open up to download invoices across all companies for the previous month. This will trap your browser on one tab only. Are you sure?");
         console.log(clientids.length);
         let count = 0
         if (ask) {
