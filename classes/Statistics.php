@@ -125,7 +125,7 @@ class Statistics
             $effectiveComplicatedDesigns[$key] = $value * 2;
         }
 
-        unset($vendors[0], $vendors[5]);
+        unset($vendors[0]);
 
         foreach ($vendors as $key => $value) {
             $vendorDesignsPerMonth[$key]['name'] = $vendors[$key]['name'];
