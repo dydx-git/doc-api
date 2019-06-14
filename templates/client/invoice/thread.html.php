@@ -3,6 +3,8 @@
     <meta charset="utf-8">
   </head>
 
+  <title>{{ client.name }} | {{ result }}</title>
+
   <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.2/css/bootstrap.min.css" rel="stylesheet" />
   <link href="/../doc/css/invoice/thread.css" rel="stylesheet">
   <script src="https://kendo.cdn.telerik.com/2017.1.118/js/jquery.min.js"></script>

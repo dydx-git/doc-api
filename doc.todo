@@ -46,10 +46,10 @@
  ✔ Add back monthly client report @done (19-05-28 15:53)
  ✔ And perfect the pwa part of doc - (its almost perfect now) @done (19-05-28 14:50)
  ✔ add pwa manifest @done (19-06-10 23:54)
- ☐ add email access support
- ☐ allow invoices to be saved automatically
- ☐ fix BWW invoice title to Invoice #
+ ☐ add email access support (deffered)
+ ✔ allow invoices to be saved automatically @done (19-06-14 16:05)
+ ✔ fix BWW invoice title to Invoice # @done (19-06-14 16:06)
  ☐ make a script to add client joining date
- ☐ make top client feed as live 
- ☐ correct design name capitalization
+ ✔ make top client feed as live @done (19-06-14 16:15)
+ ✔ correct design name capitalization @done (19-06-14 16:15)
  

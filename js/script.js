@@ -70,7 +70,7 @@ async function generateInvoicePdfs() {
         if (ask) {
             for (index = 0; index < clientids.length; ++index) {
                 win = window.open('/doc/public/views/invoice.php?id=' + clientids[index] + '&month=' + null, clientids[index]);
-                await new Promise(resolve => setTimeout(resolve, 1));
+                await new Promise(resolve => setTimeout(resolve, 4000));
                 count += 1;
                 win.close();
             }
@@ -96,6 +96,7 @@ function emailIsValid (email) {
 function addDesign() {
     var order_name = $("#order_name").val();
     order_name = order_name.trim();
+    order_name = capitalize(order_name);
     var client_id = $("#client_id").val();
     var price = $("#price").val();
     price = price.trim();
@@ -143,12 +144,14 @@ $('#inv_month').on('select2:select', function (e) {
 function addClient() {
     var client_name = $("#client_name").val();
     client_name = client_name.trim();
+    client_name = capitalize(client_name);
     var email = $("#email").val();
     email = email.trim();
     var phone = $("#phone").val();
     phone = phone.trim();
     var address = $("#address").val();
     address = address.trim();
+    address = capitalize(address);
     var pay_m = $("#pay_m").val();
     var company_id = $("#company_id").val();
     var employee_id = $("#employee_id").val();
@@ -183,6 +186,20 @@ function addClient() {
             $("#company_id").val("")
         })
     }
+}
+
+function capitalize(str){
+    truecased = [];
+    words = str.split(" ");
+    for (var i = words.length - 1; i >= 0; i--) {
+        if (words[i].length > 3) {
+            trueWord = words[i].toLowerCase().replace( /\b./g, function(a){ return a.toUpperCase(); } );
+        } else {
+            trueWord = words[i];
+        }
+        truecased.unshift(trueWord);
+    }
+    return truecased.join(" ");
 }
 
 function triggerdm() {

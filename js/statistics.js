@@ -1,5 +1,11 @@
 window.onload = function () {
 
+    if (moment().format('D') < 8) {
+        var top_clients_period = 'Top Clients From Last Month';
+    } else {
+        var top_clients_period = 'Top Clients From This Month';
+    }
+
     CanvasJS.addColorSet("blue46", 
                 [
                 "#BEE0CC",
@@ -290,7 +296,7 @@ window.onload = function () {
         theme: "dark1",
         backgroundColor: 'transparent',
         title: {
-            text: "Top Clients From Last Month",
+            text: top_clients_period,
             fontFamily: "Roboto",
             fontSize: 20,
         },

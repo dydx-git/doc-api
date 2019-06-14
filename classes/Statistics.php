@@ -226,7 +226,15 @@ class Statistics
 
     public function client_monthly_jobs($designs, $clients)
     {
-        $previous_month = new DateTime('-1 month');
+        $now = new DateTime();
+
+        if ($now->format('d') > 8) {
+            $evaluation_time = '';
+        } else {
+            $evaluation_time = '-1 month';
+        }
+
+        $previous_month = new DateTime($evaluation_time);
 
         // $designs = $this->relevant_designs($designs, $previous_month);
 
