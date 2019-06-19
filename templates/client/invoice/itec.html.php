@@ -142,16 +142,6 @@
           <div class="col-md-2">${{ "%.2f" | format(amount + charges) }}</div>
         </div>
       </div>
-       <div class="row footer-section">
-         <div class="col-md-6"><strong>Notes:</strong><br/>
-        
-         Please make sure to send us the mail by USPS.
-          </div>
-
-       
-
-    </div>
-
     <script src="/doc/js/pdf-gen.js"></script>
 
   </body>
