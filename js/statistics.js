@@ -111,7 +111,7 @@ window.onload = function () {
             labelFontColor: "white"
         },
         axisY2: {
-            gridThickness: 0,
+            gridThickness: 0.5,
             title: "No. of Orders",
         },
         legend: {

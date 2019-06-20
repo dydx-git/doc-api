@@ -42,7 +42,7 @@ if ($isAuthenticated == 'True') {
 
     $avg_job_price = $statistics->average_design_price($designs);
 
-    // $client_average = $statistics->client_average($designs, $clients);
+    $today_jobs = $statistics->get_todays_jobs($designs);
 
     $avg_vendor_jobs = $statistics->average_vendor_jobs($designs, $vendors);
 
@@ -54,8 +54,14 @@ if ($isAuthenticated == 'True') {
             $sales_performance[] = $jobs_contribution;
         }
     }
-    
-    // $sales_performance = $statistics->jobs_contribution($designs, $clients, $employees, 'April 2019');
+
+    foreach ($clients_staying as $key => $value) {
+        $difference[$key] = $client_average[$key] - $value;
+        if ($difference[$key] > 10)
+        {
+            $slower_now[$key] = $difference[$key];
+        }
+    }
 
     $avg_jobs_per_client = $statistics->client_average($designs, $clients);
 
@@ -70,6 +76,8 @@ if ($isAuthenticated == 'True') {
     $value_clients_leaving = array_slice($clients_leaving, 0, 5);
 
     $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
+    
+    $slower_now = $clientsTable->name_finder($slower_now, $clients);
 
     $before_last_revenue = $revenue_last_month[0];
     $before_last_revenue = $clientsTable->name_finder($before_last_revenue, $companies);

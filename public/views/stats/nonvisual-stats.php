@@ -7,14 +7,15 @@ if ($isAuthenticated == 'True') {
     require_once __DIR__ . '/../../models/get-stats.php';
     require __DIR__ . "/../../../bootstrap.php";
     include_once __DIR__ . "/../../../templates/nav.html.php";
-    
+
     echo $twig->render('stats.html.php', [
         'avg_weekly_jobs' => $avg_weekly_jobs,
         'avg_job_price' => $avg_job_price,
         'week_performance' => $week_performance,
         'clients_joining' => $clients_joining,
-        'clients_leaving' => $value_clients_leaving
-        ]);
+        'clients_leaving' => $value_clients_leaving,
+        'jobs_today' => $today_jobs,
+    ]);
 
 } else {
     exit("The file that you're looking for could not be found");

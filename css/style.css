@@ -488,3 +488,15 @@ tr.dt-rowReorder-moving {
     -webkit-transform: rotate(360deg);
   }
 }
+
+.collection {
+  display:block;
+  height:350px;
+  overflow:auto;
+}
+
+.collection .collection-item {
+  display:table;
+  width:100%;
+  table-layout:fixed;
+}

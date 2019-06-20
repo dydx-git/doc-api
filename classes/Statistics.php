@@ -71,6 +71,23 @@ class Statistics
         return $relevant_designs;
     }
 
+    public function get_todays_jobs($designs)
+    {
+        $base_time = new DateTime('-1 day');
+        $relevant_designs = null;
+
+        foreach ($designs as $design) {
+            $design['date'] = new DateTime($design['date']);
+
+            if ($design['date']->format('Y-m-d')
+                == $base_time->format('Y-m-d')) {
+                $relevant_designs[] = $design;
+            }
+        }
+
+        return (!is_null($relevant_designs)) ? $relevant_designs : 0;
+    }
+
     public function weekly_design_average($designs)
     {
         $now = new DateTime();
