@@ -1,5 +1,17 @@
-﻿
-<div class="container">
+﻿<div class="container" style="padding-top: 0%">
+
+  <div class="row col s12 center-align white-text">
+    {% if week_performance | length < 4 %}
+      {% if week_performance < 0 %}
+        <p>We received {{ week_performance | abs }} less designs than the previous week 😢</p>
+      {% else %}
+        <p>We received {{ week_performance }} more designs than the previous week 😄</p>
+      {% endif %}
+    {% else %}
+      <p>{{ week_performance }}</p>
+    {% endif %}
+  </div>
+
   <section class="section section-daily-stats center">
       <div class="row">
         <div class="col l4">
@@ -26,17 +38,42 @@
       </div>
     </section>
 
-
-    <!-- GRAPH FOR MONTHLY VISITORS AND PENDING POSTS -->
-
     <div class="row">
-      <div class="col s12">
-        <div class="card-panel #212121 grey darken-4">
-          <div id="monthly_revenue" style="height: 370px"></div>
-        </div>
+      <div class="col s4">
+        <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
+          <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
+            <h5>New/Returning Clients <span class="new badge"></span></h5>
+          </li>
+          {% for key, value in clients_joining %}
+              <li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
+          {% endfor %}
+        </ul>
       </div>
+      <div class="col s4">
+         <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
+          <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
+            <h5>Clients Taking Off <span class="badge">❌</span></h5>
+          </li>
+          {% for key, value in clients_leaving %}
+              <li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col s4">
+        <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
+          <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
+            <h5>Clients w/ Slower Business</h5>
+          </li>
+          {% for key, value in slower_now %}
+              <li class="collection-item transparent white-text" style="border: none">{{ key }} <span class="new badge red" data-badge-caption="🔻">{{ value|round }}%</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+
     </div>
 
+
+    <!-- GRAPH FOR MONTHLY VISITORS AND PENDING POSTS -->
     <div class="row">
       <div class="col s4">
         <div class="card-panel #212121 grey darken-4">
@@ -46,6 +83,14 @@
       <div class="col s8">
         <div class="card-panel #212121 grey darken-4">
           <div id="sales_performance" style="height: 370px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col s12">
+        <div class="card-panel #212121 grey darken-4">
+          <div id="monthly_revenue" style="height: 370px"></div>
         </div>
       </div>
     </div>
@@ -66,33 +111,6 @@
           <div id="frequent_clients" style="height: 370px"></div>
         </div>
       </div>
-    </div>
-
-    <div class="row">
-      <div class="col s4">
-        <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
-          <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
-            <h5>New/Returning Clients 🎉</h5>
-          </li>
-          {% for key, value in clients_joining %}
-              <li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div class="col s4">
-	<ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
-          <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
-            <h5>Clients Taking Off ❌</h5>
-          </li>
-          {% for key, value in clients_leaving %}
-              <li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div class="col s4">
-
-      </div>
-
     </div>
 
   <script src='https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.17.1/moment-with-locales.min.js'></script>

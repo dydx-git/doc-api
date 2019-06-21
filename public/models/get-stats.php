@@ -55,23 +55,25 @@ if ($isAuthenticated == 'True') {
         }
     }
 
-    foreach ($clients_staying as $key => $value) {
-        $difference[$key] = $client_average[$key] - $value;
-        if ($difference[$key] > 10)
-        {
-            $slower_now[$key] = $difference[$key];
-        }
-    }
-
     $avg_jobs_per_client = $statistics->client_average($designs, $clients);
 
     $jobs_per_client = $statistics->client_monthly_jobs($designs, $clients);
 
     $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
+    arsort($clients_leaving);
 
     $clients_joining = array_diff_key($jobs_per_client, $avg_jobs_per_client);
 
-    arsort($clients_leaving);
+    $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
+
+    foreach ($clients_staying as $key => $value) {
+        $difference[$key] = $avg_jobs_per_client[$key] - $value;
+        if ($difference[$key] > 10)
+        {
+            $slower_now[$key] = ($difference[$key]/$avg_jobs_per_client[$key])*100;
+        }
+    }
+
     $clients_leaving = $clientsTable->name_finder($clients_leaving, $clients);
     $value_clients_leaving = array_slice($clients_leaving, 0, 5);
 
@@ -88,6 +90,9 @@ if ($isAuthenticated == 'True') {
     The average is being calculated for each client without taking in regards the months
     that they've stayed with us. This actually causes to be a pretty big issue as the
     averages are highly inaccurate. Abandoning averages and some client insights but keeping some.*/
+    /*Update: Apparantly, this broken average system works pretty good for older clients 
+    which makes sense when you think about it because the clients that you're more concerned about 
+    should already be 8 months old so the system produces less-than-accurate but actionable results*/
 
     $last_revenue = $clientsTable->name_finder($revenue_last_month[1], $companies);
 
@@ -95,6 +100,8 @@ if ($isAuthenticated == 'True') {
     $jobs_per_client = $clientsTable->name_finder($jobs_per_client, $clients);
 
     $most_frequent_clients = array_slice($jobs_per_client, 0, 5);
+
+    arsort($slower_now);
 
 } else {
     exit("The file that you're looking for could not be found");
