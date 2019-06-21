@@ -85,7 +85,7 @@ class Statistics
             }
         }
 
-        return (!is_null($relevant_designs)) ? $relevant_designs : 0;
+        return (!is_null($relevant_designs)) ? count($relevant_designs) : 0;
     }
 
     public function weekly_design_average($designs)
