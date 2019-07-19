@@ -75,7 +75,7 @@ if ($isAuthenticated == 'True') {
     }
 
     $clients_leaving = $clientsTable->name_finder($clients_leaving, $clients);
-    $value_clients_leaving = array_slice($clients_leaving, 0, 5);
+    $value_clients_leaving = array_slice($clients_leaving, 0, 10);
 
     $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
     
