@@ -165,4 +165,15 @@ class DatabaseTable
 
         return (!empty($keys_as_ids)) ? $named_array : 'No new data available';
     }
+    
+    public function custom_query($query, $whereOption = null, $sortOption = null)
+    {
+        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
+        
+        $query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
+        
+        $query = $this->query($query);
+        
+        return $this->fetchData($query);
+    }
 }

@@ -14,8 +14,3 @@ class ClientTable extends DatabaseTable
     }
 
 }
-
-/*
-This is so fucked up.. I'm trying to get two different columns from two different tables
-but my method is only using one.
- */

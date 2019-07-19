@@ -18,6 +18,12 @@ if ($isAuthenticated == 'True') {
             $designsTable = new DatabaseTable($pdo, 'design', 'id');
 
             $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
+            
+            $important_clients = $designsTable->custom_query(
+                'SELECT SUM(`rush`) AS rush_sum, clientid FROM `design` Group by clientid', null, 
+                ['rush_sum', 'DESC']);
+            $important_clients = array_slice($important_clients, 0, 25);
+            $important_clients = array_column($important_clients, 'clientid');
 
             $vendors = $vendorsTable->read(['id', 'name']);
             $vendor_ids = array_column($vendors, 'id');
@@ -35,6 +41,25 @@ if ($isAuthenticated == 'True') {
             $client_ids = array_column($clients, 'id');
 
             foreach ($designs as $design) {
+                $job_added = new DateTime($design['date']);
+                
+                $time_elapsed = $now->diff($job_added);
+                $time_elapsed = $time_elapsed->h + $time_elapsed->d*24;
+
+                if (in_array($design['clientid'], $important_clients) && $design['status'] != 1){
+                    if ($design['rush'] == 1 && $time_elapsed >= 4) {
+                        $design['serial'] += 10;
+                    } elseif ($design['rush'] == 1 && $time_elapsed < 4){
+                        $design['serial'] += 3;
+                    } elseif ($design['rush'] == 0 && $time_elapsed >= 6){
+                        $design['serial'] += 5;
+                    } elseif($time_elapsed >= 24){
+                        $design['serial'] += 12;
+                    } else {
+                        $design['serial'] += 2;
+                    }
+                }
+                
                 $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
                 $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendor_ids)]['name'];
 
