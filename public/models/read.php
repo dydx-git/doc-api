@@ -52,12 +52,14 @@ if ($isAuthenticated == 'True') {
                     } elseif ($design['rush'] == 1 && $time_elapsed < 4){
                         $design['serial'] += 3;
                     } elseif ($design['rush'] == 0 && $time_elapsed >= 6){
-                        $design['serial'] += 5;
+                        $design['serial'] += 6;
                     } elseif($time_elapsed >= 24){
                         $design['serial'] += 12;
                     } else {
                         $design['serial'] += 2;
                     }
+                } elseif ($design['status'] == 1) {
+                    $design['serial'] -= 40;
                 }
                 
                 $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
