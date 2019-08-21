@@ -4,7 +4,7 @@ require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
 
     require __DIR__ . '/../../vendor/autoload.php';
-
+    
     $revenueTable = new InvoiceTable($pdo, 'revenue', 'id');
     $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
     $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
@@ -17,7 +17,22 @@ if ($isAuthenticated == 'True') {
 
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date']);
-
+    
+    $collection_pending = $invoicesTable->find_pending(['awss', 'date']);
+    
+    foreach ($collection_pending as $collection) {
+        $date = new DateTime($collection['date']);
+        $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['awss'];
+        $pending_by_date[$date->format("Y-m-02")]['date'] = $collection['date'];
+    }
+    
+    foreach ($pending_by_date as $key => $value)
+    {
+        $pending_by_month[$key]['pending'] = array_sum($pending_by_date[$key]['awss']);
+    }
+    
+    $pending_by_month = array_slice($pending_by_month, 2);
+    
     $invoices = $invoicesTable->read([
         'id', 'clientid', 'awss', 'status', 'date']);
 
@@ -34,6 +49,28 @@ if ($isAuthenticated == 'True') {
     $companies = $companiesTable->read(['id', 'name']);
 
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
+    
+    $pending_by_month = $pending_by_month + $revenue_by_month;
+    foreach($pending_by_month as $key => $value){
+        if(array_key_exists('revenue', $value)){
+            unset($pending_by_month[$key]);
+            $pending_by_month[$key]['pending'] = 0;
+        }
+        $pending_by_month[$key]['date'] = $key;
+        $revenue_by_month[$key]['date'] = $key;
+    }
+    
+    ksort($pending_by_month);
+    
+    $pending_by_month = array_values($pending_by_month);
+    $revenue_by_month = array_values($revenue_by_month);
+    
+    for ($i = 0; $i < count($revenue_by_month); $i++) {
+        for ($j = 0; $j < count($revenue_by_month); $j++) {
+            if($revenue_by_month[$i]['date'] == $pending_by_month[$j]['date'])
+                $pending_by_month[$j]['collected'] = $revenue_by_month[$i]['revenue'] - $pending_by_month[$j]['pending'];
+        }
+    }
 
     $revenue_last_month = $statistics->get_last_revenue($revenue);
     $revenue_month_before_last = $statistics->get_last_revenue($revenue, '-1 month');
@@ -68,7 +105,7 @@ if ($isAuthenticated == 'True') {
 
     foreach ($clients_staying as $key => $value) {
         $difference[$key] = $avg_jobs_per_client[$key] - $value;
-        if ($difference[$key] > 10)
+        if ($difference[$key] > 3)
         {
             $slower_now[$key] = ($difference[$key]/$avg_jobs_per_client[$key])*100;
         }

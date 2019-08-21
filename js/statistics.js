@@ -33,6 +33,7 @@ window.onload = function () {
 
   function handleResponse(data) {
 
+//    console.log(data);
     buildCharts(data[0],
                 data[1],
                 data[2],
@@ -44,7 +45,8 @@ window.onload = function () {
                 data[8],
                 data[9],
                 data[10],
-                data[11]
+                data[11],
+                data[12]
                 );
   }
 
@@ -53,6 +55,7 @@ window.onload = function () {
     .then(handleResponse)
 
   function buildCharts(monthly_revenue_datapoints,
+                monthly_pending_datapoints,
                 before_last_revenue_datapoints,
                 last_revenue_datapoints,
                 sales_performance_ad,
@@ -88,10 +91,22 @@ window.onload = function () {
         data: [{
             color: '#039BE6',
             type: "spline",
+            showInLegend: true,
+            legendText: "Revenue Posted",
             markerSize: 8,
             yValueFormatString: "$#,##0.##",
             xValueType: "dateTime",
             dataPoints: monthly_revenue_datapoints
+        },
+        {
+            color: '#F05E23',
+            type: "spline",
+            showInLegend: true,
+            legendText: "Actual Collection",
+            markerSize: 8,
+            yValueFormatString: "$#,##0.##",
+            xValueType: "dateTime",
+            dataPoints: monthly_pending_datapoints
         }]
     });
 

@@ -26,8 +26,7 @@ class Statistics
                 $sumOfMonthlyRevenue += $revenue[
                     $revenueByMonth[$key][$i]]['revenue'];
             }
-            $totalRevenueByMonth[$key]['revenue'] = $sumOfMonthlyRevenue;
-            $totalRevenueByMonth[$key]['date'] = $revenueDates[$key * 3];
+            $totalRevenueByMonth[$revenueDates[$key * 3]]['revenue'] = $sumOfMonthlyRevenue;
         }
 
         return $totalRevenueByMonth;
@@ -103,6 +102,11 @@ class Statistics
 
         return $averageDesignPerWeek;
 
+    }
+    
+    public function date_sort($date1, $date2)
+    {
+        return strtotime($date1) - strtotime($date2);
     }
 
     public function average_design_price($designs)
@@ -245,22 +249,14 @@ class Statistics
     {
         $now = new DateTime();
 
-        if ($now->format('d') > 8) {
-            $evaluation_time = '';
-        } else {
-            $evaluation_time = '-1 month';
-        }
+        $previous_month = new DateTime('-1 month');
 
-        $previous_month = new DateTime($evaluation_time);
-
-        // $designs = $this->relevant_designs($designs, $previous_month);
+//        $designs_rel = $this->relevant_designs($designs, $previous_month);
 
         foreach ($designs as $key => $value) {
             $value['date'] = new DateTime($value['date']);
-
-            if ($value['date']->format('m Y') == $previous_month->format('m Y')) {
+            if ($value['date'] >= $previous_month & $value['date'] <= $now)
                 $relevant_designs[] = $designs[$key];
-            }
         }
 
         $designs_by_clients = array_count_values(array_column($relevant_designs, 'clientid'));

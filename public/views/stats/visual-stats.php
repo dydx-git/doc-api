@@ -40,6 +40,13 @@ if ($isAuthenticated == 'True') {
         $monthly_revenue_data['y'] = $revenue['revenue'];
         $monthly_revenue_datapoints[] = $monthly_revenue_data;
     }
+    
+    foreach ($pending_by_month as $pending) {
+        $date = new DateTime($pending['date']);
+        $monthly_pending_data['x'] = $date->getTimestamp() * 1000;
+        $monthly_pending_data['y'] = $pending['collected'];
+        $monthly_pending_datapoints[] = $monthly_pending_data;
+    }
 
     foreach ($last_revenue as $key => $value) {
         $last_revenue_data['label'] = $key;
@@ -61,6 +68,7 @@ if ($isAuthenticated == 'True') {
 
     echo json_encode([
         $monthly_revenue_datapoints,
+        $monthly_pending_datapoints,
         $before_last_revenue_datapoints,
         $last_revenue_datapoints,
         array_values($sales_perfomance['Allen Dighton']),
@@ -71,7 +79,7 @@ if ($isAuthenticated == 'True') {
         array_values($sales_perfomance['Jeff Terrance']),
         array_values($current_sales),
         array_values($vendor_jobs),
-        array_values($frequent_clients),
+        array_values($frequent_clients)
     ], JSON_NUMERIC_CHECK);
 
 } else {

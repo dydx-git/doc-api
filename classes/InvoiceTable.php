@@ -15,7 +15,7 @@ class InvoiceTable extends DatabaseTable
         $this->query($query, $parameters);
     }
 
-    public function find_pending($fields)
+    public function find_pending($fields, $whereOption = null)
     {
         $query = 'SELECT ';
 
@@ -27,6 +27,9 @@ class InvoiceTable extends DatabaseTable
         $query .= ' FROM ' . $this->table;
 
         $query .= ' WHERE `status` = 0';
+        
+        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
+        
         $query = $this->query($query, $fields);
 
         return $this->fetchData($query);
