@@ -44,9 +44,17 @@
           <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
             <h5>New/Returning Clients <span class="new badge"></span></h5>
           </li>
-          {% for key, value in clients_joining %}
-              <li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
-          {% endfor %}
+            {% for employee in employees %}
+            <li class="collection-item transparent white-text" style="border: none"><strong>{{ employee.name }}</strong>
+                    <ol style="list-style-type: circle;">
+                {% for key, value in clients_joining %}
+                    {% if employee.name == value.rep %}
+                        <li>{{ key }}</li>
+                    {% endif %}
+                {% endfor %}
+                    </ol>
+                </li>
+            {% endfor %}
         </ul>
       </div>
       <div class="col s4">
@@ -54,9 +62,17 @@
           <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
             <h5>Clients Taking Off <span class="badge">❌</span></h5>
           </li>
-          {% for key, value in clients_leaving %}
-              <li class="collection-item transparent white-text" style="border: none">{{ key }}</li>
-          {% endfor %}
+             {% for employee in employees %}
+             <li class="collection-item transparent white-text" style="border: none"><strong>{{ employee.name }}</strong>
+                 <ol style="list-style-type: circle;">
+                     {% for key, value in clients_leaving %}
+                     {% if employee.name == value.rep %}
+                     <li>{{ key }}</li>
+                     {% endif %}
+                     {% endfor %}
+                 </ol>
+             </li>
+             {% endfor %}
         </ul>
       </div>
       <div class="col s4">

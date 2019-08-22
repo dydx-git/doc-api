@@ -227,22 +227,28 @@ class Statistics
             return null;
         }
     }
+    
+    public function get_collected()
 
     public function client_average($designs, $clients)
     {
         $previous_month = new DateTime('-1 month');
 
-        $time_since = $this->evaluation_time->diff($previous_month);
-
         $designs = $this->relevant_designs($designs, null, $previous_month);
 
         $designs_by_clients = array_count_values(array_column($designs, 'clientid'));
+        $client_dates = array_filter(array_column($clients, 'date_added', 'id'));
+        $client_dates = array_intersect_key($client_dates, $designs_by_clients);
+        $designs_by_clients = array_intersect_key($designs_by_clients, $client_dates);
 
         foreach ($designs_by_clients as $key => $value) {
-            $designs_by_clients[$key] = $value / ($time_since->days / 30);
+            $join_date = new DateTime($client_dates[$key]);
+            $time_since = $join_date->diff($previous_month);
+            $months_since = ($time_since->d/30.417)+$time_since->m;
+            $designs_by_clients[$key] = round($value/$months_since);
         }
 
-        return $designs_by_clients;
+        return array_filter($designs_by_clients);
     }
 
     public function client_monthly_jobs($designs, $clients)

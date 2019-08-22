@@ -44,7 +44,7 @@ if ($isAuthenticated == 'True') {
     $employees = $employeesTable->read(['id', 'name']);
 
     $clients = $clientsTable->read([
-        'id', 'name', 'employeeid', 'companyid', 'regular']);
+        'id', 'name', 'employeeid', 'companyid', 'regular', 'date_added']);
 
     $companies = $companiesTable->read(['id', 'name']);
 
@@ -98,23 +98,24 @@ if ($isAuthenticated == 'True') {
 
     $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
     arsort($clients_leaving);
-
+    
     $clients_joining = array_diff_key($jobs_per_client, $avg_jobs_per_client);
 
     $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
 
     foreach ($clients_staying as $key => $value) {
         $difference[$key] = $avg_jobs_per_client[$key] - $value;
-        if ($difference[$key] > 3)
+        if ($difference[$key] > 12)
         {
             $slower_now[$key] = ($difference[$key]/$avg_jobs_per_client[$key])*100;
         }
+        $all_slower_now[$key] = ($difference[$key]/$avg_jobs_per_client[$key])*100;
     }
 
-    $clients_leaving = $clientsTable->name_finder($clients_leaving, $clients);
+    $clients_leaving = $clientsTable->name_finder($clients_leaving, $clients, $employees);
     $value_clients_leaving = array_slice($clients_leaving, 0, 10);
 
-    $clients_joining = $clientsTable->name_finder($clients_joining, $clients);
+    $clients_joining = $clientsTable->name_finder($clients_joining, $clients, $employees);
     
     $slower_now = $clientsTable->name_finder($slower_now, $clients);
 
@@ -123,22 +124,19 @@ if ($isAuthenticated == 'True') {
 
     $last_revenue = $revenue_last_month[1];
 
-    /* Alright so look there's a pretty big problem on calculating the averages.
-    The average is being calculated for each client without taking in regards the months
-    that they've stayed with us. This actually causes to be a pretty big issue as the
-    averages are highly inaccurate. Abandoning averages and some client insights but keeping some.*/
-    /*Update: Apparantly, this broken average system works pretty good for older clients 
-    which makes sense when you think about it because the clients that you're more concerned about 
-    should already be 8 months old so the system produces less-than-accurate but actionable results*/
-
     $last_revenue = $clientsTable->name_finder($revenue_last_month[1], $companies);
 
     arsort($jobs_per_client);
-    $jobs_per_client = $clientsTable->name_finder($jobs_per_client, $clients);
-
-    $most_frequent_clients = array_slice($jobs_per_client, 0, 5);
+    
+    $jobs_per_client_only = $clientsTable->name_finder($jobs_per_client, $clients);
+    
+    $jobs_per_client = $clientsTable->name_finder($jobs_per_client, $clients, $employees);
+    
+    $most_frequent_clients = array_slice($jobs_per_client_only, 0, 5);
 
     arsort($slower_now);
+    
+    unset($employees[4]);
 
 } else {
     exit("The file that you're looking for could not be found");
