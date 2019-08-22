@@ -227,8 +227,6 @@ class Statistics
             return null;
         }
     }
-    
-    public function get_collected()
 
     public function client_average($designs, $clients)
     {
