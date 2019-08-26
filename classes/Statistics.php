@@ -243,7 +243,10 @@ class Statistics
             $join_date = new DateTime($client_dates[$key]);
             $time_since = $join_date->diff($previous_month);
             $months_since = ($time_since->d/30.417)+$time_since->m;
-            $designs_by_clients[$key] = round($value/$months_since);
+            if ($months_since != 0)
+                $designs_by_clients[$key] = round($value/$months_since);
+            else
+                unset($designs_by_clients[$key]);
         }
 
         return array_filter($designs_by_clients);
@@ -254,8 +257,6 @@ class Statistics
         $now = new DateTime();
 
         $previous_month = new DateTime('-1 month');
-
-//        $designs_rel = $this->relevant_designs($designs, $previous_month);
 
         foreach ($designs as $key => $value) {
             $value['date'] = new DateTime($value['date']);
