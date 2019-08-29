@@ -9,12 +9,14 @@
         }
     ],
     "require": {
-        "twig/twig": "^2.9"
+        "twig/twig": "^2.9",
+        "phpmailer/phpmailer": "^6.0"
     },
     "autoload": {
         "classmap": [
             "classes/",
-            "classes/base"
+            "classes/base",
+            "vendor/phpmailer"
         ]
     }
 }

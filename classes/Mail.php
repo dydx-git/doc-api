@@ -1,0 +1,40 @@
+<?php
+
+require_once dirname(__FILE__) . '/auth/base32static.php';
+use PHPMailer\PHPMailer\PHPMailer;
+
+class Mail
+{
+    protected $pdo;
+    protected $table;
+    protected $primaryKey;
+
+    public function __construct(PHPMailer $mail, string $subject, string $content)
+    {
+        $this->mail = $mail;
+        $this->subject = $subject;
+        $this->content = $content;
+
+        $mail->IsSMTP();
+        $mail->SMTPDebug = 2;
+        $mail->SMTPAuth = true;
+        $mail->SMTPSecure = "tls";
+        $mail->Port = 587;
+        $mail->Host = "smtp.gmail.com";
+        $mail->Mailer = "smtp";
+        $mail->Subject = $this->subject;
+        $mail->MsgHTML($this->content);
+        $mail->WordWrap = 80;
+        $mail->IsHTML(true);
+    }
+
+    public function mailto(string $alias, string $username, string $password, string $sendto)
+    {
+        $this->mail->Username = $username;
+        $this->mail->Password = base32static::decode($password);
+        $this->mail->SetFrom($username, $alias);
+        $this->mail->AddReplyTo($username, $alias);
+        $this->mail->AddAddress($sendto);
+    }
+
+}

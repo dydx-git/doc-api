@@ -19,18 +19,12 @@ if ($isAuthenticated == 'True') {
 
             $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
 
-            $important_clients = $designsTable->custom_query(
-                'SELECT SUM(`rush`) AS rush_sum, clientid FROM `design` Group by clientid', null, 
-                ['rush_sum', 'DESC']);
-            $important_clients = array_slice($important_clients, 0, 25);
-            $important_clients = array_column($important_clients, 'clientid');
-
             $vendors = $vendorsTable->read(['id', 'name']);
             $vendor_ids = array_column($vendors, 'id');
 
             $designs = $designsTable->read([
-                'id', 'serial', 'name', 'price', 
-                'clientid', 'vendorid', 'status', 
+                'id', 'serial', 'name', 'price',
+                'clientid', 'vendorid', 'status',
                 'date', 'rush',
             ], [$pastMonth, $now]);
 
@@ -44,10 +38,11 @@ if ($isAuthenticated == 'True') {
                 $job_added = new DateTime($design['date']);
 
                 $time_elapsed = $now->diff($job_added);
-                $time_elapsed = $time_elapsed->h + $time_elapsed->d*24;
+                $time_elapsed = $time_elapsed->h + $time_elapsed->d * 24;
 
-                if ($design['status'] == 1)
+                if ($design['status'] == 1) {
                     $design['serial'] -= 40;
+                }
 
                 $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
                 $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendor_ids)]['name'];
@@ -69,14 +64,14 @@ if ($isAuthenticated == 'True') {
 
             $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
             $payment_methods = ['pp' => 'PayPal',
-                                'cc' => 'Credit Card',
-                                'ch' => 'Check',
-                                'tc' => 'Not Available'];
+                'cc' => 'Credit Card',
+                'ch' => 'Check',
+                'tc' => 'Not Available'];
 
             $clients = $clientsTable->read([
                 'id', 'name', 'email', 'phone', 'paym', 'employeeid'],
-                                           null,
-                                           ['id', 'DESC']);
+                null,
+                ['id', 'DESC']);
 
             $employee_ids = array_column($clients, 'employeeid');
 
@@ -96,7 +91,7 @@ if ($isAuthenticated == 'True') {
 
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
-            $e->getFile() . ':' . $e->getLine();
+        $e->getFile() . ':' . $e->getLine();
     }
 } else {
     exit("The file that you're looking for could not be found");
