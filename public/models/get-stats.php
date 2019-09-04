@@ -77,6 +77,7 @@ if ($isAuthenticated == 'True') {
     $revenue_month_before_last = $statistics->get_last_revenue($revenue, '-1 month');
 
     $avg_weekly_jobs = $statistics->weekly_design_average($designs);
+    var_dump($avg_weekly_jobs);
 
     $avg_job_price = $statistics->average_design_price($designs);
 

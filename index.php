@@ -30,7 +30,7 @@ if ($isAuthenticated == 'False') {
             $isAuthenticated = true;
             header("Refresh:0");
         } else {
-            exit('Please confirm your identity');
+            var_dump(TokenAuth6238::verify($twoFA_pass[0]['password'], $_POST['password']));
         }
     }
 }

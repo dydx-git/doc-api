@@ -14,6 +14,7 @@ class TokenAuth6238
     public static function verify($secretkey, $code, $rangein30s = 3)
     {
         $key = base32static::decode($secretkey);
+
         $unixtimestamp = time() / 30;
 
         for ($i = -($rangein30s); $i <= $rangein30s; $i++) {

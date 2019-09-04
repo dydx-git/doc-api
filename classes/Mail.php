@@ -31,10 +31,21 @@ class Mail
     public function mailto(string $alias, string $username, string $password, string $sendto)
     {
         $this->mail->Username = $username;
-        $this->mail->Password = base32static::decode($password);
+        $this->mail->Password = $password;
         $this->mail->SetFrom($username, $alias);
         $this->mail->AddReplyTo($username, $alias);
         $this->mail->AddAddress($sendto);
+    }
+
+    public function filter_by_frequency(array $clients_to_mail, array $follow_up_mails)
+    {
+        throw new Exception("Error Processing Request", 1);
+    }
+
+    public function save_config(array $clients_mailed)
+    {
+        // $this->update_frequency(array $clients_mailed);
+
     }
 
 }

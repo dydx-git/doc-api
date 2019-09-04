@@ -64,7 +64,7 @@ class DatabaseTable
 
     public function insert($fields)
     {
-        $query = 'INSERT INTO `' . $this->table . '` (';
+        $query = 'INSERT IGNORE INTO `' . $this->table . '` (';
 
         foreach ($fields as $key => $value) {
             $query .= '`' . $key . '`,';
@@ -154,15 +154,15 @@ class DatabaseTable
 
         return $this->fetchData($query);
     }
-    
+
     public function custom_query($query, $whereOption = null, $sortOption = null)
     {
         $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
-        
+
         $query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
-        
+
         $query = $this->query($query);
-        
+
         return $this->fetchData($query);
     }
 }
