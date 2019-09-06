@@ -64,7 +64,7 @@ class DatabaseTable
 
     public function insert($fields)
     {
-        $query = 'INSERT IGNORE INTO `' . $this->table . '` (';
+        $query = 'INSERT INTO `' . $this->table . '` (';
 
         foreach ($fields as $key => $value) {
             $query .= '`' . $key . '`,';
@@ -163,6 +163,17 @@ class DatabaseTable
 
         $query = $this->query($query);
 
+        return $this->fetchData($query);
+    }
+
+    public function find_by_multiple_ids($fields, $searchBy, $whereOption = null, $sortOption = null)
+    {
+        $query = $this->find_by_id($fields, $searchBy, $whereOption, $sortOption);
+        $query .= ' AND `' . array_keys($searchBy)[1] . $this->primaryKey . '` = ' . array_values($searchBy)[1];
+
+        $query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
+
+        $query = $this->query($query);
         return $this->fetchData($query);
     }
 }

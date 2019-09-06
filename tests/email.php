@@ -44,8 +44,21 @@ $cryptor = new Cryptor($encryption_key);
 //     }
 // }
 
-foreach ($clients_to_mail as $key => $value) {
-    $emailsTable->insert([
-        'id' => $key,
-        'email' => $value['email']]);
+$follow_ups = $emailsTable->read(['id', 'email', 'frequency', 'last_emailed']);
+
+foreach ($follow_ups as $follow_up) {
+    if ($follow_up['frequency'] == 0) {
+        $missing_freqs[] = $follow_up;
+    }
+}
+
+$follow_ups = array_column($follow_ups, 'email', 'id');
+$new_follow_ups = array_diff_key($clients_to_mail, $follow_ups);
+
+if (!empty($new_follow_ups)) {
+    foreach ($new_follow_ups as $key => $value) {
+        $emailsTable->insert([
+            'id' => $key,
+            'email' => $value['email']]);
+    }
 }

@@ -45,7 +45,7 @@ class Mail
     public function save_config(array $clients_mailed)
     {
         // $this->update_frequency(array $clients_mailed);
-
+        throw new Exception("Error Processing Request", 1);
     }
 
 }
