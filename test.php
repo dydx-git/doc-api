@@ -8,20 +8,19 @@ if ($isAuthenticated == 'True') {
 
         $evaluation_time = new DateTime('-8 months');
         $tester = new Statistics($evaluation_time);
-        $designsTable = new OrdersTable($pdo, 'design', 'id');
-        $clientsTable = new ClientTable($pdo, 'client', 'id');
-        
-        $designs = $designsTable->read([
-            'id', 'name', 'price', 'clientid', 'vendorid', 'date']);
+        // $designsTable = new DatabaseTable($pdo, 'design', 'id');
+        $designsTable = new DatabaseTable($pdo, 'invoice', 'id');
 
-        $clients = $clientsTable->read([
-            'id', 'name', 'employeeid', 'companyid', 'regular']);
-        
-        var_dump($tester->client_monthly_jobs($designs, $clients));
-        
+        var_dump($evaluation_time->modify('-0 days'));
+
+        // $clients = $clientsTable->read([
+        //     'id', 'name', 'employeeid', 'companyid', 'regular']);
+
+        // var_dump($tester->client_monthly_jobs($designs, $clients));
+
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
-            $e->getFile() . ':' . $e->getLine();
+        $e->getFile() . ':' . $e->getLine();
 
     }
 } else {

@@ -7,7 +7,7 @@ if ($isAuthenticated == 'True') {
 
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
-    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
     if (!isset($clientid)) {
         $now = new DateTime('-1 month');
 
@@ -21,11 +21,11 @@ if ($isAuthenticated == 'True') {
         $is_generate_all = true;
     }
 
-    $designs = $designsTable->find_by_id([
+    $designs = $designsTable->findById([
         'id', 'name', 'price', 'clientid', 'date'],
         ['client' => $clientid], $now, ['date']);
 
-    $client = $clientsTable->find_by_id([
+    $client = $clientsTable->findById([
         'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid'],
         ['' => $clientid]);
 
@@ -45,7 +45,7 @@ if ($isAuthenticated == 'True') {
 
     $amount = 0;
 
-    $result = $invoicesTable->find_by_id(['id'],
+    $result = $invoicesTable->findById(['id'],
         ['client' => $clientid], $now);
     $result = empty($result) ? $result : $result['id'];
 
@@ -59,7 +59,7 @@ if ($isAuthenticated == 'True') {
             ]);
         }
 
-        $result = $invoicesTable->find_by_id(['id'],
+        $result = $invoicesTable->findById(['id'],
             ['client' => $clientid], $now);
         $result = empty($result) ? $result : $result['id'];
     }

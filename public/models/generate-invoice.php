@@ -9,7 +9,7 @@ if ($isAuthenticated == 'True') {
     $now->modify('-1 month');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
-    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
 
     $clients = $designsTable->read(['clientid'], $now);
     $clientids = [];

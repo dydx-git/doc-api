@@ -6,18 +6,18 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../../vendor/autoload.php';
 
-        $clientsTable = new ClientTable($pdo, 'client', 'id');
-        $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
 
         $now = new DateTime('-1 month');
 
-        $invoices = $invoicesTable->find_pending(['id', 'clientid', 'amount', 'awss', 'status', 'date']);
+        $invoices = $invoicesTable->findPending(['id', 'clientid', 'amount', 'awss', 'status', 'date']);
 
         $companies = [1 => 'iTec Designs', 2 => 'Buffalo Web Work', 3 => 'Thread Tapes'];
 
         $client_ids = array_column($invoices, 'clientid');
 
-        $clients = $clientsTable->find_by_id(
+        $clients = $clientsTable->findById(
             ['id', 'companyid', 'name', 'paym'],
             ['' => $client_ids]);
 

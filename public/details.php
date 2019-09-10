@@ -9,19 +9,19 @@ if ($isAuthenticated == 'True') {
     $table = (empty($_GET['action'])) ? 'design' : $_GET['action'];
     $objectTable = new DatabaseTable($pdo, $table, 'id');
 
-    $clientTable = new DatabaseTable($pdo, 'client', 'id');
+    $DatabaseTable = new DatabaseTable($pdo, 'client', 'id');
 
     if ($table == 'client') {
-        $client = $objectTable->find_by_id([
+        $client = $objectTable->findById([
             'id', 'name', 'email', 'phone', 'address',
-            'paym', 'companyid', 'employeeid'], 
+            'paym', 'companyid', 'employeeid'],
             ['' => $itemID]);
         echo json_encode($client);
     } else {
-        $design = $objectTable->find_by_id([
-            'id', 'name', 'price', 'clientid', 'vendorid', 'date'], 
+        $design = $objectTable->findById([
+            'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
             ['' => $itemID]);
-        $client = $clientTable->find_by_id(['name'], ['' => $design['clientid']]);
+        $client = $DatabaseTable->findById(['name'], ['' => $design['clientid']]);
 
         $design['clientname'] = $client['name'];
         echo json_encode($design);

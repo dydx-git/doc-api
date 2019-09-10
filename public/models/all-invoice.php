@@ -6,11 +6,10 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../../vendor/autoload.php';
 
-        $clientsTable = new ClientTable($pdo, 'client', 'id');
-        $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
         $now = new DateTime();
         $now->modify('-1 month');
-        $collections = [];
 
         $invoices = $invoicesTable->read(
             ['id', 'clientid', 'amount', 'awss', 'status', 'date'], null, ['id', 'DESC']);
@@ -24,18 +23,17 @@ if ($isAuthenticated == 'True') {
         $companies = [1 => 'iTec Designs', 2 => 'Buffalo Web Work', 3 => 'Thread Tapes'];
 
         $status = [
-                0 => 'DUE',
-                1 => 'PAID',
-                -1 => 'LATE'];
+            0 => 'DUE',
+            1 => 'PAID',
+            -1 => 'LATE'];
 
         $client_ids = array_column($invoices, 'clientid');
 
-        $clients = $clientsTable->find_by_id(
+        $clients = $clientsTable->findById(
             ['id', 'companyid', 'name', 'paym'],
             ['' => $client_ids]);
 
         $client_ids = array_column($clients, 'id');
-
 
         foreach ($invoices as $collection) {
             $client_id = array_search($collection['clientid'], $client_ids);

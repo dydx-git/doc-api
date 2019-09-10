@@ -20,7 +20,7 @@ class Statistics
                     array_column($revenue, 'date')), $date);
         }
 
-        foreach ($revenueByMonth as $key => $value) {
+        foreach ($revenueByMonth as $key => $value) { 
             $sumOfMonthlyRevenue = 0;
             for ($i = 0; $i < 3; $i++) {
                 $sumOfMonthlyRevenue += $revenue[
@@ -252,20 +252,39 @@ class Statistics
         return array_filter($designs_by_clients);
     }
 
-    public function client_monthly_jobs($designs, $clients)
+    public function client_monthly_jobs($designs, $clients, $option = null)
     {
         $now = new DateTime();
+        $previous_month = new DateTime();
+        $head_time = null;
 
-        $previous_month = new DateTime('-1 month');
+        $previous_month = is_null($option) ? $previous_month->modify('-1 month')
+                        : $previous_month->modify('-' . $previous_month->format('d')+1 . ' days');
 
-        foreach ($designs as $key => $value) {
-            $value['date'] = new DateTime($value['date']);
-            if ($value['date'] >= $previous_month & $value['date'] <= $now)
-                $relevant_designs[] = $designs[$key];
+        if ($now->format('d') < 8 && !is_null($option)) {
+            $previous_month->modify('-1 month');
+            $head_time = $now->modify('-' . $now->format('d') . ' days');
         }
+
+        $relevant_designs = $this->relevant_designs($designs, $previous_month, $head_time);
 
         $designs_by_clients = array_count_values(array_column($relevant_designs, 'clientid'));
 
         return $designs_by_clients;
+    }
+
+    public function get_monthly_pending($collection_pending)
+    {
+    	foreach ($collection_pending as $collection) {
+	        $date = new DateTime($collection['date']);
+	        $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['awss'];
+	        $pending_by_date[$date->format("Y-m-02")]['date'] = $collection['date'];
+	    }
+
+	    foreach ($pending_by_date as $key => $value) {
+	        $pending_by_month[$key]['pending'] = array_sum($pending_by_date[$key]['awss']);
+	    }
+
+	    return $pending_by_month;
     }
 }

@@ -6,7 +6,7 @@ if ($isAuthenticated == 'True') {
     require __DIR__ . '/../vendor/autoload.php';
 
     $now = new DateTime();
-    $object = new OrdersTable($pdo, 'design', 'id');
+    $object = new DatabaseTable($pdo, 'design', 'id');
     $duplicate = $object->findDuplicate($now);
     $duplicate = array_column(
                     array_values(

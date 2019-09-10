@@ -38,7 +38,7 @@ document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
         // pass
     } else {
-        reloadOrdersTable()
+        reloadDatabaseTable()
     }
 });
 
@@ -83,7 +83,7 @@ async function generateInvoicePdfs() {
     })
 }
 
-function reloadOrdersTable() {
+function reloadDatabaseTable() {
     setTimeout(function () {
         oTable.ajax.reload(null, !1);
     }, 500);
@@ -126,7 +126,7 @@ function addDesign() {
             $("#order_name").val("");
             $("#price").val("");
             $("#rush").val("");
-            reloadOrdersTable();
+            reloadDatabaseTable();
         })
     }
 }
@@ -208,7 +208,7 @@ function triggerdm() {
 
 function resetRowReorder() {
     $.get("update.php?action=reorder-reset", function(data, status) {
-        reloadOrdersTable();
+        reloadDatabaseTable();
     })
 }
 
@@ -739,7 +739,7 @@ function Status(id) {
     $.post("status.php?action=design", {
         id: id
     }, function(data, status) {
-        reloadOrdersTable();
+        reloadDatabaseTable();
     })
 }
 

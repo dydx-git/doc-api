@@ -7,21 +7,21 @@ if ($isAuthenticated == 'True') {
 
     $now = new DateTime();
     $now->modify('-1 month');
-    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
-    $revenueTable = new InvoiceTable($pdo, 'revenue', 'id');
+    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+    $revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
-    $clientsTable = new ClientTable($pdo, 'client', 'id');
+    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
 
     $invoice = $invoicesTable->read(['awss', 'clientid'], $now);
     foreach ($companies as $company) {
-        $revenue = $revenueTable->find_by_id([
-            'id', 'companyid', 'revenue', 'date'], 
+        $revenue = $revenueTable->findById([
+            'id', 'companyid', 'revenue', 'date'],
             ['company' => $company], $now);
 
         $total = 0;
         foreach ($invoice as $collection) {
-            $client = $clientsTable->find_by_multiple_ids(['id'], 
+            $client = $clientsTable->findByMultipleIds(['id'],
                 ['' => $collection['clientid'], 'company' => $company]);
 
             if (!empty($client)) {

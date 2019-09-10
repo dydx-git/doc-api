@@ -6,7 +6,7 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../vendor/autoload.php';
 
-        $object = new OrdersTable($pdo, $_GET['action'], 'id');
+        $object = new DatabaseTable($pdo, $_GET['action'], 'id');
 
         if ($_GET['action'] == 'design') {
 
@@ -19,14 +19,14 @@ if ($isAuthenticated == 'True') {
 
 
         } elseif ($_GET['action'] == 'reorder') {
-            $object = new OrdersTable($pdo, 'design', 'id');
+            $object = new DatabaseTable($pdo, 'design', 'id');
             foreach ($_POST['serialsDict'] as $rowId) {
                 $object->update(['id' => $rowId['oldData'],
                     'serial' => $rowId['newData']]);
             }
 
         } elseif ($_GET['action'] == 'reorder-reset') {
-            $object = new OrdersTable($pdo, 'design', 'id');
+            $object = new DatabaseTable($pdo, 'design', 'id');
             $object->reset_order();
 
         } else {

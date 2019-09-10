@@ -1,19 +1,8 @@
 <?php
 
-class ClientTable extends DatabaseTable
+class DatabaseTable extends DatabaseTable
 {
-    public function find_by_multiple_ids($fields, $searchBy, $whereOption = null, $sortOption = null)
-    {
-        $query = $this->find_by_id($fields, $searchBy, $whereOption, $sortOption);
-        $query .= ' AND `' . array_keys($searchBy)[1] . $this->primaryKey . '` = ' . array_values($searchBy)[1];
-
-        $query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
-
-        $query = $this->query($query);
-        return $this->fetchData($query);
-    }
-
-    public function name_finder($keys_as_ids, $entity, $entity2 = null)
+    public function nameFinder($keys_as_ids, $entity, $entity2 = null)
     {
         if (isset($entity2)) {
             $sales_rep = array_column($entity, 'employeeid', 'id');

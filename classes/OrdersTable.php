@@ -1,6 +1,6 @@
 <?php
 
-class OrdersTable extends DatabaseTable
+class DatabaseTable extends DatabaseTable
 {
     public function reset_order()
     {

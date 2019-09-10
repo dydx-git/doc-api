@@ -5,12 +5,12 @@ if ($isAuthenticated == 'True') {
 
     require __DIR__ . '/../../vendor/autoload.php';
 
-    $revenueTable = new InvoiceTable($pdo, 'revenue', 'id');
-    $invoicesTable = new InvoiceTable($pdo, 'invoice', 'id');
+    $revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
+    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
     $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
-    $designsTable = new OrdersTable($pdo, 'design', 'id');
+    $designsTable = new DatabaseTable($pdo, 'design', 'id');
     $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
-    $clientsTable = new ClientTable($pdo, 'client', 'id');
+    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
     $evaluation_time = new DateTime('-8 months');
     $statistics = new Statistics($evaluation_time);
@@ -18,17 +18,9 @@ if ($isAuthenticated == 'True') {
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date']);
 
-    $collection_pending = $invoicesTable->find_pending(['awss', 'date']);
+    $collection_pending = $invoicesTable->findPending(['awss', 'date']);
 
-    foreach ($collection_pending as $collection) {
-        $date = new DateTime($collection['date']);
-        $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['awss'];
-        $pending_by_date[$date->format("Y-m-02")]['date'] = $collection['date'];
-    }
-
-    foreach ($pending_by_date as $key => $value) {
-        $pending_by_month[$key]['pending'] = array_sum($pending_by_date[$key]['awss']);
-    }
+    $pending_by_month = $statistics->get_monthly_pending($collection_pending);
 
     $pending_by_month = array_slice($pending_by_month, 2);
 
@@ -97,6 +89,8 @@ if ($isAuthenticated == 'True') {
 
     $jobs_per_client = $statistics->client_monthly_jobs($designs, $clients);
 
+    $monthly_jobs_per_client = $statistics->client_monthly_jobs($designs, $clients, 'static');
+
     $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
     arsort($clients_leaving);
 
@@ -115,29 +109,29 @@ if ($isAuthenticated == 'True') {
     $clients_leaving_id = $clients_leaving;
     $slower_now_id = $slower_now;
 
-    $clients_leaving = $clientsTable->name_finder($clients_leaving, $clients, $employees);
+    $clients_leaving = $clientsTable->nameFinder($clients_leaving, $clients, $employees);
     $value_clients_leaving = array_slice($clients_leaving, 0, 10);
 
-    $clients_joining = $clientsTable->name_finder($clients_joining, $clients, $employees);
+    $clients_joining = $clientsTable->nameFinder($clients_joining, $clients, $employees);
 
-    $slower_now = $clientsTable->name_finder($slower_now, $clients);
+    $slower_now = $clientsTable->nameFinder($slower_now, $clients);
 
     $before_last_revenue = $revenue_last_month[0];
-    $before_last_revenue = $clientsTable->name_finder($before_last_revenue, $companies);
+    $before_last_revenue = $clientsTable->nameFinder($before_last_revenue, $companies);
 
     $last_revenue = $revenue_last_month[1];
 
-    $last_revenue = $clientsTable->name_finder($revenue_last_month[1], $companies);
+    $last_revenue = $clientsTable->nameFinder($revenue_last_month[1], $companies);
 
     arsort($jobs_per_client);
-
-    $jobs_per_client_only = $clientsTable->name_finder($jobs_per_client, $clients);
-
-    $jobs_per_client = $clientsTable->name_finder($jobs_per_client, $clients, $employees);
-
-    $most_frequent_clients = array_slice($jobs_per_client_only, 0, 5);
-
+    arsort($monthly_jobs_per_client);
     arsort($slower_now);
+
+    $jobs_per_client = $clientsTable->nameFinder($jobs_per_client, $clients, $employees);
+
+    $monthly_jobs_per_client = $clientsTable->nameFinder($monthly_jobs_per_client, $clients);
+
+    $most_frequent_clients = array_slice($monthly_jobs_per_client, 0, 5);
 
     unset($employees[4]);
 

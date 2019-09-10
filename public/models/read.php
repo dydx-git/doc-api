@@ -30,7 +30,7 @@ if ($isAuthenticated == 'True') {
 
             $client_ids = array_column($designs, 'clientid');
 
-            $clients = $clientsTable->find_by_id(['id', 'name'], ['' => $client_ids]);
+            $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
 
             $client_ids = array_column($clients, 'id');
 
@@ -75,7 +75,7 @@ if ($isAuthenticated == 'True') {
 
             $employee_ids = array_column($clients, 'employeeid');
 
-            $employees = $employeesTable->find_by_id(['id', 'name'], ['' => $employee_ids]);
+            $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
 
             $employees_ids = array_column($employees, 'id');
 
