@@ -14,6 +14,8 @@ if ($isAuthenticated == 'True') {
         $invoices = $invoicesTable->read(
             ['id', 'clientid', 'amount', 'awss', 'status'], $now);
 
+        $invoiceManager = new Invoice($invoices);
+
         if (!empty($invoices)) {
             $companies = ['itec' => 1, 'bww' => 2, 'thread' => 3];
 
@@ -25,38 +27,10 @@ if ($isAuthenticated == 'True') {
                 ['id', 'companyid', 'name', 'paym'],
                 ['' => $client_ids, 'company' => $company]);
 
-            $client_ids = array_column($clients, 'id'); //throws empty if only one invoice is found
+            $collections = $invoiceManager->bindInvoicesToCollection($clients);
 
-            foreach ($invoices as $collection) {
-                $client_id = array_search($collection['clientid'], $client_ids);
+            unset($collections['company']);
 
-                if (is_int($client_id)) {
-                    $client = $clients[$client_id];
-                    $status = [
-                        'DUE' => '#C70000',
-                        'PAID' => 'green',
-                        'LATE' => '#EF7010'];
-                    $collection['status'] = ($collection['status'] == -1) ? 2 : $collection['status'];
-                    $statusimg = array_keys($status)[$collection['status']];
-                    $statusclr = array_values($status)[$collection['status']];
-
-                    $paym = [
-                        'tc' => 'Not Available',
-                        'pp' => 'PayPal',
-                        'cc' => 'Credit Card',
-                        'ch' => 'Check'];
-
-                    $collection['clientid'] = $client['name'];
-                    $collection['paym'] = $paym[$client['paym']];
-                    $collection['charges'] = $collection['awss'] - $collection['amount'];
-                    $collection['status'] = '<a class="btn btn-small"style="background-color: ' . $statusclr . '; border: none;"
-                                                onclick="InvStatus(' . $collection['id'] . ')">
-                                                ' . $statusimg . '
-                                            </a>';
-
-                    $collections[] = $collection;
-                }
-            }
             echo json_encode($collections);
         }
 

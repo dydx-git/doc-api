@@ -20,7 +20,6 @@ if ($isAuthenticated == 'True') {
             $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
 
             $vendors = $vendorsTable->read(['id', 'name']);
-            $vendor_ids = array_column($vendors, 'id');
 
             $designs = $designsTable->read([
                 'id', 'serial', 'name', 'price',
@@ -28,42 +27,19 @@ if ($isAuthenticated == 'True') {
                 'date', 'rush',
             ], [$pastMonth, $now]);
 
-            $client_ids = array_column($designs, 'clientid');
+            $orders = new Order($designs);
 
+            $client_ids = array_column($designs, 'clientid');
             $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
 
-            $client_ids = array_column($clients, 'id');
-
-            foreach ($designs as $design) {
-                $job_added = new DateTime($design['date']);
-
-                $time_elapsed = $now->diff($job_added);
-                $time_elapsed = $time_elapsed->h + $time_elapsed->d * 24;
-
-                if ($design['status'] == 1) {
-                    $design['serial'] -= 40;
-                }
-
-                $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
-                $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendor_ids)]['name'];
-
-                $design['stat'] = ($design['status'] == 0) ? 'pending' : '';
-
-                $rush = ($design['rush'] == 1) ? 'rush/' : '';
-
-                $statusimg = '../img/' . $rush . $design['status'] . '.svg';
-
-                $design['status'] = '<a class="btn-small z-depth-0 statusBtn" onclick="Status(' . $design['id'] . ')">';
-                $design['status'] .= '<img src="' . $statusimg . '" onload="SVGInject(this)" alt="design-status"></a>';
-
-                $result[] = $design;
-
-            }
+            $result = $orders->bindOrdersToClients($clients, $vendors);
 
         } else if ($_GET['action'] == 'client') {
 
             $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
-            $payment_methods = ['pp' => 'PayPal',
+
+            $payment_methods = [
+                'pp' => 'PayPal',
                 'cc' => 'Credit Card',
                 'ch' => 'Check',
                 'tc' => 'Not Available'];

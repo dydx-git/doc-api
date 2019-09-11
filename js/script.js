@@ -529,7 +529,7 @@ var pTable = $('#datatable_p').dataTable({
     }, {
         "data": "date",
         render: function(d) {
-            return moment(d).format("MMMM")
+            return moment(d).format("MMMM YYYY")
         }
     }, {
         "data": "paym"
