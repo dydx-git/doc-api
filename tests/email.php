@@ -36,7 +36,7 @@ $cryptor = new Cryptor($encryption_key);
 // foreach ($clients_to_mail as $key => $value) {
 //     $email_pass = $email_passes[$value['companyid']];
 //     $password = $cryptor->decrypt($email_pass);
-//     $mailer->mailto("Anon", "alikhan172839@gmail.com", $password, $value['email']);
+//     $mailer->mailTo("Anon", "alikhan172839@gmail.com", $password, $value['email']);
 //     if (!$mail->Send()) {
 //         echo $mail->ErrorInfo;
 //     } else {
@@ -46,19 +46,10 @@ $cryptor = new Cryptor($encryption_key);
 
 $follow_ups = $emailsTable->read(['id', 'email', 'frequency', 'last_emailed']);
 
-foreach ($follow_ups as $follow_up) {
-    if ($follow_up['frequency'] == 0) {
-        $missing_freqs[] = $follow_up;
-    }
-}
+$missing_freqs = $mailer->getMissingFrequencyEntries($follow_ups);
 
-$follow_ups = array_column($follow_ups, 'email', 'id');
-$new_follow_ups = array_diff_key($clients_to_mail, $follow_ups);
+$mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
 
-if (!empty($new_follow_ups)) {
-    foreach ($new_follow_ups as $key => $value) {
-        $emailsTable->insert([
-            'id' => $key,
-            'email' => $value['email']]);
-    }
+if ($_GET['action'] == 'freq_update') {
+    $mailer->updateFrequency($emailsTable, $new_frequencies);
 }

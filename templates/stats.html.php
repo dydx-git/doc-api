@@ -81,15 +81,14 @@
             <h5>Clients w/ Slower Business</h5>
           </li>
           {% for key, value in slower_now %}
-              <li class="collection-item transparent white-text" style="border: none">{{ key }} <span class="new badge red" data-badge-caption="🔻">{{ value|round }}%</span></li>
+              <li class="collection-item transparent white-text" style="border: none">{{ key }} <span class="new badge red" data-badge-caption="🔻">{{ value|round }}%</span>
+                <a href="#!" class="secondary-content">1</a></li>
           {% endfor %}
         </ul>
       </div>
 
     </div>
 
-
-    <!-- GRAPH FOR MONTHLY VISITORS AND PENDING POSTS -->
     <div class="row">
       <div class="col s4">
         <div class="card-panel #212121 grey darken-4">
