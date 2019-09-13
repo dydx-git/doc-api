@@ -12,6 +12,7 @@ if ($isAuthenticated == 'True') {
     $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
+    $emailsTable = new DatabaseTable($pdo, 'follow_up', 'id');
     $evaluation_time = new DateTime('-8 months');
     $statistics = new Statistics($evaluation_time);
 
@@ -38,6 +39,9 @@ if ($isAuthenticated == 'True') {
         'id', 'name', 'employeeid', 'companyid', 'regular', 'date_added']);
 
     $companies = $companiesTable->read(['id', 'name']);
+
+    $email_frequencies = $emailsTable->read(['id', 'frequency']);
+    $email_frequencies = array_column($email_frequencies, 'frequency', 'id');
 
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 
@@ -115,6 +119,10 @@ if ($isAuthenticated == 'True') {
     $clients_joining = $clientsTable->nameFinder($clients_joining, $clients, $employees);
 
     $slower_now = $clientsTable->nameFinder($slower_now, $clients);
+
+    foreach ($slower_now as $key => $value) {
+        $slower_now[$key]['frequency'] = $email_frequencies[$value['id']];
+    }
 
     $before_last_revenue = $revenue_last_month[0];
     $before_last_revenue = $clientsTable->nameFinder($before_last_revenue, $companies);

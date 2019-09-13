@@ -51,6 +51,11 @@ $.ajaxSetup({
     }
 });
 
+function changeFrequency(obj) {
+    var frequency = $(obj).text();
+    console.log(frequency);
+}
+
 function generateAllInvoices() {
     var ask = confirm("All invoices for the previous month will be generated. Are you sure?");
     if (ask){

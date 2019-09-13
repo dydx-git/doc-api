@@ -31,6 +31,8 @@ window.onload = function () {
                 "#192574"
                 ]);
 
+    $('span.clientID').hide();
+
   function handleResponse(data) {
 
 //    console.log(data);

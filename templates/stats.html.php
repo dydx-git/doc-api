@@ -1,5 +1,5 @@
 ﻿<div class="container" style="padding-top: 0%">
-
+<h5 class="hooop">Pio</h5>
   <div class="row col s12 center-align white-text">
     {% if week_performance | length < 4 %}
       {% if week_performance < 0 %}
@@ -81,8 +81,9 @@
             <h5>Clients w/ Slower Business</h5>
           </li>
           {% for key, value in slower_now %}
-              <li class="collection-item transparent white-text" style="border: none">{{ key }} <span class="new badge red" data-badge-caption="🔻">{{ value|round }}%</span>
-                <a href="#!" class="secondary-content">1</a></li>
+              <li class="collection-item transparent white-text" style="border: none">{{ key }} <span class="new badge red" data-badge-caption="🔻">{{ value.value|round  }}%</span>
+                <a href="#!" class="secondary-content" id="emailfrequency" onclick="changeFrequency(this)">{{ value.frequency }}</a>
+                <span class="secondary-content clientID" id={{ loop.index }}>{{ value.id }}</span></li>
           {% endfor %}
         </ul>
       </div>
@@ -135,4 +136,5 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
   <script  src="/doc/js/statistics.js"></script>
   <script src="/doc/js/script.js"></script>
+  <script type="text/javascript"></script>
 </body>

@@ -24,6 +24,8 @@ foreach ($clients as $key => $value) {
 }
 
 $clients_to_mail = array_intersect_key($client_by_ids, $client_ids_to_mail);
+
+var_dump($clients_to_mail);
 $email_passes = $authentication->read(['id', 'password']);
 $email_passes = array_column($email_passes, 'password', 'id');
 

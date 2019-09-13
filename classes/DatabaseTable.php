@@ -239,7 +239,8 @@ class DatabaseTable
                 $named_array[$entity_names[$key]]['rep'] = $sales_rep_name[$sales_rep[$key]];
                 $named_array[$entity_names[$key]]['value'] = $value;
             } else {
-                $named_array[$entity_names[$key]] = $value;
+                $named_array[$entity_names[$key]]['value'] = $value;
+                $named_array[$entity_names[$key]]['id'] = $key;
             }
         }
 
