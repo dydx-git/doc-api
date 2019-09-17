@@ -48,10 +48,10 @@ $cryptor = new Cryptor($encryption_key);
 
 $follow_ups = $emailsTable->read(['id', 'email', 'frequency', 'last_emailed']);
 
+var_dump($follow_ups);
+
 $missing_freqs = $mailer->getMissingFrequencyEntries($follow_ups);
 
 $mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
 
-if ($_GET['action'] == 'freq_update') {
-    $mailer->updateFrequency($emailsTable, $new_frequencies);
-}
+$mailer->updateFrequency($emailsTable, $new_frequencies);

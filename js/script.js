@@ -53,7 +53,7 @@ $.ajaxSetup({
 
 function changeFrequency(obj) {
     var frequency = $(obj).text();
-    console.log(frequency);
+    console.log(obj.id);
 }
 
 function generateAllInvoices() {

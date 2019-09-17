@@ -36,7 +36,7 @@ class Mail
         $this->mail->AddReplyTo($username, $alias);
         $this->mail->AddAddress($sendto);
     }
-0
+
     public function filterByFrequency(array $clients_to_mail, array $follow_up_mails)
     {
         throw new Exception("Error Processing Request", 1);

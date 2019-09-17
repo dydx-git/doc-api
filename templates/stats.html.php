@@ -82,8 +82,8 @@
           </li>
           {% for key, value in slower_now %}
               <li class="collection-item transparent white-text" style="border: none">{{ key }} <span class="new badge red" data-badge-caption="🔻">{{ value.value|round  }}%</span>
-                <a href="#!" class="secondary-content" id="emailfrequency" onclick="changeFrequency(this)">{{ value.frequency }}</a>
-                <span class="secondary-content clientID" id={{ loop.index }}>{{ value.id }}</span></li>
+                <a href="#!" class="secondary-content" id="{{ freq~loop.index }}" onclick="changeFrequency(this)">{{ value.frequency }}</a>
+                <span class="secondary-content clientID" id="{{ 'client'~loop.index }}">{{ value.id }}</span></li>
           {% endfor %}
         </ul>
       </div>
