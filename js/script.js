@@ -28,13 +28,13 @@ $(document).ready(function() {
     });
 
     document.onkeyup = function(e) {
-      if (e.ctrlKey && e.shiftKey && e.which == 65) {
-        triggerdm();
-      }
+        if (e.ctrlKey && e.shiftKey && e.which == 65) {
+            triggerdm();
+        }
     };
 });
 
-document.addEventListener('visibilitychange', function () {
+document.addEventListener('visibilitychange', function() {
     if (document.hidden) {
         // pass
     } else {
@@ -52,17 +52,46 @@ $.ajaxSetup({
 });
 
 function changeFrequency(obj) {
-    var frequency = $(obj).text();
-    console.log(obj.id);
+    var frequency = Number($(obj).text());
+    var clientID = $("#client" + obj.id).text();
+
+    switch(frequency) {
+        case 0:
+            new_freq = 1;
+            break;
+        case 1:
+            new_freq = 2;
+            break;
+        case 2:
+            new_freq = 3;
+            break;
+        case 3:
+            new_freq = 4;
+            break;
+        case 4:
+            new_freq = 0;
+            break;
+    }
+
+    $(obj).text(new_freq);
+
+    $.post("/doc/tests/email.php", {
+            id: clientID,
+            frequency: new_freq
+        }, function(data, status) {
+            console.log(data);
+        })
 }
 
 function generateAllInvoices() {
     var ask = confirm("All invoices for the previous month will be generated. Are you sure?");
-    if (ask){
+    if (ask) {
         $.get("models/generate-invoice.php", function() {
-            M.toast({html: 'Invoices have been successfully generated'});
+            M.toast({
+                html: 'Invoices have been successfully generated'
+            });
             $.get("models/add-revenue.php");
-        })        
+        })
     }
 }
 
@@ -80,22 +109,26 @@ async function generateInvoicePdfs() {
                 win.close();
             }
             if (count == clientids.length) {
-                M.toast({html: 'All ' + count + ' invoices have been successfully downloaded'});
+                M.toast({
+                    html: 'All ' + count + ' invoices have been successfully downloaded'
+                });
             } else {
-                M.toast({html: 'Only ' + count + ' invoices were downloaded. It is recommended to use the manual approach.'});
+                M.toast({
+                    html: 'Only ' + count + ' invoices were downloaded. It is recommended to use the manual approach.'
+                });
             }
         }
     })
 }
 
 function reloadDatabaseTable() {
-    setTimeout(function () {
+    setTimeout(function() {
         oTable.ajax.reload(null, !1);
     }, 500);
 }
 
-function emailIsValid (email) {
-  return /\S+@\S+\.\S+/.test(email)
+function emailIsValid(email) {
+    return /\S+@\S+\.\S+/.test(email)
 }
 
 function addDesign() {
@@ -107,8 +140,8 @@ function addDesign() {
     price = price.trim();
     var vendor = $("#vendor").val();
     var rush = $("#rush").prop('checked');
-    
-    if ($("#rush").prop('checked') == true){
+
+    if ($("#rush").prop('checked') == true) {
         rush = 1;
     } else {
         rush = 0;
@@ -136,12 +169,14 @@ function addDesign() {
     }
 }
 
-$('#inv_month').on('select2:select', function (e) {
+$('#inv_month').on('select2:select', function(e) {
     var data = e.params.data;
-    if (data['id'] <= moment().month()+1) {
+    if (data['id'] <= moment().month() + 1) {
         month = data['id'];
     } else {
-        M.toast({html: 'Please select a month before ' + moment().month(moment().month()).format('MMMM')});
+        M.toast({
+            html: 'Please select a month before ' + moment().month(moment().month()).format('MMMM')
+        });
         $("#inv_month").val("");
     }
 });
@@ -193,12 +228,14 @@ function addClient() {
     }
 }
 
-function capitalize(str){
+function capitalize(str) {
     truecased = [];
     words = str.split(" ");
     for (var i = words.length - 1; i >= 0; i--) {
         if (words[i].length > 3) {
-            trueWord = words[i].toLowerCase().replace( /\b./g, function(a){ return a.toUpperCase(); } );
+            trueWord = words[i].toLowerCase().replace(/\b./g, function(a) {
+                return a.toUpperCase();
+            });
         } else {
             trueWord = words[i];
         }
@@ -637,7 +674,7 @@ var oTable = $('#datatable').DataTable({
         text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
         extend: 'copyHtml5',
     }, ],
-    "columns": [{   
+    "columns": [{
         "data": "serial",
     }, {
         "data": 'name',
@@ -671,13 +708,15 @@ var oTable = $('#datatable').DataTable({
         }
     }, ],
     rowReorder: {
-            dataSrc: 'serial',
-            selector: 'tr.move td:nth-child(6)',
-            snapX: 10
-        },
+        dataSrc: 'serial',
+        selector: 'tr.move td:nth-child(6)',
+        snapX: 10
+    },
     bAutoWidth: !1,
-    columnDefs: [{ 
-        "orderable": false, "className": 'reorder', "targets": 5
+    columnDefs: [{
+        "orderable": false,
+        "className": 'reorder',
+        "targets": 5
     }, {
         "className": "text-center",
         "targets": [0, 1, 2, 3, 4, 6, 7, 8]
@@ -689,16 +728,16 @@ var oTable = $('#datatable').DataTable({
         targets: 0,
         width: "0%"
     }, ],
-    createdRow: function ( row, data, dataIndex, cells ) {
-                if ( data['stat'] === 'pending' ) {
-                  $(row).addClass('move')
-                }
-      }
+    createdRow: function(row, data, dataIndex, cells) {
+        if (data['stat'] === 'pending') {
+            $(row).addClass('move')
+        }
+    }
 });
 
-oTable.on('row-reorder', function ( e, diff, edit) {
+oTable.on('row-reorder', function(e, diff, edit) {
     for (var i = 0; i < diff.length; i++) {
-        var rowData = oTable.row( diff[i].node ).data();
+        var rowData = oTable.row(diff[i].node).data();
         serialsDict.push({
             oldData: rowData['id'],
             newData: diff[i].newData
@@ -706,22 +745,22 @@ oTable.on('row-reorder', function ( e, diff, edit) {
     }
 });
 
-oTable.on('draw', function () {
+oTable.on('draw', function() {
     if (serialsDict.length) {
         $.post("/doc/public/update.php?action=reorder", {
-        serialsDict: serialsDict
+            serialsDict: serialsDict
         }, function(data, status) {
             serialsDict = [];
         })
-    } ;
+    };
 });
 
 $('#datatable').on('click', 'button.deleteButton', function() {
     var id = $(this).attr('id');
     var ask = confirm("You sure you want to delete?");
-    if (ask){
+    if (ask) {
         $.post("delete.php?action=design", {
-        id: id
+            id: id
         }, function(data, status) {
             oTable.ajax.reload()
         })

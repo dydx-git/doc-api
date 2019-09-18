@@ -25,7 +25,6 @@ foreach ($clients as $key => $value) {
 
 $clients_to_mail = array_intersect_key($client_by_ids, $client_ids_to_mail);
 
-var_dump($clients_to_mail);
 $email_passes = $authentication->read(['id', 'password']);
 $email_passes = array_column($email_passes, 'password', 'id');
 
@@ -48,10 +47,13 @@ $cryptor = new Cryptor($encryption_key);
 
 $follow_ups = $emailsTable->read(['id', 'email', 'frequency', 'last_emailed']);
 
-var_dump($follow_ups);
-
 $missing_freqs = $mailer->getMissingFrequencyEntries($follow_ups);
 
 $mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
 
-$mailer->updateFrequency($emailsTable, $new_frequencies);
+if (!empty($_POST)) {
+	foreach ($_POST as $key => $value) {
+		$new_frequencies[$key] = (int) $value;
+	}
+	$mailer->updateFrequency($emailsTable, $new_frequencies);
+}
