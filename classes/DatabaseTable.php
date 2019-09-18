@@ -240,8 +240,8 @@ class DatabaseTable
                 $named_array[$entity_names[$key]]['value'] = $value;
             } else {
                 $named_array[$entity_names[$key]]['value'] = $value;
-                $named_array[$entity_names[$key]]['id'] = $key;
             }
+            $named_array[$entity_names[$key]]['id'] = $key;
         }
 
         return (!empty($keys_as_ids)) ? $named_array : 'No new data available';

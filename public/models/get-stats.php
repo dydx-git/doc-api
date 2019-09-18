@@ -107,15 +107,16 @@ if ($isAuthenticated == 'True') {
         $slower_now[$key] = ($difference[$key] / $avg_jobs_per_client[$key]) * 100;
     }
 
-    $clients_leaving_id = $clients_leaving;
-    $slower_now_id = $slower_now;
-
     $clients_leaving = $clientsTable->nameFinder($clients_leaving, $clients, $employees);
     $value_clients_leaving = array_slice($clients_leaving, 0, 40);
 
     $clients_joining = $clientsTable->nameFinder($clients_joining, $clients, $employees);
 
     $slower_now = $clientsTable->nameFinder($slower_now, $clients);
+
+    foreach ($clients_leaving as $key => $value) {
+        $clients_leaving[$key]['frequency'] = $email_frequencies[$value['id']];
+    }
 
     foreach ($slower_now as $key => $value) {
         $slower_now[$key]['frequency'] = $email_frequencies[$value['id']];

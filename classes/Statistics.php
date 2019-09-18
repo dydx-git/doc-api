@@ -62,7 +62,6 @@ class Statistics
 
             if ($design['date'] >= $base_time
                  & $design['date'] <= $head_time) {
-
                 $relevant_designs[] = $design;
             }
         }
@@ -90,10 +89,12 @@ class Statistics
     public function weekly_design_average($designs)
     {
         $now = new DateTime();
+        
+        $evaluation_time = new DateTime('-4 months');
 
-        $evaluation_period = $this->evaluation_time->diff($now);
+        $evaluation_period = $evaluation_time->diff($now);
 
-        $designs = $this->relevant_designs($designs);
+        $designs = $this->relevant_designs($designs, $evaluation_time);
 
         $numberOfDesigns = count($designs);
 

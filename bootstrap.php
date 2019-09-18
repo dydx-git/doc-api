@@ -11,3 +11,4 @@ $twig = new Twig_Environment($loader, [
     'debug' => true,
     // ...
 ]);
+$twig->addExtension(new \Twig\Extension\DebugExtension());

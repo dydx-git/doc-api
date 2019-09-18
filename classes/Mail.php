@@ -44,17 +44,9 @@ class Mail
 
     public function updateFrequency(DatabaseTable $emailsTable, array $new_frequencies)
     {
-        if (!array_key_exists(1, $new_frequencies)) {
-            $emailsTable->update([
-                'id' => $new_frequencies['id'],
-                'frequency' => $new_frequencies['frequency']]);
-        } else {
-            foreach ($new_frequencies as $new_frequency) {
-                $emailsTable->update([
-                    'id' => $new_frequency['id'],
-                    'frequency' => $new_frequency['frequency']]);
-            }
-        }
+        $emailsTable->update([
+            'id' => $new_frequencies['id'],
+            'frequency' => $new_frequencies['frequency']]);
     }
 
     public function getMissingFrequencyEntries(array $follow_ups)

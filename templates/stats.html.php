@@ -2,9 +2,9 @@
   <h5 class="hooop">Pio
   </h5>
   <div class="row col s12 center-align white-text">
-    {% if week_performance | length 
+    {% if week_performance | length
     < 4 %}
-       {% if week_performance 
+       {% if week_performance
        < 0 %}
     <p>We received {{ week_performance | abs }} less designs than the previous week 😢
     </p>
@@ -55,7 +55,7 @@
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
         <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
-          <h5>New/Returning Clients 
+          <h5>New/Returning Clients
             <span class="new badge">
             </span>
           </h5>
@@ -78,7 +78,7 @@
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
         <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
-          <h5>Clients Taking Off 
+          <h5>Clients Taking Off
             <span class="badge">❌
             </span>
           </h5>
@@ -90,7 +90,11 @@
           <ol style="list-style-type: circle;">
             {% for key, value in clients_leaving %}
               {% if employee.name == value.rep %}
-                <li>{{ key }}</li>
+                <li>
+                  {{ key }}
+                  <a href="#!" class="secondary-content" id="{{ freq~loop.index }}" onclick="changeFrequency(this)">{{ value.frequency }}</a>
+                  <span class="secondary-content clientID" id="{{ 'client'~loop.index }}">{{ value.id }}</span>
+                </li>
               {% endif %}
             {% endfor %}
           </ol>
@@ -101,7 +105,7 @@
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
         <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
-          <h5>Clients w/ Slower Business
+          <h5>{{ dump(clients_leaving) }}
           </h5>
         </li>
         {% for key, value in slower_now %}
