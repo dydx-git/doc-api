@@ -1,5 +1,5 @@
 <!-- Modal Structure -->
-  <div id="show_duplicate_modal" class="modal fade #212121 grey darken-4" 
+  <div id="show_duplicate_modal" class="modal fade #212121 grey darken-4"
   		style="width: 40% !important ; height: 30% !important ; font-size: 28; color: white; margin-bottom: -20px">
     <div class="modal-content" style="margin-bottom: 30px;">
       <h5>Following Duplicates were found:</h5>

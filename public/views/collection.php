@@ -18,14 +18,14 @@ if ($isAuthenticated == 'True') {
       <div class="card material-table #212121 grey darken-4">
         <div class="table-header">
           <?php if ($_GET['action'] == 'itec'): ?>
-            <span class="table-title">iTec's Collection of <?=$now->format('M Y')?></span>
+            <span class="table-title">iTec's Collection of <?=$now->format('M Y');?></span>
           <?php elseif ($_GET['action'] == 'bww'): ?>
-            <span class="table-title">Buffalo's Collection of <?=$now->format('M Y')?></span>
+            <span class="table-title">Buffalo's Collection of <?=$now->format('M Y');?></span>
           <?php elseif ($_GET['action'] == 'thread'): ?>
-            <span class="table-title">Thread's Collection of <?=$now->format('M Y')?></span>
+            <span class="table-title">Thread's Collection of <?=$now->format('M Y');?></span>
           <?php endif;?>
           <div class="actions">
-            <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
+            <a href="" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;" onclick="return false;">search</i></a>
           </div>
         </div>
         <table id="datatable_l">

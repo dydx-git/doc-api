@@ -51,15 +51,16 @@
                   style="font-size: 32px; color: white">person_add</i>
                 </a>
 
-                <a href="#"
-                class="search-toggle waves-effect btn-flat nopadding">
+                <a href=""
+                class="search-toggle waves-effect btn-flat nopadding"
+                onclick="return false;">
                   <i class="material-icons" style="font-size: 32px;">search</i>
                 </a>
             </div>
           </div>
 
-          <?php include_once __DIR__ . "/../../templates/client/create.html.php"?>
-          <?php include_once __DIR__ . "/../../templates/client/update.html.php"?>
+          <?php include_once __DIR__ . "/../../templates/client/create.html.php";?>
+          <?php include_once __DIR__ . "/../../templates/client/update.html.php";?>
 
 
           <table id="datatable_c" class="highlight">

@@ -6,12 +6,13 @@ $(document).ready(function() {
         width: 'resolve',
         theme: "bootstrap"
     });
+    
     $('.customer-new').select2({
         dropdownParent: $('#add_new_client_modal'),
         width: 'resolve',
         theme: "bootstrap"
     });
-    //$('#inv_month').select2("val", moment().month()+1);
+    
     $('#inv_month').select2({
         width: 'resolve',
         theme: "bootstrap",
@@ -25,6 +26,13 @@ $(document).ready(function() {
         alignment: 'left',
         gutter: 0,
         belowOrigin: !1
+    });
+
+    $('.collection-item').mouseenter(function() {
+        $('.frequencyDisplayer').show();
+    });
+    $('.collection-item').mouseleave(function() {
+        $('.frequencyDisplayer').hide();
     });
 
     document.onkeyup = function(e) {
@@ -79,7 +87,7 @@ function changeFrequency(obj) {
             id: clientID,
             frequency: new_freq
         }, function(data, status) {
-            console.log(data);
+            console.log(clientID);
         })
 }
 

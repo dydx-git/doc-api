@@ -92,7 +92,7 @@
               {% if employee.name == value.rep %}
                 <li>
                   {{ key }}
-                  <a href="#!" class="secondary-content" id="{{ freq~loop.index }}" onclick="changeFrequency(this)">{{ value.frequency }}</a>
+                  <a href="#!" class="secondary-content frequencyDisplayer" id="{{ loop.index }}" onclick="changeFrequency(this)">{{ value.frequency }}</a>
                   <span class="secondary-content clientID" id="{{ 'client'~loop.index }}">{{ value.id }}</span>
                 </li>
               {% endif %}
@@ -105,14 +105,17 @@
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
         <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
-          <h5>{{ dump(clients_leaving) }}
-          </h5>
+          <h5>Clients w/ Slower Business</h5>
         </li>
         {% for key, value in slower_now %}
+          {% set clientSelector = loop.index + 100 %}
           <li class="collection-item transparent white-text" style="border: none">{{ key }}
             <span class="new badge red" data-badge-caption="🔻">{{ value.value|round  }}%</span>
-            <a href="#!" class="secondary-content" id="{{ freq~loop.index }}" onclick="changeFrequency(this)">{{ value.frequency }}</a>
-            <span class="secondary-content clientID" id="{{ 'client'~loop.index }}">{{ value.id }}</span>
+            <span> Every
+              <a href="" class="secondary-content frequencyDisplayer" id={{ clientSelector }} onclick="changeFrequency(this); return false">{{ value.frequency }}</a>
+              weeks
+            </span>
+            <span class="secondary-content clientID" id={{ clientSelector }}>{{ value.id }}</span>
           </li>
         {% endfor %}
       </ul>

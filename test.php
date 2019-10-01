@@ -11,7 +11,7 @@ if ($isAuthenticated == 'True') {
         // $designsTable = new DatabaseTable($pdo, 'design', 'id');
         $designsTable = new DatabaseTable($pdo, 'invoice', 'id');
 
-        var_dump($evaluation_time->modify('-0 days'));
+        var_dump(count([0 => [0 => 'Hi', 1 => 'Yo'], 1 => 'Yay']));
 
         // $clients = $clientsTable->read([
         //     'id', 'name', 'employeeid', 'companyid', 'regular']);

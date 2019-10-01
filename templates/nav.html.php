@@ -31,12 +31,12 @@
   <body style="background-color: #000000">
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #212121 grey darken-4">
-        <a href="#" class="brand-logo right"><img src="/doc/img/doc-logo.png" height="70px"></a>
+        <a href="" class="brand-logo right" onclick="return false;"><img src="/doc/img/doc-logo.png" height="70px"></a>
         <ul class="left hide-on-med-and-down">
           <li><a href="/doc/">DOC</a></li>
           <li><a href="/doc/public/home.php?action=client">Clients</a></li>
           <li><a href="/doc/public/views/stats/nonvisual-stats.php">Revenue + Stats</a></li>
-          <a class='dropdown-button btn' href='#' data-target='dropdown1' style="color: LightGreen;">Collection</a>
+          <a class='dropdown-button btn' href='' data-target='dropdown1' style="color: LightGreen;" onclick="return false;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">
             <li><a href="/doc/public/views/collection.php?action=bww">BWW</a></li>

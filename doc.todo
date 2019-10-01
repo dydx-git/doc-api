@@ -52,3 +52,5 @@
  ✔ correct design name capitalization @done (19-06-14 16:15)
  ☐ fix current month invoice breaking revenue+stats
  ☐ add sales rep in total collection
+ ☐ sum up amount instead of awss when calculating revenue
+ ☐ resolve -ve %ages in slower_now

@@ -40,8 +40,15 @@ if ($isAuthenticated == 'True') {
 
     $companies = $companiesTable->read(['id', 'name']);
 
+    /*
+    $mail_content = "Any new orders?";
+    $mailer = new Mail($mail, "Any new orders?", $mail_content);
+    */
+
     $email_frequencies = $emailsTable->read(['id', 'frequency']);
     $email_frequencies = array_column($email_frequencies, 'frequency', 'id');
+
+    // $clients_to_mail = $mailer->getClientsToMail($avg_jobs_per_client, $jobs_per_client);
 
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 
@@ -63,7 +70,8 @@ if ($isAuthenticated == 'True') {
     for ($i = 0; $i < count($revenue_by_month); $i++) {
         for ($j = 0; $j < count($revenue_by_month); $j++) {
             if ($revenue_by_month[$i]['date'] == $pending_by_month[$j]['date']) {
-                $pending_by_month[$j]['collected'] = $revenue_by_month[$i]['revenue'] - $pending_by_month[$j]['pending'];
+                $pending_by_month[$j]['collected'] =
+                    $revenue_by_month[$i]['revenue'] - $pending_by_month[$j]['pending'];
             }
 
         }
@@ -82,7 +90,7 @@ if ($isAuthenticated == 'True') {
 
     $week_performance = $statistics->compare_weekly($designs);
 
-    for ($i = 0; $i <= 13; $i++) {
+    for ($i = 0; $i <= 16; $i++) {
         $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
         if (!is_null($jobs_contribution)) {
             $sales_performance[] = $jobs_contribution;
@@ -114,8 +122,8 @@ if ($isAuthenticated == 'True') {
 
     $slower_now = $clientsTable->nameFinder($slower_now, $clients);
 
-    foreach ($clients_leaving as $key => $value) {
-        $clients_leaving[$key]['frequency'] = $email_frequencies[$value['id']];
+    foreach ($value_clients_leaving as $key => $value) {
+        $value_clients_leaving[$key]['frequency'] = $email_frequencies[$value['id']];
     }
 
     foreach ($slower_now as $key => $value) {

@@ -15,10 +15,10 @@ if ($isAuthenticated == 'True') {
                 <span class="table-title">All Orders from forever</span>
                 <div class="actions">
                     <span class="table-title"><a href="/doc">Back to DOC</a></span>
-                    <a href="#" class="search-toggle waves-effect btn-flat"><i class="material-icons" style="font-size: 32px;">search</i></a>
+                    <a href="" class="search-toggle waves-effect btn-flat"><i class="material-icons" style="font-size: 32px;" onclick="return false;">search</i></a>
                 </div>
             </div>
-            
+
         <table id="all-order">
             <thead>
               <tr>

@@ -5,41 +5,78 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 class Mail
 {
-    protected $pdo;
-    protected $table;
-    protected $primaryKey;
+    protected $mail;
 
-    public function __construct(PHPMailer $mail, string $subject, string $content)
+    public function __construct(PHPMailer $mail)
     {
         $this->mail = $mail;
-        $this->subject = $subject;
-        $this->content = $content;
 
-        $mail->IsSMTP();
-        $mail->SMTPDebug = 2;
-        $mail->SMTPAuth = true;
-        $mail->SMTPSecure = "tls";
-        $mail->Port = 587;
-        $mail->Host = "smtp.gmail.com";
-        $mail->Mailer = "smtp";
-        $mail->Subject = $this->subject;
-        $mail->MsgHTML($this->content);
-        $mail->WordWrap = 80;
-        $mail->IsHTML(true);
+        $this->mail->IsSMTP();
+        $this->mail->SMTPDebug = 2;
+        $this->mail->SMTPAuth = true;
+        $this->mail->SMTPSecure = "tls";
+        $this->mail->Port = 587;
+        $this->mail->Host = "smtp.gmail.com";
+        $this->mail->Mailer = "smtp";
+        $this->mail->WordWrap = 80;
+        $this->mail->IsHTML(true);
     }
 
-    public function mailTo(string $alias, string $username, string $password, string $sendto)
+    public function setContent(string $subject, string $content)
+    {
+        $this->mail->Subject = $subject;
+        $this->mail->MsgHTML($content);
+    }
+
+    public function mailFrom(string $username, string $password)
     {
         $this->mail->Username = $username;
         $this->mail->Password = $password;
-        $this->mail->SetFrom($username, $alias);
-        $this->mail->AddReplyTo($username, $alias);
-        $this->mail->AddAddress($sendto);
+        $this->mail->SetFrom($username, $username);
+        $this->mail->AddReplyTo($username, $username);
+    }
+
+    public function mailTo(array $clients_to_mail)
+    {
+        foreach ($clients_to_mail as $key => $value) {
+            $this->mail->AddBCC($value, 'You');
+        }
     }
 
     public function filterByFrequency(array $clients_to_mail, array $follow_up_mails)
     {
         throw new Exception("Error Processing Request", 1);
+    }
+
+    public function getClientsToMail(array $clients, array $avg_jobs_per_client, array $jobs_per_client)
+    {
+        $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
+        $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
+
+        foreach ($clients_staying as $key => $value) {
+            $difference[$key] = $avg_jobs_per_client[$key] - $value;
+            $slower_now[$key] = $difference[$key];
+        }
+
+        $client_ids_to_mail = array_replace($slower_now, $clients_leaving);
+
+        foreach ($clients as $key => $value) {
+            $client_by_ids[$value['id']]['email'] = $value['email'];
+            $client_by_ids[$value['id']]['companyid'] = $value['companyid'];
+        }
+
+        $clients_to_mail = array_intersect_key($client_by_ids, $client_ids_to_mail);
+
+        return $clients_to_mail;
+    }
+
+    public function sortClientsByCompanyId(array $clients_to_mail)
+    {
+        foreach ($clients_to_mail as $key => $value) {
+            $sorted_clients[$value['companyid']][$key] = $value;
+        }
+
+        return $sorted_clients;
     }
 
     public function updateFrequency(DatabaseTable $emailsTable, array $new_frequencies)

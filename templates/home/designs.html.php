@@ -43,10 +43,11 @@
                     style="font-size: 32px; color: white; margin-bottom: 10px; background-color: transparent;">add</i>
                   </a>
 
-                  <a href="#"
+                  <a href=""
                   class="search-toggle waves-effect btn-flat nopadding tooltipped"
                   data-position="top"
-                  data-tooltip="Search">
+                  data-tooltip="Search"
+                  onclick="return false">
                     <i class="material-icons"
                     style="font-size: 32px;">search</i>
                   </a>
@@ -54,9 +55,9 @@
                 </div>
             </div>
 
-            <?php include_once __DIR__ . "/../../templates/design/create.html.php"?>
-            <?php include_once __DIR__ . "/../../templates/design/update.html.php"?>
-            <?php include_once __DIR__ . "/../../templates/duplicate.html.php"?>
+            <?php include_once __DIR__ . "/../../templates/design/create.html.php";?>
+            <?php include_once __DIR__ . "/../../templates/design/update.html.php";?>
+            <?php include_once __DIR__ . "/../../templates/duplicate.html.php";?>
 
             <table id="datatable" class="highlight">
                 <thead>

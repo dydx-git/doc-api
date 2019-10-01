@@ -21,7 +21,7 @@ if ($isAuthenticated == 'True') {
         <div class="table-header">
             <span class="table-title">All Invoices</span>
           <div class="actions">
-            <a href="#" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;">search</i></a>
+            <a href="" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;" onclick="return false;">search</i></a>
           </div>
         </div>
         <table id="datatable_al">
