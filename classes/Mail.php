@@ -12,13 +12,14 @@ class Mail
         $this->mail = $mail;
 
         $this->mail->IsSMTP();
-        $this->mail->SMTPDebug = 2;
+        $this->mail->SMTPDebug = 3;
         $this->mail->SMTPAuth = true;
         $this->mail->SMTPSecure = "tls";
         $this->mail->Port = 587;
         $this->mail->Host = "smtp.gmail.com";
         $this->mail->Mailer = "smtp";
         $this->mail->WordWrap = 80;
+        $this->mail->Timeout = 10000;
         $this->mail->IsHTML(true);
     }
 
@@ -36,11 +37,26 @@ class Mail
         $this->mail->AddReplyTo($username, $username);
     }
 
-    public function mailTo(array $clients_to_mail)
+    public function mailTo(array $clients_to_mail_per_company)
     {
-        foreach ($clients_to_mail as $key => $value) {
-            $this->mail->AddBCC($value, 'You');
+        foreach ($clients_to_mail_per_company as $key => $value) {
+            $this->mail->AddCC($value . '.com', $key);
+            // echo "\n" . $key . ' was added';
         }
+        // if (!$this->mail->Send()) {
+        //     echo $this->mail->ErrorInfo;
+        // } else {
+        //     echo "Mail sent";
+        // }
+    }
+
+    public function clearSenderInfo()
+    {
+        $this->mail->Username = null;
+        $this->mail->Password = null;
+        $this->mail->clearAddresses();
+        $this->mail->clearReplyTos();
+        $this->mail->ClearAllRecipients();
     }
 
     public function filterByFrequency(array $clients_to_mail, array $follow_up_mails)
@@ -48,7 +64,7 @@ class Mail
         throw new Exception("Error Processing Request", 1);
     }
 
-    public function getClientsToMail(array $clients, array $avg_jobs_per_client, array $jobs_per_client)
+    public function getClientsToMail(array $follow_up_clients, array $clients, array $avg_jobs_per_client, array $jobs_per_client)
     {
         $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
         $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
@@ -61,8 +77,12 @@ class Mail
         $client_ids_to_mail = array_replace($slower_now, $clients_leaving);
 
         foreach ($clients as $key => $value) {
-            $client_by_ids[$value['id']]['email'] = $value['email'];
+            $client_by_ids[$value['id']]['name'] = $value['name'];
             $client_by_ids[$value['id']]['companyid'] = $value['companyid'];
+        }
+
+        foreach ($follow_up_clients as $key => $value) {
+            $client_by_ids[$value['id']]['email'] = $value['email'];
         }
 
         $clients_to_mail = array_intersect_key($client_by_ids, $client_ids_to_mail);

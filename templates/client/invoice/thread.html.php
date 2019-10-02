@@ -28,7 +28,7 @@
           <span class="invoice-title" id="company" data-id="Thread"><img src="/doc/img/tt-logo.webp" alt="Company Logo" height="150px" style="padding-top: 50px"></span>
           <h3 class="invoice-title pb-5 dark-color">Monthly Invoice</h3>
           <!-- MINIMALIST INVOICE end -->
-          
+
         </div> <!-- Invoice Header Left end -->
 
         <!-- Invoice Header Right -->
@@ -37,7 +37,7 @@
           <h5 class="theme-color">Thread Tapes</h5>
           <p class="darkest-color">PO Box 721</br>Stone Mountain, GA<br>
                                     30086, United States<br></p>
-          <p class="darkest-color">T: 404-382-0651</p>
+          <p class="darkest-color">T: 347-706-3039</p>
           <p class="darkest-color">threadtapes@gmail.com</p>
           </div>
         </div><!-- Invoice Header Right end-->
@@ -58,11 +58,11 @@
           {% endif %}
           <div class="darkest-color">Phone: {{ client.phone }}</div>
           {% set address = client.address|split(',') %}
-          <div class="darkest-color"> {{ address[0] }} </div>   
+          <div class="darkest-color"> {{ address[0] }} </div>
           <div class="darkest-color"> {{ address[1:]|join(', ') }} </div>
           </div>
         </div><!-- Invoice Header Right end-->
-        
+
         <!-- Number and Issued date of the invoice-->
           <div class="col-md-12">
             <div class="invoice-info">
@@ -88,7 +88,7 @@
                   </tr>
                 </tbody>
               </table>
-              
+
               <!-- Notes field -->
               <div class="notes px-2 py-1">
                 <h5 class="note-title darkest-color">Summary & Notes</h5>
