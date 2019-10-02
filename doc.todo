@@ -54,3 +54,4 @@
  ☐ add sales rep in total collection
  ☐ sum up amount instead of awss when calculating revenue
  ☐ resolve -ve %ages in slower_now
+ ☐ include only single emails in follow_up table

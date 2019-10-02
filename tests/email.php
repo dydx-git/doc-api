@@ -35,7 +35,7 @@ if ($isAuthenticated == 'True') {
         'id', 'name', 'price', 'clientid', 'vendorid', 'date']);
     $companies = $companiesTable->read([
         'id', 'name']);
-    $follow_up_clients = $emailsTable->read([
+    $follow_ups = $emailsTable->read([
         'id', 'email', 'frequency', 'last_emailed']);
 
     $companies = array_column($companies, 'name', 'id');
@@ -44,36 +44,28 @@ if ($isAuthenticated == 'True') {
 
     $jobs_per_client = $statistics->client_monthly_jobs($designs, $clients);
 
-    $clients_to_mail = $mailer->getClientsToMail($follow_up_clients, $clients, $avg_jobs_per_client, $jobs_per_client);
+    $clients_to_mail = $mailer->getClientsToMail($follow_ups, $clients, $avg_jobs_per_client, $jobs_per_client);
 
-    $sorted_client_mails = $mailer->sortClientsByCompanyId($clients_to_mail);
+    $clients_to_mail_today = $mailer->getClientsToMailToday($clients_to_mail);
+
+    // $mailer->updateLastEmailed($emailsTable, $clients_to_mail);
+
+    // $sorted_client_mails = $mailer->sortClientsByCompanyId($clients_to_mail_today);
 
     $email_passes = $authentication->read(['id', 'password']);
     $email_passes = array_column($email_passes, 'password', 'id');
 
-    $mailer->setContent('Heya!', 'Any new orders?');
+    foreach ($clients_to_mail_today as $key => $value) {
+    	$email_pass = $email_passes[$value['companyid']];
+    	$password = $cryptor->decrypt($email_pass);
+    	$company_mail = $company_mails[$companies[$value['companyid']]];
 
-    for ($i = 1; $i <= count($sorted_client_mails); $i++) {
-        $email_pass = $email_passes[$i];
-        $password = $cryptor->decrypt($email_pass);
-        $company_mail = $company_mails[$companies[$i]];
+    	$mailer->mailFrom($company_mail, $password);
+    	$mailer->setContent("Hello " . $value['name'], 'Any new orders?');
+    	$mailer->mailTo($value);
 
-        $mailer->mailFrom($company_mail, $password);
-        $mailing_clients_per_company = array_column($sorted_client_mails[$i], 'email', 'name');
-        $mailer->mailTo($mailing_clients_per_company);
-
-        var_dump($mailer);
-
-        $mailer->clearSenderInfo();
+    	$mailer->clearSenderInfo();
     }
-
-    // foreach ($clients_to_mail as $key => $value) {
-    //     $email_pass = $email_passes[$value['companyid']];
-    //     $password = $cryptor->decrypt($email_pass);
-    //     $mailer->mailTo("Anon", "alikhan172839@gmail.com", $password, ['al.dighton@outlook.com', 'itecdesigns0@gmail.com', 'alikhan172839@']);
-    // }
-
-    $follow_ups = $emailsTable->read(['id', 'email', 'frequency', 'last_emailed']);
 
     $missing_freqs = $mailer->getMissingFrequencyEntries($follow_ups);
 

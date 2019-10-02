@@ -37,12 +37,10 @@ class Mail
         $this->mail->AddReplyTo($username, $username);
     }
 
-    public function mailTo(array $clients_to_mail_per_company)
+    public function mailTo(array $client_to_mail)
     {
-        foreach ($clients_to_mail_per_company as $key => $value) {
-            $this->mail->AddCC($value . '.com', $key);
-            // echo "\n" . $key . ' was added';
-        }
+        $this->mail->addAddress($client_to_mail['email'] . '.com', $client_to_mail['name']);
+
         // if (!$this->mail->Send()) {
         //     echo $this->mail->ErrorInfo;
         // } else {
@@ -83,6 +81,8 @@ class Mail
 
         foreach ($follow_up_clients as $key => $value) {
             $client_by_ids[$value['id']]['email'] = $value['email'];
+            $client_by_ids[$value['id']]['frequency'] = $value['frequency'];
+            $client_by_ids[$value['id']]['last_emailed'] = $value['last_emailed'];
         }
 
         $clients_to_mail = array_intersect_key($client_by_ids, $client_ids_to_mail);
@@ -104,6 +104,37 @@ class Mail
         $emailsTable->update([
             'id' => $new_frequencies['id'],
             'frequency' => $new_frequencies['frequency']]);
+    }
+
+    // subtracting current week from last_emailed and compare the result with their respective frequency
+    public function getClientsToMailToday(array $clients_to_mail)
+    {
+        $now = new DateTime();
+
+        foreach ($clients_to_mail as $client) {
+            $last_emailed = new DateTime($client['last_emailed']) ;
+            $weeks_passed = $last_emailed->diff($now)->days/7;
+
+            if ($weeks_passed == $client['frequency'] && $weeks_passed != 0) {
+                $clients_to_mail_today[] = $client;
+            } elseif ($weeks_passed > 4) {
+                $clients_to_mail_today[] = $client;
+            }
+        }
+
+        return $clients_to_mail_today;
+    }
+
+    public function updateLastEmailed(DatabaseTable $emailsTable, array $mailed_clients)
+    {
+        $now = new DateTime();
+
+        foreach ($mailed_clients as $key => $value) {
+            $emailsTable->update([
+                'id' => $key,
+                'last_emailed' => $now
+            ]);
+        }
     }
 
     public function getMissingFrequencyEntries(array $follow_ups)
