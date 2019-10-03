@@ -39,7 +39,7 @@ class Mail
 
     public function mailTo(array $client_to_mail)
     {
-        $this->mail->addAddress($client_to_mail['email'] . '.com', $client_to_mail['name']);
+        $this->mail->addAddress($client_to_mail['email'], $client_to_mail['name']);
 
         // if (!$this->mail->Send()) {
         //     echo $this->mail->ErrorInfo;
@@ -62,15 +62,8 @@ class Mail
         throw new Exception("Error Processing Request", 1);
     }
 
-    public function getClientsToMail(array $follow_up_clients, array $clients, array $avg_jobs_per_client, array $jobs_per_client)
+    public function getClientsToMail(array $follow_up_clients, array $clients, array $slower_now, array $clients_leaving)
     {
-        $clients_leaving = array_diff_key($avg_jobs_per_client, $jobs_per_client);
-        $clients_staying = array_intersect_key($jobs_per_client, $avg_jobs_per_client);
-
-        foreach ($clients_staying as $key => $value) {
-            $difference[$key] = $avg_jobs_per_client[$key] - $value;
-            $slower_now[$key] = $difference[$key];
-        }
 
         $client_ids_to_mail = array_replace($slower_now, $clients_leaving);
 
@@ -90,15 +83,6 @@ class Mail
         return $clients_to_mail;
     }
 
-    public function sortClientsByCompanyId(array $clients_to_mail)
-    {
-        foreach ($clients_to_mail as $key => $value) {
-            $sorted_clients[$value['companyid']][$key] = $value;
-        }
-
-        return $sorted_clients;
-    }
-
     public function updateFrequency(DatabaseTable $emailsTable, array $new_frequencies)
     {
         $emailsTable->update([
@@ -112,8 +96,8 @@ class Mail
         $now = new DateTime();
 
         foreach ($clients_to_mail as $client) {
-            $last_emailed = new DateTime($client['last_emailed']) ;
-            $weeks_passed = $last_emailed->diff($now)->days/7;
+            $last_emailed = new DateTime($client['last_emailed']);
+            $weeks_passed = round($last_emailed->diff($now)->days / 7);
 
             if ($weeks_passed == $client['frequency'] && $weeks_passed != 0) {
                 $clients_to_mail_today[] = $client;
@@ -122,7 +106,7 @@ class Mail
             }
         }
 
-        return $clients_to_mail_today;
+        return $clients_to_mail_today ?? null;
     }
 
     public function updateLastEmailed(DatabaseTable $emailsTable, array $mailed_clients)
@@ -132,7 +116,7 @@ class Mail
         foreach ($mailed_clients as $key => $value) {
             $emailsTable->update([
                 'id' => $key,
-                'last_emailed' => $now
+                'last_emailed' => $now,
             ]);
         }
     }

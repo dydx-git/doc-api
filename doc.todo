@@ -10,8 +10,8 @@
  ✔ Optimize JS @done (18-05-02 15:19)
  ✔ Fix 'paym' @done (18-04-29 22:02)
  ✔ Fix 'company' name-check @done (18-04-29 22:02)
- ☐ Build tasks for employees (deferred)
- ☐ Build personal notes (deferred)
+ @low ☐ Build tasks for employees (deferred)
+ @low ☐ Build personal notes (deferred)
  ✔ Build charts @done (19-06-17 23:50)
  ✔ Build an 'All Invoices' page (implement 'all-read-invoice.php') @done (18-07-19 22:40)
  ✔ Sort by Invoice # @done (18-07-19 22:40)
@@ -22,13 +22,13 @@
  ✔ Fix 'Invoice' to only contain designs from previous month @done (18-05-01 12:16)
  ✔ Set up *RUSH* indicator on table rows in Main-DOC and Stats @done (18-09-18 00:21)
  ✔ Set up *All Invoices* page to show status as well @done (18-09-18 01:11)
- ☐ Set up a better system for revision of orders (deffered)
+ @low ☐ Set up a better system for revision of orders (deffered)
  ✔ Work out a system to prioritize designs @done (19-01-31 02:23)
  ✔ Disable inital sort while making RowReorder work @done (19-02-01 01:17)
  ✔ Save new sort to database @done (19-02-01 02:46)
  ✔ A one click button to generate invoices @done (19-03-04 13:37)
  ☐ Compartmentalize main js files
- ☐ Set up an offline temporary database system
+ @low ☐ Set up an offline temporary database system (deffered)
  ☐ A better tool tip system to show truncated texts
  ✔ Fix class methods using where() and order() @done (19-05-22 19:02)
  ✔ Fix average month subtracting @done (19-05-22 19:02)
@@ -51,7 +51,8 @@
  ✔ make top client feed as live @done (19-06-14 16:15)
  ✔ correct design name capitalization @done (19-06-14 16:15)
  ☐ fix current month invoice breaking revenue+stats
- ☐ add sales rep in total collection
- ☐ sum up amount instead of awss when calculating revenue
+ ✔ add sales rep in total collection @done (19-10-04 01:30)
+ ✔ sum up amount instead of awss when calculating revenue @done (19-10-04 01:35)
  ☐ resolve -ve %ages in slower_now
  ☐ include only single emails in follow_up table
+ ✔ resolve frequency not showing in slower_now @done (19-10-04 01:46)

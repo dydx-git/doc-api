@@ -248,19 +248,19 @@ window.onload = function () {
         data: [{
             color: "#BEE0CC",
             type: "column",
-            name: moment().month(moment().month()-2).format('MMMM Y'),
+            name: moment().month(moment().month()-1).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
             legendMarkerType: "circle",
             showInLegend: true,
-            dataPoints: before_last_revenue_datapoints
+            dataPoints: last_revenue_datapoints
         }, {
             color: "#223B89",
             type: "column",
-            name: moment().month(moment().month()-1).format('MMMM Y'),
+            name: moment().month(moment().month()-2).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
-            legendMarkerType: "triangle",
+            legendMarkerType: "cricle",
             showInLegend: true,
-            dataPoints: last_revenue_datapoints
+            dataPoints: before_last_revenue_datapoints
         }]
     });
 

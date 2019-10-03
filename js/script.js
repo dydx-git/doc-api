@@ -83,11 +83,11 @@ function changeFrequency(obj) {
 
     $(obj).text(new_freq);
 
-    $.post("/doc/tests/email.php", {
+    $.post("/doc/public/update.php?action=frequency", {
             id: clientID,
             frequency: new_freq
         }, function(data, status) {
-            console.log(clientID);
+            console.log(data);
         })
 }
 
@@ -487,6 +487,9 @@ var lTable = $('#datatable_al').dataTable({
         "data": "paym"
     }, {
         "data": "status"
+    }, {
+        "data": "rep",
+        "bVisible": 0
     }, {
         "data": "company"
     }, ],

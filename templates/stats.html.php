@@ -111,10 +111,7 @@
           {% set clientSelector = loop.index + 100 %}
           <li class="collection-item transparent white-text" style="border: none">{{ key }}
             <span class="new badge red" data-badge-caption="🔻">{{ value.value|round  }}%</span>
-            <span> Every
-              <a href="" class="secondary-content frequencyDisplayer" id={{ clientSelector }} onclick="changeFrequency(this); return false">{{ value.frequency }}</a>
-              weeks
-            </span>
+            <a href="" class="secondary-content frequencyDisplayer" id={{ clientSelector }} onclick="changeFrequency(this); return false">{{ value.frequency }}</a>
             <span class="secondary-content clientID" id={{ clientSelector }}>{{ value.id }}</span>
           </li>
         {% endfor %}

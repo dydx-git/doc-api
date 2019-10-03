@@ -19,7 +19,7 @@ workbox.routing.registerRoute(
 
 workbox.routing.registerRoute(
   // Cache CSS files.
-  new RegExp('.*\.php'),
+  new RegExp('.*\.html.php'),
   // Use cache but update in the background.
   new workbox.strategies.StaleWhileRevalidate({
     // Use a custom cache name.

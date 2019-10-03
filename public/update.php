@@ -1,5 +1,7 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 $url = 'model';
 require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
@@ -17,7 +19,6 @@ if ($isAuthenticated == 'True') {
                 'date' => $_POST['date'],
                 'price' => $_POST['price']]);
 
-
         } elseif ($_GET['action'] == 'reorder') {
             $object = new DatabaseTable($pdo, 'design', 'id');
             foreach ($_POST['serialsDict'] as $rowId) {
@@ -29,8 +30,16 @@ if ($isAuthenticated == 'True') {
             $object = new DatabaseTable($pdo, 'design', 'id');
             $object->reset_order();
 
-        } else {
+        } elseif ($_GET['action'] == 'frequency') {
+            $object = new DatabaseTable($pdo, 'follow_up', 'id');
+            $mail = new PHPMailer();
+            $mailer = new Mail($mail);
+            foreach ($_POST as $key => $value) {
+                $new_frequencies[$key] = (int) $value;
+            }
+            $mailer->updateFrequency($object, $new_frequencies);
 
+        } else {
             $object->update(['id' => $_POST['id'],
                 'name' => $_POST['client_name'],
                 'email' => $_POST['client_email'],

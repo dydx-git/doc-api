@@ -13,7 +13,7 @@ if ($isAuthenticated == 'True') {
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
 
-    $invoice = $invoicesTable->read(['awss', 'clientid'], $now);
+    $invoice = $invoicesTable->read(['amount', 'clientid'], $now);
     foreach ($companies as $company) {
         $revenue = $revenueTable->findById([
             'id', 'companyid', 'revenue', 'date'],
@@ -25,7 +25,7 @@ if ($isAuthenticated == 'True') {
                 ['' => $collection['clientid'], 'company' => $company]);
 
             if (!empty($client)) {
-                $collection['awss'] = floatval($collection['awss']);
+                $collection['amount'] = floatval($collection['amount']);
                 unset($collection['clientid']);
                 foreach ($collection as $each) {
                     $total = $total + $each;

@@ -8,7 +8,7 @@ if ($isAuthenticated == 'True') {
     $j = 0;
     foreach ($most_frequent_clients as $key => $value) {
         $frequent_clients[$j]['label'] = $key;
-        $frequent_clients[$j]['y'] = $value;
+        $frequent_clients[$j]['y'] = $value['value'];
         $j += 1;
     }
 
@@ -40,7 +40,7 @@ if ($isAuthenticated == 'True') {
         $monthly_revenue_data['y'] = $revenue['revenue'];
         $monthly_revenue_datapoints[] = $monthly_revenue_data;
     }
-    
+
     foreach ($pending_by_month as $pending) {
         $date = new DateTime($pending['date']);
         $monthly_pending_data['x'] = $date->getTimestamp() * 1000;
@@ -50,13 +50,13 @@ if ($isAuthenticated == 'True') {
 
     foreach ($last_revenue as $key => $value) {
         $last_revenue_data['label'] = $key;
-        $last_revenue_data['y'] = $value;
+        $last_revenue_data['y'] = $value['value'];
         $last_revenue_datapoints[] = $last_revenue_data;
     }
 
     foreach ($before_last_revenue as $key => $value) {
         $before_last_revenue_data['label'] = $key;
-        $before_last_revenue_data['y'] = $value;
+        $before_last_revenue_data['y'] = $value['value'];
         $before_last_revenue_datapoints[] = $before_last_revenue_data;
     }
 
@@ -79,7 +79,7 @@ if ($isAuthenticated == 'True') {
         array_values($sales_perfomance['Jeff Terrance']),
         array_values($current_sales),
         array_values($vendor_jobs),
-        array_values($frequent_clients)
+        array_values($frequent_clients),
     ], JSON_NUMERIC_CHECK);
 
 } else {

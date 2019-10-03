@@ -8,11 +8,14 @@ if ($isAuthenticated == 'True') {
 
         $clientsTable = new DatabaseTable($pdo, 'client', 'id');
         $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+        $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
         $now = new DateTime();
         $now->modify('-1 month');
 
         $invoices = $invoicesTable->read(
             ['id', 'clientid', 'amount', 'awss', 'status', 'date'], null, ['id', 'DESC']);
+        $employees = $employeesTable->read(['id', 'name']);
+        $employees = array_column($employees, 'name', 'id');
 
         $payment_methods = [
             'pp' => 'PayPal',
@@ -30,7 +33,7 @@ if ($isAuthenticated == 'True') {
         $client_ids = array_column($invoices, 'clientid');
 
         $clients = $clientsTable->findById(
-            ['id', 'companyid', 'name', 'paym'],
+            ['id', 'companyid', 'name', 'paym', 'employeeid'],
             ['' => $client_ids]);
 
         $client_ids = array_column($clients, 'id');
@@ -44,6 +47,7 @@ if ($isAuthenticated == 'True') {
                 $collection['status'] = $status[$collection['status']];
                 $collection['clientid'] = $client['name'];
                 $collection['paym'] = $payment_methods[$client['paym']];
+                $collection['rep'] = $employees[$client['employeeid']];
                 $collections[] = $collection;
             }
         }

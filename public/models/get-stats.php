@@ -38,15 +38,10 @@ if ($isAuthenticated == 'True') {
     $clients = $clientsTable->read([
         'id', 'name', 'employeeid', 'companyid', 'regular', 'date_added']);
 
-    $companies = $companiesTable->read(['id', 'name']);
-
     /*
     $mail_content = "Any new orders?";
     $mailer = new Mail($mail, "Any new orders?", $mail_content);
-    */
-
-    $email_frequencies = $emailsTable->read(['id', 'frequency']);
-    $email_frequencies = array_column($email_frequencies, 'frequency', 'id');
+     */
 
     // $clients_to_mail = $mailer->getClientsToMail($avg_jobs_per_client, $jobs_per_client);
 
@@ -115,6 +110,8 @@ if ($isAuthenticated == 'True') {
         $slower_now[$key] = ($difference[$key] / $avg_jobs_per_client[$key]) * 100;
     }
 
+    require __DIR__ . '/email.php';
+
     $clients_leaving = $clientsTable->nameFinder($clients_leaving, $clients, $employees);
     $value_clients_leaving = array_slice($clients_leaving, 0, 40);
 
@@ -122,12 +119,18 @@ if ($isAuthenticated == 'True') {
 
     $slower_now = $clientsTable->nameFinder($slower_now, $clients);
 
+    $follow_ups = $emailsTable->read([
+        'id', 'email', 'frequency', 'last_emailed']);
+    $follow_ups = array_column($follow_ups, 'frequency', 'id');
+
+    $companies = $companiesTable->read(['id', 'name']);
+
     foreach ($value_clients_leaving as $key => $value) {
-        $value_clients_leaving[$key]['frequency'] = $email_frequencies[$value['id']];
+        $value_clients_leaving[$key]['frequency'] = $follow_ups[$value['id']];
     }
 
     foreach ($slower_now as $key => $value) {
-        $slower_now[$key]['frequency'] = $email_frequencies[$value['id']];
+        $slower_now[$key]['frequency'] = $follow_ups[$value['id']];
     }
 
     $before_last_revenue = $revenue_last_month[0];
