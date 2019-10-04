@@ -15,18 +15,21 @@ if ($isAuthenticated == 'True') {
     $emailsTable = new DatabaseTable($pdo, 'follow_up', 'id');
     $evaluation_time = new DateTime('-8 months');
     $statistics = new Statistics($evaluation_time);
+    $now = new DateTime();
 
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date']);
 
-    $collection_pending = $invoicesTable->findPending(['awss', 'date']);
+    $first_revenue_date = new DateTime($statistics->get_first_revenue_date($revenue));
+    $revenue = $revenueTable->read([
+        'companyid', 'revenue', 'date'], [$first_revenue_date, $now]);
+
+    $collection_pending = $invoicesTable->findPending(['awss', 'date'], [$first_revenue_date, $now]);
 
     $pending_by_month = $statistics->get_monthly_pending($collection_pending);
 
-    $pending_by_month = array_slice($pending_by_month, 2);
-
     $invoices = $invoicesTable->read([
-        'id', 'clientid', 'awss', 'status', 'date']);
+        'id', 'clientid', 'awss', 'status', 'date'], );
 
     $vendors = $vendorsTable->read(['id', 'name']);
 
@@ -37,13 +40,6 @@ if ($isAuthenticated == 'True') {
 
     $clients = $clientsTable->read([
         'id', 'name', 'employeeid', 'companyid', 'regular', 'date_added']);
-
-    /*
-    $mail_content = "Any new orders?";
-    $mailer = new Mail($mail, "Any new orders?", $mail_content);
-     */
-
-    // $clients_to_mail = $mailer->getClientsToMail($avg_jobs_per_client, $jobs_per_client);
 
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 

@@ -4,10 +4,7 @@ require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../vendor/autoload.php';
     require __DIR__ . '/../../bootstrap.php';
-
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-    $designsTable = new DatabaseTable($pdo, 'design', 'id');
-    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+    
     if (!isset($clientid)) {
         $now = new DateTime('-1 month');
 

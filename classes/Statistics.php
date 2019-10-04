@@ -50,6 +50,19 @@ class Statistics
         return [$before_lastRevenue, $lastRevenue];
     }
 
+    public function get_first_revenue_date($revenue)
+    {
+        function date_sort($date1, $date2)
+        {
+            return strtotime($date1) - strtotime($date2);
+        }
+
+        $revenue_dates = array_column($revenue, 'date');
+        usort($revenue_dates, "date_sort");
+
+        return $revenue_dates[0];
+    }
+
     protected function relevant_designs($designs, $base_time = null, $head_time = null)
     {
         $now = new DateTime();
@@ -103,11 +116,6 @@ class Statistics
 
         return $averageDesignPerWeek;
 
-    }
-    
-    public function date_sort($date1, $date2)
-    {
-        return strtotime($date1) - strtotime($date2);
     }
 
     public function average_design_price($designs)

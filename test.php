@@ -8,10 +8,13 @@ if ($isAuthenticated == 'True') {
 
         $evaluation_time = new DateTime('-8 months');
         $tester = new Statistics($evaluation_time);
-        // $designsTable = new DatabaseTable($pdo, 'design', 'id');
         $designsTable = new DatabaseTable($pdo, 'invoice', 'id');
+        $revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
 
-        var_dump(count([0 => [0 => 'Hi', 1 => 'Yo'], 1 => 'Yay']));
+        $revenue = $revenueTable->read([
+        'companyid', 'revenue', 'date']);
+
+        var_dump($tester->get_first_revenue_date($revenue));
 
         // $clients = $clientsTable->read([
         //     'id', 'name', 'employeeid', 'companyid', 'regular']);

@@ -258,7 +258,7 @@ window.onload = function () {
             type: "column",
             name: moment().month(moment().month()-2).format('MMMM Y'),
             yValueFormatString: "$#,##0.##",
-            legendMarkerType: "cricle",
+            legendMarkerType: "square",
             showInLegend: true,
             dataPoints: before_last_revenue_datapoints
         }]

@@ -50,9 +50,11 @@
  ✔ make a script to add client joining date @done (19-09-17 23:48)
  ✔ make top client feed as live @done (19-06-14 16:15)
  ✔ correct design name capitalization @done (19-06-14 16:15)
- ☐ fix current month invoice breaking revenue+stats
+ ✔ fix current month invoice breaking revenue+stats @done (19-10-04 11:59)
  ✔ add sales rep in total collection @done (19-10-04 01:30)
  ✔ sum up amount instead of awss when calculating revenue @done (19-10-04 01:35)
  ☐ resolve -ve %ages in slower_now
  ☐ include only single emails in follow_up table
  ✔ resolve frequency not showing in slower_now @done (19-10-04 01:46)
+ ☐ investigate why updateLastEmailed & getClientsToMailToday doesn't clear the ones already emailed out
+ ☐ update Mail class so that it can insert emails to follow_up table even when that table is empty (linked to method in task 57 here)

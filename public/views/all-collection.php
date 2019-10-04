@@ -33,6 +33,7 @@ if ($isAuthenticated == 'True') {
               <th>Month</th>
               <th>Method</th>
               <th>Status</th>
+              <th>Sales Rep</th>
               <th>Company</th>
             </tr>
           </thead>

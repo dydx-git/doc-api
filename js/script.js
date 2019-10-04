@@ -489,7 +489,7 @@ var lTable = $('#datatable_al').dataTable({
         "data": "status"
     }, {
         "data": "rep",
-        "bVisible": 0
+        "bVisible": !1
     }, {
         "data": "company"
     }, ],

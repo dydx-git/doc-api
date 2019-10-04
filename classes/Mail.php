@@ -41,11 +41,11 @@ class Mail
     {
         $this->mail->addAddress($client_to_mail['email'], $client_to_mail['name']);
 
-        // if (!$this->mail->Send()) {
-        //     echo $this->mail->ErrorInfo;
-        // } else {
-        //     echo "Mail sent";
-        // }
+        if (!$this->mail->Send()) {
+            echo $this->mail->ErrorInfo;
+        } else {
+            echo "Mail sent";
+        }
     }
 
     public function clearSenderInfo()
@@ -96,12 +96,16 @@ class Mail
         $now = new DateTime();
 
         foreach ($clients_to_mail as $client) {
-            $last_emailed = new DateTime($client['last_emailed']);
-            $weeks_passed = round($last_emailed->diff($now)->days / 7);
+            if (array_key_exists('last_emailed', $client)) {
+                $last_emailed = new DateTime($client['last_emailed']);
+                $weeks_passed = round($last_emailed->diff($now)->days / 7);
 
-            if ($weeks_passed == $client['frequency'] && $weeks_passed != 0) {
-                $clients_to_mail_today[] = $client;
-            } elseif ($weeks_passed > 4) {
+                if ($weeks_passed == $client['frequency'] && $weeks_passed != 0) {
+                    $clients_to_mail_today[] = $client;
+                } elseif ($weeks_passed > 4) {
+                    $clients_to_mail_today[] = $client;
+                }
+            } else {
                 $clients_to_mail_today[] = $client;
             }
         }
@@ -137,11 +141,14 @@ class Mail
         $follow_ups = array_column($follow_ups, 'email', 'id');
         $new_follow_ups = array_diff_key($clients_to_mail, $follow_ups);
 
+        var_dump($new_follow_ups);
+
         if (!empty($new_follow_ups)) {
             foreach ($new_follow_ups as $key => $value) {
                 $emailsTable->insert([
                     'id' => $key,
-                    'email' => $value['email']]);
+                    'email' => $value['email'],
+                    'last_emailed' => null]);
             }
         }
     }
