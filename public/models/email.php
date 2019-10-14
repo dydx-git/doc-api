@@ -29,31 +29,32 @@ if ($isAuthenticated == 'True') {
 
     $clients_to_mail = $mailer->getClientsToMail($follow_ups, $clients, $slower_now, $clients_leaving);
 
+    $mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
+
+    $mailer->updateClientEmails($emailsTable, $follow_ups, $clients);
+    
     $clients_to_mail_today = $mailer->getClientsToMailToday($clients_to_mail);
 
-    // if (!empty($clients_to_mail_today)) {
-    //     $mailer->updateLastEmailed($emailsTable, $clients_to_mail_today);
+    $mailer->removeInactiveMails($emailsTable, $follow_ups, $clients_to_mail);
 
-    //     $email_passes = $authentication->read(['id', 'password']);
-    //     $email_passes = array_column($email_passes, 'password', 'id');
+    if (!empty($clients_to_mail_today)) {
+        $email_passes = $authentication->read(['id', 'password']);
+        $email_passes = array_column($email_passes, 'password', 'id');
 
-    //     foreach ($clients_to_mail_today as $key => $value) {
-    //         $email_pass = $email_passes[$value['companyid']];
-    //         $password = $cryptor->decrypt($email_pass);
-    //         $company_mail = $company_mails[$companies[$value['companyid']]];
+        foreach ($clients_to_mail_today as $key => $value) {
+            $email_pass = $email_passes[$value['companyid']];
+            $password = $cryptor->decrypt($email_pass);
+            $company_mail = $company_mails[$companies[$value['companyid']]];
 
-    //         $mailer->mailFrom($company_mail, $password);
-    //         $mailer->setContent("Hello " . $value['name'], 'Any new orders?');
-    //         $mailer->mailTo($value);
+            $mailer->mailFrom($companies[$value['companyid']], $company_mail, $password);
+            $mailer->setContent("Hello " . $value['name'], 'Any new orders?');
+            $mailer->mailTo($value);
 
-    //         $mailer->clearSenderInfo();
-    //     }
+            $mailer->clearSenderInfo();
+        }
 
-    //     // $missing_freqs = $mailer->getMissingFrequencyEntries($follow_ups);
-    // }
-
-    // $mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
-    var_dump($clients_to_mail);
+        $mailer->updateLastEmailed($emailsTable, $clients_to_mail_today);
+    }
 
 } else {
     exit("The file that you're looking for could not be found");

@@ -39,7 +39,7 @@ if ($isAuthenticated == 'True') {
     $employees = $employeesTable->read(['id', 'name']);
 
     $clients = $clientsTable->read([
-        'id', 'name', 'employeeid', 'companyid', 'regular', 'date_added']);
+        'id', 'name', 'email', 'employeeid', 'companyid', 'regular', 'date_added']);
 
     $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 
@@ -103,7 +103,9 @@ if ($isAuthenticated == 'True') {
 
     foreach ($clients_staying as $key => $value) {
         $difference[$key] = $avg_jobs_per_client[$key] - $value;
-        $slower_now[$key] = ($difference[$key] / $avg_jobs_per_client[$key]) * 100;
+        if ($difference[$key] > 10) {
+            $slower_now[$key] = ($difference[$key] / $avg_jobs_per_client[$key]) * 100;
+        }
     }
 
     require __DIR__ . '/email.php';

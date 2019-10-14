@@ -29,12 +29,13 @@ class Mail
         $this->mail->MsgHTML($content);
     }
 
-    public function mailFrom(string $username, string $password)
+    public function mailFrom(string $alias, string $username, string $password)
     {
         $this->mail->Username = $username;
         $this->mail->Password = $password;
-        $this->mail->SetFrom($username, $username);
-        $this->mail->AddReplyTo($username, $username);
+        $this->mail->Sender = $username;
+        $this->mail->addReplyTo($username, $alias);
+        $this->mail->setFrom($username, $alias);
     }
 
     public function mailTo(array $client_to_mail)
@@ -56,10 +57,44 @@ class Mail
         $this->mail->clearReplyTos();
         $this->mail->ClearAllRecipients();
     }
-
-    public function filterByFrequency(array $clients_to_mail, array $follow_up_mails)
+    
+    private function getRelevantMails(array $null_emails, array $clients)
     {
-        throw new Exception("Error Processing Request", 1);
+        $client_with_emails = array_column($clients, 'email', 'id');
+
+        foreach ($null_emails as $null_id) {
+            $client_email = explode('/', $client_with_emails[$null_id]);
+            $follow_up_emails[$null_id] = $client_email[0];
+        }
+
+        return $follow_up_emails;
+    }
+
+    private function getClientEmails(array $follow_up_clients, array $clients)
+    {
+        $follow_up_emails = array_column($follow_up_clients, 'email', 'id');
+        $null_emails_follow_ups = array_keys($follow_up_emails, null, true);
+
+        if (!empty($null_emails_follow_ups)) {
+            return $this->getRelevantMails($null_emails_follow_ups, $clients);
+        } else {
+            return null;
+        }
+        
+    }
+
+    public function updateClientEmails(DatabaseTable $emailsTable, array $follow_up_clients, array $clients)
+    {
+        $follow_up_client_emails = $this->getClientEmails($follow_up_clients, $clients);
+
+        if (!is_null($follow_up_client_emails)) {
+            foreach ($follow_up_client_emails as $key => $value) {
+                $emailsTable->update([
+                    'id' => $key,
+                    'email' => $value
+                ]);
+            }
+        }
     }
 
     public function getClientsToMail(array $follow_up_clients, array $clients, array $slower_now, array $clients_leaving)
@@ -90,27 +125,36 @@ class Mail
             'frequency' => $new_frequencies['frequency']]);
     }
 
-    // subtracting current week from last_emailed and compare the result with their respective frequency
     public function getClientsToMailToday(array $clients_to_mail)
     {
         $now = new DateTime();
 
-        foreach ($clients_to_mail as $client) {
-            if (array_key_exists('last_emailed', $client)) {
-                $last_emailed = new DateTime($client['last_emailed']);
+        foreach ($clients_to_mail as $key => $value) {
+            if (!is_null($value['last_emailed'])) {
+                $last_emailed = new DateTime($value['last_emailed']);
                 $weeks_passed = round($last_emailed->diff($now)->days / 7);
 
-                if ($weeks_passed == $client['frequency'] && $weeks_passed != 0) {
-                    $clients_to_mail_today[] = $client;
+                if ($weeks_passed == $value['frequency'] && $weeks_passed != 0) {
+                    $clients_to_mail_today[$key] = $value;
                 } elseif ($weeks_passed > 4) {
-                    $clients_to_mail_today[] = $client;
+                    $clients_to_mail_today[$key] = $value;
                 }
             } else {
-                $clients_to_mail_today[] = $client;
+                $clients_to_mail_today[$key] = $value;
             }
         }
 
         return $clients_to_mail_today ?? null;
+    }
+
+    public function removeInactiveMails(DatabaseTable $emailsTable, array $follow_ups, array $clients_to_mail)
+    {
+        $follow_ups = array_column($follow_ups, 'email', 'id');
+        $inactive_mails = array_diff_key($follow_ups, $clients_to_mail);
+
+        foreach ($inactive_mails as $key => $value) {
+            $emailsTable->delete($key);
+        }
     }
 
     public function updateLastEmailed(DatabaseTable $emailsTable, array $mailed_clients)
@@ -125,29 +169,16 @@ class Mail
         }
     }
 
-    public function getMissingFrequencyEntries(array $follow_ups)
-    {
-        foreach ($follow_ups as $follow_up) {
-            if ($follow_up['frequency'] == 0) {
-                $missing_freqs[] = $follow_up;
-            }
-        }
-
-        return $missing_freqs;
-    }
-
     public function insertNewMailingEntries(DatabaseTable $emailsTable, array $follow_ups, array $clients_to_mail)
     {
         $follow_ups = array_column($follow_ups, 'email', 'id');
         $new_follow_ups = array_diff_key($clients_to_mail, $follow_ups);
 
-        var_dump($new_follow_ups);
-
         if (!empty($new_follow_ups)) {
             foreach ($new_follow_ups as $key => $value) {
                 $emailsTable->insert([
                     'id' => $key,
-                    'email' => $value['email'],
+                    'email' => null,
                     'last_emailed' => null]);
             }
         }
