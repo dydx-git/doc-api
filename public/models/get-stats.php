@@ -24,7 +24,7 @@ if ($isAuthenticated == 'True') {
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date'], [$first_revenue_date, $now]);
 
-    $collection_pending = $invoicesTable->findPending(['awss', 'date'], [$first_revenue_date, $now]);
+    $collection_pending = $invoicesTable->findPending(['amount', 'date'], [$first_revenue_date, $now]);
 
     $pending_by_month = $statistics->get_monthly_pending($collection_pending);
 

@@ -15,6 +15,7 @@
     "autoload": {
         "classmap": [
             "classes/",
+            "classes/auth",
             "vendor/phpmailer"
         ]
     }
