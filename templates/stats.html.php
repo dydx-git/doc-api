@@ -1,6 +1,4 @@
 ﻿<div class="container" style="padding-top: 0%">
-  <h5 class="hooop">Pio
-  </h5>
   <div class="row col s12 center-align white-text">
     {% if week_performance | length
     < 4 %}

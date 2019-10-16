@@ -32,7 +32,7 @@ if ($isAuthenticated == 'True') {
     $mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
 
     $mailer->updateClientEmails($emailsTable, $follow_ups, $clients);
-    
+
     $clients_to_mail_today = $mailer->getClientsToMailToday($clients_to_mail);
 
     $mailer->removeInactiveMails($emailsTable, $follow_ups, $clients_to_mail);
@@ -41,19 +41,21 @@ if ($isAuthenticated == 'True') {
         $email_passes = $authentication->read(['id', 'password']);
         $email_passes = array_column($email_passes, 'password', 'id');
 
+        $mailer->updateLastEmailed($emailsTable, $clients_to_mail_today);
+
         foreach ($clients_to_mail_today as $key => $value) {
             $email_pass = $email_passes[$value['companyid']];
             $password = $cryptor->decrypt($email_pass);
             $company_mail = $company_mails[$companies[$value['companyid']]];
+            $full_name = explode(' ', $value['name']);
 
             $mailer->mailFrom($companies[$value['companyid']], $company_mail, $password);
-            $mailer->setContent("Hello " . $value['name'], 'Any new orders?');
+            $mailer->setContent("Reminder (Digitizing & Vector Arts)", "Hello " . $full_name[0] . ',<br><br>Do you have any orders right now that you can send us for Digitizing or Vector Art? <br><br>Kindly reply back to this email with the orders you have that you can outsource to us. <br><br> Thanks,<br>Sales Dept.<br>' . $companies[$value['companyid']]);
+
             $mailer->mailTo($value);
 
             $mailer->clearSenderInfo();
         }
-
-        $mailer->updateLastEmailed($emailsTable, $clients_to_mail_today);
     }
 
 } else {

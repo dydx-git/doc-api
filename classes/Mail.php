@@ -12,7 +12,7 @@ class Mail
         $this->mail = $mail;
 
         $this->mail->IsSMTP();
-        $this->mail->SMTPDebug = 3;
+        $this->mail->SMTPDebug = 0;
         $this->mail->SMTPAuth = true;
         $this->mail->SMTPSecure = "tls";
         $this->mail->Port = 587;
@@ -42,11 +42,10 @@ class Mail
     {
         $this->mail->addAddress($client_to_mail['email'], $client_to_mail['name']);
 
-        if (!$this->mail->Send()) {
-            echo $this->mail->ErrorInfo;
-        } else {
-            echo "Mail sent";
-        }
+        // if (!$this->mail->Send()) {
+        //     echo $this->mail->ErrorInfo;
+        // }
+
     }
 
     public function clearSenderInfo()
@@ -57,7 +56,7 @@ class Mail
         $this->mail->clearReplyTos();
         $this->mail->ClearAllRecipients();
     }
-    
+
     private function getRelevantMails(array $null_emails, array $clients)
     {
         $client_with_emails = array_column($clients, 'email', 'id');
@@ -80,7 +79,7 @@ class Mail
         } else {
             return null;
         }
-        
+
     }
 
     public function updateClientEmails(DatabaseTable $emailsTable, array $follow_up_clients, array $clients)
@@ -91,7 +90,7 @@ class Mail
             foreach ($follow_up_client_emails as $key => $value) {
                 $emailsTable->update([
                     'id' => $key,
-                    'email' => $value
+                    'email' => $value,
                 ]);
             }
         }
@@ -134,7 +133,7 @@ class Mail
                 $last_emailed = new DateTime($value['last_emailed']);
                 $weeks_passed = round($last_emailed->diff($now)->days / 7);
 
-                if ($weeks_passed == $value['frequency'] && $weeks_passed != 0) {
+                if ($weeks_passed == $value['frequency'] && $value['frequency'] != 0) {
                     $clients_to_mail_today[$key] = $value;
                 } elseif ($weeks_passed > 4) {
                     $clients_to_mail_today[$key] = $value;

@@ -286,7 +286,7 @@ class Statistics
     {
     	foreach ($collection_pending as $collection) {
 	        $date = new DateTime($collection['date']);
-	        $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['awss'];
+	        $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['amount'];
 	        $pending_by_date[$date->format("Y-m-02")]['date'] = $collection['date'];
 	    }
 
