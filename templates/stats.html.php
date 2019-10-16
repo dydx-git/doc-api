@@ -110,7 +110,7 @@
           <li class="collection-item transparent white-text" style="border: none">{{ key }}
             <span class="new badge red" data-badge-caption="🔻">{{ value.value|round  }}%</span>
             <a href="" class="secondary-content frequencyDisplayer" id={{ clientSelector }} onclick="changeFrequency(this); return false">{{ value.frequency }}</a>
-            <span class="secondary-content clientID" id={{ clientSelector }}>{{ value.id }}</span>
+            <span class="secondary-content clientID" id="{{ 'client'~clientSelector }}">{{ value.id }}</span>
           </li>
         {% endfor %}
       </ul>

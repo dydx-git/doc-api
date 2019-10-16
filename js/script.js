@@ -81,13 +81,11 @@ function changeFrequency(obj) {
             break;
     }
 
-    $(obj).text(new_freq);
-
     $.post("/doc/public/update.php?action=frequency", {
             id: clientID,
             frequency: new_freq
         }, function(data, status) {
-            console.log(data);
+            $(obj).text(new_freq);
         })
 }
 
