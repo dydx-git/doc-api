@@ -14,6 +14,10 @@
     <p>{{ week_performance }}
     </p>
     {% endif %}
+
+    {% if emails_sent %}
+      <p>Reminder email(s) were sent to {{ emails_sent }} people.</p>
+    {% endif %}
   </div>
   <section class="section section-daily-stats center">
     <div class="row">

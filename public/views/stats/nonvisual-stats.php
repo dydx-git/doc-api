@@ -16,7 +16,8 @@ if ($isAuthenticated == 'True') {
         'clients_leaving' => $value_clients_leaving,
         'jobs_today' => $today_jobs,
         'slower_now' => $slower_now,
-        'employees' => $employees
+        'employees' => $employees,
+        'emails_sent' => $number_of_emails_sent,
     ]);
 
 } else {

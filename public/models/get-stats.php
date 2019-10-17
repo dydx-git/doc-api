@@ -148,6 +148,8 @@ if ($isAuthenticated == 'True') {
 
     $most_frequent_clients = array_slice($monthly_jobs_per_client, 0, 5);
 
+    $number_of_emails_sent = isset($clients_to_mail_today) ? count($clients_to_mail_today) : null;
+
     unset($employees[4]);
 
 } else {

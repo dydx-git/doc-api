@@ -4,7 +4,7 @@ require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../vendor/autoload.php';
     require __DIR__ . '/../../bootstrap.php';
-    
+
     if (!isset($clientid)) {
         $now = new DateTime('-1 month');
 
@@ -14,6 +14,10 @@ if ($isAuthenticated == 'True') {
             $monthName = DateTime::createFromFormat('m', $_GET['month'])->format('F');
             $now->modify($monthName);
         }
+
+        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+        $designsTable = new DatabaseTable($pdo, 'design', 'id');
+        $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
     } else {
         $is_generate_all = true;
     }
