@@ -15,16 +15,15 @@ if ($isAuthenticated == 'True') {
     $emailsTable = new DatabaseTable($pdo, 'follow_up', 'id');
     $evaluation_time = new DateTime('-8 months');
     $statistics = new Statistics($evaluation_time);
-    $now = new DateTime();
+    $previous_month = new DateTime('-1 month');
 
     $revenue = $revenueTable->read([
         'companyid', 'revenue', 'date']);
-
     $first_revenue_date = new DateTime($statistics->get_first_revenue_date($revenue));
     $revenue = $revenueTable->read([
-        'companyid', 'revenue', 'date'], [$first_revenue_date, $now]);
+        'companyid', 'revenue', 'date'], [$first_revenue_date, $previous_month]);
 
-    $collection_pending = $invoicesTable->findPending(['amount', 'date'], [$first_revenue_date, $now]);
+    $collection_pending = $invoicesTable->findPending(['amount', 'date'], [$first_revenue_date, $previous_month]);
 
     $pending_by_month = $statistics->get_monthly_pending($collection_pending);
 
