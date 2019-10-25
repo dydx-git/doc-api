@@ -201,7 +201,7 @@ window.onload = function () {
         },
         {
             type: "spline",
-            name: "Danny Cruz",
+            name: "Joe Philips",
             markerSize: 5,
             color: "green",
             axisYType: "secondary",

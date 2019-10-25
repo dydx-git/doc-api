@@ -29,8 +29,6 @@ if ($isAuthenticated == 'False') {
                 'ip_address' => $_SERVER['REMOTE_ADDR']]);
             $isAuthenticated = true;
             header("Refresh:0");
-        } else {
-            var_dump(TokenAuth6238::verify($twoFA_pass[0]['password'], $_POST['password']));
         }
     }
 }
