@@ -62,8 +62,8 @@
  ☐ allow attaching of payment slip to pay button in collections
  ✔ fix mailing @done (20-01-13 21:58)
  ☐ allow payment reminder mails
- ☐ upload invoice to server
+ ✘ upload invoice to server @cancelled(20-01-02 12:47)
  ☐ allow sending invoices directly
  ☐ use TinyMCE for sales leads
- ☐ allow user accounts
+ ✔ allow user accounts @done(20-01-02 12:47)
  ☐ allow more liberal control over reminder emails

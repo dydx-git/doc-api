@@ -42,15 +42,20 @@ if ('False' == $isAuthenticated) {
     } else {
         $request = $_SERVER['REQUEST_URI'];
         $requestCopy = $request;
-        if (strpos($request, '?action') || strpos($request, 'models')) {
+        if (strpos($request, '?action') || strpos($request, 'models') || strpos($request, 'views')) {
             $action = parse_url($request, PHP_URL_QUERY); // gets everything after ?
             $action = substr($action, strpos($action, '=') + 1); // gets everything after =
             $url_base = basename($request);
             $url_base = explode('?', $url_base);
+            if (strpos($request, 'stats')) {
+                $additional_url = 'stats/';
+            } else {
+                $additional_url = null;
+            }
             if (strpos($request, 'models')) {
                 require __DIR__.'/public/models/'.$url_base[0];
             } elseif (strpos($request, 'views')) {
-                require __DIR__.'/public/views/'.$url_base[0];
+                require __DIR__.'/public/views/' . $additional_url . $url_base[0];
             } else {
                 require __DIR__.'/public/'.$url_base[0];
             }
