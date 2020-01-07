@@ -12,7 +12,7 @@ class Mail
         $this->mail = $mail;
 
         $this->mail->IsSMTP();
-        $this->mail->SMTPDebug = 0;
+        $this->mail->SMTPDebug = 2;
         $this->mail->SMTPAuth = true;
         $this->mail->SMTPSecure = "tls";
         $this->mail->Port = 587;
@@ -42,9 +42,9 @@ class Mail
     {
         $this->mail->addAddress($client_to_mail['email'], $client_to_mail['name']);
 
-        // if (!$this->mail->Send()) {
-        //     echo $this->mail->ErrorInfo;
-        // }
+        if (!$this->mail->Send()) {
+            echo $this->mail->ErrorInfo;
+        }
 
     }
 
@@ -69,11 +69,24 @@ class Mail
         return $follow_up_emails;
     }
 
+    public function addEmailKey(array $follow_up_clients)
+    {
+        foreach ($follow_up_clients as $key => $value) {
+            $follow_up_clients[$key]['id'] = $key;
+            if (!array_key_exists('email', $value)) {
+                $follow_up_clients[$key]['email'] = null;
+                $follow_up_clients[$key]['last_emailed'] = null;
+            }
+        }
+        return $follow_up_clients;
+    }
+
     private function getClientEmails(array $follow_up_clients, array $clients)
     {
         $follow_up_emails = array_column($follow_up_clients, 'email', 'id');
+        
         $null_emails_follow_ups = array_keys($follow_up_emails, null, true);
-
+        
         if (!empty($null_emails_follow_ups)) {
             return $this->getRelevantMails($null_emails_follow_ups, $clients);
         } else {
@@ -98,8 +111,12 @@ class Mail
 
     public function getClientsToMail(array $follow_up_clients, array $clients, array $slower_now, array $clients_leaving)
     {
-
+        function udiffCompare($a, $b)
+        {
+            return $a['id'] - $b['id'];
+        }
         $client_ids_to_mail = array_replace($slower_now, $clients_leaving);
+        $new_client = array_udiff($follow_up_clients, $clients, 'udiffCompare');
 
         foreach ($clients as $key => $value) {
             $client_by_ids[$value['id']]['name'] = $value['name'];

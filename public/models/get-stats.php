@@ -107,7 +107,7 @@ if ($isAuthenticated == 'True') {
         }
     }
 
-    require __DIR__ . '/email.php';
+    require __DIR__ . '/emails/reminder.php';
 
     $clients_leaving = $clientsTable->nameFinder($clients_leaving, $clients, $employees);
     $value_clients_leaving = array_slice($clients_leaving, 0, 40);
