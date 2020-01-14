@@ -74,7 +74,7 @@ if ($isAuthenticated == 'True') {
         array_values($sales_perfomance['Allen Dighton']),
         array_values($sales_perfomance['Max Anderson']),
         array_values($sales_perfomance['Jack Elbert']),
-        array_values($sales_perfomance['Joe Philips']),
+        array_values($sales_perfomance['James Philips']),
         array_values($sales_perfomance['Marc Smith']),
         array_values($sales_perfomance['Jeff Terrance']),
         array_values($current_sales),
