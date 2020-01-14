@@ -45,7 +45,7 @@
         <div class="card-panel #212121 grey darken-4 white-text center">
           <i class="material-icons medium">assignment
           </i>
-          <h5>Jobs Received Today
+          <h5>Total Jobs Received Today
           </h5>
           <h3 class="count">{{ jobs_today }}
           </h3>

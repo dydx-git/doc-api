@@ -13,9 +13,9 @@ if ($isAuthenticated == 'True') {
     $cryptor = new Cryptor($encryption_key);
 
     $company_mails = [
-        'iTec Designs' => 'itecdesigns0876@gmail.com',
-        'Buffalo Web Work' => 'buffalowebwork12348@gmail.com',
-        'Thread Tapes' => 'threadtapes456123@gmail.com'];
+        'iTec Designs' => 'itecdesigns0@gmail.com',
+        'Buffalo Web Work' => 'buffalowebwork@gmail.com',
+        'Thread Tapes' => 'threadtapes@gmail.com'];
 
     $mailer = new Mail($mail);
 
@@ -40,6 +40,7 @@ if ($isAuthenticated == 'True') {
     if (!empty($clients_to_mail_today)) {
         $email_passes = $authentication->read(['id', 'password']);
         $email_passes = array_column($email_passes, 'password', 'id');
+        $clientSecret = $email_passes['4'];
 
         $mailer->updateLastEmailed($emailsTable, $clients_to_mail_today);
 
@@ -49,7 +50,8 @@ if ($isAuthenticated == 'True') {
             $company_mail = $company_mails[$companies[$value['companyid']]];
             $full_name = explode(' ', $value['name']);
 
-            $mailer->mailFrom($companies[$value['companyid']], $company_mail, $password);
+            $mailer->initializeAuthentication($clientSecret, $password, $company_mail, $companies[$value['companyid']]);
+            
             $mailer->setContent("Reminder (Digitizing & Vector Arts)", "Hello " . $full_name[0] . ',<br><br>Do you have any orders right now that you can send us for Digitizing or Vector Art? <br><br>Kindly reply back to this email with the orders you have that you can outsource to us. <br><br> Thanks,<br>Sales Dept.<br>' . $companies[$value['companyid']]);
 
             $mailer->mailTo($value);
