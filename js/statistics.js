@@ -201,7 +201,7 @@ window.onload = function () {
         },
         {
             type: "spline",
-            name: "Joe Philips",
+            name: "James Philips",
             markerSize: 5,
             color: "green",
             axisYType: "secondary",
