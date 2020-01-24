@@ -5,7 +5,7 @@
       <h5>Following Duplicates were found:</h5>
       <p id="duplicates" style="font-size: 32 !important; margin-bottom: -10px "></p>
     </div>
-    <div class="modal-footer #212121 grey darken-4">
+    <div class="modal-footer-stylized">
       <a href="#!" class="modal-close waves-effect waves-blue btn-flat" style="color: white">Okay</a>
     </div>
   </div>

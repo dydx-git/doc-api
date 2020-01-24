@@ -51,7 +51,7 @@
                     </select>
                 </div>
             </div>
-            <div class="modal-footer #212121 grey darken-4">
+            <div class="modal-footer-stylized">
                 <a type="button" class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
                 <button class="btn btn-primary" onclick="addClient()">Add Client</button>
             </div>

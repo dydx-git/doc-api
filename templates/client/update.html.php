@@ -51,7 +51,7 @@
                     </select>
                 </div>
             </div>
-            <div class="modal-footer #212121 grey darken-4">
+            <div class="modal-footer-stylized">
                 <a class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
                 <button type="button" class="btn btn-primary" onclick="UpdateClientDetails()" >Save Changes</button>
                 <input type="hidden" id="hidden_client_id">

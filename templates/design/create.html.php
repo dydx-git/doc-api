@@ -37,7 +37,7 @@
                     </select>
                 </div>
             </div><br>
-            <div class="modal-footer #212121 grey darken-4">
+            <div class="modal-footer-stylized">
                 <a class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
                 <a class="btn waves-effect waves-light" onClick="addDesign()">Add Design
                     <i class="material-icons right">send</i>

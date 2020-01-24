@@ -56,7 +56,7 @@
   <div class="row">
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
-        <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
+        <li class="collection-header-stylized white-text" style="border: none">
           <h5>New/Returning Clients
             <span class="new badge">
             </span>
@@ -79,7 +79,7 @@
     </div>
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
-        <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
+        <li class="collection-header-stylized white-text" style="border: none">
           <h5>Clients Taking Off
             <span class="badge">❌
             </span>
@@ -106,7 +106,7 @@
     </div>
     <div class="col s4">
       <ul class="collection with-header #212121 grey darken-4 white-text" style="border: none">
-        <li class="collection-header #212121 grey darken-4 white-text" style="border: none">
+        <li class="collection-header-stylized white-text" style="border: none">
           <h5>Clients w/ Slower Business</h5>
         </li>
         {% for key, value in slower_now %}
