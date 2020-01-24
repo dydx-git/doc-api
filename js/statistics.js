@@ -12,8 +12,8 @@ window.onload = function () {
                 "#70C3D0",
                 "#419DC5",
                 "#316BA7",
-                "#223B89",
-                "#151E5E",
+                "#4c73ed",
+                "#869adb"
                 ]);
     CanvasJS.addColorSet("blue45",
                 [
@@ -21,14 +21,15 @@ window.onload = function () {
                 "#5ABAD1",
                 "#3984B6",
                 "#264992",
-                "#161F63"
+                "#4c73ed"
                 ]);
     CanvasJS.addColorSet("blue44", 
                 [
                 "#9ED5CD",
                 "#44A7CB",
                 "#2E62A1",
-                "#192574"
+                "#4c73ed",
+                "#869adb"
                 ]);
 
     $('span.clientID').hide();
