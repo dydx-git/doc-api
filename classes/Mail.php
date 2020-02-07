@@ -19,7 +19,7 @@ class Mail
         // SMTP::DEBUG_OFF = off (for production use)
         // SMTP::DEBUG_CLIENT = client messages
         // SMTP::DEBUG_SERVER = client and server messages
-        $mail->SMTPDebug = SMTP::DEBUG_OFF;
+        $mail->SMTPDebug = SMTP::DEBUG_CLIENT;
         $this->mail->SMTPAuth = true;
         $this->mail->SMTPSecure = "tls";
         $this->mail->Port = 587;
@@ -74,7 +74,6 @@ class Mail
         if (!$this->mail->Send()) {
             echo $this->mail->ErrorInfo;
         }
-
     }
 
     public function clearSenderInfo()
