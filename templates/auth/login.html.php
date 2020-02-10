@@ -2,12 +2,13 @@
   <div class="row container">
     <div class="col s5 offset-s4 form">
       <div class="card-panel #212121 grey darken-4 z-depth-4">
-        <h3 class="brand-logo white-text text-darken-3">Reset Password</h3>
-        <p class="brand-logo grey-text darken-1">Unfortunately, we do not recognize this place.</p>
+        <h3 class="brand-logo white-text text-darken-3">Login</h3>
+        <p class="brand-logo grey-text darken-1">Please enter your credentials to login</p>
         <form action="/doc/index.php" method="POST">
           <div class="row">
             <div class="input-field col s12">
-              <input name="password" type="password" placeholder="Please enter the 2FA code" class="validate">
+              <input name="username" type="text" placeholder="Enter your username" class="validate">
+              <input name="password" type="password" placeholder="Enter password" class="validate">
             </div>
           </div>
           <div class="row">

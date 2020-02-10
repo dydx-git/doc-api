@@ -58,21 +58,33 @@ class Login
         }
     }
 
-    private function pass_reset_email($selector, $token, $email)
+    private function pass_reset_email($selector, $token)
     {
         $mail = new PHPMailer();
         $mailer = new Mail($mail);
+        $email = $this->auth->getEmail();
         $url = 'https://www.threadtapes.com/doc/reset_password?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
         $mailer->setContent('Password Reset Request', "Hello, you requested a password change event recently on DISIGN-DOC for " . $this->auth->getUsername() . ". Click <a href='" + $url + "'>here</a> to reset");
         $mailer->mailFrom('admin', 'DISIGN-DOC');
         $mailer->mailTo($email);
     }
 
-    public function forgot_password($email)
+    public function isUserLoggedIn()
+    {
+        return $this->auth->isLoggedIn();
+    }
+
+    public function test_stuff()
+    {
+        return $this->auth->isLoggedIn();
+    }
+
+    public function forgot_password()
     {   
         try {
+            $email = $this->auth->getEmail();
             $this->auth->forgotPassword($email, function ($selector, $token) {
-                $this->pass_reset_email($selector, $token, $email);
+                $this->pass_reset_email($selector, $token);
             });
 
             echo 'Request has been generated';
