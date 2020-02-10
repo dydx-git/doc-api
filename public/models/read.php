@@ -1,74 +1,68 @@
 <?php
 
-$url = 'model';
-$isAuthenticated = 'True';
-require_once __DIR__ . "/../../index.php";
+require_once __DIR__ . "/../../../../doc_includes/DatabaseConnection.php";
 
-if ($isAuthenticated == 'True') {
-    try {
-        require __DIR__ . '/../../vendor/autoload.php';
+try {
+    require __DIR__ . '/../../vendor/autoload.php';
 
-        $pastMonth = new DateTime('-40 days');
-        $now = new DateTime();
+    $pastMonth = new DateTime('-40 days');
+    $now = new DateTime();
 
-        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
 
-        if ($_GET['action'] == 'design') {
+    if ($_GET['action'] == 'design') {
 
-            $designsTable = new DatabaseTable($pdo, 'design', 'id');
+        $designsTable = new DatabaseTable($pdo, 'design', 'id');
 
-            $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
+        $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
 
-            $vendors = $vendorsTable->read(['id', 'name']);
+        $vendors = $vendorsTable->read(['id', 'name']);
 
-            $designs = $designsTable->read([
-                'id', 'serial', 'name', 'price',
-                'clientid', 'vendorid', 'status',
-                'date', 'rush',
-            ], [$pastMonth, $now]);
+        $designs = $designsTable->read([
+            'id', 'serial', 'name', 'price',
+            'clientid', 'vendorid', 'status',
+            'date', 'rush',
+        ], [$pastMonth, $now]);
 
-            $orders = new Order($designs);
+        $orders = new Order($designs);
 
-            $client_ids = array_column($designs, 'clientid');
-            $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
+        $client_ids = array_column($designs, 'clientid');
+        $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
 
-            $result = $orders->bindOrdersToClients($clients, $vendors);
+        $result = $orders->bindOrdersToClients($clients, $vendors);
 
-        } else if ($_GET['action'] == 'client') {
+    } else if ($_GET['action'] == 'client') {
 
-            $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+        $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
 
-            $payment_methods = [
-                'pp' => 'PayPal',
-                'cc' => 'Credit Card',
-                'ch' => 'Check',
-                'tc' => 'Not Available'];
+        $payment_methods = [
+            'pp' => 'PayPal',
+            'cc' => 'Credit Card',
+            'ch' => 'Check',
+            'tc' => 'Not Available'];
 
-            $clients = $clientsTable->read([
-                'id', 'name', 'email', 'phone', 'paym', 'employeeid'],
-                null,
-                ['id', 'DESC']);
+        $clients = $clientsTable->read([
+            'id', 'name', 'email', 'phone', 'paym', 'employeeid'],
+            null,
+            ['id', 'DESC']);
 
-            $employee_ids = array_column($clients, 'employeeid');
+        $employee_ids = array_column($clients, 'employeeid');
 
-            $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
+        $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
 
-            $employees_ids = array_column($employees, 'id');
+        $employees_ids = array_column($employees, 'id');
 
-            foreach ($clients as $client) {
-                $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
-                $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payment_methods[$client['paym']];
+        foreach ($clients as $client) {
+            $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
+            $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payment_methods[$client['paym']];
 
-                $result[] = $client;
-            }
+            $result[] = $client;
         }
-
-        echo json_encode($result);
-
-    } catch (PDOException $e) {
-        echo 'Database error: ' . $e->getMessage() . ' in ' .
-        $e->getFile() . ':' . $e->getLine();
     }
-} else {
-    exit("The file that you're looking for could not be found");
+
+    echo json_encode($result);
+
+} catch (PDOException $e) {
+    echo 'Database error: ' . $e->getMessage() . ' in ' .
+    $e->getFile() . ':' . $e->getLine();
 }

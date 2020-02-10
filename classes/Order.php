@@ -32,7 +32,7 @@ class Order
 
             $rush = ($design['rush'] == 1) ? 'rush/' : '';
 
-            $statusimg = '../img/' . $rush . $design['status'] . '.svg';
+            $statusimg = 'img/' . $rush . $design['status'] . '.svg';
 
             $design['status'] = '<a class="btn-small z-depth-0 statusBtn" onclick="Status(' . $design['id'] . ')">';
             $design['status'] .= '<img src="' . $statusimg . '" onload="SVGInject(this)" alt="design-status"></a>';

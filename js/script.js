@@ -414,7 +414,7 @@ function triggercm() {
 var cTable = $('#datatable_c').dataTable({
     "pageLength": 25,
     "ordering": !1,
-    "ajax": 'models/read.php?action=client',
+    "ajax": 'public/models/read.php?action=client',
     sAjaxDataProp: "",
     buttons: [],
     responsive: !0,
@@ -499,7 +499,7 @@ var lTable = $('#datatable_al').dataTable({
 var lTable = $('#datatable_l').dataTable({
     "pageLength": 25,
     "ordering": !1,
-    "ajax": '../models/read-invoice.php?action=' + company_url,
+    "ajax": 'public/models/read-invoice.php?action=' + company_url,
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -547,7 +547,7 @@ var lTable = $('#datatable_l').dataTable({
 var pTable = $('#datatable_p').dataTable({
     "pageLength": 25,
     "ordering": !1,
-    "ajax": '../models/read-pending-invoice.php',
+    "ajax": 'public/models/read-pending-invoice.php',
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -612,7 +612,7 @@ var allOTable = $('#all-order').dataTable({
     },
     "pageLength": 25,
     "ordering": !1,
-    "ajax": '../models/all-read.php',
+    "ajax": 'public/models/all-read.php',
     sAjaxDataProp: "",
     buttons: [{
         text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
@@ -662,7 +662,7 @@ var allOTable = $('#all-order').dataTable({
 var oTable = $('#datatable').DataTable({
     "pageLength": 20,
     "order": [0, 'desc'],
-    "ajax": 'models/read.php?action=design',
+    "ajax": 'public/models/read.php?action=design',
     sAjaxDataProp: "",
     rowReorder: true,
     buttons: [{
@@ -756,10 +756,11 @@ oTable.on('row-reorder', function(e, diff, edit) {
 
 oTable.on('draw', function() {
     if (serialsDict.length) {
-        $.post("/doc/public/update.php?action=reorder", {
+        $.post("public/update.php?action=reorder", {
             serialsDict: serialsDict
         }, function(data, status) {
             serialsDict = [];
+            console.log(data);
         })
     };
 });
@@ -797,7 +798,7 @@ function Status(id) {
 }
 
 function InvStatus(id) {
-    $.post("../status.php?action=collection", {
+    $.post("public/status.php?action=collection", {
         id: id
     }, function(data, status) {
         console.log(data);
@@ -839,7 +840,7 @@ function UpdateDesignDetails() {
 }
 $('#datatable').on('click', 'button.editButton', function() {
     var id = $(this).attr('id');
-    $.post("details.php?action=design", {
+    $.post("public/details.php?action=design", {
         id: id
     }, function(data, status) {
         var design = JSON.parse(data);
@@ -858,7 +859,7 @@ $('#datatable').on('click', 'button.editButton', function() {
 });
 $('#datatable_c').on('click', 'button.editcButton', function() {
     var id = $(this).attr('id');
-    $.post("details.php?action=client", {
+    $.post("public/details.php?action=client", {
         id: id
     }, function(data, status) {
         var client = JSON.parse(data);
@@ -900,7 +901,7 @@ function UpdateClientDetails() {
         alert("Company field cannot be empty")
     } else {
         var id = $("#hidden_client_id").val();
-        $.post("update.php?action=client", {
+        $.post("public/update.php?action=client", {
             id: id,
             client_name: client_name,
             client_email: client_email,
@@ -911,7 +912,6 @@ function UpdateClientDetails() {
             paym: paym,
         }, function(data, status) {
             $("#update_client_modal").modal('close');
-            console.log(data);
             // $('#lean-overlay').remove()
             cTable.api().ajax.reload()
         })

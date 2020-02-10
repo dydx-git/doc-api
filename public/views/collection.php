@@ -17,11 +17,11 @@ if ($isAuthenticated == 'True') {
     <div id="admin" class="col s12">
       <div class="card material-table #212121 grey darken-4">
         <div class="table-header">
-          <?php if ($_GET['action'] == 'itec'): ?>
+          <?php if ($_GET['action'] == 'itec' || $action == 'itec'): ?>
             <span class="table-title">iTec's Collection of <?=$now->format('M Y');?></span>
-          <?php elseif ($_GET['action'] == 'bww'): ?>
+          <?php elseif ($_GET['action'] == 'bww' || $action == 'bww'): ?>
             <span class="table-title">Buffalo's Collection of <?=$now->format('M Y');?></span>
-          <?php elseif ($_GET['action'] == 'thread'): ?>
+          <?php elseif ($_GET['action'] == 'thread' || $action == 'thread'): ?>
             <span class="table-title">Thread's Collection of <?=$now->format('M Y');?></span>
           <?php endif;?>
           <div class="actions">
