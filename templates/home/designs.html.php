@@ -17,7 +17,7 @@
                   </span>
 
                   <span class="table-title">
-                    <a href="views/all-order.php"
+                    <a href="design/all"
                     class="tooltipped"
                     data-position="top"
                     data-tooltip="All Orders">

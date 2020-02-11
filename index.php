@@ -34,50 +34,66 @@ if ($isAuthenticated == 'False') {
     if (!$authenticator->isUserLoggedIn()) {
         include __DIR__ . "/templates/auth/login.html.php";
         if (isset($_POST['username']) && isset($_POST['password'])) {
-            $authenticator->authenticate($_POST['username'], $_POST['password']);
+            var_dump($authenticator->authenticate($_POST['username'], $_POST['password']));
+            header("Refresh:0");
         }
     } else {
         $request = $_SERVER['REQUEST_URI'];
-        if (strpos($request, 'models')) {
+        $requestCopy = $request;
+        if (strpos($request, '?action') || strpos($request, 'models')) {
             $action = parse_url($request, PHP_URL_QUERY); // gets everything after ?
             $action = substr($action, strpos($action, "=") + 1); // gets everything after =
-            require __DIR__ . strstr(str_replace('/doc', '', $request), '?', true);
-        }
-        var_dump($request);
-        switch ($request) {
-            case '/doc/' :
-                $action = 'design';
-                require __DIR__ . '/public/home.php';
-                break;
-            case '' :
-                $action = 'design';
-                require __DIR__ . '/public/home.php';
-                break;
-            case '/doc/public/client' :
-                $action = 'client';
-                require __DIR__ . '/public/home.php';
-                break;
-            case '/doc/revenue' :
-                require __DIR__ . '/public/views/stats/nonvisual-stats.php';
-                break;
-            case '/doc/collection/bww' :
-                $action = 'bww';
-                require __DIR__ . '/public/views/collection.php';
-                break;
-            case '/doc/collection/itec' :
-                $action = 'itec';
-                require __DIR__ . '/public/views/collection.php';
-                break;
-            case '/doc/collection/thread' :
-                $action = 'thread';
-                require __DIR__ . '/public/views/collection.php';
-                break;
-            case '/doc/collection/pending' :
-                require __DIR__ . '/public/views/pending-collection.php';
-                break;
-            case '/doc/collection/all' :
-                require __DIR__ . '/public/views/all-collection.php';
-                break;
+            $url_base = basename($request);
+            $url_base = explode('?', $url_base);
+            if (strpos($request, 'models')) {
+                require __DIR__ . '/public/models/' . $url_base[0];
+            } elseif (strpos($request, 'views')) {
+                require __DIR__ . '/public/views/' . $url_base[0];
+            } else {
+                require __DIR__ . '/public/' . $url_base[0];
+            }
+        } else {
+            switch ($request) {
+                case '/doc/' :
+                    $action = 'design';
+                    require __DIR__ . '/public/home.php';
+                    break;
+                case '' :
+                    $action = 'design';
+                    require __DIR__ . '/public/home.php';
+                    break;
+                case '/doc/design/all' :
+                    require __DIR__ . '/public/views/all-order.php';
+                    break;
+                case '/doc/client' :
+                    $action = 'client';
+                    require __DIR__ . '/public/home.php';
+                    break;
+                case '/doc/revenue' :
+                    require __DIR__ . '/public/views/stats/nonvisual-stats.php';
+                    break;
+                case '/doc/collection/bww' :
+                    $action = 'bww';
+                    require __DIR__ . '/public/views/collection.php';
+                    break;
+                case '/doc/collection/itec' :
+                    $action = 'itec';
+                    require __DIR__ . '/public/views/collection.php';
+                    break;
+                case '/doc/collection/thread' :
+                    $action = 'thread';
+                    require __DIR__ . '/public/views/collection.php';
+                    break;
+                case '/doc/collection/pending' :
+                    require __DIR__ . '/public/views/pending-collection.php';
+                    break;
+                case '/doc/collection/all' :
+                    require __DIR__ . '/public/views/all-collection.php';
+                    break;
+                default:
+                    require __DIR__ . '/templates/404.html.php';
+                    break;
+            }
         }
     }
 }

@@ -255,7 +255,7 @@ function triggerdm() {
 }
 
 function resetRowReorder() {
-    $.get("update.php?action=reorder-reset", function(data, status) {
+    $.get("public/update.php?action=reorder-reset", function(data, status) {
         reloadDatabaseTable();
     })
 }
@@ -271,7 +271,8 @@ function makeUL(array) {
 }
 
 function findduplicate() {
-    $.get("duplicate.php", function(data, status) {
+    //?action=null in url serves no purpose other than router compatibility
+    $.get("public/duplicate.php?action=null", function(data, status) {
         data = JSON.parse(data);
         var o = data;
         var arr = $.map(o, function(el) {
@@ -499,7 +500,7 @@ var lTable = $('#datatable_al').dataTable({
 var lTable = $('#datatable_l').dataTable({
     "pageLength": 25,
     "ordering": !1,
-    "ajax": 'public/models/read-invoice.php?action=' + company_url,
+    "ajax": '../../public/models/read-invoice.php?action=' + company_url,
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -547,7 +548,7 @@ var lTable = $('#datatable_l').dataTable({
 var pTable = $('#datatable_p').dataTable({
     "pageLength": 25,
     "ordering": !1,
-    "ajax": 'public/models/read-pending-invoice.php',
+    "ajax": '../public/models/read-pending-invoice.php',
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -769,7 +770,7 @@ $('#datatable').on('click', 'button.deleteButton', function() {
     var id = $(this).attr('id');
     var ask = confirm("You sure you want to delete?");
     if (ask) {
-        $.post("delete.php?action=design", {
+        $.post("public/delete.php?action=design", {
             id: id
         }, function(data, status) {
             oTable.ajax.reload()
@@ -790,7 +791,7 @@ $('#datatable_c').on('click', 'button.deletecButton', function() {
 });
 
 function Status(id) {
-    $.post("status.php?action=design", {
+    $.post("public/status.php?action=design", {
         id: id
     }, function(data, status) {
         reloadDatabaseTable();
@@ -824,7 +825,7 @@ function UpdateDesignDetails() {
         alert("Price field cannot be empty")
     } else {
         var id = $("#hidden_design_id").val();
-        $.post("update.php?action=design", {
+        $.post("public/update.php?action=design", {
             id: id,
             order_name: order_name,
             client_id: client_id,
@@ -834,7 +835,8 @@ function UpdateDesignDetails() {
         }, function(data, status) {
             $("#update_design_modal").modal('close');
             $('#lean-overlay').remove();
-            oTable.ajax.reload(null, !1)
+            oTable.ajax.reload(null, !1);
+            console.log('this was run');
         })
     }
 }

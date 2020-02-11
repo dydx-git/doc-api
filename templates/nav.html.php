@@ -34,17 +34,17 @@
         <a href="" class="brand-logo right" onclick="return false;"><img src="/doc/img/doc-logo.png" height="70px"></a>
         <ul class="left hide-on-med-and-down">
           <li><a href="/doc/">DOC</a></li>
-          <li><a href="/doc/public/home.php?action=client">Clients</a></li>
-          <li><a href="/doc/public/views/stats/nonvisual-stats.php">Revenue + Stats</a></li>
+          <li><a href="/doc/client">Clients</a></li>
+          <li><a href="/doc/revenue">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='' data-target='dropdown1' style="color: LightGreen;" onclick="return false;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">
-            <li><a href="/doc/public/views/collection.php?action=bww">BWW</a></li>
-            <li><a href="/doc/public/views/collection.php?action=itec">iTec</a></li>
-            <li><a href="/doc/public/views/collection.php?action=thread">Thread</a></li>
-            <li><a href="/doc/public/views/pending-collection.php">Pending</a></li>
+            <li><a href="/doc/collection/bww">BWW</a></li>
+            <li><a href="/doc/collection/itec">iTec</a></li>
+            <li><a href="/doc/collection/thread">Thread</a></li>
+            <li><a href="/doc/collection/pending">Pending</a></li>
           </ul>
         </ul>
-        <li><a href="/doc/public/views/all-collection.php">Total Collection</a></li>
+        <li><a href="/doc/collection/all">Total Collection</a></li>
       </div>
     </nav>
