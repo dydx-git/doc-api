@@ -64,9 +64,10 @@ class Login
         $mailer = new Mail($mail);
         $email = $this->auth->getEmail();
         $url = 'https://www.threadtapes.com/doc/reset_password?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
-        $mailer->setContent('Password Reset Request', "Hello, you requested a password change event recently on DISIGN-DOC for " . $this->auth->getUsername() . ". Click <a href='" + $url + "'>here</a> to reset");
+        $mailer->setContent('Password Reset Request', "Hello, you requested a password change event recently on DISIGN-DOC for " . $this->auth->getUsername() . ". Click <a href='" . $url . "'>here</a> to reset");
         $mailer->mailFrom('admin', 'DISIGN-DOC');
-        $mailer->mailTo($email);
+        var_dump($email);
+        $mailer->mailTo([["name" => "admin", "email" => $email]]);
     }
 
     public function isUserLoggedIn()
@@ -118,32 +119,32 @@ class Login
         }
     }
 
-    private function can_reset_password(string $selector, string $token)
+    public function can_reset_password(string $selector, string $token)
     {
-        try {
-            $this->auth->canResetPasswordOrThrow($selector, $token);
-        }
-        catch (\Delight\Auth\InvalidSelectorTokenPairException $e) {
-            die('Invalid token');
-        }
-        catch (\Delight\Auth\TokenExpiredException $e) {
-            die('Token expired');
-        }
-        catch (\Delight\Auth\ResetDisabledException $e) {
-            die('Password reset is disabled');
-        }
-        catch (\Delight\Auth\TooManyRequestsException $e) {
-            die('Too many requests');
-        }
+//        try {
+//            return $this->auth->canResetPasswordOrThrow($selector, $token);
+//        }
+//        catch (\Delight\Auth\InvalidSelectorTokenPairException $e) {
+//            die('Invalid token');
+//        }
+//        catch (\Delight\Auth\TokenExpiredException $e) {
+//            die('Token expired');
+//        }
+//        catch (\Delight\Auth\ResetDisabledException $e) {
+//            die('Password reset is disabled');
+//        }
+//        catch (\Delight\Auth\TooManyRequestsException $e) {
+//            die('Too many requests');
+//        }
     }
 
-    public function reset_password(string $old_pass, string $new_pass)
+    public function reset_password(string $selector, string $token, string $password)
     {
         try {
-            
-            $this->auth->changePassword($old_pass, $new_pass);
-            echo 'Password has been changed';
-
+            if ($this->auth->canResetPassword($selector, $token)){
+                $this->auth->resetPassword($selector, $token, $password);
+                echo 'Password has been changed';
+            }
         }
         catch (\Delight\Auth\NotLoggedInException $e) {
             die('Not logged in');
@@ -169,7 +170,7 @@ class Login
     public function get_url_selector_token(string $url)
     {
         $url_components = parse_url($url); 
-        parse_str($url_components['query'], $params); 
+        parse_str($url_components['query'], $params);
         return $params;
     }
 }

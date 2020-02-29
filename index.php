@@ -32,10 +32,11 @@ if ($isAuthenticated == 'False') {
     }
 } else {
     if (!$authenticator->isUserLoggedIn()) {
-        include __DIR__ . "/templates/auth/login.html.php";
         if (isset($_POST['username']) && isset($_POST['password'])) {
             var_dump($authenticator->authenticate($_POST['username'], $_POST['password']));
             header("Refresh:0");
+        } else {
+            include __DIR__ . "/templates/auth/login.html.php";
         }
     } else {
         $request = $_SERVER['REQUEST_URI'];
@@ -53,12 +54,16 @@ if ($isAuthenticated == 'False') {
                 require __DIR__ . '/public/' . $url_base[0];
             }
         } else {
+            $url_base = basename($request);
+            if (strpos($request, '?') !== false) {
+                $request = substr($request, 0, strpos($request, "?"));
+            }
             switch ($request) {
                 case '/doc/' :
                     $action = 'design';
                     require __DIR__ . '/public/home.php';
                     break;
-                case '' :
+                case '/doc/index.php' :
                     $action = 'design';
                     require __DIR__ . '/public/home.php';
                     break;
@@ -90,6 +95,20 @@ if ($isAuthenticated == 'False') {
                 case '/doc/collection/all' :
                     require __DIR__ . '/public/views/all-collection.php';
                     break;
+                case '/doc/reset_password' :
+                    $url_base = explode('=', $url_base);
+                    if (array_key_exists(1, $url_base)){
+                        $selector = $url_base[1];
+                        $token = $url_base[2];
+                    }
+                    if (isset($_POST['newPassword'])){
+                        $authenticator->reset_password($selector, $token, $_POST['newPassword']);
+                        echo "The password has been successfully reset";
+                    } else {
+                        include __DIR__ . "/templates/auth/pass-reset.html.php";
+                    }
+                    break;
+
                 default:
                     require __DIR__ . '/templates/404.html.php';
                     break;
