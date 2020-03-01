@@ -16,11 +16,15 @@ class Statistics
 
         foreach ($revenueDates as $key => $date) {
             $revenueByMonth[] = array_keys(
-                array_combine(array_keys($revenue),
-                    array_column($revenue, 'date')), $date);
+                array_combine(
+                    array_keys($revenue),
+                    array_column($revenue, 'date')
+                ),
+                $date
+            );
         }
 
-        foreach ($revenueByMonth as $key => $value) { 
+        foreach ($revenueByMonth as $key => $value) {
             $sumOfMonthlyRevenue = 0;
             for ($i = 0; $i < 3; $i++) {
                 $sumOfMonthlyRevenue += $revenue[
@@ -112,10 +116,10 @@ class Statistics
         $numberOfDesigns = count($designs);
 
         $averageDesignPerWeek = round(
-            $numberOfDesigns / ($evaluation_period->days / 7));
+            $numberOfDesigns / ($evaluation_period->days / 7)
+        );
 
         return $averageDesignPerWeek;
-
     }
 
     public function average_design_price($designs)
@@ -127,7 +131,8 @@ class Statistics
         $numberOfDesigns = count($designs);
 
         $averageDesignPrice = round(array_sum(
-            array_column($designs, 'price')) / $numberOfDesigns);
+            array_column($designs, 'price')
+        ) / $numberOfDesigns);
 
         return $averageDesignPrice;
     }
@@ -141,11 +146,12 @@ class Statistics
         $designs = $this->relevant_designs($designs);
 
         foreach ($designs as $key => $value) {
-            if (stripos($designs[$key]['name'],
-                'fullback') || $designs[$key]['price'] >= 15) {
+            if (stripos(
+                $designs[$key]['name'],
+                'fullback'
+            ) || $designs[$key]['price'] >= 15) {
                 //separates fullback and higher cost designs from usual ones
                 $complicatedDesigns[] = $designs[$key]['vendorid'];
-
             } else {
                 $simpleDesigns[] = $designs[$key]['vendorid'];
             }
@@ -176,12 +182,9 @@ class Statistics
         $previous_week_count = 0;
 
         if ($now->format('D') == 'Mon') {
-
             $last_week = new DateTime('-1 week');
             $previous_week = new DateTime('-2 week');
-
         } elseif ($now->format('D') == 'Fri' || $now->format('D') == 'Sat') {
-
             $last_week = new DateTime();
             $previous_week = new DateTime('-1 week');
         } else {
@@ -225,8 +228,12 @@ class Statistics
             foreach ($effective_clients as $key => $value) {
                 $employee_key = $clients[
                     array_search(
-                        $key, array_column(
-                            $clients, 'id'))]['employeeid'];
+                        $key,
+                        array_column(
+                            $clients,
+                            'id'
+                        )
+                    )]['employeeid'];
                 $employees[$employee_key - 1]['jobs'] += $effective_clients[$key];
             }
 
@@ -252,10 +259,11 @@ class Statistics
             $join_date = new DateTime($client_dates[$key]);
             $time_since = $join_date->diff($previous_month);
             $months_since = ($time_since->d/30.417)+$time_since->m;
-            if ($months_since != 0)
+            if ($months_since != 0) {
                 $designs_by_clients[$key] = round($value/$months_since);
-            else
+            } else {
                 unset($designs_by_clients[$key]);
+            }
         }
 
         return array_filter($designs_by_clients);
@@ -284,16 +292,16 @@ class Statistics
 
     public function get_monthly_pending($collection_pending)
     {
-    	foreach ($collection_pending as $collection) {
-	        $date = new DateTime($collection['date']);
-	        $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['amount'];
-	        $pending_by_date[$date->format("Y-m-02")]['date'] = $collection['date'];
-	    }
+        foreach ($collection_pending as $collection) {
+            $date = new DateTime($collection['date']);
+            $pending_by_date[$date->format("Y-m-02")]['awss'][] = $collection['amount'];
+            $pending_by_date[$date->format("Y-m-02")]['date'] = $collection['date'];
+        }
 
-	    foreach ($pending_by_date as $key => $value) {
-	        $pending_by_month[$key]['pending'] = array_sum($pending_by_date[$key]['awss']);
-	    }
+        foreach ($pending_by_date as $key => $value) {
+            $pending_by_month[$key]['pending'] = array_sum($pending_by_date[$key]['awss']);
+        }
 
-	    return $pending_by_month;
+        return $pending_by_month;
     }
 }

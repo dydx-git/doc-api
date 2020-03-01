@@ -19,17 +19,16 @@ if ($isAuthenticated == 'True') {
 
         $clients = $clientsTable->findById(
             ['id', 'companyid', 'name', 'paym'],
-            ['' => $client_ids]);
+            ['' => $client_ids]
+        );
 
         $pending_collections = $invoiceManager->bindInvoicesToCollection($clients);
 
         echo json_encode($pending_collections);
-
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
         $e->getFile() . ':' . $e->getLine();
     }
-
 } else {
     exit("The file that you're looking for could not be found");
 }

@@ -120,7 +120,6 @@ class Mail
         } else {
             return null;
         }
-
     }
 
     public function updateClientEmails(DatabaseTable $emailsTable, array $follow_up_clients, array $clients)
@@ -227,5 +226,4 @@ class Mail
             }
         }
     }
-
 }

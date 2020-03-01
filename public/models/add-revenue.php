@@ -15,14 +15,19 @@ if ($isAuthenticated == 'True') {
 
     $invoice = $invoicesTable->read(['amount', 'clientid'], $now);
     foreach ($companies as $company) {
-        $revenue = $revenueTable->findById([
+        $revenue = $revenueTable->findById(
+            [
             'id', 'companyid', 'revenue', 'date'],
-            ['company' => $company], $now);
+            ['company' => $company],
+            $now
+        );
 
         $total = 0;
         foreach ($invoice as $collection) {
-            $client = $clientsTable->findByMultipleIds(['id'],
-                ['' => $collection['clientid'], 'company' => $company]);
+            $client = $clientsTable->findByMultipleIds(
+                ['id'],
+                ['' => $collection['clientid'], 'company' => $company]
+            );
 
             if (!empty($client)) {
                 $collection['amount'] = floatval($collection['amount']);
@@ -48,7 +53,6 @@ if ($isAuthenticated == 'True') {
             ]);
         }
     }
-
 } else {
     exit("The file that you're looking for could not be found");
 }

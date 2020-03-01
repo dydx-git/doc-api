@@ -33,7 +33,6 @@ if ($isAuthenticated == 'True') {
             include __DIR__ . "/../views/invoice.php";
         }
     }
-
 } else {
     exit("The file that you're looking for could not be found");
 }

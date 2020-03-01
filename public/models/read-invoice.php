@@ -10,7 +10,9 @@ try {
     $now = new DateTime('-1 month');
 
     $invoices = $invoicesTable->read(
-        ['id', 'clientid', 'amount', 'awss', 'status'], $now);
+        ['id', 'clientid', 'amount', 'awss', 'status'],
+        $now
+    );
 
     $invoiceManager = new Invoice($invoices);
 
@@ -23,7 +25,8 @@ try {
 
         $clients = $clientsTable->findByMultipleIds(
             ['id', 'companyid', 'name', 'paym'],
-            ['' => $client_ids, 'company' => $company]);
+            ['' => $client_ids, 'company' => $company]
+        );
 
         $collections = $invoiceManager->bindInvoicesToCollection($clients);
 
@@ -31,7 +34,6 @@ try {
 
         echo json_encode($collections);
     }
-
 } catch (PDOException $e) {
     echo 'Database error: ' . $e->getMessage() . ' in ' .
     $e->getFile() . ':' . $e->getLine();

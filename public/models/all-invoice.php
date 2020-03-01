@@ -13,7 +13,10 @@ if ($isAuthenticated == 'True') {
         $now->modify('-1 month');
 
         $invoices = $invoicesTable->read(
-            ['id', 'clientid', 'amount', 'awss', 'status', 'date'], null, ['id', 'DESC']);
+            ['id', 'clientid', 'amount', 'awss', 'status', 'date'],
+            null,
+            ['id', 'DESC']
+        );
         $employees = $employeesTable->read(['id', 'name']);
         $employees = array_column($employees, 'name', 'id');
 
@@ -34,7 +37,8 @@ if ($isAuthenticated == 'True') {
 
         $clients = $clientsTable->findById(
             ['id', 'companyid', 'name', 'paym', 'employeeid'],
-            ['' => $client_ids]);
+            ['' => $client_ids]
+        );
 
         $client_ids = array_column($clients, 'id');
 
@@ -55,7 +59,6 @@ if ($isAuthenticated == 'True') {
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
         $e->getFile() . ':' . $e->getLine();
-
     }
 } else {
     exit("The file that you're looking for could not be found");

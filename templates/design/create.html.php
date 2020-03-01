@@ -13,7 +13,7 @@
                 <div class="form-group">
                     <select class="customer-select browser-default" name="Clients" id="client_id" style="width:200px;">
                         <option value="" disabled selected>Select Client</option>
-                        <?php foreach($clients as $client): ?>
+                        <?php foreach ($clients as $client): ?>
                         <option value="<?=$client['id']?>"><?=$client['name']?></option>
                         <?php endforeach; ?>
                     </select>
@@ -31,7 +31,7 @@
                 <div class="form-group">
                     <select class="customer-select" name="Clients" id="vendor" style="width:200px;">
                         <option value="" disabled selected>Select Vendor</option>
-                        <?php foreach($vendors as $vendor): ?>
+                        <?php foreach ($vendors as $vendor): ?>
                         <option value="<?=$vendor['id']?>"><?=$vendor['name']?></option>
                         <?php endforeach; ?>
                     </select>

@@ -7,8 +7,6 @@ require_once __DIR__ . "/../index.php";
 if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../vendor/autoload.php';
-
-        
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
         $e->getFile() . ':' . $e->getLine();

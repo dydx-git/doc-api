@@ -9,8 +9,11 @@ if ($isAuthenticated == 'True') {
     $object = new DatabaseTable($pdo, 'design', 'id');
     $duplicate = $object->findDuplicate($now);
     $duplicate = array_column(
-                    array_values(
-                        array_unique($duplicate, SORT_REGULAR)), 'name');
+        array_values(
+                        array_unique($duplicate, SORT_REGULAR)
+                    ),
+        'name'
+    );
 
     echo json_encode($duplicate);
 } else {

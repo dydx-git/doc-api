@@ -22,13 +22,19 @@ if ($isAuthenticated == 'True') {
         $is_generate_all = true;
     }
 
-    $designs = $designsTable->findById([
+    $designs = $designsTable->findById(
+        [
         'id', 'name', 'price', 'clientid', 'date'],
-        ['client' => $clientid], $now, ['date']);
+        ['client' => $clientid],
+        $now,
+        ['date']
+    );
 
-    $client = $clientsTable->findById([
+    $client = $clientsTable->findById(
+        [
         'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid'],
-        ['' => $clientid]);
+        ['' => $clientid]
+    );
 
     $paym = [
         'tc' => [
@@ -46,12 +52,14 @@ if ($isAuthenticated == 'True') {
 
     $amount = 0;
 
-    $result = $invoicesTable->findById(['id'],
-        ['client' => $clientid], $now);
+    $result = $invoicesTable->findById(
+        ['id'],
+        ['client' => $clientid],
+        $now
+    );
     $result = empty($result) ? $result : $result['id'];
 
     if (!is_numeric($result)) {
-
         if (!empty($designs)) {
             $invoicesTable->insert([
                 'clientid' => $clientid,
@@ -60,8 +68,11 @@ if ($isAuthenticated == 'True') {
             ]);
         }
 
-        $result = $invoicesTable->findById(['id'],
-            ['client' => $clientid], $now);
+        $result = $invoicesTable->findById(
+            ['id'],
+            ['client' => $clientid],
+            $now
+        );
         $result = empty($result) ? $result : $result['id'];
     }
 
@@ -128,7 +139,6 @@ if ($isAuthenticated == 'True') {
         // echo '<h1 style="">' . 'No jobs found for ' . $client['name'] . ' in ' . $now->format('M Y');
         // echo '<br />' . 'Invoice generation will be skipped.' . '</h1>';
     }
-
 } else {
     exit("The file that you're looking for could not be found");
 }

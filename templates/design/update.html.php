@@ -14,7 +14,7 @@
                     <label style="margin-right: 5px">Update Client</label>
                     <select class="customer-edit browser-default" name="Clients" id="update_client_id" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
-                        <?php foreach($clients as $client): ?>
+                        <?php foreach ($clients as $client): ?>
                         <option value="<?=$client['id']?>"><?=$client['name']?></option>
                         <?php endforeach; ?>
                     </select>
@@ -31,7 +31,7 @@
                     <label style="margin-right: 5px">Update Vendor</label>
                     <select class="customer-edit browser-default" name="Clients" id="update_vendor" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
-                        <?php foreach($vendors as $vendor): ?>
+                        <?php foreach ($vendors as $vendor): ?>
                         <option value="<?=$vendor['id']?>"><?=$vendor['name']?></option>
                         <?php endforeach; ?>
                     </select>

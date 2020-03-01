@@ -2,7 +2,6 @@
 $url = 'model';
 require_once __DIR__ . "/../../index.php";
 if ($isAuthenticated == 'True') {
-
     require __DIR__ . '/../../vendor/autoload.php';
 
     $revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
@@ -63,7 +62,6 @@ if ($isAuthenticated == 'True') {
                 $pending_by_month[$j]['collected'] =
                     $revenue_by_month[$i]['revenue'] - $pending_by_month[$j]['pending'];
             }
-
         }
     }
 
@@ -150,7 +148,6 @@ if ($isAuthenticated == 'True') {
     $number_of_emails_sent = isset($clients_to_mail_today) ? count($clients_to_mail_today) : null;
 
     unset($employees[4]);
-
 } else {
     exit("The file that you're looking for could not be found");
 }

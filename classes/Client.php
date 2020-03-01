@@ -6,6 +6,5 @@ class Client
     
     public function __construct(array $clients)
     {
-        
     }
 }

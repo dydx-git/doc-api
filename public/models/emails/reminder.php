@@ -6,7 +6,6 @@ use PHPMailer\PHPMailer\PHPMailer;
 $url = 'model';
 require_once __DIR__ . "/../../../index.php";
 if ($isAuthenticated == 'True') {
-
     $mail = new PHPMailer();
     $authentication = new DatabaseTable($pdo, '2fa_pass', 'id');
     $encryption_key = openssl_digest(php_uname(), 'SHA256', true);
@@ -59,7 +58,6 @@ if ($isAuthenticated == 'True') {
             $mailer->clearSenderInfo();
         }
     }
-
 } else {
     exit("The file that you're looking for could not be found");
 }

@@ -11,15 +11,19 @@ $objectTable = new DatabaseTable($pdo, $table, 'id');
 $DatabaseTable = new DatabaseTable($pdo, 'client', 'id');
 
 if ($table == 'client') {
-    $client = $objectTable->findById([
+    $client = $objectTable->findById(
+        [
         'id', 'name', 'email', 'phone', 'address',
         'paym', 'companyid', 'employeeid'],
-        ['' => $itemID]);
+        ['' => $itemID]
+    );
     echo json_encode($client);
 } else {
-    $design = $objectTable->findById([
+    $design = $objectTable->findById(
+        [
         'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
-        ['' => $itemID]);
+        ['' => $itemID]
+    );
     $client = $DatabaseTable->findById(['name'], ['' => $design['clientid']]);
 
     $design['clientname'] = $client['name'];

@@ -23,16 +23,19 @@ if ($isAuthenticated == 'True') {
 
         foreach ($designs as $design) {
             $design['clientid'] = $clients[array_search(
-                $design['clientid'], $client_ids)]['name'];
+                $design['clientid'],
+                $client_ids
+            )]['name'];
 
             $design['vendorid'] = $vendors[array_search(
-                $design['vendorid'], $vendor_ids)]['name'];
+                $design['vendorid'],
+                $vendor_ids
+            )]['name'];
 
             $result[] = $design;
         }
 
         echo json_encode($result);
-
     } catch (PDOException $e) {
         echo 'Database error: ' . $e->getMessage() . ' in ' .
         $e->getFile() . ':' . $e->getLine();

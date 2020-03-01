@@ -1,17 +1,16 @@
 <?php
 
-require_once __DIR__ . "/../../../../doc_includes/DatabaseConnection.php";
+require_once __DIR__.'/../../../../doc_includes/DatabaseConnection.php';
 
 try {
-    require __DIR__ . '/../../vendor/autoload.php';
+    require __DIR__.'/../../vendor/autoload.php';
 
     $pastMonth = new DateTime('-40 days');
     $now = new DateTime();
 
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
 
-    if ($_GET['action'] == 'design') {
-
+    if ('design' == $_GET['action']) {
         $designsTable = new DatabaseTable($pdo, 'design', 'id');
 
         $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
@@ -27,24 +26,27 @@ try {
         $orders = new Order($designs);
 
         $client_ids = array_column($designs, 'clientid');
-        $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
+
+        if (!empty($client_ids)) {
+            $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
+        }
 
         $result = $orders->bindOrdersToClients($clients, $vendors);
-
-    } else if ($_GET['action'] == 'client') {
-
+    } elseif ('client' == $_GET['action']) {
         $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
 
         $payment_methods = [
             'pp' => 'PayPal',
             'cc' => 'Credit Card',
             'ch' => 'Check',
-            'tc' => 'Not Available'];
+            'tc' => 'Not Available', ];
 
-        $clients = $clientsTable->read([
-            'id', 'name', 'email', 'phone', 'paym', 'employeeid'],
+        $clients = $clientsTable->read(
+            [
+                'id', 'name', 'email', 'phone', 'paym', 'employeeid', ],
             null,
-            ['id', 'DESC']);
+            ['id', 'DESC']
+        );
 
         $employee_ids = array_column($clients, 'employeeid');
 
@@ -61,8 +63,7 @@ try {
     }
 
     echo json_encode($result);
-
 } catch (PDOException $e) {
-    echo 'Database error: ' . $e->getMessage() . ' in ' .
-    $e->getFile() . ':' . $e->getLine();
+    echo 'Database error: '.$e->getMessage().' in '.
+    $e->getFile().':'.$e->getLine();
 }

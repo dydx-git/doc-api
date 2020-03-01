@@ -26,7 +26,7 @@
                     <label for="update_first_name">Company</label><br>
                     <select class="customer-select" id="update_company" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
-                        <?php foreach($companies as $company): ?>
+                        <?php foreach ($companies as $company): ?>
                         <option value="<?=$company['id']?>"><?=$company['name']?></option>
                         <?php endforeach; ?>
                     </select>
@@ -35,7 +35,7 @@
                     <label for="update_first_name">Employee</label><br>
                     <select class="customer-select" id="update_employee" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
-                        <?php foreach($employees as $employee): ?>
+                        <?php foreach ($employees as $employee): ?>
                         <option value="<?=$employee['id']?>"><?=$employee['name']?></option>
                         <?php endforeach; ?>
                     </select>

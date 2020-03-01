@@ -2,7 +2,6 @@
 
 class Cryptor
 {
-
     protected $method = 'aes-128-ctr'; // default cipher method if none supplied
     private $key;
 
@@ -49,5 +48,4 @@ class Cryptor
         }
         return false; // failed to decrypt
     }
-
 }

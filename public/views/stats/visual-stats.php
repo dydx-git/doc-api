@@ -81,7 +81,6 @@ if ($isAuthenticated == 'True') {
         array_values($vendor_jobs),
         array_values($frequent_clients),
     ], JSON_NUMERIC_CHECK);
-
 } else {
     exit("The file that you're looking for could not be found");
 }

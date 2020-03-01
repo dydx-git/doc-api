@@ -24,7 +24,6 @@ class TokenAuth6238
             if ((int) $code == self::oath_truncate($thiskey, 6)) {
                 return true;
             }
-
         }
         return false;
     }
@@ -196,5 +195,4 @@ class TokenAuth6238
 
         return $result;
     }
-
 }
