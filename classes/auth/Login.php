@@ -66,6 +66,11 @@ class Login
         return $this->auth->isLoggedIn();
     }
 
+    public function get_username()
+    {
+        return $this->auth->getUsername();
+    }
+
     public function test_stuff()
     {
         return $this->auth->isLoggedIn();

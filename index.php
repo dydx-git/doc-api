@@ -34,8 +34,7 @@ if ('False' == $isAuthenticated) {
 } else {
     if (!$authenticator->isUserLoggedIn()) {
         if (isset($_POST['username'], $_POST['password'])) {
-            var_dump($authenticator->authenticate($_POST['username'], $_POST['password']));
-            // var_dump($authenticator->authenticate('jeffterr', 'asdf1234'));
+            $authenticator->authenticate($_POST['username'], $_POST['password']);
             header('Refresh:0');
         } else {
             include __DIR__.'/templates/auth/login.html.php';
@@ -63,55 +62,62 @@ if ('False' == $isAuthenticated) {
             switch ($request) {
                 case '/doc/':
                     $action = 'design';
+                    $title = 'Orders';
                     require __DIR__.'/public/home.php';
 
                     break;
                 case '/doc/index.php':
                     $action = 'design';
+                    $title = 'Orders';
                     require __DIR__.'/public/home.php';
 
                     break;
                 case '/doc/design/all':
+                    $title = 'All Orders';
                     require __DIR__.'/public/views/all-order.php';
 
                     break;
                 case '/doc/client':
                     $action = 'client';
+                    $title = 'Clients';
                     require __DIR__.'/public/home.php';
 
                     break;
                 case '/doc/revenue':
+                    $title = 'Revenue + Stats';
                     require __DIR__.'/public/views/stats/nonvisual-stats.php';
 
                     break;
                 case '/doc/collection/bww':
                     $action = 'bww';
+                    $title = 'Collection: BWW';
                     require __DIR__.'/public/views/collection.php';
 
                     break;
                 case '/doc/collection/itec':
                     $action = 'itec';
+                    $title = 'Collection: iTec';
                     require __DIR__.'/public/views/collection.php';
 
                     break;
                 case '/doc/collection/thread':
                     $action = 'thread';
+                    $title = 'Collection: Thread';
                     require __DIR__.'/public/views/collection.php';
 
                     break;
                 case '/doc/collection/pending':
+                    $title = 'Pending Collection';
                     require __DIR__.'/public/views/pending-collection.php';
 
                     break;
                 case '/doc/collection/all':
+                    $title = 'All Collection';
                     require __DIR__.'/public/views/all-collection.php';
 
                     break;
-                case '/doc/test':
-                    require __DIR__.'/test.php';
-
-                    break;
                 case '/doc/reset_password':
+                    $title = 'Reset Password';
                     $url_base = explode('=', $url_base);
                     if (array_key_exists(1, $url_base)) {
                         $selector = $url_base[1];
@@ -124,6 +130,10 @@ if ('False' == $isAuthenticated) {
                         include __DIR__.'/templates/auth/pass-reset.html.php';
                     }
 
+                    break;
+                case '/doc/logout':
+                    $authenticator->logout();
+                    header('Refresh:0');
                     break;
                 default:
                     require __DIR__.'/templates/404.html.php';

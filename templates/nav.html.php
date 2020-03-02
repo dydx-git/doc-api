@@ -2,8 +2,9 @@
 <html lang="en" >
   <head>
     <meta charset="UTF-8">
-    <title>DISIGN-DOC</title>
-
+    <?php if (isset($title) && !is_null($title)): ?>
+      <title><?=$title?></title>
+    <?php endif; ?>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
@@ -32,7 +33,7 @@
     <nav style="margin-bottom: 25px;">
       <div class="nav-wrapper #212121 grey darken-4">
         <a href="" class="brand-logo right" onclick="return false;"><img src="/doc/img/doc-logo.png" height="70px"></a>
-        <ul class="left hide-on-med-and-down">
+        <ul class="left">
           <li><a href="/doc/">DOC</a></li>
           <li><a href="/doc/client">Clients</a></li>
           <li><a href="/doc/revenue">Revenue + Stats</a></li>
@@ -44,7 +45,14 @@
             <li><a href="/doc/collection/thread">Thread</a></li>
             <li><a href="/doc/collection/pending">Pending</a></li>
           </ul>
+          <li><a href="/doc/collection/all">Total Collection</a></li>
         </ul>
-        <li><a href="/doc/collection/all">Total Collection</a></li>
       </div>
     </nav>
+    <?php if ($authenticator->isUserLoggedIn()): ?>
+      <div class="right white-text" 
+           style="margin-right: 28px; margin-top: -10px">Signed in as <a class="tooltipped"
+                                                                         href="/doc/logout"
+                                                                         data-position="top"
+                                                                         data-tooltip="Logout"><?=$authenticator->get_username();?></a></div>
+    <?php endif; ?>
