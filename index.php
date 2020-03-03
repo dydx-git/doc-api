@@ -55,7 +55,7 @@ if ('False' == $isAuthenticated) {
             if (strpos($request, 'models')) {
                 require __DIR__.'/public/models/'.$url_base[0];
             } elseif (strpos($request, 'views')) {
-                require __DIR__.'/public/views/' . $additional_url . $url_base[0];
+                require __DIR__.'/public/views/'.$additional_url.$url_base[0];
             } else {
                 require __DIR__.'/public/'.$url_base[0];
             }
@@ -139,6 +139,7 @@ if ('False' == $isAuthenticated) {
                 case '/doc/logout':
                     $authenticator->logout();
                     header('Refresh:0');
+
                     break;
                 default:
                     require __DIR__.'/templates/404.html.php';
