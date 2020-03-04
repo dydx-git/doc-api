@@ -67,3 +67,7 @@
  ☐ use TinyMCE for sales leads
  ✔ allow user accounts @done(20-01-02 12:47)
  ☐ allow more liberal control over reminder emails
+ ☐ add company name field while adding client
+ ☐ add 'no transaction' option in add_client template
+ ☐ build an algorithm for easy sales rep switching for clients
+
