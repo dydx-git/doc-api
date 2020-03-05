@@ -18,4 +18,4 @@
         throw new Exception('Missing the PDF file signature');
     }
 
-    file_put_contents('C:/Users/aldig/OneDrive/Desktop 1/invoices/'.$_POST['fileName'].'.pdf', $bin);
+    file_put_contents(__DIR__.'/../../../../doc-invoices/'.$_POST['fileName'].'.pdf', $bin);
