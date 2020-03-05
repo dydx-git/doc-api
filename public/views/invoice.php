@@ -1,17 +1,15 @@
 <?php
-$url = 'model';
-require_once __DIR__ . "/../../index.php";
-if ($isAuthenticated == 'True') {
-    require __DIR__ . '/../../vendor/autoload.php';
-    require __DIR__ . '/../../bootstrap.php';
 
+$url = 'model';
+require_once __DIR__.'/../../index.php';
+if ('True' == $isAuthenticated) {
     if (!isset($clientid)) {
         $now = new DateTime('-1 month');
 
         $clientid = $_GET['id'];
 
-        if ($_GET['month'] != 'null') {
-            $monthName = DateTime::createFromFormat('m', $_GET['month'])->format('F');
+        if ('null' != $_GET['month']) {
+            $monthName = DateTime::createFromFormat('Y-m', $_GET['month'])->format('F');
             $now->modify($monthName);
         }
 
@@ -24,7 +22,7 @@ if ($isAuthenticated == 'True') {
 
     $designs = $designsTable->findById(
         [
-        'id', 'name', 'price', 'clientid', 'date'],
+            'id', 'name', 'price', 'clientid', 'date', ],
         ['client' => $clientid],
         $now,
         ['date']
@@ -32,23 +30,23 @@ if ($isAuthenticated == 'True') {
 
     $client = $clientsTable->findById(
         [
-        'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid'],
+            'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', ],
         ['' => $clientid]
     );
 
     $paym = [
         'tc' => [
             'method_name' => 'Transaction',
-            'definition' => (3.2 / 100)],
+            'definition' => (3.2 / 100), ],
         'pp' => [
             'method_name' => 'PayPal',
-            'definition' => (2.9 / 100)],
+            'definition' => (2.9 / 100), ],
         'cc' => [
             'method_name' => 'Credit Card',
-            'definition' => (2.39 / 100)],
+            'definition' => (2.39 / 100), ],
         'ch' => [
             'method_name' => 'Check',
-            'definition' => 0]];
+            'definition' => 0, ], ];
 
     $amount = 0;
 
@@ -105,37 +103,37 @@ if ($isAuthenticated == 'True') {
 
     if (!empty($designs)) {
         if (!isset($is_generate_all)) {
-            if ($client['companyid'] == 1) {
+            if (1 == $client['companyid']) {
                 echo $twig->render('client/invoice/itec.html.php', [
                     'result' => $result,
                     'client' => $client,
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now]);
-            } elseif ($client['companyid'] == 2) {
+                    'now' => $now, ]);
+            } elseif (2 == $client['companyid']) {
                 echo $twig->render('client/invoice/bww.html.php', [
                     'result' => $result,
                     'client' => $client,
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now]);
-            } elseif ($client['companyid'] == 3) {
+                    'now' => $now, ]);
+            } elseif (3 == $client['companyid']) {
                 echo $twig->render('client/invoice/thread.html.php', [
                     'result' => $result,
                     'client' => $client,
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now]);
+                    'now' => $now, ]);
             }
         }
     } else {
-        include_once __DIR__ . "/../../templates/nav.html.php";
+        include_once __DIR__.'/../../templates/nav.html.php';
         echo $twig->render('client/invoice/zero.html.php', [
             'client' => $client['name'],
-            'now' => $now]);
+            'now' => $now, ]);
         // echo '<h1 style="">' . 'No jobs found for ' . $client['name'] . ' in ' . $now->format('M Y');
         // echo '<br />' . 'Invoice generation will be skipped.' . '</h1>';
     }
