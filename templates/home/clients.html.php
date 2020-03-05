@@ -8,11 +8,18 @@
 
                   <div class="form-group tooltipped"
                   data-position="top"
-                  data-tooltip="This only works for individual invoice generation"
-                  style="margin-left: -10%">
-                    <select id="inv_month" style="width:200px;">
+                  data-tooltip="This only works for individual invoice generation">
+                    <select id="inv_month" style="width:100%;">
                         <option value="" disabled selected>Choose Invoicing Month</option>
-                        <option value="01">January</option>
+                        <?php
+                        for ($i = 0; $i <= 24; ++$i) {
+                            $time = strtotime(sprintf('-%d months', $i));
+                            $value = date('Y-m', $time);
+                            $label = date('F Y', $time);
+                            printf('<option value="%s">%s</option>', $value, $label);
+                        }
+                        ?>
+                        <!-- <option value="01">January</option>
                         <option value="02">February</option>
                         <option value="03">March</option>
                         <option value="04">April</option>
@@ -23,7 +30,7 @@
                         <option value="09">September</option>
                         <option value="10">October</option>
                         <option value="11">November</option>
-                        <option value="12">December</option>
+                        <option value="12">December</option> -->
                     </select>
                   </div>
 
@@ -59,8 +66,8 @@
             </div>
           </div>
 
-          <?php include_once __DIR__ . "/../../templates/client/create.html.php";?>
-          <?php include_once __DIR__ . "/../../templates/client/update.html.php";?>
+          <?php include_once __DIR__.'/../../templates/client/create.html.php'; ?>
+          <?php include_once __DIR__.'/../../templates/client/update.html.php'; ?>
 
 
           <table id="datatable_c" class="highlight">
