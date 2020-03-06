@@ -3,6 +3,7 @@
 $url = 'model';
 require_once __DIR__.'/../index.php';
 if ('True' == $isAuthenticated) {
+
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $companiesTable = new DatabaseTable($pdo, 'company', 'id');
     $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
@@ -18,7 +19,7 @@ if ('True' == $isAuthenticated) {
 }
 
 if (!isset($action) || 'design' == $action) {
-    echo $twig->render('home/designs.html.php');
+    include_once __DIR__.'/../templates/home/designs.html.php';
 } elseif ('client' == $action) {
-    echo $twig->render('home/clients.html.php');
+    include_once __DIR__.'/../templates/home/clients.html.php';
 }

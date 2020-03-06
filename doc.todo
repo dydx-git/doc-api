@@ -27,9 +27,9 @@
  ✔ Disable inital sort while making RowReorder work @done (19-02-01 01:17)
  ✔ Save new sort to database @done (19-02-01 02:46)
  ✔ A one click button to generate invoices @done (19-03-04 13:37)
- ☐ Compartmentalize main js files
+ @low ☐ Compartmentalize main js files
  @low ☐ Set up an offline temporary database system (deffered)
- ☐ A better tool tip system to show truncated texts
+ @low ☐ A better tool tip system to show truncated texts
  ✔ Fix class methods using where() and order() @done (19-05-22 19:02)
  ✔ Fix average month subtracting @done (19-05-22 19:02)
  ✔ Rebuild Invoice class @done (19-05-22 19:02)
@@ -59,7 +59,7 @@
  ✔ investigate why updateLastEmailed & getClientsToMailToday doesn't clear the ones already emailed out @done (19-10-14 19:02)
  ✔ update Mail class so that it can insert emails to follow_up table even when that table is empty (linked to method in task 57 here) @done (19-10-14 19:02)
  ✔ devise a method to toggle active/inactive mailers @done (19-10-14 19:02)
- ☐ allow attaching of payment slip to pay button in collections
+ ✘ allow attaching of payment slip to pay button in collections @cancelled(20-03-06 01:49)
  ✔ fix mailing @done (20-01-13 21:58)
  ☐ allow payment reminder mails
  ✘ upload invoice to server @cancelled(20-01-02 12:47)
@@ -70,4 +70,5 @@
  ☐ add company name field while adding client
  ☐ add 'no transaction' option in add_client template
  ☐ build an algorithm for easy sales rep switching for clients
+ ☐ investigate why designs are not added
 
