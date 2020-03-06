@@ -34,6 +34,7 @@ try {
         $result = $orders->bindOrdersToClients($clients, $vendors);
     } elseif ('client' == $_GET['action']) {
         $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+        $current_user = $authenticator->get_username();
 
         $payment_methods = [
             'pp' => 'PayPal',
@@ -41,9 +42,26 @@ try {
             'ch' => 'Check',
             'tc' => 'Not Available', ];
 
-        $clients = $clientsTable->read(
+        $all_employees = $employeesTable->read(['id', 'username']);
+        $all_employees_by_username = array_column($all_employees, 'id', 'username');
+
+        // $clients = $clientsTable->read(
+        //     [
+        //         'id', 'name', 'email', 'phone', 'paym', 'employeeid', ],
+        //     null,
+        //     ['id', 'DESC']
+        // );
+
+        $employee_username_id = $all_employees_by_username[$current_user];
+
+        if ($current_user) {
+        }
+
+        $clients = $clientsTable->findById(
             [
                 'id', 'name', 'email', 'phone', 'paym', 'employeeid', ],
+            [
+                'employee' => [$employee_username_id], ],
             null,
             ['id', 'DESC']
         );
@@ -53,6 +71,7 @@ try {
         $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
 
         $employees_ids = array_column($employees, 'id');
+        var_dump($employees);
 
         foreach ($clients as $client) {
             $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
