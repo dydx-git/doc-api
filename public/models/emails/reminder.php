@@ -14,6 +14,7 @@ $company_mails = [
     'Thread Tapes' => 'threadtapes@gmail.com', ];
 
 $mailer = new Mail($mail);
+$reminder = new Reminder();
 
 $follow_ups = $emailsTable->read([
     'id', 'email', 'frequency', 'last_emailed', ]);
@@ -21,24 +22,24 @@ $follow_ups = $emailsTable->read([
 $companies = $companiesTable->read(['id', 'name']);
 $companies = array_column($companies, 'name', 'id');
 
-$clients_to_mail = $mailer->getClientsToMail($follow_ups, $clients, $slower_now, $clients_leaving);
+$clients_to_mail = $reminder->getClientsToMail($follow_ups, $clients, $slower_now, $clients_leaving);
 
-$mailer->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
+$reminder->insertNewMailingEntries($emailsTable, $follow_ups, $clients_to_mail);
 
-$clients_to_mail = $mailer->addEmailKey($clients_to_mail);
+$clients_to_mail = $reminder->addEmailKey($clients_to_mail);
 
-$mailer->updateClientEmails($emailsTable, $clients_to_mail, $clients);
+$reminder->updateClientEmails($emailsTable, $clients_to_mail, $clients);
 
-$clients_to_mail_today = $mailer->getClientsToMailToday($clients_to_mail);
+$clients_to_mail_today = $reminder->getClientsToMailToday($clients_to_mail);
 
-$mailer->removeInactiveMails($emailsTable, $follow_ups, $clients_to_mail);
+$reminder->removeInactiveMails($emailsTable, $follow_ups, $clients_to_mail);
 
 if (!empty($clients_to_mail_today)) {
     $email_passes = $authentication->read(['id', 'password']);
     $email_passes = array_column($email_passes, 'password', 'id');
     $clientSecret = $email_passes['4'];
 
-    $mailer->updateLastEmailed($emailsTable, $clients_to_mail_today);
+    $reminder->updateLastEmailed($emailsTable, $clients_to_mail_today);
 
     foreach ($clients_to_mail_today as $key => $value) {
         $email_pass = $email_passes[$value['companyid']];
