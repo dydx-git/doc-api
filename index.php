@@ -50,11 +50,13 @@ if ('False' == $isAuthenticated) {
             $url_base = explode('?', $url_base);
             if (strpos($request, 'stats')) {
                 $additional_url = 'stats/';
+            } elseif (strpos($request, 'emails')) {
+                $additional_url = 'emails/';
             } else {
                 $additional_url = null;
             }
             if (strpos($request, 'models')) {
-                require __DIR__.'/public/models/'.$url_base[0];
+                require __DIR__.'/public/models/'.$additional_url.$url_base[0];
             } elseif (strpos($request, 'views')) {
                 require __DIR__.'/public/views/'.$additional_url.$url_base[0];
             } else {
