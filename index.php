@@ -20,6 +20,8 @@ foreach ($trusted_IPs as $trusted_IP) {
     $isAuthenticated = 'False';
 }
 
+/*
+
 if ('False' == $isAuthenticated) {
     include __DIR__.'/index.html.php';
     if (isset($_POST['password'])) {
@@ -91,6 +93,11 @@ if ('False' == $isAuthenticated) {
                     require __DIR__.'/public/home.php';
 
                     break;
+                case '/doc/auth/email':
+                    $title = 'Authorizing';
+                    header("http://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]");
+
+                    break;
                 case '/doc/revenue':
                     $title = 'Revenue + Stats';
                     require __DIR__.'/public/views/stats/nonvisual-stats.php';
@@ -152,3 +159,5 @@ if ('False' == $isAuthenticated) {
         }
     }
 }
+
+*/
