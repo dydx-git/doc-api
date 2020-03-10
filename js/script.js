@@ -1,5 +1,8 @@
 serialsDict = [];
 month = null;
+var clipboardEvent = new ClipboardEvent("copy");
+copiedData = ClipboardEvent.clipboardData;
+console.log(copiedData);
 $(document).ready(function() {
   $(".customer-select").select2({
     dropdownParent: $("#add_new_record_modal"),
@@ -474,6 +477,7 @@ function triggercm() {
     factory(jQuery, jQuery.fn.dataTable);
   }
 })(window, document);
+
 var cTable = $("#datatable_c").dataTable({
   pageLength: 25,
   ordering: !1,

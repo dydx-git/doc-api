@@ -2,9 +2,9 @@
 <html lang="en" >
   <head>
     <meta charset="UTF-8">
-    <?php if (isset($title) && !is_null($title)): ?>
-      <title><?=$title?></title>
-    <?php endif; ?>
+    <?php if (isset($title) && !is_null($title)) { ?>
+      <title><?php echo $title; ?></title>
+    <?php } ?>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
@@ -49,10 +49,10 @@
         </ul>
       </div>
     </nav>
-    <?php if ($authenticator->isUserLoggedIn()): ?>
+    <?php if ($authenticator->isUserLoggedIn()) { ?>
       <div class="right white-text" 
            style="margin-right: 28px; margin-top: -10px">Signed in as <a class="tooltipped"
                                                                          href="/doc/logout"
                                                                          data-position="top"
-                                                                         data-tooltip="Logout"><?=$authenticator->get_username();?></a></div>
-    <?php endif; ?>
+                                                                         data-tooltip="Logout"><?php echo $authenticator->get_username(); ?></a></div>
+    <?php } ?>

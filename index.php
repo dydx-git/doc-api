@@ -1,58 +1,164 @@
-<!DOCTYPE html>
-<html lang="en" >
-  <head>
-    <meta charset="UTF-8">
-    <?php if (isset($title) && !is_null($title)) { ?>
-      <title><?php echo $title; ?></title>
-    <?php } ?>
+<?php
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
-    <link rel='stylesheet prefetch' href='https://fonts.googleapis.com/icon?family=Material+Icons'>
-    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500" rel="stylesheet">
-    <link rel="stylesheet" href="/../doc/css/nprogress.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-theme/0.1.0-beta.10/select2-bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdn.datatables.net/rowreorder/1.2.5/css/rowReorder.dataTables.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="/../doc/css/style.css">
-    <link rel="stylesheet" href="/../doc/css/revenue.css">
-    <script src="/doc/js/svg-inject.min.js"></script>
-    <script  src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
-    <link rel="manifest" href="../../app.webmanifest">
-    <link rel="icon" type="image/png" href="/doc/public/favicon-32x32.png" sizes="32x32" />
-    <script>
-    // Check that service workers are registered
-    if ('serviceWorker' in navigator) {
-      // Use the window load event to keep the page load performant
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/doc/sw.js');
-      });
+require_once __DIR__.'/../../doc_includes/DatabaseConnection.php';
+require __DIR__.'/vendor/autoload.php';
+require __DIR__.'/bootstrap.php';
+
+$authTable = new DatabaseTable($pdo, 'authentication', 'id');
+
+$trusted_IPs = array_values($authTable->read(['ip_address']));
+
+$authenticator = new Login($pdo);
+
+foreach ($trusted_IPs as $trusted_IP) {
+    if (substr($trusted_IP['ip_address'], 0, 8) == substr($_SERVER['REMOTE_ADDR'], 0, 8)) {
+        $isAuthenticated = 'True';
+
+        break;
     }
-    </script>
-  </head>
-  <body style="background-color: #000000">
-    <nav style="margin-bottom: 25px;">
-      <div class="nav-wrapper #212121 grey darken-4">
-        <a href="" class="brand-logo right" onclick="return false;"><img src="/doc/img/doc-logo.png" height="70px"></a>
-        <ul class="left">
-          <li><a href="/doc/">DOC</a></li>
-          <li><a href="/doc/client">Clients</a></li>
-          <li><a href="/doc/stats">Revenue + Stats</a></li>
-          <a class='dropdown-button btn' href='' data-target='dropdown1' style="color: LightGreen;" onclick="return false;">Collection</a>
-          <!-- Dropdown Structure -->
-          <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">
-            <li><a href="/doc/collection/bww">BWW</a></li>
-            <li><a href="/doc/collection/itec">iTec</a></li>
-            <li><a href="/doc/collection/thread">Thread</a></li>
-            <li><a href="/doc/collection/pending">Pending</a></li>
-          </ul>
-          <li><a href="/doc/collection/all">Total Collection</a></li>
-        </ul>
-      </div>
-    </nav>
-    <?php if ($authenticator->isUserLoggedIn()) { ?>
-      <div class="right white-text" 
-           style="margin-right: 28px; margin-top: -10px">Signed in as <a class="tooltipped"
-                                                                         href="/doc/logout"
-                                                                         data-position="top"
-                                                                         data-tooltip="Logout"><?php echo $authenticator->get_username(); ?></a></div>
-    <?php } ?>
+
+    $isAuthenticated = 'False';
+}
+
+if ('False' == $isAuthenticated) {
+    include __DIR__.'/index.html.php';
+    if (isset($_POST['password'])) {
+        $twoFATable = new BasicAuth($pdo, '2fa_pass', 'id');
+        $twoFA_pass = $twoFATable->findAll(['password']);
+        if (TokenAuth6238::verify($twoFA_pass[0]['password'], $_POST['password'])) {
+            $authTable->insert([
+                'ip_address' => $_SERVER['REMOTE_ADDR'], ]);
+            $isAuthenticated = true;
+            header('Refresh:0');
+        }
+    }
+} else {
+    if (!$authenticator->isUserLoggedIn()) {
+        if (isset($_POST['username'], $_POST['password'])) {
+            $authenticator->authenticate($_POST['username'], $_POST['password']);
+            header('Refresh:0');
+        } else {
+            include __DIR__.'/templates/auth/login.html.php';
+        }
+    } else {
+        $request = $_SERVER['REQUEST_URI'];
+        $requestCopy = $request;
+        if (strpos($request, '?action') || strpos($request, 'models') || strpos($request, 'views')) {
+            $action = parse_url($request, PHP_URL_QUERY); // gets everything after ?
+            $action = substr($action, strpos($action, '=') + 1); // gets everything after =
+            $url_base = basename($request);
+            $url_base = explode('?', $url_base);
+            if (strpos($request, 'stats')) {
+                $additional_url = 'stats/';
+            } elseif (strpos($request, 'emails')) {
+                $additional_url = 'emails/';
+            } else {
+                $additional_url = null;
+            }
+            if (strpos($request, 'models')) {
+                require __DIR__.'/public/models/'.$additional_url.$url_base[0];
+            } elseif (strpos($request, 'views')) {
+                require __DIR__.'/public/views/'.$additional_url.$url_base[0];
+            } else {
+                require __DIR__.'/public/'.$url_base[0];
+            }
+        } else {
+            $url_base = basename($request);
+            if (false !== strpos($request, '?')) {
+                $request = substr($request, 0, strpos($request, '?'));
+            }
+            switch ($request) {
+                case '/doc/':
+                    $action = 'design';
+                    $title = 'Orders';
+                    require __DIR__.'/public/home.php';
+
+                    break;
+                case '/doc/index.php':
+                    $action = 'design';
+                    $title = 'Orders';
+                    require __DIR__.'/public/home.php';
+
+                    break;
+                case '/doc/design/all':
+                    $title = 'All Orders';
+                    require __DIR__.'/public/views/all-order.php';
+
+                    break;
+                case '/doc/client':
+                    $action = 'client';
+                    $title = 'Clients';
+                    require __DIR__.'/public/home.php';
+
+                    break;
+                case '/doc/auth/email':
+                    $title = 'Authorizing';
+                    header("http://{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}");
+
+                    break;
+                case '/doc/stats':
+                    $title = 'Revenue + Stats';
+                    require __DIR__.'/public/views/stats/nonvisual-stats.php';
+
+                    break;
+                case '/doc/collection/bww':
+                    $action = 'bww';
+                    $title = 'Collection: BWW';
+                    require __DIR__.'/public/views/collection.php';
+
+                    break;
+                case '/doc/leads':
+                    $title = 'Leads: ';
+                    require __DIR__.'/templates/leads.html.php';
+
+                    break;
+                case '/doc/collection/itec':
+                    $action = 'itec';
+                    $title = 'Collection: iTec';
+                    require __DIR__.'/public/views/collection.php';
+
+                    break;
+                case '/doc/collection/thread':
+                    $action = 'thread';
+                    $title = 'Collection: Thread';
+                    require __DIR__.'/public/views/collection.php';
+
+                    break;
+                case '/doc/collection/pending':
+                    $title = 'Pending Collection';
+                    require __DIR__.'/public/views/pending-collection.php';
+
+                    break;
+                case '/doc/collection/all':
+                    $title = 'All Collection';
+                    require __DIR__.'/public/views/all-collection.php';
+
+                    break;
+                case '/doc/reset_password':
+                    $title = 'Reset Password';
+                    $url_base = explode('=', $url_base);
+                    if (array_key_exists(1, $url_base)) {
+                        $selector = $url_base[1];
+                        $token = $url_base[2];
+                    }
+                    if (isset($_POST['newPassword'])) {
+                        $authenticator->reset_password($selector, $token, $_POST['newPassword']);
+                        echo 'The password has been successfully reset';
+                    } else {
+                        include __DIR__.'/templates/auth/pass-reset.html.php';
+                    }
+
+                    break;
+                case '/doc/logout':
+                    $authenticator->logout();
+                    header('Refresh:0');
+
+                    break;
+                default:
+                    require __DIR__.'/templates/404.html.php';
+
+                    break;
+            }
+        }
+    }
+}

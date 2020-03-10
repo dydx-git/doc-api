@@ -71,7 +71,6 @@ try {
         $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
 
         $employees_ids = array_column($employees, 'id');
-        var_dump($employees);
 
         foreach ($clients as $client) {
             $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
