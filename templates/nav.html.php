@@ -36,7 +36,7 @@
         <ul class="left">
           <li><a href="/doc/">DOC</a></li>
           <li><a href="/doc/client">Clients</a></li>
-          <li><a href="/doc/revenue">Revenue + Stats</a></li>
+          <li><a href="/doc/stats">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='' data-target='dropdown1' style="color: LightGreen;" onclick="return false;">Collection</a>
           <!-- Dropdown Structure -->
           <ul id='dropdown1' class='dropdown-content' style="width: 9.8%;">

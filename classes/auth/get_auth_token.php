@@ -1,9 +1,10 @@
 <?php
 /**
  * PHPMailer - PHP email creation and transport class.
- * PHP Version 5.5
- * @package PHPMailer
+ * PHP Version 5.5.
+ *
  * @see https://github.com/PHPMailer/PHPMailer/ The PHPMailer GitHub project
+ *
  * @author Marcus Bointon (Synchro/coolbru) <phpmailer@synchromedia.co.uk>
  * @author Jim Jagielski (jimjag) <jimjag@gmail.com>
  * @author Andy Prevost (codeworxtech) <codeworxtech@users.sourceforge.net>
@@ -30,16 +31,16 @@
 
 namespace PHPMailer\PHPMailer;
 
-/**
+/*
  * Aliases for League Provider Classes
  * Make sure you have added these to your composer.json and run `composer install`
  * Plenty to choose from here:
  * @see http://oauth2-client.thephpleague.com/providers/thirdparty/
  */
 // @see https://github.com/thephpleague/oauth2-google
-use League\OAuth2\Client\Provider\Google;
-// @see https://packagist.org/packages/hayageek/oauth2-yahoo
 use Hayageek\OAuth2\Client\Provider\Yahoo;
+// @see https://packagist.org/packages/hayageek/oauth2-yahoo
+use League\OAuth2\Client\Provider\Google;
 // @see https://github.com/stevenmaguire/oauth2-microsoft
 use Stevenmaguire\OAuth2\Client\Provider\Microsoft;
 
@@ -56,7 +57,7 @@ if (!isset($_GET['code']) && !isset($_GET['provider'])) {
 exit;
 }
 
-require_once __DIR__ . "/../../vendor/autoload.php";
+require_once __DIR__.'/../../vendor/autoload.php';
 
 session_start();
 
@@ -78,14 +79,14 @@ $clientId = '577153395095-m11kqjmpeeldg984qu9191d3eu1asdcb.apps.googleuserconten
 $clientSecret = 'b-HkHeeMVZoQzAyFPqOK7bHq';
 
 //If this automatic URL doesn't work, set it yourself manually to the URL of this script
-$redirectUri = 'http://localhost/doc/classes/auth/get_auth_token.php';
+$redirectUri = 'http://localhost/doc/auth/email';
 //$redirectUri = 'http://localhost/PHPMailer/redirect';
 
 $params = [
     'clientId' => $clientId,
     'clientSecret' => $clientSecret,
     'redirectUri' => $redirectUri,
-    'accessType' => 'offline'
+    'accessType' => 'offline',
 ];
 
 $options = [];
@@ -96,21 +97,24 @@ switch ($providerName) {
         $provider = new Google($params);
         $options = [
             'scope' => [
-                'https://mail.google.com/'
-            ]
+                'https://mail.google.com/',
+            ],
         ];
+
         break;
     case 'Yahoo':
         $provider = new Yahoo($params);
+
         break;
     case 'Microsoft':
         $provider = new Microsoft($params);
         $options = [
             'scope' => [
                 'wl.imap',
-                'wl.offline_access'
-            ]
+                'wl.offline_access',
+            ],
         ];
+
         break;
 }
 
@@ -122,23 +126,23 @@ if (!isset($_GET['code'])) {
     // If we don't have an authorization code then get one
     $authUrl = $provider->getAuthorizationUrl($options);
     $_SESSION['oauth2state'] = $provider->getState();
-    header('Location: ' . $authUrl);
+    header('Location: '.$authUrl);
     exit;
-// Check given state against previously stored one to mitigate CSRF attack
-} elseif (empty($_GET['state']) || ($_GET['state'] !== $_SESSION['oauth2state'])) {
-    unset($_SESSION['oauth2state']);
-    unset($_SESSION['provider']);
+    // Check given state against previously stored one to mitigate CSRF attack
+}
+if (empty($_GET['state']) || ($_GET['state'] !== $_SESSION['oauth2state'])) {
+    unset($_SESSION['oauth2state'], $_SESSION['provider']);
+
     exit('Invalid state');
-} else {
+}
     unset($_SESSION['provider']);
     // Try to get an access token (using the authorization code grant)
     $token = $provider->getAccessToken(
         'authorization_code',
         [
-            'code' => $_GET['code']
+            'code' => $_GET['code'],
         ]
     );
     // Use this to interact with an API on the users behalf
     // Use this to get a new access token if the old one expires
     echo 'Refresh Token: ', $token->getRefreshToken();
-}

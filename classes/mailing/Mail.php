@@ -72,13 +72,14 @@ class Mail
         $email = $client_to_mail['email'];
         if (is_array($email)) {
             foreach ($email as $single_email) {
-                if ($single_email != 'al.dighton@outlook.com')
-                    continue;
-                    
-                $this->mail->addCC($single_email, $client_to_mail['name']);
+                if (count($single_email) > 0) {
+                    $this->mail->addCC($single_email, $client_to_mail['name']);
+                }
             }
         } else {
-            $this->mail->addAddress($email, $client_to_mail['name']);
+            if (count($single_email) > 0) {
+                $this->mail->addAddress($email, $client_to_mail['name']);
+            }
         }
 
         if (!$this->mail->Send()) {
