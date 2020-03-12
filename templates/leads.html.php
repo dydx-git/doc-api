@@ -8,15 +8,24 @@
     </head>
 
     <div class="container">
-        <textarea>
-            Hiya!
-        </textarea>
+        <textarea></textarea>
     </div>
   <script>
     tinymce.init({
     selector: 'textarea',
-    plugins: 'autolink lists link image charmap print preview hr anchor pagebreak autoresize autolink',
-    toolbar_mode: 'floating',
+    menu: {
+        file: { title: 'File', items: 'restoredraft | save' },
+        edit: { title: 'Edit', items: 'undo redo | cut copy paste | fullscreen | searchreplace' },
+        view: { title: 'View', items: 'fullscreen' }
+    },
+    plugins: 'save autosave autolink lists link image charmap print preview hr anchor pagebreak autoresize autolink fullscreen',
+    contextmenu: 'bold italic underline copy paste undo redo',
+    elementpath: false,
+    contextmenu_never_use_native: true,
+    toolbar_mode: 'floating restoredraft',
+    autosave_prefix: "tinymce-autosave-{path}{query}-{id}-",
+    autosave_restore_when_empty: true,
+    save_onsavecallback : "saveLeads",
     setup: function(ed) {
         ed.on('keydown', function(event) {
             if (event.keyCode == 9) { // tab pressed
