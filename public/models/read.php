@@ -54,8 +54,7 @@ try {
 
         $employee_username_id = $all_employees_by_username[$current_user];
 
-        if ($current_user) {
-        }
+        $employee_username_id = ('admin' == $current_user) ? null : $employee_username_id;
 
         $clients = $clientsTable->findById(
             [
@@ -66,20 +65,26 @@ try {
             ['id', 'DESC']
         );
 
-        $employee_ids = array_column($clients, 'employeeid');
+        if ('admin' != $current_user) {
+            foreach ($clients as $client) {
+                $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payment_methods[$client['paym']];
+                $result[] = $client;
+            }
+        } else {
+            $employee_ids = array_column($clients, 'employeeid');
 
-        $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
+            $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
 
-        $employees_ids = array_column($employees, 'id');
+            $employees_ids = array_column($employees, 'id');
 
-        foreach ($clients as $client) {
-            $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
-            $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payment_methods[$client['paym']];
+            foreach ($clients as $client) {
+                $client['employeeid'] = $employees[array_search($client['employeeid'], $employees_ids)]['name'];
+                $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payment_methods[$client['paym']];
 
-            $result[] = $client;
+                $result[] = $client;
+            }
         }
     }
-
     echo json_encode($result);
 } catch (PDOException $e) {
     echo 'Database error: '.$e->getMessage().' in '.

@@ -86,14 +86,16 @@ class DatabaseTable
             $query .= '`'.$field.'`,';
         }
         $query = rtrim($query, ',');
+        $query .= ' FROM `'.$this->table;
         $value = array_values($searchBy)[0];
-        if (!is_null($value)) {
+        if (!is_null($value[0])) {
             $values = (is_array($value)) ? array_unique($value) : $value;
             $values = (is_array($value)) ? implode(',', array_map('intval', $value)) : $value;
+            $query .= '` WHERE `'.array_keys($searchBy)[0].$this->primaryKey.'` IN('.$values.')';
+        } else {
+            // a hack as the if condition consequently omits ` from the query string
+            $query .= '`';
         }
-
-        $query .= ' FROM `'.$this->table;
-        $query .= '` WHERE `'.array_keys($searchBy)[0].$this->primaryKey.'` IN('.$values.')';
 
         $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
 
