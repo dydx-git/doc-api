@@ -62,14 +62,16 @@
  ✘ allow attaching of payment slip to pay button in collections @cancelled(20-03-06 01:49)
  ✔ fix mailing @done (20-01-13 21:58)
  ☐ allow payment reminder mails
- ✘ upload invoice to server @cancelled(20-01-02 12:47)
+ ✔ upload invoice to server @done(20-03-18 01:50)
  ☐ allow sending invoices directly
- ☐ use TinyMCE for sales leads
+ ✔ use TinyMCE for sales leads @done(20-03-18 01:50)
  ✔ allow user accounts @done(20-01-02 12:47)
- ☐ allow more liberal control over reminder emails
+ @low ☐ allow more liberal control over reminder emails
  ☐ add company name field while adding client
  ☐ add 'no transaction' option in add_client template
  ☐ build an algorithm for easy sales rep switching for clients
  ☐ investigate why designs are not added
  ☐ Make the daily design count live
  ☐ Make client design averages a weighted average by each month
+ ☐ Allow easy look-up of client local time
+ ☐ Allow easy copy of invoice number formatted for PayPal
