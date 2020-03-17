@@ -66,7 +66,6 @@ function loadLeads() {
     // var leads_content = tinymce.activeEditor.selection.getContent({
     //   format: "text"
     // });
-    console.log(data);
     if (tinymce.activeEditor != null) {
       tinymce.activeEditor.setContent(data);
     } else {

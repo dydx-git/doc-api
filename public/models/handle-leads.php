@@ -14,35 +14,16 @@ $leads_content = $_POST['content'] ?? null;
 
 $current_user_id = $all_employees_by_username[$current_user];
 
-$user_leads = $leadsTable->findById(['id', 'content', 'date'], ['employee' => $current_user_id]);
-
-$start_time = new DateTime();
-$start_time->setTime(18, 00);
-
-$end_time = new DateTime('+1 day');
-$end_time->setTime(3, 0);
-
 $now = new DateTime();
+$yesterday = new DateTime('-1 day');
 
-$statistics = new Statistics();
+$user_leads = $leadsTable->findById(
+    ['id', 'content', 'date'],
+    ['employee' => $current_user_id],
+    [$yesterday, $now]
+);
 
-if ($now->format('H') < 3) {
-    $start_time->setTime(00, 00);
-    $end_time->modify('-1 day');
-}
-
-$leads_today = $statistics->relevant_designs($user_leads, $start_time, $end_time);
-$leads_today = end($leads_today);
-
-if (is_null($leads_today)) {
-    $start_time->modify('-1 day');
-    $start_time->setTime(18, 00);
-
-    $end_time->setTime(3, 0);
-
-    $leads_today = $statistics->relevant_designs($user_leads, $start_time, $end_time);
-    $leads_today = $leads_today[0];
-}
+$leads_today = end($user_leads);
 
 if (is_null($leads_content)) {
     echo $leads_today['content'];
