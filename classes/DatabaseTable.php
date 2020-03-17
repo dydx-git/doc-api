@@ -13,9 +13,11 @@ class DatabaseTable
         $this->primaryKey = $primaryKey;
     }
 
-    public function insert($fields)
+    public function insert($fields, $should_replace = false)
     {
-        $query = 'INSERT INTO `'.$this->table.'` (';
+        $query = $should_replace ? 'REPLACE ' : 'INSERT ';
+
+        $query .= 'INTO `'.$this->table.'` (';
 
         foreach ($fields as $key => $value) {
             $query .= '`'.$key.'`,';

@@ -34,8 +34,9 @@
       <div class="nav-wrapper #212121 grey darken-4">
         <a href="" class="brand-logo right" onclick="return false;"><img src="/doc/img/doc-logo.png" height="70px"></a>
         <ul class="left">
-          <li><a href="/doc/">DOC</a></li>
+          <li><a href="/doc/">Orders</a></li>
           <li><a href="/doc/client">Clients</a></li>
+          <li><a href="/doc/leads">Leads</a></li>
           <li><a href="/doc/stats">Revenue + Stats</a></li>
           <a class='dropdown-button btn' href='' data-target='dropdown1' style="color: LightGreen;" onclick="return false;">Collection</a>
           <!-- Dropdown Structure -->
@@ -51,8 +52,13 @@
     </nav>
     <?php if ($authenticator->isUserLoggedIn()) { ?>
       <div class="right white-text" 
-           style="margin-right: 28px; margin-top: -10px">Signed in as <a class="tooltipped"
-                                                                         href="/doc/logout"
-                                                                         data-position="top"
-                                                                         data-tooltip="Logout"><?php echo $authenticator->get_username(); ?></a></div>
+           style="margin-right: 28px;
+                  margin-top: -10px">
+                    Signed in as <a class="tooltipped"
+                                    href="/doc/logout"
+                                    data-position="top"
+                                    data-tooltip="Logout">
+                                    <?php echo $authenticator->get_username(); ?>
+                                  </a>
+        </div>
     <?php } ?>

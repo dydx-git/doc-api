@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../../index.php';
+
 $leadsTable = new DatabaseTable($pdo, 'content', 'id');
 $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
 
@@ -9,9 +11,47 @@ $all_employees = $employeesTable->read(['id', 'username']);
 $all_employees_by_username = array_column($all_employees, 'id', 'username');
 
 $leads_content = $_POST['content'];
+
 $current_user_id = $all_employees_by_username[$current_user];
 
-$leads_today = $leadsTable->findById(['date'], ['employee' => $current_user_id]);
+$user_leads = $leadsTable->findById(['id', 'date'], ['employee' => $current_user_id]);
 
-var_dump($leads_today);
-// $object->insert([]);
+$start_time = new DateTime();
+$start_time->setTime(18, 00);
+
+$end_time = new DateTime('+1 day');
+$end_time->setTime(3, 0);
+
+$now = new DateTime();
+
+$statistics = new Statistics();
+
+if ($now->format('H') < 3) {
+    $start_time->setTime(00, 00);
+    $end_time->modify('-1 day');
+}
+
+$leads_today = $statistics->relevant_designs($user_leads, $start_time, $end_time);
+$leads_today = $leads_today[0];
+
+if (!is_null($leads_today) && !array_key_exists(1, $leads_today)) {
+    $content_difference = strlen($leads_content) - strlen($leads_today['content']);
+    if ($content_difference < -80) {
+        // if a lot of content is missing from
+        // the new submission as compared to the
+        // last one then do NOT save.
+    } else {
+        $leadsTable->insert([
+            'id' => $leads_today['id'],
+            'content' => $leads_content,
+            'employeeid' => $current_user_id,
+        ], true);
+    }
+}
+
+if (is_null($leads_today)) {
+    $leadsTable->insert([
+        'content' => $leads_content,
+        'employeeid' => $current_user_id,
+    ]);
+}
