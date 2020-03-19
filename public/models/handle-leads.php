@@ -15,15 +15,14 @@ $leads_content = $_POST['content'] ?? null;
 $current_user_id = $all_employees_by_username[$current_user];
 
 $now = new DateTime();
-$yesterday = new DateTime('-1 day');
+$couple_weeks = new DateTime('-2 weeks');
 
-$user_leads = $leadsTable->findById(
+$leads_today = $leadsTable->findById(
     ['id', 'content', 'date'],
     ['employee' => $current_user_id],
-    [$yesterday, $now]
+    [$couple_weeks, $now],
+    ['date', 'DESC LIMIT 1']
 );
-
-$leads_today = end($user_leads);
 
 if (is_null($leads_content)) {
     echo $leads_today['content'];
