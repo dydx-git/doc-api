@@ -1,13 +1,13 @@
 <?php
 $url = 'model';
-require_once __DIR__ . "/../../index.php";
-if ($isAuthenticated == 'True') {
-    require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../../index.php';
+if ('True' == $isAuthenticated) {
+    require __DIR__.'/../../vendor/autoload.php';
 
     $now = new DateTime();
     $now->modify('-1 month');
 
-    include_once __DIR__ . "/../../templates/nav.html.php";
+    include_once __DIR__.'/../../templates/nav.html.php';
 } else {
     exit("The file that you're looking for could not be found");
 }
@@ -17,13 +17,13 @@ if ($isAuthenticated == 'True') {
     <div id="admin" class="col s12">
       <div class="card material-table #212121 grey darken-4">
         <div class="table-header">
-          <?php if ($_GET['action'] == 'itec' || $action == 'itec'): ?>
-            <span class="table-title">iTec's Collection of <?=$now->format('M Y');?></span>
-          <?php elseif ($_GET['action'] == 'bww' || $action == 'bww'): ?>
-            <span class="table-title">Buffalo's Collection of <?=$now->format('M Y');?></span>
-          <?php elseif ($_GET['action'] == 'thread' || $action == 'thread'): ?>
-            <span class="table-title">Thread's Collection of <?=$now->format('M Y');?></span>
-          <?php endif;?>
+          <?php if ('itec' == $_GET['action'] || 'itec' == $action) { ?>
+            <span class="table-title">iTec's Collection of <?php echo $now->format('M Y'); ?></span>
+          <?php } elseif ('bww' == $_GET['action'] || 'bww' == $action) { ?>
+            <span class="table-title">Buffalo's Collection of <?php echo $now->format('M Y'); ?></span>
+          <?php } elseif ('thread' == $_GET['action'] || 'thread' == $action) { ?>
+            <span class="table-title">Thread's Collection of <?php echo $now->format('M Y'); ?></span>
+          <?php }?>
           <div class="actions">
             <a href="" class="search-toggle waves-effect btn-flat nopadding"><i class="material-icons" style="font-size: 32px;" onclick="return false;">search</i></a>
           </div>
@@ -53,4 +53,16 @@ if ($isAuthenticated == 'True') {
 <script src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js'></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
 <script  src="/doc/js/script.js"></script>
+<script>
+  document.addEventListener('copy', (event) => {
+    selected_invoice_num = document.getSelection();
+    if (selected_invoice_num.toString().includes('#')) {
+      const today = new Date();
+      today.setDate(0);
+      current_month = today.toLocaleString('default', { month: 'long' });
+      event.clipboardData.setData('text', 'Invoice ' + document.getSelection() + ' for the month of ' + current_month + ' ' + today.getFullYear());
+      event.preventDefault();
+    }
+  });
+</script>
   </body>

@@ -711,7 +711,10 @@ var pTable = $("#datatable_p").dataTable({
       data: "status"
     },
     {
-      data: "id"
+      data: "id",
+      render: function(d) {
+        return '#'+d;
+      }
     },
     {
       data: "date",

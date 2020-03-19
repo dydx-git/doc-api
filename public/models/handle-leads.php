@@ -27,7 +27,7 @@ if (is_null($leads_content)) {
     $leads_today = $leadsTable->findById(
         ['id', 'content', 'date'],
         ['employee' => $current_user_id],
-        [$couple_weeks, $now],
+        [$couple_weeks_ago, $now],
         ['date', 'DESC LIMIT 1']
     );
     echo $leads_today['content'];
