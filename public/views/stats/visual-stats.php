@@ -3,7 +3,7 @@ $url = 'model';
 require_once __DIR__ . "/../../../index.php";
 if ($isAuthenticated == 'True') {
     require __DIR__ . '/../../../vendor/autoload.php';
-    require __DIR__ . '/../../models/get-stats.php';
+    require __DIR__ . '/../../models/get-figures.php';
 
     $j = 0;
     foreach ($most_frequent_clients as $key => $value) {

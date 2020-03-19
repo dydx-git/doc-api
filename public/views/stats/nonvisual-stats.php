@@ -1,10 +1,10 @@
 <?php
 
-require_once __DIR__ . "/../../../../../doc_includes/DatabaseConnection.php";
-require __DIR__ . '/../../../vendor/autoload.php';
-require_once __DIR__ . '/../../models/get-stats.php';
-require __DIR__ . "/../../../bootstrap.php";
-include_once __DIR__ . "/../../../templates/nav.html.php";
+require_once __DIR__.'/../../../../../doc_includes/DatabaseConnection.php';
+require __DIR__.'/../../../vendor/autoload.php';
+require_once __DIR__.'/../../models/get-figures.php';
+require __DIR__.'/../../../bootstrap.php';
+include_once __DIR__.'/../../../templates/nav.html.php';
 
 echo $twig->render('stats.html.php', [
     'avg_weekly_jobs' => $avg_weekly_jobs,
@@ -12,7 +12,7 @@ echo $twig->render('stats.html.php', [
     'week_performance' => $week_performance,
     'clients_joining' => $clients_joining,
     'clients_leaving' => $value_clients_leaving,
-    'jobs_today' => $today_jobs,
+    'jobs_today' => $total_jobs_today,
     'slower_now' => $slower_now,
     'employees' => $employees,
     'emails_sent' => $number_of_emails_sent,

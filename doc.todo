@@ -71,7 +71,8 @@
  ☐ add 'no transaction' option in add_client template
  ☐ build an algorithm for easy sales rep switching for clients
  ☐ investigate why designs are not added
- ☐ Make the daily design count live
+ ✔ Make the daily design count live @done(20-03-19 20:19)
  ☐ Make client design averages a weighted average by each month
  ☐ Allow easy look-up of client local time
  ✔ Allow easy copy of invoice number formatted for PayPal @done(20-03-19 16:53)
+ ☐ Investigate the error 'At least one email address should be provided' when emailing
