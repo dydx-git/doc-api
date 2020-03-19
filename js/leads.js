@@ -23,7 +23,8 @@ tinymce
     save_onsavecallback: "saveLeads",
     setup: function(ed) {
       ed.ui.registry.addButton("myCustomToolbarButton", {
-        text: "Load Leads",
+        icon: "non-breaking",
+        tooltip: "Load last saved leads",
         onAction: () => loadLeads()
       });
       ed.on("keydown", function(event) {
