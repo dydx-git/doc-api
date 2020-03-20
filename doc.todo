@@ -68,7 +68,7 @@
  ✔ allow user accounts @done(20-01-02 12:47)
  @low ☐ allow more liberal control over reminder emails
  ☐ add company name field while adding client
- ☐ add 'no transaction' option in add_client template
+ ✔ add 'no transaction' option in add_client template @done(20-03-20 19:43)
  ☐ build an algorithm for easy sales rep switching for clients
  ☐ investigate why designs are not added
  ✔ Make the daily design count live @done(20-03-19 20:19)

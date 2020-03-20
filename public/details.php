@@ -14,7 +14,7 @@ if ($table == 'client') {
     $client = $objectTable->findById(
         [
         'id', 'name', 'email', 'phone', 'address',
-        'paym', 'companyid', 'employeeid'],
+        'paym', 'companyid', 'employeeid', 'istcrequired'],
         ['' => $itemID]
     );
     echo json_encode($client);

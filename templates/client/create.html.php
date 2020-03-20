@@ -36,18 +36,18 @@
                     <label for="company_id">Company</label>
                     <select class="customer-new" id="company_id" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
-                        <?php foreach ($companies as $company): ?>
-                        <option value="<?=$company['id']?>"><?=$company['name']?></option>
-                        <?php endforeach; ?>
+                        <?php foreach ($companies as $company) { ?>
+                        <option value="<?php echo $company['id']; ?>"><?php echo $company['name']; ?></option>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="form-group">
                     <label for="company_id">Sales Rep</label>
                     <select class="customer-new" id="employee_id" style="width:200px;">
                         <option value="" disabled selected>Choose your option</option>
-                        <?php foreach ($employees as $employee): ?>
-                        <option value="<?=$employee['id']?>"><?=$employee['name']?></option>
-                        <?php endforeach; ?>
+                        <?php foreach ($employees as $employee) { ?>
+                        <option value="<?php echo $employee['id']; ?>"><?php echo $employee['name']; ?></option>
+                        <?php } ?>
                     </select>
                 </div>
             </div>

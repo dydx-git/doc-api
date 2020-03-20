@@ -35,7 +35,7 @@ $designs = $designsTable->read([
 $employees = $employeesTable->read(['id', 'name']);
 
 $clients = $clientsTable->read([
-    'id', 'name', 'email', 'employeeid', 'companyid', 'regular', 'date_added', ]);
+    'id', 'name', 'email', 'employeeid', 'companyid', 'istcrequired', 'date_added', ]);
 
 $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 

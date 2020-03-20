@@ -250,7 +250,7 @@ function addClient() {
             },
             function(data, status) {
                 $("#add_new_client_modal").modal("close");
-                cTable.api().ajax.reload();
+                cTable.ajax.reload();
                 $("#client_name").val("");
                 $("#email").val("");
                 $("#phone").val("");
@@ -980,7 +980,7 @@ $("#datatable_c").on("click", "button.deletecButton", function() {
             id: id
         },
         function(data, status) {
-            cTable.api().ajax.reload();
+            cTable.ajax.reload();
         }
     );
 });
@@ -1081,6 +1081,7 @@ $("#datatable_c").on("click", "button.editcButton", function() {
             $("#update_client_email").val(client.email);
             $("#update_client_phone").val(client.phone);
             $("#update_client_address").val(client.address);
+            $("#update_is_tc").prop("checked", Boolean(Number(client.istcrequired)));
             $("#update_paym")
                 .val(client.paym)
                 .select2({
@@ -1113,6 +1114,7 @@ function UpdateClientDetails() {
     var paym = $("#update_paym").val();
     var company = $("#update_company").val();
     var employee = $("#update_employee").val();
+    var is_tc = +$("#update_is_tc").prop("checked"); // converts true->1 & false->0
     if (client_name == "") {
         alert("Client name field is required!");
     } else if (client_email == "") {
@@ -1130,12 +1132,13 @@ function UpdateClientDetails() {
                 client_address: client_address,
                 company: company,
                 employee: employee,
-                paym: paym
+                paym: paym,
+                is_tc: is_tc
             },
             function(data, status) {
                 $("#update_client_modal").modal("close");
-                // $('#lean-overlay').remove()
-                cTable.api().ajax.reload();
+                console.log(data);
+                cTable.ajax.reload();
             }
         );
     }

@@ -50,6 +50,12 @@
                         <option value="tc">Not Available</option>
                     </select>
                 </div>
+                <p>
+                  <label>
+                    <input id="update_is_tc" type="checkbox"/>
+                    <span>Transaction Charges?</span>
+                  </label>
+                </p>
             </div>
             <div class="modal-footer-stylized">
                 <a class="btn btn-default modal-close" data-dismiss="modal" style="margin-left: 2%">Cancel</a>
