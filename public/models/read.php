@@ -58,7 +58,7 @@ try {
 
         $clients = $clientsTable->findById(
             [
-                'id', 'name', 'email', 'phone', 'paym', 'employeeid', ],
+                'id', 'name', 'email', 'phone', 'paym', 'employeeid', 'address', ],
             [
                 'employee' => [$employee_username_id], ],
             null,

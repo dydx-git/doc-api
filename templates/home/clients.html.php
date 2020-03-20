@@ -4,7 +4,13 @@
             <div class="table-header">
                 <span class="table-title">Clients</span>
 
+                <h6 id="clientLocalTime" 
+                    class="white-text "
+                    style="padding-left: 30%">
+                </h6>
+
                 <div class="actions" style="margin-top: 10px">
+
 
                   <div class="form-group tooltipped"
                   data-position="top"
