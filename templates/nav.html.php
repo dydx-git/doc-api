@@ -45,8 +45,8 @@
             <li><a href="/doc/collection/itec">iTec</a></li>
             <li><a href="/doc/collection/thread">Thread</a></li>
             <li><a href="/doc/collection/pending">Pending</a></li>
+            <li><a href="/doc/collection/all">Total</a></li>
           </ul>
-          <li><a href="/doc/collection/all">Total Collection</a></li>
         </ul>
       </div>
     </nav>

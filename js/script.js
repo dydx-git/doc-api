@@ -37,6 +37,10 @@ $(document).ready(function() {
         $(".frequencyDisplayer").hide();
     });
 
+    // this whole script is an example of bad
+    // javascript
+    findduplicate(false);
+
     document.onkeyup = function(e) {
         if (e.ctrlKey && e.shiftKey && e.which == 65) {
             triggerdm();
@@ -298,7 +302,7 @@ function makeUL(array) {
     return list;
 }
 
-function findduplicate() {
+function findduplicate(showModel) {
     //?action=null in url serves no purpose other than router compatibility
     $.get("public/duplicate.php?action=null", function(data, status) {
         data = JSON.parse(data);
@@ -306,14 +310,20 @@ function findduplicate() {
         var arr = $.map(o, function(el) {
             return el;
         });
-        document.getElementById("duplicates").innerHTML = "No Duplicates Found";
-        if (o.length > 0) {
-            $("#duplicates").html("");
+
+        if (showModel) {
+            document.getElementById("duplicates").innerHTML = "No Duplicates Found";
+            if (o.length > 0) {
+                $("#duplicates").html("");
+            }
+            document.getElementById("duplicates").appendChild(makeUL(arr));
+            document.getElementById("duplicates").style.fontSize = "medium";
+            $("#show_duplicate_modal").modal("open");
+        } else {
+            $("#duplicateCount").html(arr.length);
         }
-        document.getElementById("duplicates").appendChild(makeUL(arr));
-        document.getElementById("duplicates").style.fontSize = "medium";
-        $("#show_duplicate_modal").modal("open");
     });
+    console.log(duplicateCount);
 }
 
 function triggercm() {

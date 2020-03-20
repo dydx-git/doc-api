@@ -26,10 +26,13 @@
                     </a>
 
                     <a class="waves-effect tooltipped btn"
-                    onclick="findduplicate()"
+                    onclick="findduplicate(true)"
                     style="margin-bottom: 10px; background-color:transparent; box-shadow: none  !important;"
                     data-position="top"
                     data-tooltip="Find Duplicates">
+                    <span class="badge orange-text"
+                          style="position: absolute; margin-left: 10%"
+                          id="duplicateCount"><b></b></span>
                       <i class="material-icons"
                       style="font-size: 26px;">file_copy</i>
                     </a>
