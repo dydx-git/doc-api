@@ -28,8 +28,8 @@ if ($isAuthenticated == 'True') {
     $i = 0;
     foreach ($sales_performance as $sales) {
         foreach ($sales as $key => $value) {
-            $sales_performance[$value['id']][$i]['y'] = $value['jobs'];
-            $sales_performance[$value['id']][$i]['x'] = $value['month']->getTimestamp() * 1000;
+            $sales_perfomance[$value['name']][$i]['y'] = $value['jobs'];
+            $sales_perfomance[$value['name']][$i]['x'] = $value['month']->getTimestamp() * 1000;
             $i += 1;
         }
     }
@@ -65,19 +65,17 @@ if ($isAuthenticated == 'True') {
 
     $before_last_revenue_datapoints = array_values($before_last_revenue_datapoints);
     $last_revenue_datapoints = array_values($last_revenue_datapoints);
-    $test = array_values($sales_performance['Allen Dighton']); // to remove
+    
     echo json_encode([
         $monthly_revenue_datapoints,
         $monthly_pending_datapoints,
         $before_last_revenue_datapoints,
         $last_revenue_datapoints,
-        $sales_performance,
-        array_values($sales_performance[1]),
-        array_values($sales_performance[3]),
-        array_values($sales_performance[4]),
-        array_values($sales_performance[6]),
-        array_values($sales_performance[8]),
-        array_values($sales_performance[9]),
+        array_values($sales_perfomance['Allen Dighton']),
+        array_values($sales_perfomance['Tom Davis']),
+        array_values($sales_perfomance['Jack Elbert']),
+        array_values($sales_perfomance['James Philips']),
+        array_values($sales_perfomance['Jeff Terrance']),
         array_values($current_sales),
         array_values($vendor_jobs),
         array_values($frequent_clients),
