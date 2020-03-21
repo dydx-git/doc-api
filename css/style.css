@@ -544,10 +544,3 @@
         background: transparent;
         /* optional: just make scrollbar invisible */
     }
-    
-    .rightMenu {
-        position: absolute;
-        float: right;
-        top: 0;
-        left: 160px;
-    }

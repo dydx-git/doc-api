@@ -1,20 +1,22 @@
+
+<h6 id="clientLocalTime" 
+    class="white-text"
+    style="position: absolute; padding-left: 42%">
+</h6>
+
 <div class="container">
     <div class="row" id="admin">
         <div class="card material-table #212121 grey darken-4 col s12">
             <div class="table-header">
                 <span class="table-title">Clients</span>
 
-                <h6 id="clientLocalTime" 
-                    class="white-text "
-                    style="padding-left: 10%">
-                </h6>
-                
-                <label class="white-text" style="padding-left: 20%; padding-right: 1%">
+                <label class="white-text" style="padding-left: 5% ">
                     <input id="is_emailing_on" type="checkbox"/>
                     <span>Email Invoices?</span>
                 </label>
 
                 <div class="actions" style="margin-top: 10px">
+                
                   <div class="form-group tooltipped"
                   data-position="top"
                   data-tooltip="This only works for individual invoice generation">
