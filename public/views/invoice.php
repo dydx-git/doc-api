@@ -13,6 +13,8 @@ if ('True' == $isAuthenticated) {
             $now->modify($monthName);
         }
 
+        $is_emailing_on = $_GET['emailing'] ?? 0;
+
         $clientsTable = new DatabaseTable($pdo, 'client', 'id');
         $designsTable = new DatabaseTable($pdo, 'design', 'id');
         $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
@@ -110,7 +112,8 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, ]);
+                    'now' => $now, 
+                    'should_email' => $is_emailing_on]);
             } elseif (2 == $client['companyid']) {
                 echo $twig->render('client/invoice/bww.html.php', [
                     'result' => $result,
@@ -118,7 +121,8 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, ]);
+                    'now' => $now, 
+                    'should_email' => $is_emailing_on]);
             } elseif (3 == $client['companyid']) {
                 echo $twig->render('client/invoice/thread.html.php', [
                     'result' => $result,
@@ -126,7 +130,8 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, ]);
+                    'now' => $now, 
+                    'should_email' => $is_emailing_on]);
             }
         }
     } else {

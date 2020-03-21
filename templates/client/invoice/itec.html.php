@@ -32,7 +32,7 @@
         {% endif %}
 
         <div class="col-md-6">
-          <h1>INVOICE</h1>
+          <h1 id="clientId" data-id="{{ client.id }}">INVOICE</h1>
       
         </div>
         
@@ -142,6 +142,7 @@
           <div class="col-md-2">${{ "%.2f" | format(amount + charges) }}</div>
         </div>
       </div>
+      <p id="isEmailingOn" data-id="{{ should_email }}"></p>
     <script src="/doc/js/pdf-gen.js"></script>
 
   </body>

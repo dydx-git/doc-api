@@ -6,12 +6,15 @@
 
                 <h6 id="clientLocalTime" 
                     class="white-text "
-                    style="padding-left: 30%">
+                    style="padding-left: 10%">
                 </h6>
+                
+                <label class="white-text" style="padding-left: 20%; padding-right: 1%">
+                    <input id="is_emailing_on" type="checkbox"/>
+                    <span>Email Invoices?</span>
+                </label>
 
                 <div class="actions" style="margin-top: 10px">
-
-
                   <div class="form-group tooltipped"
                   data-position="top"
                   data-tooltip="This only works for individual invoice generation">

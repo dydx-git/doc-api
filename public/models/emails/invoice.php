@@ -1,7 +1,8 @@
 <?php
 
-require __DIR__.'/../../../index.php';
 ini_set('max_execution_time', '0');
+require __DIR__ . '/../../../vendor/autoload.php';
+require_once __DIR__ . "/../../../../../doc_includes/DatabaseConnection.php";
 use PHPMailer\PHPMailer\PHPMailer;
 
 $mail = new PHPMailer();
@@ -20,9 +21,20 @@ $clients = $clientsTable->read(['id', 'name', 'email', 'companyid', 'paym']);
 
 $invoice_mailing = new InvoiceMailing($clients, $invoices);
 
+$client_id = $_POST['clientId'];
+
 if ($invoice_mailing->is_month_correct()) {
     $invoicing_clients = $invoice_mailing->get_invoicing_clients();
+    if (!array_key_exists($client_id, $invoicing_clients)) {
+        die();
+    }
 }
+
+$invoicing_client = $invoicing_clients[$client_id];
+
+$pdf_arr = explode(',', $_POST['pdfFile']);
+$file_name = $_POST['fileName'];
+$pdf_blob = base64_decode($pdf_arr[1], true);
 
 $companies = $companiesTable->read(['id', 'name', 'email', 'paym_link', 'website', 'address']);
 foreach ($companies as $company) {
@@ -30,47 +42,44 @@ foreach ($companies as $company) {
     unset($companies_by_id[$company['id']]['id']);
 }
 
-if (!empty($invoicing_clients)) {
+if (!empty($invoicing_client)) {
     $email_passes = $authentication->read(['id', 'password']);
     $email_passes = array_column($email_passes, 'password', 'id');
     $clientSecret = $email_passes['4'];
 
-    foreach ($invoicing_clients as $key => $value) {
-        $current_company = $companies_by_id[$value['companyid']];
-        $email_pass = $email_passes[$value['companyid']];
-        $password = $cryptor->decrypt($email_pass);
-        $company_mail = $current_company['email'];
-        $full_name = explode(' ', $value['name']);
+    $current_company = $companies_by_id[$invoicing_client['companyid']];
+    $email_pass = $email_passes[$invoicing_client['companyid']];
+    $password = $cryptor->decrypt($email_pass);
+    $company_mail = $current_company['email'];
+    $full_name = explode(' ', $invoicing_client['name']);
 
-        $mailer->initializeAuthentication($clientSecret, $password, $company_mail, $current_company['name']);
-        
-        if ($value['paym'] != 'pp') {
-            $value['paym'] = 'cc';
-        }
-
-        $email_content = file_get_contents(__DIR__ . '/../../../templates/client/invoice-email/' . $value['paym'] . '/email.html');
-
-        $info_variables = [
-            'EnterNameHere' => $full_name[0], 
-            'EnterInvoicePeriodHere' => $previous_month->format('F, Y'),
-            'EnterLinkHere' => $current_company['website'] . $current_company['paym_link'],
-            'EnterCompanyNameHere' => $current_company['name'],
-            'EnterCompanyWebsiteHere' => $current_company['website'],
-            'EnterCompanyEmailHere' => $current_company['email'],
-            'EnterCompanyAddressHere' => $current_company['address']
-        ];
-
-        foreach ($info_variables as $info_replace => $company_info) {
-            $email_content = str_replace($info_replace, $company_info, $email_content);
-
-        }
-        
-        $mailer->setContent('Invoice #' . $value['invoiceid'] . ' for the month of ' . $previous_month->format('F Y'), $email_content);
-
-        $mailer->mailTo($value);
-
-        $mailer->clearSenderInfo();
+    $mailer->initializeAuthentication($clientSecret, $password, $company_mail, $current_company['name']);
+    
+    if ($invoicing_client['paym'] != 'pp') {
+        $invoicing_client['paym'] = 'cc';
     }
+
+    $email_content = file_get_contents(__DIR__ . '/../../../templates/client/invoice-email/' . $invoicing_client['paym'] . '/email.html');
+
+    $info_variables = [
+        'EnterNameHere' => $full_name[0], 
+        'EnterInvoicePeriodHere' => $previous_month->format('F, Y'),
+        'EnterLinkHere' => $current_company['website'] . $current_company['paym_link'],
+        'EnterCompanyNameHere' => $current_company['name'],
+        'EnterCompanyWebsiteHere' => $current_company['website'],
+        'EnterCompanyEmailHere' => $current_company['email'],
+        'EnterCompanyAddressHere' => $current_company['address']
+    ];
+
+    foreach ($info_variables as $info_replace => $company_info) {
+        $email_content = str_replace($info_replace, $company_info, $email_content);
+
+    }
+    
+    $mailer->setContent('Invoice #' . $invoicing_client['invoiceid'] . ' for the month of ' . $previous_month->format('F Y'), $email_content);
+    $mailer->addBlobAttachment($pdf_blob, $file_name . '.pdf');
+
+    $mailer->mailTo($invoicing_client);
+
+    $mailer->clearSenderInfo();
 }
-
-

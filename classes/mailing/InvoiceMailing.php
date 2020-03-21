@@ -35,11 +35,6 @@ class InvoiceMailing
         return $invoicing_clients;
     }
 
-    private function get_relevant_invoicing_clients()
-    {
-
-    }
-
     public function is_month_correct()
     {
         $previous_month = new DateTime('-1 month');

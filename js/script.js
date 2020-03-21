@@ -113,6 +113,7 @@ function generateAllInvoices() {
 }
 
 async function generateInvoicePdfs() {
+    const is_emailing = +$("#is_emailing_on").prop("checked");
     $.get("models/generate-invoice.php?action=clientids", async function(
         clientids
     ) {
@@ -127,7 +128,8 @@ async function generateInvoicePdfs() {
                     "/doc/public/views/invoice.php?id=" +
                     clientids[index] +
                     "&month=" +
-                    null,
+                    null +
+                    "&emailing=" + is_emailing,
                     clientids[index]
                 );
                 await new Promise(resolve => setTimeout(resolve, 4000));
@@ -981,7 +983,9 @@ $("#datatable").on("click", "button.deleteButton", function() {
 });
 $("#datatable_c").on("click", "button.invoiceButton", function() {
     var id = $(this).attr("id");
-    window.open("/doc/public/views/invoice.php?id=" + id + "&month=" + month);
+    const is_emailing = +$("#is_emailing_on").prop("checked");
+    window.open("/doc/public/views/invoice.php?id=" + id + "&month=" + month +
+        "&emailing=" + is_emailing);
 });
 $("#datatable_c").on("click", "button.deletecButton", function() {
     var id = $(this).attr("id");

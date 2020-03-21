@@ -40,7 +40,7 @@
                     <div class="col-sm-6 text-right">
                         <h6 class="mb-3">To:</h6>
                         <div>
-                            <strong>{{ client.name }}</strong>
+                            <strong id="clientId" data-id="{{ client.id }}">{{ client.name }}</strong>
                         </div>
                         {% set email = client.email|split('/') %}
                             {% set length = email|length %}
@@ -137,7 +137,7 @@
             </div>
         </div>
     </div>
-
+    <p id="isEmailingOn" data-id="{{ should_email }}"></p>
     <script src="/doc/js/pdf-gen.js"></script>
 
   </body>

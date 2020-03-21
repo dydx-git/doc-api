@@ -26,7 +26,7 @@
       <div class="row invoice-top">
         <div class="col-md-4 text-left invoice-left">
           <span class="invoice-title" id="company" data-id="Thread"><img src="/doc/img/tt-logo.webp" alt="Company Logo" height="150px" style="padding-top: 50px"></span>
-          <h3 class="invoice-title pb-5 dark-color">Monthly Invoice</h3>
+          <h3 class="invoice-title pb-5 dark-color"  id="clientId" data-id="{{ client.id }}">Monthly Invoice</h3>
           <!-- MINIMALIST INVOICE end -->
 
         </div> <!-- Invoice Header Left end -->
@@ -34,7 +34,7 @@
         <!-- Invoice Header Right -->
         <div class="col-md-4 col-sm-12 text-left" style="margin-top: 20px">
           <div class="from py-4 px-2">
-          <h5 class="theme-color">Thread Tapes</h5>
+          <h5 class="theme-color" id="isEmailingOn" data-id="{{ should_email }}">Thread Tapes</h5>
           <p class="darkest-color">PO Box 721</br>Stone Mountain, GA<br>
                                     30086, United States<br></p>
           <p class="darkest-color">T: 347-706-3039</p>

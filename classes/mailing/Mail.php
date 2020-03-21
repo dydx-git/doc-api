@@ -72,19 +72,20 @@ class Mail
         $email = $client_to_mail['email'];
         if (is_array($email)) {
             foreach ($email as $single_email) {
-                if (count($single_email) > 0) {
-                    $this->mail->addCC($single_email, $client_to_mail['name']);
-                }
+                $this->mail->addCC($single_email, $client_to_mail['name']);
             }
         } else {
-            if (count($single_email) > 0) {
-                $this->mail->addAddress($email, $client_to_mail['name']);
-            }
+            $this->mail->addAddress($email, $client_to_mail['name']);
         }
 
         if (!$this->mail->Send()) {
             echo $this->mail->ErrorInfo;
         }
+    }
+
+    public function addBlobAttachment(string $blob, string $file_name)
+    {
+        $this->mail->addStringAttachment($blob, $file_name);
     }
 
     public function clearSenderInfo()
