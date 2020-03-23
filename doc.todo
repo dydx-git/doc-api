@@ -76,4 +76,5 @@
  ☐ Make client design averages a weighted average by each month
  ✔ Allow easy look-up of client local time @done(20-03-20 17:48)
  ✔ Allow easy copy of invoice number formatted for PayPal @done(20-03-19 16:53)
- ☐ Investigate the error 'At least one email address should be provided' when emailing
+ ✔ Investigate the error 'At least one email address should be provided' when emailing @done(20-03-24 02:25)
+ ☐ Fix reset password to actually work as intended

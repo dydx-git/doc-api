@@ -539,8 +539,9 @@ $('#datatable_c').on('click', 'tbody tr', function() {
     const timeZoneKey = 'AtjOUCMZmj3S0tmmRlCpbbKc5EVbPcJ4Uy1ETO_ILJZeWmH47RuzXjsmVQ4puzK2';
     $.getJSON("https://dev.virtualearth.net/REST/v1/TimeZone/?query=" + address + "&key=" + timeZoneKey, function(data) {
         const clientLocationTime = data.resourceSets[0].resources[0].timeZoneAtLocation[0].timeZone[0].convertedTime.localTime;
-        const clientDt = new Date(clientLocationTime);
+        var clientDt = new Date(clientLocationTime);
         $('#clientLocalTime').html(firstName + "'s Local Time: " + clientDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        clientDt = null;
     });
 });
 

@@ -3,24 +3,24 @@
 ini_set('max_execution_time', '0');
 use PHPMailer\PHPMailer\PHPMailer;
 
-$mail = new PHPMailer();
+$now = new DateTime();
+
+if ('Sat' == $now->format('D') || 'Sun' == $now->format('D')) {
+    die();
+}
+
 $authentication = new DatabaseTable($pdo, '2fa_pass', 'id');
-$encryption_key = openssl_digest(php_uname(), 'SHA256', true);
-$cryptor = new Cryptor($encryption_key);
+$companiesTable = new DatabaseTable($pdo, 'company', 'id');
 
-$company_mails = [
-    'iTec Designs' => 'itecdesigns0@gmail.com',
-    'Buffalo Web Work' => 'buffalowebwork@gmail.com',
-    'Thread Tapes' => 'threadtapes@gmail.com', ];
-
+$mail = new PHPMailer();
 $mailer = new Mail($mail);
+
+$mail_initializer = new MailInitializer($authentication, $companiesTable, $mailer);
+
 $reminder = new Reminder();
 
 $follow_ups = $emailsTable->read([
     'id', 'email', 'frequency', 'last_emailed', ]);
-
-$companies = $companiesTable->read(['id', 'name']);
-$companies = array_column($companies, 'name', 'id');
 
 $clients_to_mail = $reminder->getClientsToMail($follow_ups, $clients, $slower_now, $clients_leaving);
 
@@ -35,23 +35,31 @@ $clients_to_mail_today = $reminder->getClientsToMailToday($clients_to_mail);
 $reminder->removeInactiveMails($emailsTable, $follow_ups, $clients_to_mail);
 
 if (!empty($clients_to_mail_today)) {
-    $email_passes = $authentication->read(['id', 'password']);
-    $email_passes = array_column($email_passes, 'password', 'id');
-    $clientSecret = $email_passes['4'];
-
-    $reminder->updateLastEmailed($emailsTable, $clients_to_mail_today);
-
     foreach ($clients_to_mail_today as $key => $value) {
-        $email_pass = $email_passes[$value['companyid']];
-        $password = $cryptor->decrypt($email_pass);
-        $company_mail = $company_mails[$companies[$value['companyid']]];
+        $current_company_id = $value['companyid'];
         $full_name = explode(' ', $value['name']);
 
-        $mailer->initializeAuthentication($clientSecret, $password, $company_mail, $companies[$value['companyid']]);
+        $mailer = $mail_initializer->Start($current_company_id);
 
-        $mailer->setContent('Reminder (Digitizing & Vector Arts)', 'Hello '.$full_name[0].',<br><br>Do you have any orders right now that you can send us for Digitizing or Vector Art? <br><br>Kindly reply back to this email with the orders you have that you can outsource to us. <br><br> Thanks,<br>Sales Dept.<br>'.$companies[$value['companyid']]);
+        $email_content = file_get_contents(__DIR__.'/../../../templates/client/reminder.html');
 
-        $mailer->mailTo($value);
+        $current_company = $mail_initializer->get_companies_info($current_company_id);
+
+        $info_variables = [
+            'EnterNameHere' => $full_name[0],
+            'EnterCompanyNameHere' => $current_company['name'],
+            'EnterCompanyAddressHere' => $current_company['address'],
+        ];
+
+        foreach ($info_variables as $info_replace => $company_info) {
+            $email_content = str_replace($info_replace, $company_info, $email_content);
+        }
+
+        $mailer->setContent('Reminder (Digitizing & Vector Arts)', $email_content);
+
+        if ($mailer->mailTo($value)) {
+            $reminder->updateLastEmailed($emailsTable, $key);
+        }
 
         $mailer->clearSenderInfo();
     }

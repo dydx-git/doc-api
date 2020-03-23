@@ -134,6 +134,11 @@ if ('False' == $isAuthenticated) {
                     require __DIR__.'/public/views/all-collection.php';
 
                     break;
+                case '/doc/test':
+                    $title = 'Test';
+                    require __DIR__.'/test.php';
+
+                    break;
                 case '/doc/reset_password':
                     $title = 'Reset Password';
                     $url_base = explode('=', $url_base);

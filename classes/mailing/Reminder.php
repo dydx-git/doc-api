@@ -91,16 +91,14 @@ class Reminder
         }
     }
 
-    public function updateLastEmailed(DatabaseTable $emailsTable, array $mailed_clients)
+    public function updateLastEmailed(DatabaseTable $emailsTable, string $mailed_client_key)
     {
         $now = new DateTime();
 
-        foreach ($mailed_clients as $key => $value) {
-            $emailsTable->update([
-                'id' => $key,
-                'last_emailed' => $now,
-            ]);
-        }
+        $emailsTable->update([
+            'id' => $mailed_client_key,
+            'last_emailed' => $now,
+        ]);
     }
 
     public function insertNewMailingEntries(DatabaseTable $emailsTable, array $follow_ups, array $clients_to_mail)

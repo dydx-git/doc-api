@@ -2,7 +2,7 @@
     <div class="row" id="admin" style="width: 110%; margin-left: 18%">
         <div class="card material-table #212121 grey darken-4 col s12">
             <div class="table-header">
-                <span class="table-title">Main DOC / Designs</span>
+                <span class="table-title">Orders</span>
 
                 <div class="actions" style="margin-top: 10px">
 
