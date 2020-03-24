@@ -26,7 +26,7 @@ if (is_null($leads_content)) {
     $couple_weeks_ago = new DateTime('-2 weeks');
     $leads_today = $leadsTable->findById(
         ['id', 'content', 'date'],
-        ['employee' => $current_user_id],
+        ['employeeid' => $current_user_id],
         [$couple_weeks_ago, $now],
         ['date', 'DESC LIMIT 1']
     );
@@ -45,7 +45,7 @@ if (is_null($leads_content)) {
 
     $leads_today = $leadsTable->findById(
         ['id', 'content', 'date'],
-        ['employee' => $current_user_id],
+        ['employeeid' => $current_user_id],
         [$start_time, $end_time],
         ['date', 'DESC LIMIT 1']
     );

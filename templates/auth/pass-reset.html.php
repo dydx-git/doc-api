@@ -4,7 +4,7 @@
       <div class="card-panel #212121 grey darken-4 z-depth-4">
         <h3 class="brand-logo white-text text-darken-3">Reset Password</h3>
         <p class="brand-logo grey-text darken-1">Please fill the following form to reset your password.</p>
-        <form action="<?="http://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]"; ?>>" method="POST">
+        <form action="<?="http://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]"; ?>" method="POST">
           <div class="row">
             <div class="input-field col s12">
               <input name="newPassword" type="password" placeholder="Enter new password" class="validate">

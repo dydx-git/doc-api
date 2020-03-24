@@ -28,7 +28,7 @@ try {
         $client_ids = array_column($designs, 'clientid');
 
         if (!empty($client_ids)) {
-            $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
+            $clients = $clientsTable->findById(['id', 'name'], ['id' => $client_ids]);
         }
 
         $result = $orders->bindOrdersToClients($clients, $vendors);
@@ -60,7 +60,7 @@ try {
             [
                 'id', 'name', 'email', 'phone', 'paym', 'employeeid', 'address', ],
             [
-                'employee' => [$employee_username_id], ],
+                'employeeid' => [$employee_username_id], ],
             null,
             ['id', 'DESC']
         );
@@ -73,7 +73,7 @@ try {
         } else {
             $employee_ids = array_column($clients, 'employeeid');
 
-            $employees = $employeesTable->findById(['id', 'name'], ['' => $employee_ids]);
+            $employees = $employeesTable->findById(['id', 'name'], ['id' => $employee_ids]);
 
             $employees_ids = array_column($employees, 'id');
 

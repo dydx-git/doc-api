@@ -18,7 +18,7 @@ if ($isAuthenticated == 'True') {
         $revenue = $revenueTable->findById(
             [
             'id', 'companyid', 'revenue', 'date'],
-            ['company' => $company],
+            ['companyid' => $company],
             $now
         );
 

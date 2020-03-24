@@ -15,16 +15,16 @@ if ($table == 'client') {
         [
         'id', 'name', 'email', 'phone', 'address',
         'paym', 'companyid', 'employeeid', 'istcrequired'],
-        ['' => $itemID]
+        ['id' => $itemID]
     );
     echo json_encode($client);
 } else {
     $design = $objectTable->findById(
         [
         'id', 'name', 'price', 'clientid', 'vendorid', 'date'],
-        ['' => $itemID]
+        ['id' => $itemID]
     );
-    $client = $DatabaseTable->findById(['name'], ['' => $design['clientid']]);
+    $client = $DatabaseTable->findById(['name'], ['id' => $design['clientid']]);
 
     $design['clientname'] = $client['name'];
     echo json_encode($design);

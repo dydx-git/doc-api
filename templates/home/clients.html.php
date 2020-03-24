@@ -10,10 +10,12 @@
             <div class="table-header">
                 <span class="table-title">Clients</span>
 
-                <label class="white-text" style="padding-left: 32% ">
-                    <input id="is_emailing_on" type="checkbox"/>
-                    <span>Email Invoices?</span>
-                </label>
+                <?php if($authenticator->get_username() == 'admin') : ?>
+                    <label class="white-text" style="padding-left: 32% ">
+                        <input id="is_emailing_on" type="checkbox"/>
+                        <span>Email Invoices?</span>
+                    </label>
+                <?php endif; ?>
 
                 <div class="actions" style="margin-top: 10px">
                 

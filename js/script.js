@@ -325,7 +325,6 @@ function findduplicate(showModel) {
             $("#duplicateCount").html(arr.length);
         }
     });
-    console.log(duplicateCount);
 }
 
 function triggercm() {

@@ -19,7 +19,7 @@ if ($isAuthenticated == 'True') {
 
         $clients = $clientsTable->findById(
             ['id', 'companyid', 'name', 'paym'],
-            ['' => $client_ids]
+            ['id' => $client_ids]
         );
 
         $pending_collections = $invoiceManager->bindInvoicesToCollection($clients);

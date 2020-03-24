@@ -37,7 +37,7 @@ if ($isAuthenticated == 'True') {
 
         $clients = $clientsTable->findById(
             ['id', 'companyid', 'name', 'paym', 'employeeid'],
-            ['' => $client_ids]
+            ['id' => $client_ids]
         );
 
         $client_ids = array_column($clients, 'id');

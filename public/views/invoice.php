@@ -25,7 +25,7 @@ if ('True' == $isAuthenticated) {
     $designs = $designsTable->findById(
         [
             'id', 'name', 'price', 'clientid', 'date', ],
-        ['client' => $clientid],
+        ['clientid' => $clientid],
         $now,
         ['date']
     );
@@ -33,7 +33,7 @@ if ('True' == $isAuthenticated) {
     $client = $clientsTable->findById(
         [
             'id', 'name', 'email', 'phone', 'address', 'paym', 'companyid', ],
-        ['' => $clientid]
+        ['id' => $clientid]
     );
 
     $paym = [
@@ -54,7 +54,7 @@ if ('True' == $isAuthenticated) {
 
     $result = $invoicesTable->findById(
         ['id'],
-        ['client' => $clientid],
+        ['clientid' => $clientid],
         $now
     );
     $result = empty($result) ? $result : $result['id'];
@@ -70,7 +70,7 @@ if ('True' == $isAuthenticated) {
 
         $result = $invoicesTable->findById(
             ['id'],
-            ['client' => $clientid],
+            ['clientid' => $clientid],
             $now
         );
         $result = empty($result) ? $result : $result['id'];

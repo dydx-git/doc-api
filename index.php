@@ -144,15 +144,25 @@ if ('False' == $isAuthenticated) {
                     $url_base = explode('=', $url_base);
                     if (array_key_exists(1, $url_base)) {
                         $selector = $url_base[1];
+                        $selector = explode('&',$selector)[0];
                         $token = $url_base[2];
                     }
                     if (isset($_POST['newPassword'])) {
                         $authenticator->reset_password($selector, $token, $_POST['newPassword']);
-                        echo 'The password has been successfully reset';
+                        header("https://www.threadtapes.com/doc");
                     } else {
                         include __DIR__.'/templates/auth/pass-reset.html.php';
                     }
 
+                    break;
+                case '/doc/forgot_password':
+                    $title = 'Forgot Password';
+                    if (isset($_POST['forgotPasswordUsername'])) {
+                        $authenticator->forgot_password($_POST['forgotPasswordUsername']);
+                    } else {
+                        include __DIR__.'/templates/auth/forgot-pass.html.php';
+                    }
+                    
                     break;
                 case '/doc/logout':
                     $authenticator->logout();

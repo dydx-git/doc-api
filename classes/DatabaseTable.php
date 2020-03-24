@@ -91,9 +91,16 @@ class DatabaseTable
         $query .= ' FROM `'.$this->table;
         $value = array_values($searchBy)[0];
         if (!is_null($value[0])) {
-            $values = (is_array($value)) ? array_unique($value) : $value;
-            $values = (is_array($value)) ? implode(',', array_map('intval', $value)) : $value;
-            $query .= '` WHERE `'.array_keys($searchBy)[0].$this->primaryKey.'` IN('.$values.')';
+            if (is_array($value)) {
+                $values = array_unique($value);
+                $values = implode(',', array_map('intval', $value));
+            } else {
+                if (!is_numeric($value)) {
+                    $value = "'" . $value . "'";
+                }
+                $values = $value;
+            }
+            $query .= '` WHERE `'.array_keys($searchBy)[0].'` IN('.$values.')';
         } else {
             // a hack as the if condition consequently omits ` from the query string
             $query .= '`';

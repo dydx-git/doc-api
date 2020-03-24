@@ -18,7 +18,7 @@ if ($isAuthenticated == 'True') {
         $vendor_ids = array_column($vendors, 'id');
 
         $client_ids = array_column($designs, 'clientid');
-        $clients = $clientsTable->findById(['id', 'name'], ['' => $client_ids]);
+        $clients = $clientsTable->findById(['id', 'name'], ['id' => $client_ids]);
         $client_ids = array_column($clients, 'id');
 
         foreach ($designs as $design) {

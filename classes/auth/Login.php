@@ -6,13 +6,15 @@ class Login
 {
     protected $pdo;
     protected $auth;
+    protected $reset_request_email;
 
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
         $this->auth = new \Delight\Auth\Auth($this->pdo);
+        $this->reset_request_email = null;
     }
-    
+
     public function authenticate(string $username, string $password)
     {
         try {
@@ -35,7 +37,7 @@ class Login
         try {
             $userId = $this->auth->registerWithUniqueUsername($email, $password, $username, null);
 
-            echo 'We have signed up a new user with the ID ' . $userId;
+            echo 'We have signed up a new user with the ID '.$userId;
         } catch (\Delight\Auth\InvalidEmailException $e) {
             return 'Invalid email address';
         } catch (\Delight\Auth\InvalidPasswordException $e) {
@@ -47,18 +49,6 @@ class Login
         } catch (\Delight\Auth\TooManyRequestsException $e) {
             return 'Too many requests';
         }
-    }
-
-    private function pass_reset_email($selector, $token)
-    {
-        $mail = new PHPMailer();
-        $mailer = new Mail($mail);
-        $email = $this->auth->getEmail();
-        $url = 'https://www.threadtapes.com/doc/reset_password?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
-        $mailer->setContent('Password Reset Request', "Hello, you requested a password change event recently on DISIGN-DOC for " . $this->auth->getUsername() . ". Click <a href='" . $url . "'>here</a> to reset");
-        $mailer->mailFrom('admin', 'DISIGN-DOC');
-        $mail->setFrom('admin@threadtapes.com', 'Admin');
-        $mailer->mailTo(["name" => "admin", "email" => $email]);
     }
 
     public function isUserLoggedIn()
@@ -73,14 +63,15 @@ class Login
 
     public function test_stuff()
     {
-        return $this->auth->isLoggedIn();
+        return $this->auth->getUserId();
     }
 
-    public function forgot_password()
+    public function forgot_password($username)
     {
         try {
-            $email = $this->auth->getEmail();
-            $this->auth->forgotPassword($email, function ($selector, $token) {
+            $usersTable = new DatabaseTable($this->pdo, 'users', 'id');
+            $this->reset_request_email = $usersTable->findById(['email'], ['username' => $username])['email'];
+            $this->auth->forgotPassword($this->reset_request_email, function ($selector, $token) {
                 $this->pass_reset_email($selector, $token);
             });
 
@@ -109,23 +100,26 @@ class Login
         }
     }
 
-    public function can_reset_password(string $selector, string $token)
+    public function logout()
     {
-//        try {
-//            return $this->auth->canResetPasswordOrThrow($selector, $token);
-//        }
-//        catch (\Delight\Auth\InvalidSelectorTokenPairException $e) {
-//            die('Invalid token');
-//        }
-//        catch (\Delight\Auth\TokenExpiredException $e) {
-//            die('Token expired');
-//        }
-//        catch (\Delight\Auth\ResetDisabledException $e) {
-//            die('Password reset is disabled');
-//        }
-//        catch (\Delight\Auth\TooManyRequestsException $e) {
-//            die('Too many requests');
-//        }
+        try {
+            $this->auth->logOutEverywhere();
+        } catch (\Delight\Auth\NotLoggedInException $e) {
+            die('Not logged in');
+        }
+    }
+
+    public function get_url_selector_token(string $url)
+    {
+        $url_components = parse_url($url);
+        parse_str($url_components['query'], $params);
+
+        return $params;
+    }
+
+    private function can_reset_password(string $selector, string $token)
+    {
+        return $this->auth->canResetPasswordOrThrow($selector, $token);
     }
 
     public function reset_password(string $selector, string $token, string $password)
@@ -144,19 +138,27 @@ class Login
         }
     }
 
-    public function logout()
+    private function pass_reset_email($selector, $token)
     {
-        try {
-            $this->auth->logOutEverywhere();
-        } catch (\Delight\Auth\NotLoggedInException $e) {
-            die('Not logged in');
-        }
-    }
+        $mail = new PHPMailer();
+        $mailer = new Mail($mail);
 
-    public function get_url_selector_token(string $url)
-    {
-        $url_components = parse_url($url);
-        parse_str($url_components['query'], $params);
-        return $params;
+        $authentication = new DatabaseTable($this->pdo, '2fa_pass', 'id');
+        $companiesTable = new DatabaseTable($this->pdo, 'company', 'id');
+
+        $mail_initializer = new MailInitializer($authentication, $companiesTable, $mailer);
+        $email = $this->reset_request_email;
+        $email = ['name' => 'admin', 'email' => $email];
+        $mailer = $mail_initializer->Start(3);
+
+        $url = 'https://www.threadtapes.com/doc/reset_password?selector='.\urlencode($selector).'&token='.\urlencode($token);
+        $mailer->setContent(
+            'Password Reset Request',
+            'Hello, you requested a password change event recently on DISIGN-DOC '
+            .". Click <a href='".$url."'>here</a> to reset your password"
+        );
+        if ($mailer->mailTo($email)) {
+            echo 'Password email request successfully sent';
+        }
     }
 }
