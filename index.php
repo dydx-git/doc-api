@@ -93,7 +93,7 @@ if ('False' == $isAuthenticated) {
                     break;
                 case '/doc/auth/email':
                     $title = 'Authorizing';
-                    header("http://{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}");
+                    require __DIR__.'/public/classes/auth/get_auth_token.php';
 
                     break;
                 case '/doc/stats':
