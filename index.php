@@ -91,11 +91,6 @@ if ('False' == $isAuthenticated) {
                     require __DIR__.'/public/home.php';
 
                     break;
-                case '/doc/auth/email':
-                    $title = 'Authorizing';
-                    require __DIR__.'/classes/auth/get_auth_token.php';
-
-                    break;
                 case '/doc/stats':
                     $title = 'Revenue + Stats';
                     require __DIR__.'/public/views/stats/nonvisual-stats.php';
