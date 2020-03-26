@@ -56,7 +56,11 @@ if (is_null($leads_content)) {
             'employeeid' => $current_user_id,
         ]);
     } else {
-        $content_difference = (strlen($leads_content) - strlen($leads_today['content'])) / abs(strlen($leads_today['content']));
+        $content_difference = (
+            strlen($leads_content) - strlen($leads_today['content'])
+        ) / abs(
+                strlen($leads_today['content'])
+            );
         if ($content_difference < -.60) {
             // if more than 60% content is missing from
             // the new submission as compared to the

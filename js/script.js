@@ -184,7 +184,7 @@ function addDesign() {
         alert("Price field cannot be empty");
     } else {
         $.post(
-            "/doc/public/create.php", {
+            "/doc/public/create.php?action=null", {
                 order_name: order_name,
                 client_id: client_id,
                 price: price,
@@ -245,7 +245,7 @@ function addClient() {
         alert("Company field cannot be empty");
     } else {
         $.post(
-            "/doc/public/create.php", {
+            "/doc/public/create.php?action=null", {
                 name: client_name,
                 email: email,
                 phone: phone,
@@ -539,7 +539,10 @@ $('#datatable_c').on('click', 'tbody tr', function() {
     $.getJSON("https://dev.virtualearth.net/REST/v1/TimeZone/?query=" + address + "&key=" + timeZoneKey, function(data) {
         const clientLocationTime = data.resourceSets[0].resources[0].timeZoneAtLocation[0].timeZone[0].convertedTime.localTime;
         var clientDt = new Date(clientLocationTime);
-        $('#clientLocalTime').html(firstName + "'s Local Time: " + clientDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        $('#clientLocalTime').html(firstName + "'s Local Time: " + clientDt.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit'
+        }));
         clientDt = null;
     });
 });

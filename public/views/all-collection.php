@@ -1,19 +1,3 @@
-<?php
-$url = 'model';
-require_once __DIR__ . "/../../index.php";
-if ($isAuthenticated == 'True') {
-    require __DIR__ . '/../../vendor/autoload.php';
-
-    // $now = new DateTime();
-    // $now->modify('-1 month');
-    // $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-    // $clients = $clientsTable->read([
-    //     'id', 'name',
-    // ]);
-    include_once __DIR__ . "/../../templates/nav.html.php";
-} else {
-    exit("The file that you're looking for could not be found");
-}?>
 <div class="container">
   <div class="row">
     <div id="admin" class="col s12">

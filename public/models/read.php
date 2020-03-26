@@ -45,13 +45,6 @@ try {
         $all_employees = $employeesTable->read(['id', 'username']);
         $all_employees_by_username = array_column($all_employees, 'id', 'username');
 
-        // $clients = $clientsTable->read(
-        //     [
-        //         'id', 'name', 'email', 'phone', 'paym', 'employeeid', ],
-        //     null,
-        //     ['id', 'DESC']
-        // );
-
         $employee_username_id = $all_employees_by_username[$current_user];
 
         $employee_username_id = ('admin' == $current_user) ? null : $employee_username_id;

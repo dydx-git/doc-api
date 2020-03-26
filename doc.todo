@@ -70,8 +70,8 @@
  ✘ add company name field while adding client @cancelled(20-03-21 06:21)
  @low ☐ Add 'revised' label to invoices when amount changes
  ✔ add 'no transaction' option in add_client template @done(20-03-20 19:43)
- ☐ build an algorithm for easy sales rep switching for clients
- @today ☐ investigate why designs are not added
+ @low ☐ build an algorithm for easy sales rep switching for clients
+ ✔ @today ☐ investigate why designs are not added @done(20-03-26 17:21)
  ✔ Make the daily design count live @done(20-03-19 20:19)
  @low ☐ Make client design averages a weighted average by each month
  ✔ Allow easy look-up of client local time @done(20-03-20 17:48)

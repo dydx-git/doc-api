@@ -19,8 +19,7 @@ $mail_initializer = new MailInitializer($authentication, $companiesTable, $maile
 
 $reminder = new Reminder();
 
-$follow_ups = $emailsTable->read([
-    'id', 'email', 'frequency', 'last_emailed', ]);
+$follow_ups = $emailsTable->read(['id', 'email', 'frequency', 'last_emailed']);
 
 $clients_to_mail = $reminder->getClientsToMail($follow_ups, $clients, $slower_now, $clients_leaving);
 

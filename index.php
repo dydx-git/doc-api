@@ -134,22 +134,17 @@ if ('False' == $isAuthenticated) {
                     require __DIR__.'/public/views/all-collection.php';
 
                     break;
-                case '/doc/test':
-                    $title = 'Test';
-                    require __DIR__.'/test.php';
-
-                    break;
                 case '/doc/reset_password':
                     $title = 'Reset Password';
                     $url_base = explode('=', $url_base);
                     if (array_key_exists(1, $url_base)) {
                         $selector = $url_base[1];
-                        $selector = explode('&',$selector)[0];
+                        $selector = explode('&', $selector)[0];
                         $token = $url_base[2];
                     }
                     if (isset($_POST['newPassword'])) {
                         $authenticator->reset_password($selector, $token, $_POST['newPassword']);
-                        header("https://www.threadtapes.com/doc");
+                        header('https://www.threadtapes.com/doc');
                     } else {
                         include __DIR__.'/templates/auth/pass-reset.html.php';
                     }
@@ -162,7 +157,7 @@ if ('False' == $isAuthenticated) {
                     } else {
                         include __DIR__.'/templates/auth/forgot-pass.html.php';
                     }
-                    
+
                     break;
                 case '/doc/logout':
                     $authenticator->logout();
