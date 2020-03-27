@@ -78,3 +78,4 @@
  ✔ Allow easy copy of invoice number formatted for PayPal @done(20-03-19 16:53)
  ✔ Investigate the error 'At least one email address should be provided' when emailing @done(20-03-24 02:25)
  ✔ Fix reset password to actually work as intended @done(20-03-24 15:03)
+ ☐ Fix forgot password UI to work reliably
