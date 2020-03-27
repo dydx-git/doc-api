@@ -1,9 +1,9 @@
 <?php
 
 $url = 'model';
-require_once __DIR__ . "/../../index.php";
-if ($isAuthenticated == 'True') {
-    require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../../index.php';
+if ('True' == $isAuthenticated) {
+    require __DIR__.'/../../vendor/autoload.php';
 
     $now = new DateTime();
     $now->modify('-1 month');
@@ -17,7 +17,7 @@ if ($isAuthenticated == 'True') {
     foreach ($companies as $company) {
         $revenue = $revenueTable->findById(
             [
-            'id', 'companyid', 'revenue', 'date'],
+                'id', 'companyid', 'revenue', 'date', ],
             ['companyid' => $company],
             $now
         );
@@ -26,7 +26,7 @@ if ($isAuthenticated == 'True') {
         foreach ($invoice as $collection) {
             $client = $clientsTable->findByMultipleIds(
                 ['id'],
-                ['' => $collection['clientid'], 'company' => $company]
+                ['id' => $collection['clientid'], 'company' => $company]
             );
 
             if (!empty($client)) {

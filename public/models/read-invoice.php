@@ -1,8 +1,9 @@
 <?php
 
-require_once __DIR__ . "/../../../../doc_includes/DatabaseConnection.php";
+require_once __DIR__.'/../../../../doc_includes/DatabaseConnection.php';
+
 try {
-    require __DIR__ . '/../../vendor/autoload.php';
+    require __DIR__.'/../../vendor/autoload.php';
 
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
@@ -16,16 +17,18 @@ try {
 
     $invoiceManager = new Invoice($invoices);
 
+    $action = $_GET['action'] ?? $action;
+
     if (!empty($invoices)) {
         $companies = ['itec' => 1, 'bww' => 2, 'thread' => 3];
 
-        $company = $companies[$_GET['action']];
+        $company = $companies[$action];
 
         $client_ids = array_column($invoices, 'clientid');
 
         $clients = $clientsTable->findByMultipleIds(
             ['id', 'companyid', 'name', 'paym'],
-            ['' => $client_ids, 'company' => $company]
+            ['id' => $client_ids, 'company' => $company]
         );
 
         $collections = $invoiceManager->bindInvoicesToCollection($clients);
@@ -35,6 +38,6 @@ try {
         echo json_encode($collections);
     }
 } catch (PDOException $e) {
-    echo 'Database error: ' . $e->getMessage() . ' in ' .
-    $e->getFile() . ':' . $e->getLine();
+    echo 'Database error: '.$e->getMessage().' in '.
+    $e->getFile().':'.$e->getLine();
 }

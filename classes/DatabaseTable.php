@@ -96,7 +96,7 @@ class DatabaseTable
                 $values = implode(',', array_map('intval', $value));
             } else {
                 if (!is_numeric($value)) {
-                    $value = "'" . $value . "'";
+                    $value = "'".$value."'";
                 }
                 $values = $value;
             }

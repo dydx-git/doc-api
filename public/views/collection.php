@@ -7,6 +7,8 @@ if ('True' == $isAuthenticated) {
     $now = new DateTime();
     $now->modify('-1 month');
 
+    $action = $_GET['action'] ?? $action;
+
     include_once __DIR__.'/../../templates/nav.html.php';
 } else {
     exit("The file that you're looking for could not be found");
@@ -17,11 +19,11 @@ if ('True' == $isAuthenticated) {
     <div id="admin" class="col s12">
       <div class="card material-table #212121 grey darken-4">
         <div class="table-header">
-          <?php if ('itec' == $_GET['action'] || 'itec' == $action) { ?>
+          <?php if ('itec' == $action) { ?>
             <span class="table-title">iTec's Collection of <?php echo $now->format('M Y'); ?></span>
-          <?php } elseif ('bww' == $_GET['action'] || 'bww' == $action) { ?>
+          <?php } elseif ('bww' == $action) { ?>
             <span class="table-title">Buffalo's Collection of <?php echo $now->format('M Y'); ?></span>
-          <?php } elseif ('thread' == $_GET['action'] || 'thread' == $action) { ?>
+          <?php } elseif ('thread' == $action) { ?>
             <span class="table-title">Thread's Collection of <?php echo $now->format('M Y'); ?></span>
           <?php }?>
           <div class="actions">

@@ -1,12 +1,13 @@
 <?php
 
 $url = 'model';
-require_once __DIR__ . "/../index.php";
-if ($isAuthenticated == 'True') {
-    require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__.'/../index.php';
+if ('True' == $isAuthenticated) {
+    require __DIR__.'/../vendor/autoload.php';
+    $action = $_GET['action'] ?? $action;
 
     $id = $_POST['id'];
-    if ($_GET['action'] == 'client') {
+    if ('client' == $action) {
         $object = new DatabaseTable($pdo, 'client', 'id');
     } else {
         $object = new DatabaseTable($pdo, 'design', 'id');

@@ -1,15 +1,16 @@
 <?php
 
 $url = 'model';
-require_once __DIR__ . "/../../index.php";
-if ($isAuthenticated == 'True') {
-    require __DIR__ . '/../../vendor/autoload.php';
+require_once __DIR__.'/../../index.php';
+if ('True' == $isAuthenticated) {
+    require __DIR__.'/../../vendor/autoload.php';
 
     $now = new DateTime();
     $now->modify('-1 month');
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
     $designsTable = new DatabaseTable($pdo, 'design', 'id');
     $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+    $action = $_GET['action'] ?? $action;
 
     $clients = $designsTable->read(['clientid'], $now);
     $clientids = [];
@@ -26,11 +27,11 @@ if ($isAuthenticated == 'True') {
         $clientids[] = $clients['clientid'];
     }
 
-    if ($_GET['action'] ?? false) {
+    if ($action ?? false) {
         echo json_encode($clientids);
     } else {
         foreach ($clientids as $clientid) {
-            include __DIR__ . "/../views/invoice.php";
+            include __DIR__.'/../views/invoice.php';
         }
     }
 } else {

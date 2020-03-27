@@ -548,8 +548,8 @@ $('#datatable_c').on('click', 'tbody tr', function() {
 });
 
 var url_string = window.location.href;
-var url = new URL(url_string);
-var company_url = url.searchParams.get("action");
+var n = url_string.lastIndexOf('/');
+var company_url = url_string.substring(n + 1);
 var lTable = $("#datatable_al").dataTable({
     pageLength: 25,
     ordering: !1,
@@ -616,10 +616,11 @@ var lTable = $("#datatable_al").dataTable({
         targets: [1, 2, 3, 4, 5, 6]
     }]
 });
+console.log(company_url);
 var lTable = $("#datatable_l").dataTable({
     pageLength: 25,
     ordering: !1,
-    ajax: "../../public/models/read-invoice.php?action=" + company_url,
+    ajax: "../public/models/read-invoice.php?action=" + company_url,
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{

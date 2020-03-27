@@ -9,8 +9,9 @@ try {
     $now = new DateTime();
 
     $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+    $action = $_GET['action'] ?? $action;
 
-    if ('design' == $_GET['action']) {
+    if ('design' == $action) {
         $designsTable = new DatabaseTable($pdo, 'design', 'id');
 
         $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
@@ -32,7 +33,7 @@ try {
         }
 
         $result = $orders->bindOrdersToClients($clients, $vendors);
-    } elseif ('client' == $_GET['action']) {
+    } elseif ('client' == $action) {
         $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
         $current_user = $authenticator->get_username();
 
