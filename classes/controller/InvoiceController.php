@@ -5,7 +5,7 @@ namespace Controller;
 use enums\Company;
 use Models\InvoicesReader;
 
-class Invoice extends Controller
+class InvoiceController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
@@ -31,7 +31,30 @@ class Invoice extends Controller
             }
         } elseif ($id == "view") {
             require_once __DIR__ . '/../../templates/nav.html.php';
-            require_once __DIR__ . '/../../templates/home/designs.html.php';
+            
+            switch ($idparent) {
+                case 'bww':
+                    echo $this->twig->render('/invoice/collection.html', [
+                        'action' => "BWW's"
+                    ]);
+                    break;
+
+                case 'itec':
+                    echo $this->twig->render('/invoice/collection.html', [
+                        'action' => "iTec's"
+                    ]);
+                    break;
+
+                case 'thread':
+                    echo $this->twig->render('/invoice/collection.html', [
+                        'action' => "Thread's"
+                    ]);
+                    break;
+                
+                default:
+                    echo $this->twig->render('/invoice/all-collection.html');
+                    break;
+            }
         }
     }
 }

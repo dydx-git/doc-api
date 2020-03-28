@@ -122,7 +122,10 @@ class DatabaseTable
     public function findByMultipleIds($fields, $searchBy, $whereOption = null, $sortOption = null) : array
     {       
         $query = $this->findById($fields, $searchBy, $whereOption, $sortOption);
-        $query .= ' AND `' . array_keys($searchBy)[1] . '` = ' . array_values($searchBy)[1];
+
+        if (!is_null(array_values($searchBy)[1])) {
+            $query .= ' AND `' . array_keys($searchBy)[1] . '` = ' . array_values($searchBy)[1];
+        }
 
         $query = (!is_null($sortOption)) ? $this->order($query, $sortOption) : $query;
 

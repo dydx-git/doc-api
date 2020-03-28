@@ -19,7 +19,7 @@ class InvoicesReader extends Reader
         $clientIdsInInvoices = array_column($invoices, 'clientid');
 
         $clients = $this->clientsTable->findByMultipleIds(
-            ['id', 'companyid', 'name', 'paym'],
+            ['id', 'companyid', 'name', 'paym', 'employeeid'],
             [
                 'id' => $clientIdsInInvoices, 
                 'companyid' => $company
@@ -29,11 +29,13 @@ class InvoicesReader extends Reader
         return $this->bindAdditionalDetails($invoices, $clients);
     }
 
-    private function bindAdditionalDetails($invoices, $clients)
+    private function bindAdditionalDetails(array $invoices, array $clients) : array
     {
         $companiesTable = new DatabaseTable($this->pdo, 'company', 'id');
         $companies = $companiesTable->read(['id', 'name']);
-        $companiesByIds = array_column($companies, 'id', 'name');
+        $companiesByIds = array_column($companies, 'name', 'id');
+
+        $clientsByIds = array_column($clients, 'id');
 
         $payMethods = [
             'pp' => 'PayPal',
@@ -41,19 +43,21 @@ class InvoicesReader extends Reader
             'ch' => 'Check',
             'tc' => 'Not Available' ];
 
-        foreach ($invoices as $invoice) {
-            $currentClientId = $invoice['clientid'];
-            $client = $clients[$currentClientId];
+        $employeesTable = new DatabaseTable($this->pdo, 'employee', 'id');
+        $employees = $employeesTable->read(['id', 'name']);
+        $employees = array_column($employees, 'name', 'id');
 
-            if (is_null($client)) {
-                continue;
-            }
+        foreach ($invoices as $invoice) {
+            $currentClientId = array_search($invoice['clientid'], $clientsByIds);
+            $client = $clients[$currentClientId];
 
             $invoice['clientid'] = $client['name'];
             $invoice['paym'] = $payMethods[$client['paym']];
             $invoice['charges'] = $invoice['awss'] - $invoice['amount'];
 
             $invoice['company'] = $companiesByIds[$client['companyid']];
+
+            $invoice['salesrep'] = $employees[$client['employeeid']];
 
             $result[] = $invoice;
         }

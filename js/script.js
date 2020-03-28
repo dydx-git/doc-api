@@ -553,7 +553,7 @@ var company_url = url_string.substring(n + 1);
 var lTable = $("#datatable_al").dataTable({
     pageLength: 25,
     ordering: !1,
-    ajax: "../models/all-invoice.php",
+    ajax: "/doc/invoice/read/model",
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -604,7 +604,7 @@ var lTable = $("#datatable_al").dataTable({
             data: "status"
         },
         {
-            data: "rep",
+            data: "salesrep",
             bVisible: !1
         },
         {
