@@ -11,9 +11,16 @@ class InvoicesReader extends Reader
     {
         $invoicesTable = new DatabaseTable($this->pdo, 'invoice', 'id');
 
+        if ($company == null) {
+            $pastMonth = null;
+        } else {
+            $pastMonth = $this->pastMonth;
+        }
+
         $invoices = $invoicesTable->read(
-            ['id', 'clientid', 'amount', 'awss', 'status'],
-            $this->pastMonth
+            ['id', 'clientid', 'amount', 'awss', 'status', 'date'],
+            $pastMonth,
+            ['id', 'DESC']
         );
         
         $clientIdsInInvoices = array_column($invoices, 'clientid');
@@ -52,7 +59,9 @@ class InvoicesReader extends Reader
             $client = $clients[$currentClientId];
 
             $invoice['clientid'] = $client['name'];
+
             $invoice['paym'] = $payMethods[$client['paym']];
+
             $invoice['charges'] = $invoice['awss'] - $invoice['amount'];
 
             $invoice['company'] = $companiesByIds[$client['companyid']];
