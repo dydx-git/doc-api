@@ -61,11 +61,6 @@ class Login
         return $this->auth->getUsername();
     }
 
-    public function test_stuff()
-    {
-        return $this->auth->getUserId();
-    }
-
     public function forgot_password($username)
     {
         try {
@@ -117,11 +112,6 @@ class Login
         return $params;
     }
 
-    private function can_reset_password(string $selector, string $token)
-    {
-        return $this->auth->canResetPasswordOrThrow($selector, $token);
-    }
-
     public function reset_password(string $selector, string $token, string $password)
     {
         try {
@@ -136,6 +126,11 @@ class Login
         } catch (\Delight\Auth\TooManyRequestsException $e) {
             die('Too many requests');
         }
+    }
+
+    private function can_reset_password(string $selector, string $token)
+    {
+        return $this->auth->canResetPasswordOrThrow($selector, $token);
     }
 
     private function pass_reset_email($selector, $token)
