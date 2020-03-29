@@ -90,7 +90,7 @@ class DatabaseTable
         $query = rtrim($query, ',');
         $query .= ' FROM `'.$this->table;
         $value = array_values($searchBy)[0];
-        if (!is_null($value[0])) {
+        if (!is_null($value)) {
             if (is_array($value)) {
                 $values = array_unique($value);
                 $values = implode(',', array_map('intval', $value));

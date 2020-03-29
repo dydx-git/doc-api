@@ -271,7 +271,7 @@ class Statistics
         $head_time = null;
 
         $previous_month = is_null($option) ? $previous_month->modify('-1 month')
-                        : $previous_month->modify('-'.$previous_month->format('d') + 1 .' days');
+                        : $previous_month->modify('-'. ($previous_month->format('d') + 1) .' days');
 
         if ($now->format('d') < 8 && !is_null($option)) {
             $previous_month->modify('-1 month');
