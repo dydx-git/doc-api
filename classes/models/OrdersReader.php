@@ -7,7 +7,7 @@ use DatabaseTable;
 
 class OrdersReader extends Reader
 {
-    public function Read()
+    public function Read() : array
     {
         $vendorsTable = new DatabaseTable($this->pdo, 'vendor', 'id');
         $vendors = $vendorsTable->read(['id', 'name']);

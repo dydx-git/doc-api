@@ -21,5 +21,5 @@ abstract class Reader
         $this->now = new DateTime();
     }
 
-    abstract public function Read();
+    abstract public function Read(): array;
 }
