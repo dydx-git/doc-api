@@ -50,7 +50,7 @@
         </ul>
       </div>
     </nav>
-    <?php if ($authenticator->isUserLoggedIn()) { ?>
+    <?php if ($this->authenticator->isUserLoggedIn()) { ?>
       <div class="right white-text" 
            style="margin-right: 28px;
                   margin-top: -10px">
@@ -58,7 +58,7 @@
                                     href="/doc/logout"
                                     data-position="top"
                                     data-tooltip="Logout">
-                                    <?php echo $authenticator->get_username(); ?>
+                                    <?php echo $this->authenticator->get_username(); ?>
                                   </a>
         </div>
     <?php } ?>

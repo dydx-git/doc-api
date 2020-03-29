@@ -1,6 +1,9 @@
 <?php
 
+namespace auth;
+
 use PHPMailer\PHPMailer\PHPMailer;
+use PDO;
 
 class Login
 {

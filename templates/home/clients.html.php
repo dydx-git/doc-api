@@ -10,7 +10,7 @@
             <div class="table-header">
                 <span class="table-title">Clients</span>
 
-                <?php if($authenticator->get_username() == 'admin') : ?>
+                <?php if($this->authenticator->get_username() == 'admin') : ?>
                     <label class="white-text" style="padding-left: 32% ">
                         <input id="is_emailing_on" type="checkbox"/>
                         <span>Email Invoices?</span>

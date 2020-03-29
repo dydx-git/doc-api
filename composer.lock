@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "664ca2478e362a3021054368c777045e",
+    "content-hash": "fb71dc2490f72cf72973764a601f38d5",
     "packages": [
         {
             "name": "delight-im/auth",
@@ -205,6 +205,58 @@
                 "https"
             ],
             "time": "2016-07-21T15:05:01+00:00"
+        },
+        {
+            "name": "eftec/routeone",
+            "version": "1.11",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/EFTEC/RouteOne.git",
+                "reference": "17dca46aa7a8da2aaf149683d701a92f25bd72f1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/EFTEC/RouteOne/zipball/17dca46aa7a8da2aaf149683d701a92f25bd72f1",
+                "reference": "17dca46aa7a8da2aaf149683d701a92f25bd72f1",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "php": ">=7.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^5.7"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.11-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "eftec\\routeone\\": "lib/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jorge Patricio Castro Castillo",
+                    "email": "jcastro@eftec.cl"
+                }
+            ],
+            "description": "Router service class for PHP",
+            "homepage": "https://github.com/EFTEC/RouteOne",
+            "keywords": [
+                "mvc",
+                "php",
+                "route",
+                "router"
+            ],
+            "time": "2020-03-28T02:46:36+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",

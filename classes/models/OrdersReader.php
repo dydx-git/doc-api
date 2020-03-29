@@ -1,0 +1,65 @@
+<?php
+
+namespace Models;
+
+use utilities\SerialRanker;
+use DatabaseTable;
+
+class OrdersReader extends Reader
+{
+    public function Read()
+    {
+        $vendorsTable = new DatabaseTable($this->pdo, 'vendor', 'id');
+        $vendors = $vendorsTable->read(['id', 'name']);
+
+        $designsTable = new DatabaseTable($this->pdo, 'design', 'id');
+        $designs = $designsTable->read(
+            [
+                'id', 'serial', 'name', 'price',
+                'clientid', 'vendorid', 'status',
+                'date', 'rush',
+            ], 
+            [
+                $this->pastMonth, 
+                $this->now
+            ]
+        );
+
+        $clientIdsInDesigns = array_column($designs, 'clientid');
+
+        $clients = $this->clientsTable->findById(
+            ['id', 'name'], 
+            ['id' => $clientIdsInDesigns]
+        );
+
+        return $this->bindClients($designs, $clients, $vendors);
+    }
+
+    private function bindClients(array $designs, array $clients, array $vendors)
+    {
+        $clientIds = array_column($clients, 'id');
+        $vendorIds = array_column($vendors, 'id');
+        $serials = array_column($designs, 'serial');
+        
+        $designsRanker = new SerialRanker(max($serials));
+
+        foreach ($designs as $design) {
+
+            $design['serial'] = $designsRanker->Rank($design['status'], $design['serial']);
+
+            $design['clientid'] = $clients[array_search($design['clientid'], $clientIds)]['name'];
+            $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendorIds)]['name'];
+
+            $design['stat'] = ($design['status'] == 0) ? 'pending' : 'completed';
+
+            $rush = ($design['rush'] == 1) ? 'rush/' : '';
+
+            $design['statusImage']['imgPath'] = $rush . $design['status'] . '.svg';
+            $design['statusImage']['id'] = $design['id'];
+
+            $result[] = $design;
+        }
+
+        return $result;
+    }
+}

@@ -480,7 +480,7 @@ function triggercm() {
 var cTable = $("#datatable_c").DataTable({
     pageLength: 25,
     ordering: !1,
-    ajax: "public/models/read.php?action=client",
+    ajax: "/doc/client/read/model",
     sAjaxDataProp: "",
     buttons: [],
     responsive: !0,
@@ -839,7 +839,7 @@ var allOTable = $("#all-order").dataTable({
 var oTable = $("#datatable").DataTable({
     pageLength: 20,
     order: [0, "desc"],
-    ajax: "public/models/read.php?action=design",
+    ajax: "/doc/order/read/model",
     sAjaxDataProp: "",
     rowReorder: true,
     buttons: [{
@@ -899,8 +899,18 @@ var oTable = $("#datatable").DataTable({
             bVisible: !1
         },
         {
-            data: "status",
-            width: "13%"
+            data: "statusImage",
+            width: "13%",
+            render: function(data, type, row) {
+                return (
+                    '<a class="btn-small z-depth-0 statusBtn" onclick="Status(' +
+                    data.id +
+                    ')">' +
+                    '<img src="/doc/img/' +
+                    data.imgPath +
+                    '" onload(SVGInject(this))></a>'
+                );
+            }
         },
         {
             data: null,

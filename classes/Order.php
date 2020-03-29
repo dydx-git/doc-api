@@ -28,7 +28,7 @@ class Order
             $design['clientid'] = $clients[array_search($design['clientid'], $client_ids)]['name'];
             $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendor_ids)]['name'];
 
-            $design['stat'] = ($design['status'] == 0) ? 'pending' : '';
+            $design['stat'] = ($design['status'] == 0) ? 'pending' : 'completed';
 
             $rush = ($design['rush'] == 1) ? 'rush/' : '';
 
