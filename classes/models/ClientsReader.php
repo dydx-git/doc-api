@@ -8,7 +8,7 @@ use DatabaseTable;
 
 class ClientsReader extends Reader
 {
-    public function Read()
+    public function Read() : array
     {
         $employeesTable = new DatabaseTable($this->pdo, 'employee', 'id');
         $authenticator = new Login($this->pdo);

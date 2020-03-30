@@ -1,7 +1,4 @@
-
-<h6 id="clientLocalTime" 
-    class="white-text"
-    style="position: absolute; padding-left: 42%">
+<h6 id="clientLocalTime" class="white-text" style="position: absolute; padding-left: 42%">
 </h6>
 
 <div class="container">
@@ -10,30 +7,26 @@
             <div class="table-header">
                 <span class="table-title">Clients</span>
 
-                <?php if($this->authenticator->get_username() == 'admin') : ?>
+                {% if username == 'admin' %}
                     <label class="white-text" style="padding-left: 32% ">
                         <input id="is_emailing_on" type="checkbox"/>
                         <span>Email Invoices?</span>
                     </label>
-                <?php endif; ?>
+                {% endif %}
 
                 <div class="actions" style="margin-top: 10px">
-                
-                  <div class="form-group tooltipped"
-                  data-position="top"
-                  data-tooltip="This only works for individual invoice generation">
-                    <select id="inv_month" style="width:100%;">
+
+                    <div class="form-group tooltipped" data-position="top" data-tooltip="This only works for individual invoice generation">
+                        <select id="inv_month" style="width:100%;">
                         <option value="" disabled selected>Choose Invoicing Month</option>
-                        <?php
-                        for ($i = 0; $i <= 24; ++$i) {
-                            $time = strtotime(sprintf('-%d months', $i));
-                            $value = date('Y-m', $time);
-                            $label = date('F Y', $time);
-                            printf('<option value="%s">%s</option>', $value, $label);
-                        }
-                        ?>
+                        {% for i in 0..24 %}
+                            {% set time = "-%d months"|format(i) %}
+                            {% set value = "now"|date_modify(time)|date("Y-m") %}
+                            {% set label = "now"|date_modify(time)|date("F Y") %}
+                            <option value={{ value }}>{{ label }}</option>
+                        {% endfor %}
                     </select>
-                  </div>
+                    </div>
 
                     <a onclick="generateAllInvoices()" class="waves-effect waves-light btn-flat white-text transparent tooltipped" data-position="top" data-tooltip="Generate Collections" style="margin-left: 5%">
                         <i class="material-icons" style="font-size: 32px; color: white">collections_bookmark</i>
@@ -53,22 +46,22 @@
                 </div>
             </div>
 
-            <?php include_once __DIR__.'/../../templates/client/create.html.php'; ?>
-                <?php include_once __DIR__.'/../../templates/client/update.html.php'; ?>
+            {% include '/client/create.html' %} 
+            {% include '/client/update.html' %}
 
-                    <table id="datatable_c" class="highlight">
-                        <thead>
-                            <tr>
-                                <th>Client</th>
-                                <th>Phone</th>
-                                <th>Email</th>
-                                <th>Employee</th>
-                                <th>Method</th>
-                                <th style="text-align: center">Actions</th>
-                                <th style="text-align: center">Invoice</th>
-                            </tr>
-                        </thead>
-                    </table>
+            <table id="datatable_c" class="highlight">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Employee</th>
+                        <th>Method</th>
+                        <th style="text-align: center">Actions</th>
+                        <th style="text-align: center">Invoice</th>
+                    </tr>
+                </thead>
+            </table>
         </div>
     </div>
 </div>

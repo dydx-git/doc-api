@@ -30,7 +30,10 @@ class InvoiceController extends Controller
                     break;
             }
         } elseif ($id == "view") {
-            require_once __DIR__ . '/../../templates/nav.html.php';
+            echo $this->twig->render('/nav.html', [
+                'title' => 'Invoice Collection',
+                'username' => $this->authenticator->get_username()
+            ]);
             
             switch ($idparent) {
                 case 'bww':

@@ -11,8 +11,11 @@ class OrderController extends Controller
             $ordersReader = new OrdersReader($this->pdo);
             echo json_encode($ordersReader->Read());
         } elseif ($id == "view") {
-            require_once __DIR__ . '/../../templates/nav.html.php';
-            require_once __DIR__ . '/../../templates/home/designs.html.php';
+            echo $this->twig->render('/nav.html', [
+                'title' => 'Orders',
+                'username' => $this->authenticator->get_username()
+            ]);
+            echo $this->twig->render('/home/designs.html');
         }
     }
 }
