@@ -720,71 +720,7 @@ var lTable = $("#datatable_l").dataTable({
         targets: [1, 2, 3, 4, 5, 6]
     }]
 });
-var pTable = $("#datatable_p").dataTable({
-    pageLength: 25,
-    ordering: !1,
-    ajax: "../public/models/read-pending-invoice.php",
-    sAjaxDataProp: "",
-    responsive: !0,
-    buttons: [{
-            text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
-            extend: "print",
-            className: "",
-            title: "",
-            customize: function(win) {
-                $(win.document.body)
-                    .find("table")
-                    .addClass("compact")
-                    .css("font-size", "inherit");
-            }
-        },
-        {
-            text: '<span style="color:#4d4d4d; margin-right:15px">Excel<span>',
-            extend: "excelHtml5"
-        },
-        {
-            text: '<span style="color:#4d4d4d; margin-right:15px">Csv<span>',
-            extend: "csvHtml5"
-        },
-        {
-            text: '<span style="color:#4d4d4d; margin-right:15px">Copy<span>',
-            extend: "copyHtml5"
-        }
-    ],
-    columns: [{
-            data: "clientid"
-        },
-        {
-            data: "awss",
-            render: $.fn.dataTable.render.number(",", ".", 2, "$")
-        },
-        {
-            data: "status"
-        },
-        {
-            data: "id",
-            render: function(d) {
-                return '#' + d;
-            }
-        },
-        {
-            data: "date",
-            render: function(d) {
-                return moment(d).format("MMMM YYYY");
-            }
-        },
-        {
-            data: "paym"
-        },
-        {
-            data: "company"
-        }
-    ],
-    columnDefs: [{
-        className: "dt-center",
-        targets: [5, 6]
-    }]
-});
+
 
 var allOTable = $("#all-order").dataTable({
     footerCallback: function(row, data, start, end, display) {
