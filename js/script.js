@@ -563,7 +563,7 @@ var url_string = window.location.href;
 var n = url_string.lastIndexOf('/');
 var company_url = url_string.substring(n + 1);
 
-var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
+// var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
 
 var lTable = $("#datatable_al").dataTable({
     pageLength: 25,
@@ -751,7 +751,7 @@ var allOTable = $("#all-order").dataTable({
     },
     pageLength: 25,
     ordering: !1,
-    ajax: "public/models/all-read.php",
+    ajax: "/doc/order/read/model/all",
     sAjaxDataProp: "",
     buttons: [{
             text: '<span style="color:#4d4d4d; margin-right:15px">Print<span>',
@@ -813,6 +813,7 @@ var allOTable = $("#all-order").dataTable({
         }
     ]
 });
+
 var oTable = $("#datatable").DataTable({
     pageLength: 20,
     order: [0, "desc"],

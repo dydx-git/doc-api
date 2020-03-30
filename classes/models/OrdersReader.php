@@ -7,22 +7,26 @@ use DatabaseTable;
 
 class OrdersReader extends Reader
 {
-    public function Read() : array
+    public function Read(bool $showAllOrders = false) : array
     {
         $vendorsTable = new DatabaseTable($this->pdo, 'vendor', 'id');
         $vendors = $vendorsTable->read(['id', 'name']);
 
         $designsTable = new DatabaseTable($this->pdo, 'design', 'id');
+
+        if ($showAllOrders) {
+            $date_ranges = null;
+        } else {
+            $date_ranges = [$this->pastMonth, $this->now];
+        }
+
         $designs = $designsTable->read(
             [
                 'id', 'serial', 'name', 'price',
                 'clientid', 'vendorid', 'status',
                 'date', 'rush',
             ], 
-            [
-                $this->pastMonth, 
-                $this->now
-            ]
+            $date_ranges
         );
 
         $clientIdsInDesigns = array_column($designs, 'clientid');
