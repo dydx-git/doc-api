@@ -51,7 +51,7 @@
       </div>
     </nav>
     
-    {% if username is defined %}
+    {% if username is not null %}
     <div class="right white-text" 
           style="margin-right: 28px;
                 margin-top: -10px">
@@ -62,4 +62,5 @@
                                   {{ username }}
                                 </a>
     </div>
+    <p id="loggedInUsername" data-id="{{ username }}"></p>
     {% endif %}

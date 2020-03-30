@@ -153,26 +153,6 @@ class DatabaseTable
         $this->query($query, $parameters);
     }
 
-    public function findPending($fields, $whereOption = null)
-    {
-        $query = 'SELECT ';
-
-        foreach ($fields as $field) {
-            $query .= '`'.$field.'`,';
-        }
-
-        $query = rtrim($query, ',');
-        $query .= ' FROM '.$this->table;
-
-        $query .= ' WHERE `status` = 0';
-
-        $query = (!is_null($whereOption)) ? $this->where($query, $whereOption) : $query;
-
-        $query = $this->query($query, $fields);
-
-        return $this->fetchData($query);
-    }
-
     public function resetOrder()
     {
         $query = 'UPDATE '.$this->table.' SET `serial` = '.$this->primaryKey;

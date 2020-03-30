@@ -562,6 +562,9 @@ var statusColor = new Map([
 var url_string = window.location.href;
 var n = url_string.lastIndexOf('/');
 var company_url = url_string.substring(n + 1);
+
+var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
+
 var lTable = $("#datatable_al").dataTable({
     pageLength: 25,
     ordering: !1,
@@ -613,9 +616,21 @@ var lTable = $("#datatable_al").dataTable({
             data: "paym"
         },
         {
-            data: "status",
+            data: "statusInfo",
             render: function(data) {
-                return statusName.get(data);
+                if (currentUsername != 'admin') {
+                    return statusName.get(data.info);
+                } else {
+                    return (
+                        '<a class="btn btn-small" style="background-color: ' +
+                        statusColor.get(data.info) +
+                        '; border: none;" onclick="InvStatus(' +
+                        data.id +
+                        ')">' +
+                        statusName.get(data.info) +
+                        '</a>'
+                    );
+                }
             }
         },
         {
@@ -628,7 +643,7 @@ var lTable = $("#datatable_al").dataTable({
     ],
     columnDefs: [{
         className: "dt-center",
-        targets: [1, 2, 3, 4, 5, 6]
+        targets: [1, 2, 3, 4, 5, 6, 7]
     }]
 });
 

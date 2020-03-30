@@ -26,7 +26,7 @@ class InvoiceController extends Controller
                     break;
                 
                 default:
-                    echo json_encode($ordersReader->Read());
+                    echo json_encode($ordersReader->Read()); // since no company is provided, all invoices will be echoed
                     break;
             }
         } elseif ($id == "view") {
