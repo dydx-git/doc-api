@@ -26,7 +26,8 @@ class OrdersReader extends Reader
                 'clientid', 'vendorid', 'status',
                 'date', 'rush',
             ], 
-            $date_ranges
+            $date_ranges,
+            ['id', 'DESC']
         );
 
         $clientIdsInDesigns = array_column($designs, 'clientid');
@@ -36,10 +37,10 @@ class OrdersReader extends Reader
             ['id' => $clientIdsInDesigns]
         );
 
-        return $this->bindClients($designs, $clients, $vendors);
+        return $this->bindClients($designs, $clients, $vendors, $showAllOrders);
     }
 
-    private function bindClients(array $designs, array $clients, array $vendors)
+    private function bindClients(array $designs, array $clients, array $vendors, bool $showAllOrders)
     {
         $clientIds = array_column($clients, 'id');
         $vendorIds = array_column($vendors, 'id');
@@ -53,6 +54,13 @@ class OrdersReader extends Reader
 
             $design['clientid'] = $clients[array_search($design['clientid'], $clientIds)]['name'];
             $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendorIds)]['name'];
+
+            if ($showAllOrders) {
+                unset($design['status']);
+                unset($design['rush']);
+                $result[] = $design;
+                continue;
+            }
 
             $design['stat'] = ($design['status'] == 0) ? 'pending' : 'completed';
 
