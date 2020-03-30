@@ -42,7 +42,7 @@ class InvoicesReader extends Reader
         $companies = $companiesTable->read(['id', 'name']);
         $companiesByIds = array_column($companies, 'name', 'id');
 
-        $clientsByIds = array_column($clients, 'id');
+        $clientIds = array_column($clients, 'id');
 
         $payMethods = [
             'pp' => 'PayPal',
@@ -55,7 +55,12 @@ class InvoicesReader extends Reader
         $employees = array_column($employees, 'name', 'id');
 
         foreach ($invoices as $invoice) {
-            $currentClientId = array_search($invoice['clientid'], $clientsByIds);
+            $currentClientId = array_search($invoice['clientid'], $clientIds);
+
+            if (!is_int($currentClientId)) {
+                continue;
+            }
+
             $client = $clients[$currentClientId];
 
             $invoice['clientid'] = $client['name'];
@@ -67,6 +72,9 @@ class InvoicesReader extends Reader
             $invoice['company'] = $companiesByIds[$client['companyid']];
 
             $invoice['salesrep'] = $employees[$client['employeeid']];
+
+            $invoice['statusInfo']['info'] = $invoice['status'];
+            $invoice['statusInfo']['id'] = $invoice['id'];
 
             $result[] = $invoice;
         }

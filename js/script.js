@@ -547,6 +547,18 @@ $('#datatable_c').on('click', 'tbody tr', function() {
     });
 });
 
+var statusName = new Map([
+    ['0', 'DUE'],
+    ['1', 'PAID'],
+    ['-1', 'LATE'],
+]);
+
+var statusColor = new Map([
+    ['0', '#C70000'],
+    ['1', 'green'],
+    ['-1', '#EF7010']
+]);
+
 var url_string = window.location.href;
 var n = url_string.lastIndexOf('/');
 var company_url = url_string.substring(n + 1);
@@ -601,7 +613,10 @@ var lTable = $("#datatable_al").dataTable({
             data: "paym"
         },
         {
-            data: "status"
+            data: "status",
+            render: function(data) {
+                return statusName.get(data);
+            }
         },
         {
             data: "salesrep",
@@ -616,11 +631,11 @@ var lTable = $("#datatable_al").dataTable({
         targets: [1, 2, 3, 4, 5, 6]
     }]
 });
-console.log(company_url);
+
 var lTable = $("#datatable_l").dataTable({
     pageLength: 25,
     ordering: !1,
-    ajax: "../public/models/read-invoice.php?action=" + company_url,
+    ajax: "/doc/invoice/read/model/" + company_url,
     sAjaxDataProp: "",
     responsive: !0,
     buttons: [{
@@ -656,8 +671,19 @@ var lTable = $("#datatable_l").dataTable({
             render: $.fn.dataTable.render.number(",", ".", 2, "$")
         },
         {
-            data: "status",
-            width: "15%"
+            data: "statusInfo",
+            width: "15%",
+            render: function(data) {
+                return (
+                    '<a class="btn btn-small" style="background-color: ' +
+                    statusColor.get(data.info) +
+                    '; border: none;" onclick="InvStatus(' +
+                    data.id +
+                    ')">' +
+                    statusName.get(data.info) +
+                    '</a>'
+                )
+            }
         },
         {
             data: "id"
