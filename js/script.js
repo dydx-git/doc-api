@@ -1050,28 +1050,34 @@ function UpdateDesignDetails() {
 }
 $("#datatable").on("click", "button.editButton", function() {
     var id = $(this).attr("id");
+
+    var ordersTable = $('#datatable').DataTable();
+    var data = ordersTable.row(0).data();
+
+    $("#hidden_design_id").val(data.id);
+    $("#update_order_name").val(data.name);
+    $("#update_price").val(data.price);
+    $("#update_date").val(data.date);
+
     $.post(
-        "public/details.php?action=design", {
+        "/doc/", {
             id: id
         },
         function(data, status) {
             var design = JSON.parse(data);
-            $("#hidden_design_id").val(id);
-            $("#update_order_name").val(design.name);
-            $("#update_client_id")
-                .val(design.clientid)
-                .select2({
-                    dropdownParent: $("#update_design_modal")
-                });
-            $("#update_price").val(design.price);
             $("#update_vendor")
-                .val(design.vendorid)
+                .val(data.vendorid)
                 .select2({
                     dropdownParent: $("#update_design_modal")
                 });
-            $("#update_date").val(design.date);
+            $("#update_client_id")
+                .val(data.clientid)
+                .select2({
+                    dropdownParent: $("#update_design_modal")
+                });
         }
     );
+
     $("#update_design_modal").modal("open");
 });
 $("#datatable_c").on("click", "button.editcButton", function() {

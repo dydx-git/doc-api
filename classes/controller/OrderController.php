@@ -41,7 +41,7 @@ class OrderController extends Controller
         }
     }
 
-    public function createAction($id = '', $idparent = '', $event = '')
+    public function createAction()
     {
         $this->dbObject->insert([
             'name' => $_POST['order_name'],
@@ -53,7 +53,7 @@ class OrderController extends Controller
         ]);
     }
 
-    public function updateAction($id = '', $idparent = '', $event = '')
+    public function updateAction()
     {
         $this->dbObject->update([
             'id' => $_POST['id'],
@@ -65,7 +65,7 @@ class OrderController extends Controller
         ]);
     }
 
-    public function findDuplicateAction($id = '', $idparent = '', $event = '')
+    public function findDuplicateAction()
     {
         $duplicate = $this->dbObject->findDuplicate();
         $duplicate = array_unique(array_column($duplicate, 'name'));
@@ -74,12 +74,12 @@ class OrderController extends Controller
     }
 
 
-    public function deleteAction($id = '', $idparent = '', $event = '')
+    public function deleteAction()
     {
         $this->dbObject->delete($_POST['id']);
     }
 
-    public function toggleStatusAction($id = '', $idparent = '', $event = '')
+    public function toggleStatusAction()
     {
         $this->dbObject->status($_POST['id']);
     }
