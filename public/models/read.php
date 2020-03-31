@@ -54,7 +54,7 @@ try {
             [
                 'id', 'name', 'email', 'phone', 'paym', 'employeeid', 'address', ],
             [
-                'employeeid' => [$employee_username_id], ],
+                'employeeid' => $employee_username_id, ],
             null,
             ['id', 'DESC']
         );
