@@ -52,8 +52,8 @@ class OrdersReader extends Reader
 
             $design['serial'] = $designsRanker->Rank($design['status'], $design['serial']);
 
-            $design['clientid'] = $clients[array_search($design['clientid'], $clientIds)]['name'];
-            $design['vendorid'] = $vendors[array_search($design['vendorid'], $vendorIds)]['name'];
+            $design['clientname'] = $clients[array_search($design['clientid'], $clientIds)]['name'];
+            $design['vendorname'] = $vendors[array_search($design['vendorid'], $vendorIds)]['name'];
 
             if ($showAllOrders) {
                 unset($design['status']);
@@ -70,6 +70,16 @@ class OrdersReader extends Reader
             $design['statusImage']['id'] = $design['id'];
 
             $result[] = $design;
+        }
+
+        return $result;
+    }
+
+    public function getEntityNames(array $entities)
+    {
+        foreach ($entities as $entity) {
+            $object = new DatabaseTable($this->pdo, $entity, 'id');
+            $result[$entity] = $object->read(['id', 'name']);
         }
 
         return $result;

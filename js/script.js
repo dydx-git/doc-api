@@ -563,7 +563,7 @@ var url_string = window.location.href;
 var n = url_string.lastIndexOf('/');
 var company_url = url_string.substring(n + 1);
 
-// var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
+var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
 
 var lTable = $("#datatable_al").dataTable({
     pageLength: 25,
@@ -786,15 +786,32 @@ var allOTable = $("#all-order").dataTable({
             render: $.fn.dataTable.render.number(",", ".", 2, "$")
         },
         {
-            data: "clientid"
+            data: "clientname"
         },
         {
-            data: "vendorid"
+            data: "vendorname"
         },
         {
             data: "date",
             render: function(d) {
                 return moment(d).format("Do MMMM YYYY");
+            }
+        },
+        {
+            data: null,
+            render: function(data, type, row, meta) {
+                if (currentUsername != 'admin') {
+                    return;
+                } else {
+                    return (
+                        '<button id="' +
+                        meta.row +
+                        '" class="editButton btn z-depth-0 material-icons" style="background-color:transparent; color:orange; padding: 1%">edit</button>' +
+                        '<button id="' +
+                        row.id +
+                        '" class="deleteButton z-depth-0 btn material-icons" style="background-color:transparent; color: red; padding: 1%">delete_forever</button>'
+                    );
+                }
             }
         }
     ],
@@ -858,11 +875,11 @@ var oTable = $("#datatable").DataTable({
             width: "12%"
         },
         {
-            data: "clientid",
+            data: "clientname",
             width: "18%"
         },
         {
-            data: "vendorid",
+            data: "vendorname",
             width: "16%"
         },
         {
@@ -892,10 +909,10 @@ var oTable = $("#datatable").DataTable({
         },
         {
             data: null,
-            render: function(data, type, row) {
+            render: function(data, type, row, meta) {
                 return (
                     '<button id="' +
-                    row.id +
+                    meta.row +
                     '" class="editButton btn z-depth-0 material-icons" style="background-color:transparent; color:orange; padding: 1%">edit</button>' +
                     '<button id="' +
                     row.id +
@@ -1049,37 +1066,51 @@ function UpdateDesignDetails() {
     }
 }
 $("#datatable").on("click", "button.editButton", function() {
-    var id = $(this).attr("id");
+    var index = $(this).attr("id");
 
     var ordersTable = $('#datatable').DataTable();
-    var data = ordersTable.row(0).data();
+    var data = ordersTable.row(index).data();
 
     $("#hidden_design_id").val(data.id);
     $("#update_order_name").val(data.name);
     $("#update_price").val(data.price);
     $("#update_date").val(data.date);
-
-    $.post(
-        "/doc/", {
-            id: id
-        },
-        function(data, status) {
-            var design = JSON.parse(data);
-            $("#update_vendor")
-                .val(data.vendorid)
-                .select2({
-                    dropdownParent: $("#update_design_modal")
-                });
-            $("#update_client_id")
-                .val(data.clientid)
-                .select2({
-                    dropdownParent: $("#update_design_modal")
-                });
-        }
-    );
-
+    $("#update_vendor")
+        .val(data.vendorid)
+        .select2({
+            dropdownParent: $("#update_design_modal")
+        });
+    $("#update_client_id")
+        .val(data.clientid)
+        .select2({
+            dropdownParent: $("#update_design_modal")
+        });
     $("#update_design_modal").modal("open");
 });
+
+$("#all-order").on("click", "button.editButton", function() {
+    var index = $(this).attr("id");
+
+    var ordersTable = $('#all-order').DataTable();
+    var data = ordersTable.row(index).data();
+
+    $("#hidden_design_id").val(data.id);
+    $("#update_order_name").val(data.name);
+    $("#update_price").val(data.price);
+    $("#update_date").val(data.date);
+    $("#update_vendor")
+        .val(data.vendorid)
+        .select2({
+            dropdownParent: $("#update_design_modal")
+        });
+    $("#update_client_id")
+        .val(data.clientid)
+        .select2({
+            dropdownParent: $("#update_design_modal")
+        });
+    $("#update_design_modal").modal("open");
+});
+
 $("#datatable_c").on("click", "button.editcButton", function() {
     var id = $(this).attr("id");
     $.post(

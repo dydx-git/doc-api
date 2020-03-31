@@ -17,9 +17,10 @@ class OrderController extends Controller
 
     public function readAction($id = '', $idparent = '', $event = '')
     {
-        if ('model' == $id) {
-            $ordersReader = new OrdersReader($this->pdo);
+        $ordersReader = new OrdersReader($this->pdo);
 
+        if ('model' == $id) {
+            
             $orders = ('all' == $idparent)
                     ? $ordersReader->Read($showAllorders = true)
                     : $ordersReader->Read($showAllorders = false);
@@ -33,11 +34,16 @@ class OrderController extends Controller
                 'username' => $this->authenticator->get_username(),
             ]);
 
+            $entities = $ordersReader->getEntityNames(['vendor', 'client']);
+
             $template_path = ('all' == $idparent)
                            ? '/home/all-designs.html'
                            : '/home/designs.html';
 
-            echo $this->twig->render($template_path);
+            echo $this->twig->render($template_path, [
+                'vendors' => $entities['vendor'],
+                'clients' => $entities['client']
+            ]);
         }
     }
 
