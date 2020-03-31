@@ -1,6 +1,6 @@
 <?php
 
-namespace Models;
+namespace Readers;
 
 use auth\Login;
 use DatabaseTable;

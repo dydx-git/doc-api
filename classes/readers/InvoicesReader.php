@@ -1,6 +1,6 @@
 <?php
 
-namespace Models;
+namespace Readers;
 
 use DatabaseTable;
 use enums\Company;

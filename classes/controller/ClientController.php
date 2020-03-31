@@ -1,7 +1,7 @@
 <?php
 
 namespace Controller;
-use Models\ClientsReader;
+use Readers\ClientsReader;
 
 class ClientController extends Controller
 {

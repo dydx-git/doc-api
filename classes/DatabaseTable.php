@@ -159,8 +159,10 @@ class DatabaseTable
         $result = $this->query($query);
     }
 
-    public function findDuplicate($now)
+    public function findDuplicate()
     {
+        $now = new DateTime();
+        
         $query = 'SELECT `name`';
         $query = rtrim($query, ',');
         $query .= ' FROM '.$this->table;

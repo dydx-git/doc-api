@@ -3,61 +3,50 @@
 namespace Controller;
 
 use enums\Company;
-use Models\InvoicesReader;
+use Readers\InvoicesReader;
 
 class InvoiceController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
         if ($id == "model") {
-            $ordersReader = new InvoicesReader($this->pdo);
+            $invoicesReader = new InvoicesReader($this->pdo);
 
-            switch ($idparent) {
-                case 'bww':
-                    echo json_encode($ordersReader->Read(Company::BWW()));
-                    break;
+            $companyToEnums = [
+                'bww' => Company::BWW(),
+                'itec' => Company::ITEC(),
+                'thread' => Company::THREAD()
+            ];
 
-                case 'itec':
-                    echo json_encode($ordersReader->Read(Company::ITEC()));
-                    break;
-
-                case 'thread':
-                    echo json_encode($ordersReader->Read(Company::THREAD()));
-                    break;
-                
-                default:
-                    echo json_encode($ordersReader->Read()); // since no company is provided, all invoices will be echoed
-                    break;
+            if (!in_array($idparent, $companyToEnums)) {
+                echo json_encode($invoicesReader->Read());
+                return;
             }
+
+            $companyEnum = $companyToEnums[$idparent];
+            echo json_encode($invoicesReader->Read($companyEnum));
+
         } elseif ($id == "view") {
             echo $this->twig->render('/nav.html', [
                 'title' => 'Invoice Collection',
                 'username' => $this->authenticator->get_username()
             ]);
-            
-            switch ($idparent) {
-                case 'bww':
-                    echo $this->twig->render('/invoice/collection.html', [
-                        'action' => "BWW's"
-                    ]);
-                    break;
 
-                case 'itec':
-                    echo $this->twig->render('/invoice/collection.html', [
-                        'action' => "iTec's"
-                    ]);
-                    break;
+            $companyToAction = [
+                'bww' => "BWW's",
+                'itec' => "iTec's",
+                'thread' => "Thread's"
+            ];
 
-                case 'thread':
-                    echo $this->twig->render('/invoice/collection.html', [
-                        'action' => "Thread's"
-                    ]);
-                    break;
-                
-                default:
-                    echo $this->twig->render('/invoice/all-collection.html');
-                    break;
+            if (!in_array($idparent, $companyToAction)) {
+                echo $this->twig->render('/invoice/all-collection.html');
+                return;
             }
+
+            $companyAction = $companyToAction[$idparent];
+            echo $this->twig->render('/invoice/collection.html', [
+                'action' => $companyAction
+            ]);
         }
     }
 }

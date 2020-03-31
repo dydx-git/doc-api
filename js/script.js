@@ -184,7 +184,7 @@ function addDesign() {
         alert("Price field cannot be empty");
     } else {
         $.post(
-            "/doc/public/create.php?action=null", {
+            "/doc/order/create", {
                 order_name: order_name,
                 client_id: client_id,
                 price: price,
@@ -197,6 +197,7 @@ function addDesign() {
                 $("#price").val("");
                 $("#rush").val("");
                 reloadDatabaseTable();
+                console.log(data);
             }
         );
     }
@@ -305,8 +306,7 @@ function makeUL(array) {
 }
 
 function findduplicate(showModel) {
-    //?action=null in url serves no purpose other than router compatibility
-    $.get("public/duplicate.php?action=null", function(data, status) {
+    $.get("/doc/order/findDuplicate", function(data, status) {
         data = JSON.parse(data);
         var o = data;
         var arr = $.map(o, function(el) {
@@ -964,7 +964,7 @@ $("#datatable").on("click", "button.deleteButton", function() {
     var ask = confirm("You sure you want to delete?");
     if (ask) {
         $.post(
-            "public/delete.php?action=design", {
+            "/doc/order/delete", {
                 id: id
             },
             function(data, status) {
@@ -993,7 +993,7 @@ $("#datatable_c").on("click", "button.deletecButton", function() {
 
 function Status(id) {
     $.post(
-        "public/status.php?action=design", {
+        "/doc/order/toggleStatus", {
             id: id
         },
         function(data, status) {
@@ -1032,7 +1032,7 @@ function UpdateDesignDetails() {
     } else {
         var id = $("#hidden_design_id").val();
         $.post(
-            "public/update.php?action=design", {
+            "/doc/order/update", {
                 id: id,
                 order_name: order_name,
                 client_id: client_id,

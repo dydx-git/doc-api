@@ -7,7 +7,7 @@ if ($isAuthenticated == 'True') {
 
     $now = new DateTime();
     $object = new DatabaseTable($pdo, 'design', 'id');
-    $duplicate = $object->findDuplicate($now);
+    $duplicate = $object->findDuplicate();
     $duplicate = array_column(
         array_values(
                         array_unique($duplicate, SORT_REGULAR)
