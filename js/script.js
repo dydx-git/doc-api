@@ -322,7 +322,9 @@ function findduplicate(showModel) {
             document.getElementById("duplicates").style.fontSize = "medium";
             $("#show_duplicate_modal").modal("open");
         } else {
-            $("#duplicateCount").html(arr.length);
+            if (arr.length > 0) {
+                $("#duplicateCount").html(arr.length);
+            }
         }
     });
 }

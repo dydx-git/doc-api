@@ -329,9 +329,17 @@
     }
     
     .grey.darken-4 {
-        background-color: #1c5499;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cg stroke='%23212121' stroke-width='66.7' stroke-opacity='0.05' %3E%3Ccircle fill='%231c5499' cx='0' cy='0' r='1800'/%3E%3Ccircle fill='%231e4f91' cx='0' cy='0' r='1700'/%3E%3Ccircle fill='%23204a8a' cx='0' cy='0' r='1600'/%3E%3Ccircle fill='%23214682' cx='0' cy='0' r='1500'/%3E%3Ccircle fill='%2321417b' cx='0' cy='0' r='1400'/%3E%3Ccircle fill='%23213d74' cx='0' cy='0' r='1300'/%3E%3Ccircle fill='%2320386c' cx='0' cy='0' r='1200'/%3E%3Ccircle fill='%23203465' cx='0' cy='0' r='1100'/%3E%3Ccircle fill='%231f305e' cx='0' cy='0' r='1000'/%3E%3Ccircle fill='%231d2c57' cx='0' cy='0' r='900'/%3E%3Ccircle fill='%231c2850' cx='0' cy='0' r='800'/%3E%3Ccircle fill='%231a234a' cx='0' cy='0' r='700'/%3E%3Ccircle fill='%23182043' cx='0' cy='0' r='600'/%3E%3Ccircle fill='%23161c3c' cx='0' cy='0' r='500'/%3E%3Ccircle fill='%23141836' cx='0' cy='0' r='400'/%3E%3Ccircle fill='%23121430' cx='0' cy='0' r='300'/%3E%3Ccircle fill='%2310102a' cx='0' cy='0' r='200'/%3E%3Ccircle fill='%230e0a24' cx='0' cy='0' r='100'/%3E%3C/g%3E%3C/svg%3E");
-        background-size: cover;
+        /* Permalink - use to edit and share this gradient: https://colorzilla.com/gradient-editor/#1c5499+0,1b1c38+51,1b1c38+52,321635+99 */
+        background: #1c5499;
+        /* Old browsers */
+        background: -moz-linear-gradient(-45deg, #1c5499 0%, #1b1c38 51%, #1b1c38 52%, #321635 99%);
+        /* FF3.6-15 */
+        background: -webkit-linear-gradient(-45deg, #1c5499 0%, #1b1c38 51%, #1b1c38 52%, #321635 99%);
+        /* Chrome10-25,Safari5.1-6 */
+        background: linear-gradient(135deg, #1c5499 0%, #1b1c38 51%, #1b1c38 52%, #321635 99%);
+        /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+        filter: progid: DXImageTransform.Microsoft.gradient( startColorstr='#1c5499', endColorstr='#321635', GradientType=1);
+        /* IE6-9 fallback on horizontal gradient */
     }
     
     .modal {
