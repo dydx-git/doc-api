@@ -14,11 +14,7 @@ class OrdersReader extends Reader
 
         $designsTable = new DatabaseTable($this->pdo, 'design', 'id');
 
-        if ($showAllOrders) {
-            $date_ranges = null;
-        } else {
-            $date_ranges = [$this->pastMonth, $this->now];
-        }
+        $date_ranges = $showAllOrders ? null : [$this->pastMonth, $this->now];
 
         $designs = $designsTable->read(
             [
@@ -65,6 +61,7 @@ class OrdersReader extends Reader
         foreach ($designs as $design) {
             $design['clientname'] = $clients[
                 array_search($design['clientid'], $clientIds)]['name'];
+
             $design['vendorname'] = $vendors[
                 array_search($design['vendorid'], $vendorIds)]['name'];
 

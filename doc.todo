@@ -80,5 +80,5 @@
  ✔ Fix reset password to actually work as intended @done(20-03-24 15:03)
  ☐ Fix forgot password UI to work reliably
  ☐ add enums for invoice and order status
- ☐ Investigate why update selectbox in All Orders doesn't load value properly
- ☐ Investigate where the username is set as admin
+ ✔ Investigate why update selectbox in All Orders doesn't load value properly @done(20-04-01 19:32)
+ ✔ Investigate where the username is set as admin @done(20-04-01 19:32)

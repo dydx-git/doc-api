@@ -967,11 +967,12 @@ oTable.on("row-reorder", function(e, diff, edit) {
 oTable.on("draw", function() {
     if (serialsDict.length) {
         $.post(
-            "public/update.php?action=reorder", {
+            "/doc/order/reorder", {
                 serialsDict: serialsDict
             },
             function(data, status) {
                 serialsDict = [];
+                console.log(data);
             }
         );
     }
@@ -1072,6 +1073,7 @@ $("#datatable").on("click", "button.editButton", function() {
     var ordersTable = $('#datatable').DataTable();
     var data = ordersTable.row(index).data();
 
+    console.log(data);
     $("#hidden_design_id").val(data.id);
     $("#update_order_name").val(data.name);
     $("#update_price").val(data.price);

@@ -2,27 +2,26 @@
 
 namespace utilities;
 
-class SerialRanker 
+class SerialRanker
 {
-    private int $maxOfSerials;
     private int $lowestPendingDesignSerial;
 
-    public function __construct(int $maxOfSerials) {
-        $this->maxOfSerials = $maxOfSerials;
+    public function __construct(int $maxOfSerials)
+    {
         $this->lowestPendingDesignSerial = $maxOfSerials;
+        $this->offset = 35;
     }
 
     public function Rank(int $designStatus, int $currentSerial)
     {
-        // place completed designs below the last pending design in array
-        if ($designStatus == 0) { 
+        // place completed designs below the last pending design
+        if (0 == $designStatus) {
             if ($currentSerial < $this->lowestPendingDesignSerial) {
                 $this->lowestPendingDesignSerial = $currentSerial;
             }
         } else {
-            if ($this->lowestPendingDesignSerial != $this->maxOfSerials) {
-                $currentSerial = $this->lowestPendingDesignSerial;
-            }
+            $currentSerial = $this->lowestPendingDesignSerial - $this->offset;
+            ++$this->offset;
         }
 
         return $currentSerial;

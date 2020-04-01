@@ -10,25 +10,23 @@ class OrderController extends Controller
 {
     private DatabaseTable $dbObject;
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->dbObject = new DatabaseTable($this->pdo, 'design', 'id');
     }
 
-    public function readAction($id = '', $idparent = '', $event = '')
+    public function readAction($id = '', $idparent = '')
     {
         $ordersReader = new OrdersReader($this->pdo);
 
         if ('model' == $id) {
-            
             $orders = ('all' == $idparent)
                     ? $ordersReader->Read($showAllorders = true)
                     : $ordersReader->Read($showAllorders = false);
 
             echo json_encode($orders);
-
         } elseif ('view' == $id) {
-
             echo $this->twig->render('/nav.html', [
                 'title' => 'Orders',
                 'username' => $this->authenticator->get_username(),
@@ -42,7 +40,7 @@ class OrderController extends Controller
 
             echo $this->twig->render($template_path, [
                 'vendors' => $entities['vendor'],
-                'clients' => $entities['client']
+                'clients' => $entities['client'],
             ]);
         }
     }
@@ -67,7 +65,7 @@ class OrderController extends Controller
             'clientid' => $_POST['client_id'],
             'vendorid' => $_POST['vendor'],
             'date' => $_POST['date'],
-            'price' => $_POST['price']
+            'price' => $_POST['price'],
         ]);
     }
 
@@ -79,7 +77,6 @@ class OrderController extends Controller
         echo json_encode($duplicate);
     }
 
-
     public function deleteAction()
     {
         $this->dbObject->delete($_POST['id']);
@@ -88,5 +85,15 @@ class OrderController extends Controller
     public function toggleStatusAction()
     {
         $this->dbObject->status($_POST['id']);
+    }
+
+    public function reorderAction()
+    {
+        foreach ($_POST['serialsDict'] as $rowId) {
+            $this->dbObject->update([
+                'id' => $rowId['oldData'],
+                'serial' => $rowId['newData'],
+            ]);
+        }
     }
 }
