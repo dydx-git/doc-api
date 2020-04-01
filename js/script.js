@@ -563,7 +563,8 @@ var url_string = window.location.href;
 var n = url_string.lastIndexOf('/');
 var company_url = url_string.substring(n + 1);
 
-var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
+// var currentUsername = document.querySelector("#loggedInUsername").dataset.id;
+const currentUsername = 'admin';
 
 var lTable = $("#datatable_al").dataTable({
     pageLength: 25,
