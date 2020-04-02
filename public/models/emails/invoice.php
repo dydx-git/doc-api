@@ -43,8 +43,10 @@ if (!empty($invoicing_client)) {
     $current_company_id = $invoicing_client['companyid'];
     $mailer = $mail_initializer->Start($current_company_id);
 
-    if ('pp' != $invoicing_client['paym']) {
+    if ('pp' != $invoicing_client['paym'] || 'tc' != $invoicing_client['paym']) {
         $invoicing_client['paym'] = 'cc';
+    } else {
+        $invoicing_client['paym'] = 'pp';
     }
 
     $email_content = file_get_contents(__DIR__.'/../../../templates/client/invoice-email/'.$invoicing_client['paym'].'/email.html');
@@ -56,8 +58,6 @@ if (!empty($invoicing_client)) {
         'EnterInvoicePeriodHere' => $previous_month->format('F, Y'),
         'EnterLinkHere' => $current_company['website'].$current_company['paym_link'],
         'EnterCompanyNameHere' => $current_company['name'],
-        'EnterCompanyWebsiteHere' => $current_company['website'],
-        'EnterCompanyEmailHere' => $current_company['email'],
         'EnterCompanyAddressHere' => $current_company['address'],
     ];
 
