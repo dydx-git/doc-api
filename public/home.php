@@ -1,9 +1,9 @@
 <?php
 
-$clientsTable = new DatabaseTable($pdo, 'client', 'id');
-$companiesTable = new DatabaseTable($pdo, 'company', 'id');
-$vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
-$employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+$clientsTable = new CRUDDriver('client', 'id');
+$companiesTable = new CRUDDriver('company', 'id');
+$vendorsTable = new CRUDDriver('vendor', 'id');
+$employeesTable = new CRUDDriver('employee', 'id');
 $clients = $clientsTable->read(['id', 'name', 'paym'], null, ['name', 'ASC']);
 $companies = $companiesTable->read(['id', 'name']);
 $vendors = $vendorsTable->read(['id', 'name']);

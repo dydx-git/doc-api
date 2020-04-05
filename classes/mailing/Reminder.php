@@ -15,7 +15,7 @@ class Reminder
         return $follow_up_clients;
     }
 
-    public function updateClientEmails(DatabaseTable $emailsTable, array $follow_up_clients, array $clients)
+    public function updateClientEmails(CRUDDriver $emailsTable, array $follow_up_clients, array $clients)
     {
         $follow_up_client_emails = $this->getClientEmails($follow_up_clients, $clients);
 
@@ -52,7 +52,7 @@ class Reminder
         return array_intersect_key($client_by_ids, $client_ids_to_mail);
     }
 
-    public function updateFrequency(DatabaseTable $emailsTable, array $new_frequencies)
+    public function updateFrequency(CRUDDriver $emailsTable, array $new_frequencies)
     {
         $emailsTable->update([
             'id' => $new_frequencies['id'],
@@ -81,7 +81,7 @@ class Reminder
         return $clients_to_mail_today ?? null;
     }
 
-    public function removeInactiveMails(DatabaseTable $emailsTable, array $follow_ups, array $clients_to_mail)
+    public function removeInactiveMails(CRUDDriver $emailsTable, array $follow_ups, array $clients_to_mail)
     {
         $follow_ups = array_column($follow_ups, 'email', 'id');
         $inactive_mails = array_diff_key($follow_ups, $clients_to_mail);
@@ -91,7 +91,7 @@ class Reminder
         }
     }
 
-    public function updateLastEmailed(DatabaseTable $emailsTable, string $mailed_client_key)
+    public function updateLastEmailed(CRUDDriver $emailsTable, string $mailed_client_key)
     {
         $now = new DateTime();
 
@@ -101,7 +101,7 @@ class Reminder
         ]);
     }
 
-    public function insertNewMailingEntries(DatabaseTable $emailsTable, array $follow_ups, array $clients_to_mail)
+    public function insertNewMailingEntries(CRUDDriver $emailsTable, array $follow_ups, array $clients_to_mail)
     {
         $follow_ups = array_column($follow_ups, 'email', 'id');
         $new_follow_ups = array_diff_key($clients_to_mail, $follow_ups);

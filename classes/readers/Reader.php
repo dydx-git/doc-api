@@ -2,21 +2,21 @@
 
 namespace Readers;
 
-use DatabaseTable;
+use CRUDDriver;
 use PDO;
 use DateTime;
 
 abstract class Reader
 {
     protected PDO $pdo;
-    protected DatabaseTable $clientsTable;
+    protected CRUDDriver $clientsTable;
     protected DateTime $pastMonth;
     protected DateTime $now;
 
     public function __construct($pdo) 
     {
         $this->pdo = $pdo;
-        $this->clientsTable = new DatabaseTable($this->pdo, 'client', 'id');
+        $this->clientsTable = new CRUDDriver('client', 'id');
         $this->pastMonth = new DateTime('-1 month');
         $this->now = new DateTime();
     }

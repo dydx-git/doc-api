@@ -15,9 +15,9 @@ if ('True' == $isAuthenticated) {
 
         $is_emailing_on = $_GET['emailing'] ?? 0;
 
-        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-        $designsTable = new DatabaseTable($pdo, 'design', 'id');
-        $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+        $clientsTable = new CRUDDriver('client', 'id');
+        $designsTable = new CRUDDriver('design', 'id');
+        $invoicesTable = new CRUDDriver('invoice', 'id');
     } else {
         $is_generate_all = true;
     }

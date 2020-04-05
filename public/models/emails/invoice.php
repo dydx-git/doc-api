@@ -5,10 +5,10 @@ require __DIR__.'/../../../vendor/autoload.php';
 require_once __DIR__.'/../../../../../doc_includes/DatabaseConnection.php';
 use PHPMailer\PHPMailer\PHPMailer;
 
-$authentication = new DatabaseTable($pdo, '2fa_pass', 'id');
-$invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
-$clientsTable = new DatabaseTable($pdo, 'client', 'id');
-$companiesTable = new DatabaseTable($pdo, 'company', 'id');
+$authentication = new CRUDDriver('2fa_pass', 'id');
+$invoicesTable = new CRUDDriver('invoice', 'id');
+$clientsTable = new CRUDDriver('client', 'id');
+$companiesTable = new CRUDDriver('company', 'id');
 
 $mail = new PHPMailer();
 $mailer = new Mail($mail);

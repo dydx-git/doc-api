@@ -2,6 +2,7 @@
 
 namespace auth;
 
+use DatabaseConnector;
 use PHPMailer\PHPMailer\PHPMailer;
 use PDO;
 
@@ -11,9 +12,10 @@ class Login
     protected $auth;
     protected $reset_request_email;
 
-    public function __construct(PDO $pdo)
+    public function __construct()
     {
-        $this->pdo = $pdo;
+        $dbConnector = new DatabaseConnector();
+        $this->pdo = $dbConnector->getPdo();
         $this->auth = new \Delight\Auth\Auth($this->pdo);
         $this->reset_request_email = null;
     }
@@ -67,7 +69,7 @@ class Login
     public function forgot_password($username)
     {
         try {
-            $usersTable = new DatabaseTable($this->pdo, 'users', 'id');
+            $usersTable = new CRUDDriver('users', 'id');
             $this->reset_request_email = $usersTable->findById(['email'], ['username' => $username])['email'];
             $this->auth->forgotPassword($this->reset_request_email, function ($selector, $token) {
                 $this->pass_reset_email($selector, $token);
@@ -141,8 +143,8 @@ class Login
         $mail = new PHPMailer();
         $mailer = new Mail($mail);
 
-        $authentication = new DatabaseTable($this->pdo, '2fa_pass', 'id');
-        $companiesTable = new DatabaseTable($this->pdo, 'company', 'id');
+        $authentication = new CRUDDriver('2fa_pass', 'id');
+        $companiesTable = new CRUDDriver('company', 'id');
 
         $mail_initializer = new MailInitializer($authentication, $companiesTable, $mailer);
         $email = $this->reset_request_email;

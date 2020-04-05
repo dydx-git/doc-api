@@ -2,18 +2,18 @@
 
 namespace Controller;
 
-use DatabaseTable;
+use CRUDDriver;
 use DateTime;
 use Readers\OrdersReader;
 
 class OrderController extends Controller
 {
-    private DatabaseTable $dbObject;
+    private CRUDDriver $dbObject;
 
     public function __construct()
     {
         parent::__construct();
-        $this->dbObject = new DatabaseTable($this->pdo, 'design', 'id');
+        $this->dbObject = new CRUDDriver('design', 'id');
     }
 
     public function readAction($id = '', $idparent = '')

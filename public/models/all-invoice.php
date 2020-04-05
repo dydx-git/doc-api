@@ -6,9 +6,9 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../../vendor/autoload.php';
 
-        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-        $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
-        $employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+        $clientsTable = new CRUDDriver('client', 'id');
+        $invoicesTable = new CRUDDriver('invoice', 'id');
+        $employeesTable = new CRUDDriver('employee', 'id');
         $now = new DateTime();
         $now->modify('-1 month');
 

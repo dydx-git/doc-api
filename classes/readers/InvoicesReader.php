@@ -2,14 +2,14 @@
 
 namespace Readers;
 
-use DatabaseTable;
+use CRUDDriver;
 use enums\Company;
 
 class InvoicesReader extends Reader
 {
     public function Read(Company $company = null) : array
     {
-        $invoicesTable = new DatabaseTable($this->pdo, 'invoice', 'id');
+        $invoicesTable = new CRUDDriver('invoice', 'id');
 
         if ($company == null) {
             $pastMonth = null;
@@ -38,7 +38,7 @@ class InvoicesReader extends Reader
 
     private function bindAdditionalDetails(array $invoices, array $clients) : array
     {
-        $companiesTable = new DatabaseTable($this->pdo, 'company', 'id');
+        $companiesTable = new CRUDDriver('company', 'id');
         $companies = $companiesTable->read(['id', 'name']);
         $companiesByIds = array_column($companies, 'name', 'id');
 
@@ -50,7 +50,7 @@ class InvoicesReader extends Reader
             'ch' => 'Check',
             'tc' => 'Not Available' ];
 
-        $employeesTable = new DatabaseTable($this->pdo, 'employee', 'id');
+        $employeesTable = new CRUDDriver('employee', 'id');
         $employees = $employeesTable->read(['id', 'name']);
         $employees = array_column($employees, 'name', 'id');
 

@@ -2,14 +2,14 @@
 
 $url = 'model';
 require_once __DIR__.'/../../index.php';
-$revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
-$invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
-$vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
-$designsTable = new DatabaseTable($pdo, 'design', 'id');
-$employeesTable = new DatabaseTable($pdo, 'employee', 'id');
-$clientsTable = new DatabaseTable($pdo, 'client', 'id');
-$companiesTable = new DatabaseTable($pdo, 'company', 'id');
-$emailsTable = new DatabaseTable($pdo, 'follow_up', 'id');
+$revenueTable = new CRUDDriver('revenue', 'id');
+$invoicesTable = new CRUDDriver('invoice', 'id');
+$vendorsTable = new CRUDDriver('vendor', 'id');
+$designsTable = new CRUDDriver('design', 'id');
+$employeesTable = new CRUDDriver('employee', 'id');
+$clientsTable = new CRUDDriver('client', 'id');
+$companiesTable = new CRUDDriver('company', 'id');
+$emailsTable = new CRUDDriver('follow_up', 'id');
 $evaluation_time = new DateTime('-8 months');
 $statistics = new Statistics($evaluation_time);
 $previous_month = new DateTime('-1 month');

@@ -6,9 +6,9 @@ require_once __DIR__.'/../../../doc_includes/DatabaseConnection.php';
 $itemID = $_POST['id'];
 $action = $_GET['action'] ?? $action;
 $table = (empty($action)) ? 'design' : $action;
-$objectTable = new DatabaseTable($pdo, $table, 'id');
+$objectTable = new CRUDDriver($table, 'id');
 
-$DatabaseTable = new DatabaseTable($pdo, 'client', 'id');
+$CRUDDriver = new CRUDDriver('client', 'id');
 
 if ('client' == $table) {
     $client = $objectTable->findById(
@@ -24,7 +24,7 @@ if ('client' == $table) {
             'id', 'name', 'price', 'clientid', 'vendorid', 'date', ],
         ['id' => $itemID]
     );
-    $client = $DatabaseTable->findById(['name'], ['id' => $design['clientid']]);
+    $client = $CRUDDriver->findById(['name'], ['id' => $design['clientid']]);
 
     $design['clientname'] = $client['name'];
     echo json_encode($design);

@@ -7,9 +7,9 @@ if ('True' == $isAuthenticated) {
 
     $now = new DateTime();
     $now->modify('-1 month');
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-    $designsTable = new DatabaseTable($pdo, 'design', 'id');
-    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+    $clientsTable = new CRUDDriver('client', 'id');
+    $designsTable = new CRUDDriver('design', 'id');
+    $invoicesTable = new CRUDDriver('invoice', 'id');
     $action = $_GET['action'] ?? $action;
 
     $clients = $designsTable->read(['clientid'], $now);

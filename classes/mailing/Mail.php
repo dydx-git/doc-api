@@ -79,7 +79,6 @@ class Mail
         }
 
         if (!$this->mail->Send()) {
-            // echo $this->mail->ErrorInfo;
             return false;
         }
 

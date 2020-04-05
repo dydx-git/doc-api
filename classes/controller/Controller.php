@@ -12,9 +12,7 @@ abstract class Controller
     protected $twig;
 
     public function __construct() {
-        $dbConnector = new DatabaseConnector();
-        $this->pdo = $dbConnector->getPdo();
-        $this->authenticator = new Login($this->pdo);
+        $this->authenticator = new Login();
 
         $loader = new Twig\Loader\FilesystemLoader(__DIR__.'/../../templates');
         $this->twig = new Twig\Environment($loader, ['debug' => true]);

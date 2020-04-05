@@ -7,7 +7,7 @@ try {
 
     $action = $_GET['action'] ?? $action;
 
-    $object = new DatabaseTable($pdo, $action, 'id');
+    $object = new CRUDDriver($action, 'id');
 
     if ($action == 'design') {
         $object->update(['id' => $_POST['id'],
@@ -17,16 +17,16 @@ try {
             'date' => $_POST['date'],
             'price' => $_POST['price']]);
     } elseif ($action == 'reorder') {
-        $object = new DatabaseTable($pdo, 'design', 'id');
+        $object = new CRUDDriver('design', 'id');
         foreach ($_POST['serialsDict'] as $rowId) {
             $object->update(['id' => $rowId['oldData'],
                 'serial' => $rowId['newData']]);
         }
     } elseif ($action == 'reorder-reset') {
-        $object = new DatabaseTable($pdo, 'design', 'id');
+        $object = new CRUDDriver('design', 'id');
         $object->resetOrder();
     } elseif ($action == 'frequency') {
-        $object = new DatabaseTable($pdo, 'follow_up', 'id');
+        $object = new CRUDDriver('follow_up', 'id');
         $reminder = new Reminder();
         foreach ($_POST as $key => $value) {
             $new_frequencies[$key] = (int) $value;

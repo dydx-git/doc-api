@@ -2,12 +2,10 @@
     "name": "threadtapes/doc",
     "description": "OMS for Astryc Pvt. Ltd.",
     "type": "project",
-    "authors": [
-        {
-            "name": "dydx",
-            "email": "al.dighton@outlook.com"
-        }
-    ],
+    "authors": [{
+        "name": "dydx",
+        "email": "al.dighton@outlook.com"
+    }],
     "require": {
         "twig/twig": "^3.0",
         "phpmailer/phpmailer": "^6.0",
@@ -20,6 +18,7 @@
         "classmap": [
             "classes/",
             "classes/auth",
+            "classes/statistics",
             "vendor/phpmailer"
         ]
     }

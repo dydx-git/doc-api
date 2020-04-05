@@ -5,8 +5,8 @@ require_once __DIR__.'/../../../../doc_includes/DatabaseConnection.php';
 try {
     require __DIR__.'/../../vendor/autoload.php';
 
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+    $clientsTable = new CRUDDriver('client', 'id');
+    $invoicesTable = new CRUDDriver('invoice', 'id');
 
     $now = new DateTime('-1 month');
 

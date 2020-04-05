@@ -6,8 +6,8 @@
 
 require_once __DIR__.'/../../index.php';
 
-$leadsTable = new DatabaseTable($pdo, 'content', 'id');
-$employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+$leadsTable = new CRUDDriver('content', 'id');
+$employeesTable = new CRUDDriver('employee', 'id');
 $now = new DateTime();
 
 $current_user = $authenticator->get_username();

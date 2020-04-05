@@ -7,8 +7,8 @@ $now = new DateTime();
 
 // Don't send reminders on Saturday and Sunday
 if ('Sat' != $now->format('D') || 'Sun' != $now->format('D')) {
-    $authentication = new DatabaseTable($pdo, '2fa_pass', 'id');
-    $companiesTable = new DatabaseTable($pdo, 'company', 'id');
+    $authentication = new CRUDDriver('2fa_pass', 'id');
+    $companiesTable = new CRUDDriver('company', 'id');
 
     $mail = new PHPMailer();
     $mailer = new Mail($mail);

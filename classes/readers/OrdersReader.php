@@ -2,17 +2,17 @@
 
 namespace Readers;
 
-use DatabaseTable;
+use CRUDDriver;
 use utilities\SerialRanker;
 
 class OrdersReader extends Reader
 {
     public function Read(bool $showAllOrders = false): array
     {
-        $vendorsTable = new DatabaseTable($this->pdo, 'vendor', 'id');
+        $vendorsTable = new CRUDDriver('vendor', 'id');
         $vendors = $vendorsTable->read(['id', 'name']);
 
-        $designsTable = new DatabaseTable($this->pdo, 'design', 'id');
+        $designsTable = new CRUDDriver('design', 'id');
 
         $date_ranges = $showAllOrders ? null : [$this->pastMonth, $this->now];
 
@@ -39,7 +39,7 @@ class OrdersReader extends Reader
     public function getEntityNames(array $entities)
     {
         foreach ($entities as $entity) {
-            $object = new DatabaseTable($this->pdo, $entity, 'id');
+            $object = new CRUDDriver($entity, 'id');
             $result[$entity] = $object->read(['id', 'name']);
         }
 

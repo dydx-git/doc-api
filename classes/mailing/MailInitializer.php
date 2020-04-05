@@ -2,12 +2,12 @@
 
 class MailInitializer
 {
-    private DatabaseTable $authentication;
-    private DatabaseTable $companiesTable;
+    private CRUDDriver $authentication;
+    private CRUDDriver $companiesTable;
     private array $email_passes;
     private Mail $mailer;
 
-    public function __construct(DatabaseTable $authentication, DatabaseTable $companiesTable, Mail $mailer)
+    public function __construct(CRUDDriver $authentication, CRUDDriver $companiesTable, Mail $mailer)
     {
         $this->authentication = $authentication;
         $this->companiesTable = $companiesTable;

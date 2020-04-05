@@ -3,15 +3,15 @@
 namespace Readers;
 
 use auth\Login;
-use DatabaseTable;
+use CRUDDriver;
 
 
 class ClientsReader extends Reader
 {
     public function Read() : array
     {
-        $employeesTable = new DatabaseTable($this->pdo, 'employee', 'id');
-        $authenticator = new Login($this->pdo);
+        $employeesTable = new CRUDDriver('employee', 'id');
+        $authenticator = new Login();
 
         $currentUser = $authenticator->get_username();
 
