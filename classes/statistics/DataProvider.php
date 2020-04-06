@@ -15,7 +15,8 @@ class DataProvider
 
         $this->vendors = $vendorsTable->read(['id', 'name']);
         $this->clients = $clientsTable->read([
-            'id', 'name', 'email', 'employeeid', 'companyid', 'istcrequired', 'date_added'
+            'id', 'name', 'email', 'employeeid', 
+            'companyid', 'istcrequired', 'date_added'
         ]);
     }
 }
