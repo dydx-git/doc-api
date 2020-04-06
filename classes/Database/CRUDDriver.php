@@ -2,7 +2,7 @@
 
 use DatabaseOperations\QueryExecuter;
 
-class DatabaseTable
+class CRUDDriver
 {
     protected $table;
     protected $primaryKey;
