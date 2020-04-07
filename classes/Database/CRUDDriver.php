@@ -4,13 +4,24 @@ use DatabaseOperations\QueryExecuter;
 
 class CRUDDriver
 {
+    /* The CRUD Driver isn't sufficient/powerful enough
+    so a migration towards a proper ORM should be started */
+
     protected $table;
     protected $primaryKey;
+    protected $fields;
 
     public function __construct(string $table, string $primaryKey)
     {
         $this->table = $table;
         $this->primaryKey = $primaryKey;
+        $this->fields = [
+            ':baseDate' => null,
+            ':headDate' => null,
+            ':monthNumber' => null,
+            ':yearNumber' => null,
+
+        ];
         $this->executer = new QueryExecuter();
     }
 
