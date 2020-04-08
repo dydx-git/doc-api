@@ -6,28 +6,24 @@ use statistics\CompilationsGenerator;
 
 $before = memory_get_usage();
 
-// $designsTable = new CRUDDriver('design', 'id');
-// $employeesTable = new CRUDDriver('employee', 'id');
-// $clientsTable = new CRUDDriver('client', 'id');
+$revenueTable = new CRUDDriver('revenue', 'id');
+$invoicesTable = new CRUDDriver('invoice', 'id');
+$statistics = new Statistics();
+$previous_month = new DateTime('-1 month');
 
-// $designs = $designsTable->read([
-//     'id', 'name', 'price', 'clientid', 'vendorid', 'date', ]);
+$revenue = $revenueTable->read([
+    'companyid', 'revenue', 'date', ]);
+$first_revenue_date = new DateTime($statistics->get_first_revenue_date($revenue));
+$revenue = $revenueTable->read([
+    'companyid', 'revenue', 'date', ], [$first_revenue_date, $previous_month]);
 
-// $employees = $employeesTable->read(['id', 'name']);
+$collection_pending = $invoicesTable->findPending(['amount', 'date'], [$first_revenue_date, $previous_month]);
 
-// $clients = $clientsTable->read([
-//     'id', 'name', 'email', 'employeeid', 'companyid', 'istcrequired', 'date_added', ]);
+$result = $statistics->get_monthly_pending($collection_pending);
 
-// $statistics = new Statistics();
-// for ($i = 0; $i <= 24; ++$i) {
-//     $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-'.$i.' months');
-//     if (!is_null($jobs_contribution)) {
-//         $result[] = $jobs_contribution;
-//     }
-// }
-
-$avgCalculator = new CompilationsGenerator();
-$avgCalculator->getSalesContribution();
+$compilations = new CompilationsGenerator();
+$result = $compilations->getPendingRevenue();
 
 $after = memory_get_usage();
 echo round(($after - $before), 0) / 100;
+var_dump($result);

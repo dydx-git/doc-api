@@ -14,7 +14,6 @@ class QueryExecuter
     {
         $dbConnector = new DatabaseConnector();
         $this->pdo = $dbConnector->getPdo();
-        
     }
 
     public function query($sql, $parameters = [])
@@ -41,17 +40,11 @@ class QueryExecuter
         $conditionalWord = (strpos($query, 'WHERE')) ? ' AND ' : ' WHERE ';
 
         if (!is_array($whereOption)) {
-            $query .= $conditionalWord.'MONTH(`date`) = :monthNumber'
-                    .' AND YEAR(`date`) = :yearNumber';
-
-        // $query .= $conditionalWord.'MONTH(`date`) = '.$whereOption->format('n').
-            // ' AND YEAR(`date`) = '.$whereOption->format('Y');
+            $query .= $conditionalWord.'MONTH(`date`) = '.$whereOption->format('n').
+            ' AND YEAR(`date`) = '.$whereOption->format('Y');
         } else {
-            $query .= $conditionalWord."`date` BETWEEN ':baseDate'"
-                    ."' AND date_add(':headDate', INTERVAL 1 DAY)";
-
-            // $query .= $conditionalWord."`date` BETWEEN '".$whereOption[0]->format('Y-m-d').
-            // "' AND date_add('".$whereOption[1]->format('Y-m-d')."', INTERVAL 1 DAY)";
+            $query .= $conditionalWord."`date` BETWEEN '".$whereOption[0]->format('Y-m-d').
+            "' AND date_add('".$whereOption[1]->format('Y-m-d')."', INTERVAL 1 DAY)";
         }
 
         return $query;
@@ -74,6 +67,5 @@ class QueryExecuter
 
     public function getRelevantFieldsOnly(array $fields)
     {
-        
     }
 }

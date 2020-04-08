@@ -20,7 +20,6 @@ class CRUDDriver
             ':headDate' => null,
             ':monthNumber' => null,
             ':yearNumber' => null,
-
         ];
         $this->executer = new QueryExecuter();
     }
@@ -89,6 +88,26 @@ class CRUDDriver
         $query = (!is_null($sortOption)) ? $this->executer->order($query, $sortOption) : $query;
 
         $query = $this->executer->query($query);
+
+        return $this->executer->fetchData($query);
+    }
+
+    public function findPending($fields, $whereOption = null)
+    {
+        $query = 'SELECT ';
+
+        foreach ($fields as $field) {
+            $query .= '`'.$field.'`,';
+        }
+
+        $query = rtrim($query, ',');
+        $query .= ' FROM '.$this->table;
+
+        $query .= ' WHERE `status` = 0';
+
+        $query = (!is_null($whereOption)) ? $this->executer->where($query, $whereOption) : $query;
+
+        $query = $this->executer->query($query, $fields);
 
         return $this->executer->fetchData($query);
     }

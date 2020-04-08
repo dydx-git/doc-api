@@ -18,6 +18,25 @@ class CompilationsGenerator
         ]);
     }
 
+    public function getPendingRevenue()
+    {
+        return $this->database->select(
+            'invoice',
+            [
+                'amount' => Medoo::raw('SUM(`amount`)'),
+                'date' => Medoo::raw(
+                    'DATE_FORMAT(`invoice`.`date`, \'%Y-%m\')'
+                ),
+            ],
+            [
+                'status' => 0,
+                'GROUP' => Medoo::raw(
+                    'EXTRACT(YEAR_MONTH FROM `invoice`.`date`)'
+                ),
+            ]
+        );
+    }
+
     public function getSalesContribution()
     {
         $employeeDesignCountEachMonth =
