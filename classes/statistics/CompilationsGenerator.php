@@ -1,0 +1,56 @@
+<?php
+
+namespace statistics;
+
+use DatabaseConnector;
+use Medoo\Medoo;
+
+class CompilationsGenerator
+{
+    private Medoo $database;
+
+    public function __construct()
+    {
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
+    }
+
+    public function getSalesContribution()
+    {
+        $employeeDesignCountEachMonth =
+         $this->database->select('design', [
+             '[>]client' => ['clientid' => 'id'],
+             '[>]employee' => ['client.employeeid' => 'id'],
+         ], [
+             'employee.id',
+             'employee.name',
+             'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
+             'count' => Medoo::raw('COUNT(`design`.`id`)'),
+         ], [
+             'employee.name[!]' => 'Un-assigned/Non-pursuing',
+             'GROUP' => Medoo::raw(
+                 'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
+             ),
+         ]);
+
+        return $this->getMonthlyDesignCountByEmployee(
+            $employeeDesignCountEachMonth
+        );
+    }
+
+    private function getMonthlyDesignCountByEmployee(array $arrayData)
+    {
+        foreach ($arrayData as $key => $data) {
+            if ('0000-00' == $data['date']) {
+                continue;
+            }
+            $result[$data['date']][$key]['count'] = $data['count'];
+            $result[$data['date']][$key]['id'] = $data['id'];
+            $result[$data['date']][$key]['name'] = $data['name'];
+        }
+
+        return $result;
+    }
+}

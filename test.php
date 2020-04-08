@@ -2,12 +2,7 @@
 
 require __DIR__.'/vendor/autoload.php';
 
-use statistics\AveragesCalculator;
+use statistics\CompilationsGenerator;
 
-$avgCalculator = new AveragesCalculator();
-$test = new CRUDDriver('design', 'id');
-$test->insert([
-    'id' => 45,
-    'pio' => 56,
-    'trio' => 35,
-]);
+$avgCalculator = new CompilationsGenerator();
+var_dump($avgCalculator->getSalesContribution());

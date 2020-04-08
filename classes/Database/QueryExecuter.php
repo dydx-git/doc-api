@@ -74,6 +74,6 @@ class QueryExecuter
 
     public function getRelevantFieldsOnly(array $fields)
     {
-        $
+        
     }
 }
