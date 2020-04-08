@@ -3,6 +3,7 @@
 namespace statistics;
 
 use DatabaseConnector;
+use DateTime;
 use Medoo\Medoo;
 
 class CompilationsGenerator
@@ -49,6 +50,8 @@ class CompilationsGenerator
             $result[$data['date']][$key]['count'] = $data['count'];
             $result[$data['date']][$key]['id'] = $data['id'];
             $result[$data['date']][$key]['name'] = $data['name'];
+            $date = new DateTime($data['date']);
+            $result[$data['date']][$key]['month'] = $date;
         }
 
         return $result;
