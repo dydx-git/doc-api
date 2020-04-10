@@ -13,7 +13,7 @@ abstract class Reader
     protected DateTime $pastMonth;
     protected DateTime $now;
 
-    public function __construct($pdo) 
+    public function __construct($pdo)
     {
         $this->pdo = $pdo;
         $this->clientsTable = new CRUDDriver('client', 'id');

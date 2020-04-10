@@ -5,7 +5,6 @@ namespace Readers;
 use auth\Login;
 use CRUDDriver;
 
-
 class ClientsReader extends Reader
 {
     public function Read() : array
@@ -24,7 +23,7 @@ class ClientsReader extends Reader
 
         $clients = $this->clientsTable->findById(
             [
-                'id', 'name', 'email', 'phone', 'paym', 'employeeid', 'address', 
+                'id', 'name', 'email', 'phone', 'paym', 'employeeid', 'address',
             ],
             [
                 'employeeid' => $employeeId

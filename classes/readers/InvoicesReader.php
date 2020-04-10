@@ -28,7 +28,7 @@ class InvoicesReader extends Reader
         $clients = $this->clientsTable->findByMultipleIds(
             ['id', 'companyid', 'name', 'paym', 'employeeid'],
             [
-                'id' => $clientIdsInInvoices, 
+                'id' => $clientIdsInInvoices,
                 'companyid' => $company
             ]
         );

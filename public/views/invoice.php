@@ -112,7 +112,7 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, 
+                    'now' => $now,
                     'should_email' => $is_emailing_on]);
             } elseif (2 == $client['companyid']) {
                 echo $twig->render('client/invoice/bww.html.php', [
@@ -121,7 +121,7 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, 
+                    'now' => $now,
                     'should_email' => $is_emailing_on]);
             } elseif (3 == $client['companyid']) {
                 echo $twig->render('client/invoice/thread.html.php', [
@@ -130,7 +130,7 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, 
+                    'now' => $now,
                     'should_email' => $is_emailing_on]);
             }
         }

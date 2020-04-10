@@ -1,6 +1,6 @@
 <?php
 
-class Reminder 
+class Reminder
 {
     public function addEmailKey(array $follow_up_clients)
     {

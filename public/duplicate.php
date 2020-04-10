@@ -10,8 +10,8 @@ if ($isAuthenticated == 'True') {
     $duplicate = $object->findDuplicate();
     $duplicate = array_column(
         array_values(
-                        array_unique($duplicate, SORT_REGULAR)
-                    ),
+            array_unique($duplicate, SORT_REGULAR)
+        ),
         'name'
     );
 

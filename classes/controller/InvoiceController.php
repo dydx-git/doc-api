@@ -25,7 +25,6 @@ class InvoiceController extends Controller
 
             $companyEnum = $companyToEnums[$idparent];
             echo json_encode($invoicesReader->Read($companyEnum));
-
         } elseif ($id == "view") {
             echo $this->twig->render('/nav.html', [
                 'title' => 'Invoice Collection',

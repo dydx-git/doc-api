@@ -1,6 +1,7 @@
 <?php
 
 namespace Controller;
+
 use DatabaseConnector;
 use auth\Login;
 use Twig;
@@ -11,7 +12,8 @@ abstract class Controller
     protected $authenticator;
     protected $twig;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->authenticator = new Login();
 
         $loader = new Twig\Loader\FilesystemLoader(__DIR__.'/../../templates');
