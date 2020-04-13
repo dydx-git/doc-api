@@ -1,5 +1,9 @@
 <?php
 
+namespace statistics;
+
+use DatabaseConnector;
+use DateTime;
 use Delight\Auth\Auth;
 use Medoo\Medoo;
 
@@ -81,5 +85,40 @@ class Comparator
                 ]
             )
         );
+    }
+
+    public function lastTwoWeeksDesigns()
+    {
+        $now = new DateTime();
+
+        if ('Mon' == $now->format('D')) {
+            $last_week = new DateTime('-1 week');
+            $previous_week = new DateTime('-2 week');
+        } elseif ('Fri' == $now->format('D') || 'Sat' == $now->format('D')) {
+            $last_week = new DateTime();
+            $previous_week = new DateTime('-1 week');
+        } else {
+            return 'The current week is being recorded. Check back on Mondays and Fridays';
+        }
+
+        $previousWeeksDesigns = $this->database->count(
+            'design',
+            [
+                'date[<>]' => [
+                    $last_week->format('Y-m-d'), $now->format('Y-m-d'),
+                ],
+            ]
+        );
+
+        $lastWeeksDesigns = $this->database->count(
+            'design',
+            [
+                'date[<>]' => [
+                    $previous_week->format('Y-m-d'), $last_week->format('Y-m-d'),
+                ],
+            ]
+        );
+
+        return $lastWeeksDesigns - $previousWeeksDesigns;
     }
 }

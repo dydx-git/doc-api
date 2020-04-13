@@ -1,5 +1,7 @@
 <?php
 
+use statistics\Comparator;
+
 require __DIR__ . '/vendor/autoload.php';
 
 $before = microtime(true);
@@ -17,10 +19,11 @@ $before = microtime(true);
 
 // $collection_pending = $invoicesTable->findPending(['amount', 'date'], [$first_revenue_date, $previous_month]);
 
-// $result = $statistics->get_monthly_pending($collection_pending);
+// $result = $statistics->get_first_revenue_date($revenue);
 
-$rfm = new RFMAnalyzer();
-$result = $rfm->getChampions();
+$compilations = new Comparator();
+$result = $compilations->lastTwoWeeksDesigns();
 
 $after = microtime(true);
 echo $after - $before;
+var_dump($result);

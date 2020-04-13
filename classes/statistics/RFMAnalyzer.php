@@ -1,6 +1,10 @@
 <?php
 
+namespace statistics;
+
+use DatabaseConnector;
 use Medoo\Medoo;
+use PDO;
 
 class RFMAnalyzer
 {

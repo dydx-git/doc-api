@@ -56,13 +56,7 @@ class Statistics
 
     public function get_first_revenue_date($revenue)
     {
-        function date_sort($date1, $date2)
-        {
-            return strtotime($date1) - strtotime($date2);
-        }
-
         $revenue_dates = array_column($revenue, 'date');
-        usort($revenue_dates, 'date_sort');
 
         return $revenue_dates[0];
     }
@@ -271,11 +265,11 @@ class Statistics
         $head_time = null;
 
         $previous_month = is_null($option) ? $previous_month->modify('-1 month')
-                        : $previous_month->modify('-'.$previous_month->format('d') + 1 .' days');
+                        : $previous_month->modify('-' . $previous_month->format('d') + 1 . ' days');
 
         if ($now->format('d') < 8 && !is_null($option)) {
             $previous_month->modify('-1 month');
-            $head_time = $now->modify('-'.$now->format('d').' days');
+            $head_time = $now->modify('-' . $now->format('d') . ' days');
         }
 
         $relevant_designs = $this->relevant_designs($designs, $previous_month, $head_time);

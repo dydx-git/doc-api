@@ -1,7 +1,7 @@
 <?php
 
 $url = 'model';
-require_once __DIR__.'/../../index.php';
+require_once __DIR__ . '/../../index.php';
 $revenueTable = new CRUDDriver('revenue', 'id');
 $invoicesTable = new CRUDDriver('invoice', 'id');
 $vendorsTable = new CRUDDriver('vendor', 'id');
@@ -100,7 +100,7 @@ $avg_vendor_jobs = $statistics->average_vendor_jobs($designs, $vendors);
 $week_performance = $statistics->compare_weekly($designs);
 
 for ($i = 0; $i <= 16; ++$i) {
-    $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-'.$i.' months');
+    $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
     if (!is_null($jobs_contribution)) {
         $sales_performance[] = $jobs_contribution;
     }
@@ -126,7 +126,7 @@ foreach ($clients_staying as $key => $value) {
     }
 }
 
-require __DIR__.'/emails/reminder.php';
+require __DIR__ . '/emails/reminder.php';
 
 $clients_leaving = $clientsTable->nameFinder($clients_leaving, $clients, $employees);
 $value_clients_leaving = array_slice($clients_leaving, 0, 40);
