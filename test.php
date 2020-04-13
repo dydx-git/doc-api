@@ -2,7 +2,7 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-$before = memory_get_usage();
+$before = microtime(true);
 
 // $revenueTable = new CRUDDriver('revenue', 'id');
 // $invoicesTable = new CRUDDriver('invoice', 'id');
@@ -19,9 +19,8 @@ $before = memory_get_usage();
 
 // $result = $statistics->get_monthly_pending($collection_pending);
 
-$comparator = new Comparator();
-$result = $comparator->employeeDesignCountEachWeek();
+$rfm = new RFMAnalyzer();
+$result = $rfm->getChampions();
 
-$after = memory_get_usage();
-// echo round(($after - $before), 0) / 100;
-var_dump($result);
+$after = microtime(true);
+echo $after - $before;
