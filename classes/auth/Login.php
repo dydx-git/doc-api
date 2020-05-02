@@ -4,13 +4,14 @@ namespace auth;
 
 use DatabaseConnector;
 use PHPMailer\PHPMailer\PHPMailer;
-use PDO;
+use Medoo\Medoo;
 
 class Login
 {
     protected $pdo;
     protected $auth;
     protected $reset_request_email;
+    private Medoo $database;
 
     public function __construct()
     {
@@ -18,6 +19,10 @@ class Login
         $this->pdo = $dbConnector->getPdo();
         $this->auth = new \Delight\Auth\Auth($this->pdo);
         $this->reset_request_email = null;
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
     }
 
     public function authenticate(string $username, string $password)
@@ -42,7 +47,7 @@ class Login
         try {
             $userId = $this->auth->registerWithUniqueUsername($email, $password, $username, null);
 
-            echo 'We have signed up a new user with the ID '.$userId;
+            echo 'We have signed up a new user with the ID ' . $userId;
         } catch (\Delight\Auth\InvalidEmailException $e) {
             return 'Invalid email address';
         } catch (\Delight\Auth\InvalidPasswordException $e) {
@@ -59,6 +64,18 @@ class Login
     public function isUserLoggedIn()
     {
         return $this->auth->isLoggedIn();
+    }
+
+    public function getCurrentEmployeeId(): int
+    {
+        $currentUser = $this->auth->getUsername();
+        $employees = $this->database->select(
+            'employee',
+            ['id', 'username']
+        );
+        $employeesByUsername = array_column($employees, 'id', 'username');
+
+        return $employeesByUsername[$currentUser];
     }
 
     public function get_username()
@@ -151,11 +168,11 @@ class Login
         $email = ['name' => 'admin', 'email' => $email];
         $mailer = $mail_initializer->Start(3);
 
-        $url = 'https://www.threadtapes.com/doc/reset_password?selector='.\urlencode($selector).'&token='.\urlencode($token);
+        $url = 'https://www.threadtapes.com/doc/reset_password?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
         $mailer->setContent(
             'Password Reset Request',
             'Hello, you requested a password change event recently on DISIGN-DOC '
-            .". Click <a href='".$url."'>here</a> to reset your password"
+            . ". Click <a href='" . $url . "'>here</a> to reset your password"
         );
         if ($mailer->mailTo($email)) {
             echo 'Password email request successfully sent';

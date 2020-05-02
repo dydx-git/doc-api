@@ -9,7 +9,7 @@ class InvoiceController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
-        if ($id == "model") {
+        if ($id == 'model') {
             $invoicesReader = new InvoicesReader($this->pdo);
 
             $companyToEnums = [
@@ -20,12 +20,13 @@ class InvoiceController extends Controller
 
             if (!in_array($idparent, $companyToEnums)) {
                 echo json_encode($invoicesReader->Read());
+
                 return;
             }
 
             $companyEnum = $companyToEnums[$idparent];
             echo json_encode($invoicesReader->Read($companyEnum));
-        } elseif ($id == "view") {
+        } elseif ($id == 'view') {
             echo $this->twig->render('/nav.html', [
                 'title' => 'Invoice Collection',
                 'username' => $this->authenticator->get_username()
@@ -39,6 +40,7 @@ class InvoiceController extends Controller
 
             if (!in_array($idparent, $companyToAction)) {
                 echo $this->twig->render('/invoice/all-collection.html');
+
                 return;
             }
 

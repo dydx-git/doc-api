@@ -5,7 +5,6 @@ namespace statistics;
 use DatabaseConnector;
 use Medoo\Medoo;
 use PDO;
-use RFMScoreAssigner;
 
 class RFMAnalyzer
 {
