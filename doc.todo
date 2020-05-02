@@ -84,3 +84,4 @@
  ✔ Investigate where the username is set as admin @done(20-04-06 16:34)
  ☐ Investigate why daily orders counter doesn't work as expected
  ☐ Delete username column in employee table on production
+ ☐ Investigate invoices not downloading properly
