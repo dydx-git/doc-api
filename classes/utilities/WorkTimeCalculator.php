@@ -2,6 +2,8 @@
 
 namespace utilities;
 
+use DateTime;
+
 class WorkTimeCalculator
 {
     public static function getDayStartTime()

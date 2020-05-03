@@ -1,9 +1,9 @@
 <?php
 
 $url = 'model';
-require_once __DIR__.'/../../index.php';
+require_once __DIR__ . '/../../index.php';
 if ('True' == $isAuthenticated) {
-    require __DIR__.'/../../vendor/autoload.php';
+    require __DIR__ . '/../../vendor/autoload.php';
 
     $now = new DateTime();
     $now->modify('-1 month');

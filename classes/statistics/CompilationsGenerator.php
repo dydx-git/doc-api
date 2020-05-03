@@ -25,14 +25,14 @@ class CompilationsGenerator
             [
                 'revenue' => Medoo::raw('SUM(`revenue`)'),
                 'date' => Medoo::raw(
-                    'DATE_FORMAT(date, \'%Y-%m\')'
+                    'DATE_FORMAT(`date`, \'%Y-%m\')'
                 )
             ],
             [
                 'GROUP' => Medoo::raw(
-                    'EXTRACT(YEAR_MONTH FROM date)'
+                    'EXTRACT(YEAR_MONTH FROM `date`)'
                 ),
-                'ORDER' => 'date'
+                'ORDER' => '`date`'
             ]
         );
     }

@@ -57,9 +57,11 @@ class Comparator
     {
         $auth = new Auth(DatabaseConnector::getPdo());
 
-        if ($auth->getUserId()) {
+        if (!$auth->getUserId()) {
             return [];
         }
+
+        $now = new DateTime();
 
         return $this->database->select(
             'design',
@@ -69,19 +71,16 @@ class Comparator
             ],
             [
                 'count' => Medoo::raw('COUNT(design.id)'),
-                'week' => Medoo::raw('WEEK(date)')
+                'week' => Medoo::raw('WEEK(`date`)')
             ],
             Medoo::raw(
                 'WHERE
                 employee.id = :userid
-                AND EXTRACT(
-                    YEAR_MONTH FROM date
-                ) = EXTRACT(
-                    YEAR_MONTH FROM NOW()
-                )
-                GROUP BY WEEK(date)',
+                AND EXTRACT(YEAR_MONTH FROM `date`) = :now
+                GROUP BY WEEK(`date`)',
                 [
-                    ':userid' => $auth->getUserId()
+                    ':userid' => $auth->getUserId(),
+                    ':now' => $now->format('Ym')
                 ]
             )
         );

@@ -1,7 +1,7 @@
 <?php
 
 $url = 'model';
-require_once __DIR__.'/../../index.php';
+require_once __DIR__ . '/../../index.php';
 if ('True' == $isAuthenticated) {
     if (!isset($clientid)) {
         $now = new DateTime('-1 month');
@@ -135,7 +135,7 @@ if ('True' == $isAuthenticated) {
             }
         }
     } else {
-        include_once __DIR__.'/../../templates/nav.html.php';
+        include_once __DIR__ . '/../../templates/nav.html.php';
         echo $twig->render('client/invoice/zero.html.php', [
             'client' => $client['name'],
             'now' => $now, ]);
