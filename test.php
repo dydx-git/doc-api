@@ -1,7 +1,9 @@
 <?php
 
+use Readers\ClientsReader;
+
 require __DIR__ . '/vendor/autoload.php';
 
-$invGenerator = new InvoiceGenerator();
+$invGenerator = new ClientsReader();
 
-var_dump($invGenerator->getFullSpecificMonthInfoOfAClient('2020-01', 272));
+var_dump($invGenerator->Read());

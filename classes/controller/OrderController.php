@@ -2,20 +2,12 @@
 
 namespace Controller;
 
-use CRUDDriver;
 use DateTime;
+use Medoo\Medoo;
 use Readers\OrdersReader;
 
 class OrderController extends Controller
 {
-    private CRUDDriver $dbObject;
-
-    public function __construct()
-    {
-        parent::__construct();
-        $this->dbObject = new CRUDDriver('design', 'id');
-    }
-
     public function readAction($id = '', $idparent = '')
     {
         $ordersReader = new OrdersReader($this->pdo);
@@ -47,53 +39,98 @@ class OrderController extends Controller
 
     public function createAction()
     {
-        $this->dbObject->insert([
-            'name' => $_POST['order_name'],
-            'clientid' => $_POST['client_id'],
-            'vendorid' => $_POST['vendor'],
-            'date' => new DateTime(),
-            'rush' => $_POST['rush'],
-            'price' => $_POST['price'],
-        ]);
+        $this->database->select(
+            'design',
+            [
+                'name' => $_POST['order_name'],
+                'clientid' => $_POST['client_id'],
+                'vendorid' => $_POST['vendor'],
+                'date' => new DateTime(),
+                'rush' => $_POST['rush'],
+                'price' => $_POST['price']
+            ]
+        );
     }
 
     public function updateAction()
     {
-        $this->dbObject->update([
-            'id' => $_POST['id'],
-            'name' => $_POST['order_name'],
-            'clientid' => $_POST['client_id'],
-            'vendorid' => $_POST['vendor'],
-            'date' => $_POST['date'],
-            'price' => $_POST['price'],
-        ]);
+        $this->database->update(
+            'design',
+            [
+                'name' => $_POST['order_name'],
+                'clientid' => $_POST['client_id'],
+                'vendorid' => $_POST['vendor'],
+                'date' => $_POST['date'],
+                'price' => $_POST['price']
+            ],
+            [
+                'id' => $_POST['id']
+            ]
+        );
     }
 
     public function findDuplicateAction()
     {
-        $duplicate = $this->dbObject->findDuplicate();
-        $duplicate = array_unique(array_column($duplicate, 'name'));
+        $fortyDaysAgo = new DateTime('-40 days');
+        $now = new DateTime();
 
-        echo json_encode($duplicate);
+        $duplicates = $this->database->select(
+            'design(mto)',
+            [
+                'name',
+            ],
+            Medoo::raw(
+                'WHERE
+                EXISTS (
+                  SELECT
+                    1
+                  FROM
+                    `design` mti
+                  WHERE
+                    mti.`name` = mto.`name`
+                    AND mti.`clientid` = mto.`clientid`
+                  LIMIT
+                    1, 1
+                )
+                AND (`date` BETWEEN :baseDate AND :headDate)',
+                [
+                    ':baseDate' => $fortyDaysAgo->format('Y-m-d'),
+                    ':headDate' => $now->format('Y-m-d'),
+                ]
+            )
+        );
+        $duplicates = array_unique(array_column($duplicates, 'name'));
+
+        echo json_encode($duplicates);
     }
 
     public function deleteAction()
     {
-        $this->dbObject->delete($_POST['id']);
+        $this->database->delete('design', ['id' => $_POST['id']]);
     }
 
     public function toggleStatusAction()
     {
-        $this->dbObject->status($_POST['id']);
+        $this->database->query(
+            'UPDATE `design` SET `status` = `status` - 1 WHERE `id` = :id',
+            [
+                ':id' => $_POST['id']
+            ]
+        );
     }
 
     public function reorderAction()
     {
         foreach ($_POST['serialsDict'] as $rowId) {
-            $this->dbObject->update([
-                'id' => $rowId['oldData'],
-                'serial' => $rowId['newData'],
-            ]);
+            $this->database->debug()->update(
+                'design',
+                [
+                    'serial' => $rowId['newData']
+                ],
+                [
+                    'id' => $rowId['oldData']
+                ]
+            );
         }
     }
 }

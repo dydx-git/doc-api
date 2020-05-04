@@ -2,69 +2,66 @@
 
 namespace Readers;
 
-use CRUDDriver;
+use DateTime;
 use utilities\SerialRanker;
 
 class OrdersReader extends Reader
 {
     public function Read(bool $showAllOrders = false): array
     {
-        $vendorsTable = new CRUDDriver('vendor', 'id');
-        $vendors = $vendorsTable->read(['id', 'name']);
+        $past_forty_days = new DateTime('-40 days');
+        $date_ranges = $showAllOrders ? null : [$past_forty_days, $this->now];
 
-        $designsTable = new CRUDDriver('design', 'id');
-
-        $date_ranges = $showAllOrders ? null : [$this->pastMonth, $this->now];
-
-        $designs = $designsTable->read(
+        $designData = $this->database->select(
+            'design',
             [
-                'id', 'serial', 'name', 'price',
-                'clientid', 'vendorid', 'status',
-                'date', 'rush',
+                '[<>]client' => ['clientid' => 'id'],
+                '[<>]vendor' => ['vendorid' => 'id']
             ],
-            $date_ranges,
-            ['id', 'DESC']
+            [
+                'id(designid)',
+                'serial',
+                'name(design(name))',
+                'price',
+                'status',
+                'date',
+                'rush',
+                'clientid',
+                'vendorid',
+                'client.name(clientname)',
+                'vendor.name(vendorname)'
+            ],
+            [
+                'date[<>]' => $date_ranges,
+                'ORDER' => ['id' => 'DESC']
+            ]
         );
 
-        $clientIdsInDesigns = array_column($designs, 'clientid');
-
-        $clients = $this->clientsTable->findById(
-            ['id', 'name'],
-            ['id' => $clientIdsInDesigns]
-        );
-
-        return $this->bindClients($designs, $clients, $vendors, $showAllOrders);
+        return $this->bindAdditionalInfo($designData, $showAllOrders);
     }
 
     public function getEntityNames(array $entities)
     {
         foreach ($entities as $entity) {
-            $object = new CRUDDriver($entity, 'id');
-            $result[$entity] = $object->read(['id', 'name']);
+            $entityResult = $this->database->select(
+                $entity,
+                [
+                    'id',
+                    'name'
+                ]
+            );
+            $result[$entity] = $entityResult;
         }
 
         return $result;
     }
 
-    private function bindClients(
-        array $designs,
-        array $clients,
-        array $vendors,
-        bool $showAllOrders
-    ) {
-        $clientIds = array_column($clients, 'id');
-        $vendorIds = array_column($vendors, 'id');
-        $serials = array_column($designs, 'serial');
-
+    private function bindAdditionalInfo(array $designs, bool $showAllOrders)
+    {
+        $serials = array_column($designs, 'serials');
         $designsRanker = new SerialRanker(max($serials));
 
         foreach ($designs as $design) {
-            $design['clientname'] = $clients[
-                array_search($design['clientid'], $clientIds)]['name'];
-
-            $design['vendorname'] = $vendors[
-                array_search($design['vendorid'], $vendorIds)]['name'];
-
             if ($showAllOrders) {
                 unset($design['status'], $design['rush'], $design['serial']);
 
@@ -79,7 +76,7 @@ class OrdersReader extends Reader
 
             $rush = (1 == $design['rush']) ? 'rush/' : '';
 
-            $design['statusImage']['imgPath'] = $rush.$design['status'].'.svg';
+            $design['statusImage']['imgPath'] = $rush . $design['status'] . '.svg';
             $design['statusImage']['id'] = $design['id'];
 
             $result[] = $design;

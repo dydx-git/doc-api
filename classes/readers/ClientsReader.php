@@ -3,67 +3,53 @@
 namespace Readers;
 
 use auth\Login;
-use CRUDDriver;
 
 class ClientsReader extends Reader
 {
     public function Read() : array
     {
-        $employeesTable = new CRUDDriver('employee', 'id');
         $authenticator = new Login();
-
         $currentUser = $authenticator->get_username();
+        $employeeId = $authenticator->getCurrentEmployeeId();
 
-        $employees = $employeesTable->read(['id', 'name', 'username']);
-        $employeesByUsername = array_column($employees, 'id', 'username');
+        $whereParameter = ('admin' == $currentUser) ? [] : [
+            'employeeid' => $employeeId
+        ];
 
-        $employeeId = $employeesByUsername[$currentUser];
-
-        $employeeId = ('admin' == $currentUser) ? null : $employeeId;
-
-        $clients = $this->clientsTable->findById(
+        $clients = $this->database->select(
+            'client',
             [
-                'id', 'name', 'email', 'phone', 'paym', 'employeeid', 'address',
+                '[>]employee' => ['employeeid' => 'id']
             ],
             [
-                'employeeid' => $employeeId
+                'client.id(clientid)',
+                'client.name(client.name)',
+                'employee.id(employeeid)',
+                'employee.name(employeename)',
+                'email',
+                'phone',
+                'paym',
+                'address'
             ],
-            null,
-            ['id', 'DESC']
+            $whereParameter
         );
 
-        $isAdmin = ($currentUser == 'admin');
-        return $this->bindAdditionalDetails($clients, $employees, $isAdmin);
+        return $this->bindPayments($clients);
     }
 
-    private function bindAdditionalDetails($clients, $employees, bool $isAdmin = false)
-    {
-        $employeesByIds = array_column($employees, 'name', 'id');
-
-        foreach ($clients as $client) {
-            if (!$isAdmin) {
-                $client['employeeid'] = $this->bindEmployees($client, $employeesByIds);
-            }
-            $client['paym'] = $this->bindPayments($client);
-            $result[] = $client;
-        }
-
-        return $result;
-    }
-
-    private function bindEmployees($client, $employees)
-    {
-        return $employees[$client['employeeid']];
-    }
-
-    private function bindPayments($client)
+    private function bindPayments($clients)
     {
         $payMethods = [
             'pp' => 'PayPal',
             'cc' => 'Credit Card',
             'ch' => 'Check',
-            'tc' => 'Not Available' ];
+            'tc' => 'Not Available'];
 
-        return (empty($client['paym'])) ? 'Not Available' : $payMethods[$client['paym']];
+        foreach ($clients as $client) {
+            $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payMethods[$client['paym']];
+            $results[] = $client;
+        }
+
+        return $results;
     }
 }

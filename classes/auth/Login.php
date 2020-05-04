@@ -69,13 +69,14 @@ class Login
     public function getCurrentEmployeeId(): int
     {
         $currentUser = $this->auth->getUsername();
-        $employees = $this->database->select(
-            'employee',
-            ['id', 'username']
-        );
-        $employeesByUsername = array_column($employees, 'id', 'username');
 
-        return $employeesByUsername[$currentUser];
+        return $this->database->select(
+            'employee',
+            'id',
+            [
+                'username' => $currentUser
+            ]
+        );
     }
 
     public function get_username()
