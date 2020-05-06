@@ -1,8 +1,8 @@
 <?php
 $url = 'model';
-require_once __DIR__ . "/../../index.php";
+require_once __DIR__ . '/../../index.php';
 if ($isAuthenticated == 'True') {
-    include_once __DIR__ . "/../../templates/nav.html.php";
+    include_once __DIR__ . '/../../templates/nav.html.php';
 } else {
     exit("The file that you're looking for could not be found");
 }
@@ -29,11 +29,6 @@ if ($isAuthenticated == 'True') {
                 <th>Date</th>
               </tr>
             </thead>
-            <tfoot>
-                <tr>
-                    <th style="text-align:left" colspan="4"></th>
-                </tr>
-            </tfoot>
         </table>
         </div>
   </div>

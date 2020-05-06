@@ -318,9 +318,9 @@ function findduplicate(showModel) {
     });
 
     if (showModel) {
-      document.getElementById("duplicates").innerHTML = "No Duplicates Found";
       if (o.length > 0) {
         $("#duplicates").html("");
+        document.getElementById("duplicates").innerHTML = "No Duplicates Found";
       }
       document.getElementById("duplicates").appendChild(makeUL(arr));
       document.getElementById("duplicates").style.fontSize = "medium";
@@ -755,30 +755,18 @@ var lTable = $("#datatable_l").dataTable({
 
 var allOTable = $("#all-order").dataTable({
   footerCallback: function (row, data, start, end, display) {
-    var api = this.api(),
-      data;
-    var intVal = function (i) {
-      return typeof i === "string"
-        ? i.replace(/[\$,]/g, "") * 1
-        : typeof i === "number"
-        ? i
-        : 0;
-    };
-    total = api
-      .column(1)
+    var api = this.api();
+    nb_cols = api.columns().nodes().length;
+    var pageTotal = api
+      .column(1, { page: "current" })
       .data()
       .reduce(function (a, b) {
-        return intVal(a) + intVal(b);
+        return Number(a) + Number(b);
       }, 0);
-    pageTotal = api
-      .column(1, {
-        page: "current",
-      })
-      .data()
-      .reduce(function (a, b) {
-        return intVal(a) + intVal(b);
-      }, 0);
-    $(api.column(1).footer()).html("$" + total + " total");
+    // Update footer
+    $(api.column(1).footer()).html(
+      "Total on this page: $" + pageTotal.toFixed(2)
+    );
   },
   pageLength: 25,
   ordering: !1,

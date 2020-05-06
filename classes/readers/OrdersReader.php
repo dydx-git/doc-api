@@ -10,18 +10,29 @@ class OrdersReader extends Reader
     public function Read(bool $showAllOrders = false): array
     {
         $past_forty_days = new DateTime('-40 days');
-        $date_ranges = $showAllOrders ? null : [$past_forty_days, $this->now];
+        $date_ranges = [
+            $past_forty_days->format('Y-m-d'),
+            $this->now->format('Y-m-d')
+        ];
+        $whereParameters = [
+            'date[<>]' => $date_ranges,
+            'ORDER' => ['design.id' => 'DESC']
+        ];
+
+        if ($showAllOrders) {
+            unset($whereParameters['date[<>]']);
+        }
 
         $designData = $this->database->select(
             'design',
             [
-                '[<>]client' => ['clientid' => 'id'],
-                '[<>]vendor' => ['vendorid' => 'id']
+                '[>]client' => ['clientid' => 'id'],
+                '[>]vendor' => ['vendorid' => 'id']
             ],
             [
-                'id(designid)',
+                'design.id(designid)',
                 'serial',
-                'name(design(name))',
+                'design.name(design(name))',
                 'price',
                 'status',
                 'date',
@@ -31,13 +42,10 @@ class OrdersReader extends Reader
                 'client.name(clientname)',
                 'vendor.name(vendorname)'
             ],
-            [
-                'date[<>]' => $date_ranges,
-                'ORDER' => ['id' => 'DESC']
-            ]
+            $whereParameters
         );
 
-        return $this->bindAdditionalInfo($designData, $showAllOrders);
+        return $this->bindOrRemoveAdditionalInfo($designData, $showAllOrders);
     }
 
     public function getEntityNames(array $entities)
@@ -56,9 +64,9 @@ class OrdersReader extends Reader
         return $result;
     }
 
-    private function bindAdditionalInfo(array $designs, bool $showAllOrders)
+    private function bindOrRemoveAdditionalInfo(array $designs, bool $showAllOrders)
     {
-        $serials = array_column($designs, 'serials');
+        $serials = array_column($designs, 'serial');
         $designsRanker = new SerialRanker(max($serials));
 
         foreach ($designs as $design) {
@@ -77,7 +85,7 @@ class OrdersReader extends Reader
             $rush = (1 == $design['rush']) ? 'rush/' : '';
 
             $design['statusImage']['imgPath'] = $rush . $design['status'] . '.svg';
-            $design['statusImage']['id'] = $design['id'];
+            $design['statusImage']['id'] = $design['designid'];
 
             $result[] = $design;
         }

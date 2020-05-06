@@ -10,7 +10,7 @@ class WorkTimeCalculator
     {
         $now = new DateTime();
         $startTime = new DateTime();
-        $startTime->setTime(18, 00);
+        $startTime->setTime(6, 00);
 
         if ($now->format('H') < 3) {
             $startTime->setTime(00, 00);
@@ -23,9 +23,9 @@ class WorkTimeCalculator
     {
         $now = new DateTime();
         $endTime = new DateTime('+1 day');
-        $endTime->setTime(3, 0);
+        $endTime->setTime(5, 59);
 
-        if ($now->format('H') < 3) {
+        if ($now->format('H') < 6) {
             $endTime->modify('-1 day');
         }
 
