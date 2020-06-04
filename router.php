@@ -1,6 +1,7 @@
 <?php
 
 date_default_timezone_set('Asia/Karachi');
+header('Access-Control-Allow-Origin: *');
 
 require __DIR__ . '/vendor/autoload.php';
 

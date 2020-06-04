@@ -80,12 +80,18 @@ class OrdersReader extends Reader
 
             $design['serial'] = $designsRanker->Rank($design['status'], $design['serial']);
 
-            $design['stat'] = (0 == $design['status']) ? 'pending' : 'completed';
+            if ($design['status'] == 1) {
+                $design['status'] = 'Completed';
+            } elseif ($design['rush'] == 1) {
+                $design['status'] = 'Rush';
+            } else {
+                $designDate = new DateTime($design['date']);
 
-            $rush = (1 == $design['rush']) ? 'rush/' : '';
+                $diff = $designDate->diff($this->now);
+                $hoursPassed = $diff->h + ($diff->days*24);
 
-            $design['statusImage']['imgPath'] = $rush . $design['status'] . '.svg';
-            $design['statusImage']['id'] = $design['designid'];
+                $design['status'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
+            }
 
             $result[] = $design;
         }

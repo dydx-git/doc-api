@@ -11,43 +11,27 @@ class OrderController extends Controller
     public function readAction($id = '', $idparent = '')
     {
         $ordersReader = new OrdersReader($this->pdo);
-
-        if ('model' == $id) {
-            $orders = ('all' == $idparent)
+        
+        $orders = ('all' == $idparent)
                     ? $ordersReader->Read($showAllorders = true)
                     : $ordersReader->Read($showAllorders = false);
 
-            echo json_encode($orders);
-        } elseif ('view' == $id) {
-            echo $this->twig->render('/nav.html', [
-                'title' => 'Orders',
-                'username' => $this->authenticator->get_username(),
-            ]);
-
-            $entities = $ordersReader->getEntityNames(['vendor', 'client']);
-
-            $template_path = ('all' == $idparent)
-                           ? '/home/all-designs.html'
-                           : '/home/designs.html';
-
-            echo $this->twig->render($template_path, [
-                'vendors' => $entities['vendor'],
-                'clients' => $entities['client'],
-            ]);
-        }
+        echo json_encode($orders);
     }
 
     public function createAction()
     {
+        $post = json_decode(file_get_contents('php://input'), true);
+        
         $this->database->select(
             'design',
             [
-                'name' => $_POST['order_name'],
-                'clientid' => $_POST['client_id'],
-                'vendorid' => $_POST['vendor'],
+                'name' => $post['name'],
+                'clientid' => $post['clientid'],
+                'vendorid' => $post['vendorid'],
                 'date' => new DateTime(),
-                'rush' => $_POST['rush'],
-                'price' => $_POST['price']
+                'rush' => $post['rush'],
+                'price' => $post['price']
             ]
         );
     }
