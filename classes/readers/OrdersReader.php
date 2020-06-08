@@ -48,22 +48,6 @@ class OrdersReader extends Reader
         return $this->bindOrRemoveAdditionalInfo($designData, $showAllOrders);
     }
 
-    public function getEntityNames(array $entities)
-    {
-        foreach ($entities as $entity) {
-            $entityResult = $this->database->select(
-                $entity,
-                [
-                    'id',
-                    'name'
-                ]
-            );
-            $result[$entity] = $entityResult;
-        }
-
-        return $result;
-    }
-
     private function bindOrRemoveAdditionalInfo(array $designs, bool $showAllOrders)
     {
         $serials = array_column($designs, 'serial');
