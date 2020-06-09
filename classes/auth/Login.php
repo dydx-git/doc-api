@@ -70,13 +70,18 @@ class Login
     {
         $currentUser = $this->auth->getUsername();
 
-        return $this->database->select(
+        $result = $this->database->select(
             'employee',
             'id',
             [
                 'username' => $currentUser
             ]
         );
+
+        if (count($result) == 1) {
+            return $result[0];
+        }
+        return $result;
     }
 
     public function get_username()
