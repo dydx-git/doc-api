@@ -17,8 +17,8 @@ class EntitiesReader extends Reader
             return $this->database->select(
                 $entities,
                 [
-                    'id',
-                    'name'
+                    'id(value)',
+                    'name(label)'
                 ]
             );
         }
@@ -26,8 +26,8 @@ class EntitiesReader extends Reader
             $entityResult = $this->database->select(
                 $entity,
                 [
-                    'id',
-                    'name'
+                    'id(value)',
+                    'name(label)'
                 ]
             );
             $result[$entity] = $entityResult;

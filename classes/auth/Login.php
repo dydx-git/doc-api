@@ -81,7 +81,6 @@ class Login
         if (count($result) == 1) {
             return $result[0];
         }
-        return $result;
     }
 
     public function get_username()
