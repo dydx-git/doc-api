@@ -1,10 +1,11 @@
 <?php
 
 use enums\OrderStatus;
+use Readers\ClientsReader;
 use Readers\InvoicesReader;
 
 require __DIR__ . '/vendor/autoload.php';
 
-$invReader = new InvoicesReader();
+$clientsReader = new ClientsReader();
 
-var_dump(OrderStatus::DONE() == 1);
+echo json_encode($clientsReader->getRegularPrice(), JSON_NUMERIC_CHECK);

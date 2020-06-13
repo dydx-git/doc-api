@@ -62,4 +62,10 @@ class ClientController extends Controller
     {
         $this->database->delete('client', ['id' => $_POST['id']]);
     }
+
+    public function priceAction()
+    {
+        $clientsReader = new ClientsReader($this->pdo);
+        echo json_encode($clientsReader->getRegularPrice());
+    }
 }
