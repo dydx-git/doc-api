@@ -62,18 +62,23 @@ class ClientsReader extends Reader
 
     public function getRegularPrice()
     {
-        return $this->database->query(
-            "SELECT DISTINCT t.clientid, 
-                            t.price 
-            FROM design t 
-            WHERE (t.clientid, t.price) = 
-            (SELECT clientid, 
-                    price 
-            FROM design 
-            WHERE clientid = t.clientid 
-            GROUP BY clientid, price 
-            ORDER BY count(*) 
-            DESC LIMIT 1);"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        $clientPrices = $this->database->select('design', [
+            'clientid',
+            'price'
+        ]);
+        
+        $pricesByClients = [];
+        foreach ($clientPrices as $value) {
+            $pricesByClients[$value['clientid']][] = $value['price'];
+        }
+        
+        foreach ($pricesByClients as $key => $value) {
+            $priceCount = array_count_values($value);
+            $mode = array_search(max($priceCount), $priceCount);
+            $pricesByClients[$key] = $mode;
+        }
+        
+        return $pricesByClients;
+        
     }
 }
