@@ -6,10 +6,10 @@ use auth\Login;
 
 class ClientsReader extends Reader
 {
-    public function Read() : array
+    public function Read(): array
     {
         $authenticator = new Login();
-        
+
         $currentUser = $authenticator->get_username();
         // $currentUser = 'admin';
         $employeeId = $authenticator->getCurrentEmployeeId();
@@ -21,17 +21,20 @@ class ClientsReader extends Reader
         $clients = $this->database->select(
             'client',
             [
-                '[>]employee' => ['employeeid' => 'id']
+                '[>]employee' => ['employeeid' => 'id'],
+                '[>]company' => ['companyid' => 'id']
             ],
             [
                 'client.id(clientid)',
-                'client.name(client.name)',
+                'client.name(clientname)',
                 'employee.id(employeeid)',
                 'employee.name(employeename)',
-                'email',
+                'company.id(companyid)',
+                'company.name(companyname)',
+                'client.email(email)',
                 'phone',
                 'paym',
-                'address'
+                'client.address(address)'
             ],
             $whereParameter
         );
@@ -45,7 +48,8 @@ class ClientsReader extends Reader
             'pp' => 'PayPal',
             'cc' => 'Credit Card',
             'ch' => 'Check',
-            'tc' => 'Not Available'];
+            'tc' => 'Not Available'
+        ];
 
         foreach ($clients as $client) {
             $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payMethods[$client['paym']];

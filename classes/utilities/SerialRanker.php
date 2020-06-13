@@ -2,6 +2,8 @@
 
 namespace utilities;
 
+use enums\OrderStatus;
+
 class SerialRanker
 {
     private int $lowestPendingDesignSerial;
@@ -15,7 +17,7 @@ class SerialRanker
     public function Rank(int $designStatus, int $currentSerial)
     {
         // place completed designs below the last pending design
-        if (0 == $designStatus) {
+        if (OrderStatus::PENDING()->getValue() == $designStatus) {
             if ($currentSerial < $this->lowestPendingDesignSerial) {
                 $this->lowestPendingDesignSerial = $currentSerial;
             }

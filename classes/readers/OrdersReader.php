@@ -3,6 +3,7 @@
 namespace Readers;
 
 use DateTime;
+use enums\OrderStatus;
 use utilities\SerialRanker;
 
 class OrdersReader extends Reader
@@ -64,15 +65,15 @@ class OrdersReader extends Reader
 
             $design['serial'] = $designsRanker->Rank($design['status'], $design['serial']);
 
-            if ($design['status'] == 1) {
+            if ($design['status'] == OrderStatus::DONE()->getValue()) {
                 $design['status'] = 'Completed';
-            } elseif ($design['rush'] == 1) {
+            } elseif ($design['rush'] == OrderStatus::RUSH()->getValue()) {
                 $design['status'] = 'Rush';
             } else {
                 $designDate = new DateTime($design['date']);
 
                 $diff = $designDate->diff($this->now);
-                $hoursPassed = $diff->h + ($diff->days*24);
+                $hoursPassed = $diff->h + ($diff->days * 24);
 
                 $design['status'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
             }

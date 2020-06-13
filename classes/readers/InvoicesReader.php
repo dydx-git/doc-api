@@ -2,83 +2,42 @@
 
 namespace Readers;
 
-use CRUDDriver;
 use enums\Company;
+use enums\InvoiceStatus;
+use Medoo\Medoo;
 
 class InvoicesReader extends Reader
 {
-    public function Read(Company $company = null) : array
+    public function Read(Company $company = null): array
     {
-        $invoicesTable = new CRUDDriver('invoice', 'id');
-
-        if ($company == null) {
-            $pastMonth = null;
-        } else {
-            $pastMonth = $this->pastMonth;
-        }
-
-        $invoices = $invoicesTable->read(
-            ['id', 'clientid', 'amount', 'awss', 'status', 'date'],
-            $pastMonth,
-            ['id', 'DESC']
-        );
-        
-        $clientIdsInInvoices = array_column($invoices, 'clientid');
-
-        $clients = $this->clientsTable->findByMultipleIds(
-            ['id', 'companyid', 'name', 'paym', 'employeeid'],
+        return $this->database->select(
+            'invoice',
             [
-                'id' => $clientIdsInInvoices,
-                'companyid' => $company
-            ]
+                '[>]client' => ['clientid' => 'id'],
+                '[>]company' => ['client.companyid' => 'id'],
+                '[>]paym' => ['client.paym' => 'id']
+            ],
+            [
+                'client.name(clientname)',
+                'company.name(companyname)',
+                'client.email(email)',
+                'invoice.id(id)',
+                'paym.name(paym)',
+                'invoice.amount(amount)',
+                'invoice.awss(awss)',
+                'invoice.status(status)',
+                'invoice.date(date)',
+                'client.email(email)'
+            ],
+            is_null($company) ?
+                ['status' => InvoiceStatus::PENDING()->getValue()] :
+                Medoo::raw(
+                    'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth AND client.companyid = :company',
+                    [
+                        ':previousMonth' => $this->pastMonth->format('Ym'),
+                        ':company' => $company
+                    ]
+                )
         );
-
-        return $this->bindAdditionalDetails($invoices, $clients);
-    }
-
-    private function bindAdditionalDetails(array $invoices, array $clients) : array
-    {
-        $companiesTable = new CRUDDriver('company', 'id');
-        $companies = $companiesTable->read(['id', 'name']);
-        $companiesByIds = array_column($companies, 'name', 'id');
-
-        $clientIds = array_column($clients, 'id');
-
-        $payMethods = [
-            'pp' => 'PayPal',
-            'cc' => 'Credit Card',
-            'ch' => 'Check',
-            'tc' => 'Not Available' ];
-
-        $employeesTable = new CRUDDriver('employee', 'id');
-        $employees = $employeesTable->read(['id', 'name']);
-        $employees = array_column($employees, 'name', 'id');
-
-        foreach ($invoices as $invoice) {
-            $currentClientId = array_search($invoice['clientid'], $clientIds);
-
-            if (!is_int($currentClientId)) {
-                continue;
-            }
-
-            $client = $clients[$currentClientId];
-
-            $invoice['clientid'] = $client['name'];
-
-            $invoice['paym'] = $payMethods[$client['paym']];
-
-            $invoice['charges'] = $invoice['awss'] - $invoice['amount'];
-
-            $invoice['company'] = $companiesByIds[$client['companyid']];
-
-            $invoice['salesrep'] = $employees[$client['employeeid']];
-
-            $invoice['statusInfo']['info'] = $invoice['status'];
-            $invoice['statusInfo']['id'] = $invoice['id'];
-
-            $result[] = $invoice;
-        }
-
-        return $result;
     }
 }

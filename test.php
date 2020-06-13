@@ -1,9 +1,10 @@
 <?php
 
-use Readers\ClientsReader;
+use enums\OrderStatus;
+use Readers\InvoicesReader;
 
 require __DIR__ . '/vendor/autoload.php';
 
-$invGenerator = new ClientsReader();
+$invReader = new InvoicesReader();
 
-var_dump($invGenerator->Read());
+var_dump(OrderStatus::DONE() == 1);
