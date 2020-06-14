@@ -4,6 +4,7 @@ namespace Readers;
 
 use auth\Login;
 use PDO;
+use Medoo\Medoo;
 
 class ClientsReader extends Reader
 {
@@ -60,25 +61,26 @@ class ClientsReader extends Reader
         return $results;
     }
 
+    // this method finds the price mode for each client
     public function getRegularPrice()
     {
         $clientPrices = $this->database->select('design', [
             'clientid',
             'price'
+        ], [
+            'GROUP' => ['clientid', 'price'],
+            'ORDER' => Medoo::raw('COUNT(*) DESC')
         ]);
-        
+
         $pricesByClients = [];
-        foreach ($clientPrices as $value) {
-            $pricesByClients[$value['clientid']][] = $value['price'];
+
+        foreach($clientPrices as $clientPrice)
+        {
+            if(!isset($pricesByClients[$clientPrice['clientid']])){
+                $pricesByClients[$clientPrice['clientid']] = $clientPrice['price'];
+            }
         }
-        
-        foreach ($pricesByClients as $key => $value) {
-            $priceCount = array_count_values($value);
-            $mode = array_search(max($priceCount), $priceCount);
-            $pricesByClients[$key] = $mode;
-        }
-        
+
         return $pricesByClients;
-        
     }
 }

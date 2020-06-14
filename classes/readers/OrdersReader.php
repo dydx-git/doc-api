@@ -65,17 +65,17 @@ class OrdersReader extends Reader
 
             $design['serial'] = $designsRanker->Rank($design['status'], $design['serial']);
 
-            if ($design['status'] == OrderStatus::DONE()->getValue()) {
-                $design['status'] = 'Completed';
-            } elseif ($design['rush'] == OrderStatus::RUSH()->getValue()) {
-                $design['status'] = 'Rush';
+            if ($design['status'] == OrderStatus::DONE()) {
+                $design['statusInfo'] = 'Completed';
+            } elseif ($design['rush'] == OrderStatus::RUSH()) {
+                $design['statusInfo'] = 'Rush';
             } else {
                 $designDate = new DateTime($design['date']);
 
                 $diff = $designDate->diff($this->now);
                 $hoursPassed = $diff->h + ($diff->days * 24);
 
-                $design['status'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
+                $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
             }
 
             $result[] = $design;

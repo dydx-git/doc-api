@@ -10,7 +10,7 @@ class InvoicesReader extends Reader
 {
     public function Read(Company $company = null): array
     {
-        return $this->database->select(
+        $invoices = $this->database->select(
             'invoice',
             [
                 '[>]client' => ['clientid' => 'id'],
@@ -39,5 +39,25 @@ class InvoicesReader extends Reader
                     ]
                 )
         );
+
+        return $this->bindStatusInfo($invoices);
+    }
+
+    public function bindStatusInfo(array $invoices)
+    {
+        $statusInfo = [
+            0 => 'Due',
+            1 => 'Paid',
+            -1 => 'Late'
+        ];
+
+        $invoicesData = [];
+
+        foreach ($invoices as $invoice) {
+            $invoice['statusInfo'] = $statusInfo[$invoice['status']];
+            $invoicesData[] = $invoice;
+        }
+
+        return $invoicesData;
     }
 }
