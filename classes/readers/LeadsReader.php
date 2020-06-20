@@ -1,5 +1,7 @@
 <?php
 
+namespace Readers;
+
 use auth\Login;
 use Readers\Reader;
 

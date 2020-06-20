@@ -1,17 +1,20 @@
 <?php
 
+namespace Writers;
+
 use auth\Login;
 use utilities\WorkTimeCalculator;
+use Readers\LeadsReader;
 
 class LeadsWriter
 {
-    public function Write(): bool
+    public function Write(string $content = ''): bool
     {
-        // this should not stay null when save point reaches
-        $leadsContent = $_POST['content'] ?? null;
+        $leadsContent = $content ?? $_POST['content'];
 
         $authenticator = new Login();
-        $currentEmployeeId = $authenticator->getCurrentEmployeeId();
+        // $currentEmployeeId = $authenticator->getCurrentEmployeeId();
+        $currentEmployeeId = 1;
 
         $reader = new LeadsReader();
         $leadsToday = $reader->Read([
@@ -31,28 +34,15 @@ class LeadsWriter
             return true;
         }
 
-        $contentDifference = (
-            strlen($leadsContent) - strlen($leadsToday['content'])
-        ) / abs(strlen($leadsToday['content']));
-
-        if ($contentDifference < -.60) {
-            // if more than 60% content is missing from
-            // the new submission as compared to the
-            // last one then do NOT save.
-            return false;
-        } else {
-            $this->database->update(
-                'leads',
-                [
-                    'content' => $leadsContent,
-                    'employeeid' => $currentEmployeeId,
-                ],
-                [
-                    'id' => $leadsToday['id']
-                ]
-            );
-        }
-
-        return true;
+        return $this->database->update(
+            'leads',
+            [
+                'content' => $leadsContent,
+                'employeeid' => $currentEmployeeId,
+            ],
+            [
+                'id' => $leadsToday['id']
+            ]
+        );
     }
 }
