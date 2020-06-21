@@ -3,6 +3,7 @@
 namespace Readers;
 
 use auth\Login;
+use DateTime;
 use Readers\Reader;
 
 class LeadsReader extends Reader
@@ -15,17 +16,20 @@ class LeadsReader extends Reader
 
         $baseTime = $dateLimits[0] ?? new DateTime('-2 weeks');
         $endTime = $dateLimits[1] ?? $this->now;
+        $baseTime = $baseTime->format('Y-m-d H:i:s');
+        $endTime = $endTime->format('Y-m-d H:i:s');
 
         return $this->database->select(
-            'leads',
+            'content',
             ['id', 'content', 'date'],
             [
-                'employeeid' => $authenticator->getCurrentEmployeeId(),
+                // 'employeeid' => $authenticator->getCurrentEmployeeId(),
+                'employeeid' => 1,
                 'date[<>]' => [$baseTime, $endTime],
                 'ORDER' => ['date' => 'DESC'],
                 'LIMIT' => 1
             ]
-        );
+        )[0];
     }
 
     public function ReadAll(): array

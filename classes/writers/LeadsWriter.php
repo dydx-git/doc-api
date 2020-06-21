@@ -6,9 +6,9 @@ use auth\Login;
 use utilities\WorkTimeCalculator;
 use Readers\LeadsReader;
 
-class LeadsWriter
+class LeadsWriter extends Writer
 {
-    public function Write(string $content = ''): bool
+    public function Write(string $content = null): bool
     {
         $leadsContent = $content ?? $_POST['content'];
 
@@ -23,19 +23,17 @@ class LeadsWriter
         ]);
 
         if (count($leadsToday) == 0) {
-            $this->database->insert(
-                'leads',
+            return $data = $this->database->insert(
+                'content',
                 [
-                    'content' => urlencode($leadsContent),
+                    'content' => $leadsContent,
                     'employeeid' => $currentEmployeeId
                 ]
-            );
-
-            return true;
+            )->rowCount() !== 0 ? true : false;
         }
 
         return $this->database->update(
-            'leads',
+            'content',
             [
                 'content' => $leadsContent,
                 'employeeid' => $currentEmployeeId,
@@ -43,6 +41,6 @@ class LeadsWriter
             [
                 'id' => $leadsToday['id']
             ]
-        );
+        )->rowCount() !== 0 ? true : false;
     }
 }

@@ -4,13 +4,16 @@ namespace Controller;
 
 use enums\Company;
 use Readers\InvoicesReader;
+use Readers\LeadsReader;
 use Writers\LeadsWriter;
 
 class LeadsController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
-        
+        $leadsReader = new LeadsReader();
+
+        echo $leadsReader->Read()['content'];
     }
 
     public function writeAction($id = '', $idparent = '', $event = '')
