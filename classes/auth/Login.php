@@ -29,8 +29,7 @@ class Login
     {
         try {
             $this->auth->loginWithUsername($username, $password);
-
-            return 'User is logged in';
+            return true;
         } catch (\Delight\Auth\UnknownUsernameException $e) {
             return 'Wrong username';
         } catch (\Delight\Auth\AmbiguousUsernameException $e) {
@@ -177,7 +176,7 @@ class Login
         $mailer->setContent(
             'Password Reset Request',
             'Hello, you requested a password change event recently on DISIGN-DOC '
-            . ". Click <a href='" . $url . "'>here</a> to reset your password"
+                . ". Click <a href='" . $url . "'>here</a> to reset your password"
         );
         if ($mailer->mailTo($email)) {
             echo 'Password email request successfully sent';
