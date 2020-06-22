@@ -29,7 +29,7 @@ class LeadsReader extends Reader
                 'ORDER' => ['date' => 'DESC'],
                 'LIMIT' => 1
             ]
-        )[0];
+        );
     }
 
     public function ReadAll(): array

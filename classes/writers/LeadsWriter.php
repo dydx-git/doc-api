@@ -37,9 +37,10 @@ class LeadsWriter extends Writer
             [
                 'content' => $leadsContent,
                 'employeeid' => $currentEmployeeId,
+                'date' => $this->now->format('Y-m-d H:i:s')
             ],
             [
-                'id' => $leadsToday['id']
+                'id' => reset($leadsToday)['id']
             ]
         )->rowCount() !== 0 ? true : false;
     }

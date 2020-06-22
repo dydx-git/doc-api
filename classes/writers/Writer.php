@@ -3,6 +3,7 @@
 namespace Writers;
 
 use DatabaseConnector;
+use DateTime;
 use Medoo\Medoo;
 
 abstract class Writer
@@ -15,6 +16,7 @@ abstract class Writer
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
         ]);
+        $this->now = new DateTime();
     }
 
     abstract public function Write(): bool;

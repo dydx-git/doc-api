@@ -12,8 +12,9 @@ class LeadsController extends Controller
     public function readAction($id = '', $idparent = '', $event = '')
     {
         $leadsReader = new LeadsReader();
-
-        echo $leadsReader->Read()['content'];
+        $data = $leadsReader->Read();
+        $data = reset($data); // gets the first element in the array
+        echo $data ? $data['content'] : '';
     }
 
     public function writeAction($id = '', $idparent = '', $event = '')
