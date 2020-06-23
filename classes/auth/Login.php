@@ -3,6 +3,9 @@
 namespace auth;
 
 use DatabaseConnector;
+use enums\Company;
+use Mail;
+use MailInitializer;
 use PHPMailer\PHPMailer\PHPMailer;
 use Medoo\Medoo;
 
@@ -10,7 +13,7 @@ class Login
 {
     protected $pdo;
     protected $auth;
-    protected $reset_request_email;
+    protected $resetRequestEmail;
     private Medoo $database;
 
     public function __construct()
@@ -18,7 +21,7 @@ class Login
         $dbConnector = new DatabaseConnector();
         $this->pdo = $dbConnector->getPdo();
         $this->auth = new \Delight\Auth\Auth($this->pdo);
-        $this->reset_request_email = null;
+        $this->resetRequestEmail = null;
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
@@ -90,9 +93,17 @@ class Login
     public function forgot_password($username)
     {
         try {
-            $usersTable = new CRUDDriver('users', 'id');
-            $this->reset_request_email = $usersTable->findById(['email'], ['username' => $username])['email'];
-            $this->auth->forgotPassword($this->reset_request_email, function ($selector, $token) {
+            $this->resetRequestEmail = $this->database->select(
+                'users',
+                'email',
+                [
+                    'username' => $username
+                ]
+            );
+
+            $this->resetRequestEmail = reset($this->resetRequestEmail);
+
+            $this->auth->forgotPassword($this->resetRequestEmail, function ($selector, $token) {
                 $this->pass_reset_email($selector, $token);
             });
 
@@ -164,13 +175,10 @@ class Login
         $mail = new PHPMailer();
         $mailer = new Mail($mail);
 
-        $authentication = new CRUDDriver('2fa_pass', 'id');
-        $companiesTable = new CRUDDriver('company', 'id');
-
-        $mail_initializer = new MailInitializer($authentication, $companiesTable, $mailer);
-        $email = $this->reset_request_email;
+        $mail_initializer = new MailInitializer($mailer);
+        $email = $this->resetRequestEmail;
         $email = ['name' => 'admin', 'email' => $email];
-        $mailer = $mail_initializer->Start(3);
+        $mailer = $mail_initializer->Start(Company::THREAD());
 
         $url = 'https://www.threadtapes.com/doc/reset_password?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
         $mailer->setContent(

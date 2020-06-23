@@ -1,18 +1,21 @@
 <?php
 
+use Medoo\Medoo;
+
 class MailInitializer
 {
-    private CRUDDriver $authentication;
-    private CRUDDriver $companiesTable;
     private array $email_passes;
     private Mail $mailer;
+    private Medoo $database;
 
-    public function __construct(CRUDDriver $authentication, CRUDDriver $companiesTable, Mail $mailer)
+    public function __construct(Mail $mailer)
     {
-        $this->authentication = $authentication;
-        $this->companiesTable = $companiesTable;
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
         $this->mailer = $mailer;
-        $email_passes = $this->authentication->read(['id', 'password']);
+        $email_passes = $this->database->select('2fa_pass', ['id', 'password']);
         $this->email_passes = array_column($email_passes, 'password', 'id');
     }
 
@@ -33,7 +36,9 @@ class MailInitializer
 
     public function get_companies_info($company_id = false)
     {
-        $companies = $this->companiesTable->read(['id', 'name', 'email', 'paym_link', 'website', 'address']);
+        $companies = $this->database->select('company', [
+            'id', 'name', 'email', 'paym_link', 'website', 'address'
+        ]);
         foreach ($companies as $company) {
             $companies_by_id[$company['id']] = $company;
             unset($companies_by_id[$company['id']]['id']);
