@@ -32,6 +32,17 @@ class LeadsWriter extends Writer
             )->rowCount() !== 0 ? true : false;
         }
 
+        $leadsToday = reset($leadsToday);
+        $contentDifference = (
+            strlen($leadsContent) - strlen($leadsToday['content'])
+        ) / abs(strlen($leadsToday['content']));
+
+        if ($contentDifference < -.60) 
+            // if more than 60% content is missing from
+            // the new submission as compared to the
+            // last one then do NOT save.
+            return false;
+
         return $this->database->update(
             'content',
             [
@@ -40,7 +51,7 @@ class LeadsWriter extends Writer
                 'date' => $this->now->format('Y-m-d H:i:s')
             ],
             [
-                'id' => reset($leadsToday)['id']
+                'id' => $leadsToday['id']
             ]
         )->rowCount() !== 0 ? true : false;
     }
