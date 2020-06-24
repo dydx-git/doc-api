@@ -22,6 +22,6 @@ class LeadsController extends Controller
         $post = file_get_contents('php://input');
 
         $leadsWriter = new LeadsWriter();
-        return $leadsWriter->Write($post);
+        echo json_encode($leadsWriter->Write($post));
     }
 }
