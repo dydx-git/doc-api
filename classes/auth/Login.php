@@ -178,9 +178,9 @@ class Login
         $mail_initializer = new MailInitializer($mailer);
         $email = $this->resetRequestEmail;
         $email = ['name' => 'admin', 'email' => $email];
-        $mailer = $mail_initializer->Start(Company::THREAD());
+        $mailer = $mail_initializer->Start(Company::THREAD()->getValue());
 
-        $url = 'https://www.threadtapes.com/doc/reset_password?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
+        $url = 'http://localhost.com:5000/resetPassword?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
         $mailer->setContent(
             'Password Reset Request',
             'Hello, you requested a password change event recently on DISIGN-DOC '
