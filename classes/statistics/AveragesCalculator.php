@@ -6,6 +6,8 @@ use DatabaseConnector;
 use DateTime;
 use Medoo\Medoo;
 
+// every method here calculates average for some sort of data even
+// though the word *Average* isn't explicitly used in method names
 class AveragesCalculator
 {
     private Medoo $database;

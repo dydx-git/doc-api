@@ -177,7 +177,7 @@ class Login
 
         $mail_initializer = new MailInitializer($mailer);
         $email = $this->resetRequestEmail;
-        $email = ['name' => 'admin', 'email' => $email];
+        $email = ['name' => $this->auth->getUsername(), 'email' => $email];
         $mailer = $mail_initializer->Start(Company::THREAD()->getValue());
 
         $url = 'http://localhost.com:5000/resetPassword?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
