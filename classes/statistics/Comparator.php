@@ -19,7 +19,7 @@ class Comparator
         ]);
     }
 
-    public function employeeTopClientsLastWeek(): array
+    public function getEmployeeTopClientsLastWeek(): array
     {
         $auth = new Auth(DatabaseConnector::getPdo());
 
@@ -53,7 +53,7 @@ class Comparator
         );
     }
 
-    public function employeeDesignCountEachWeek(): array
+    public function getEmployeeDesignCountEachWeek(): array
     {
         $auth = new Auth(DatabaseConnector::getPdo());
 
@@ -86,7 +86,7 @@ class Comparator
         );
     }
 
-    public function lastTwoWeeksDesigns()
+    public function getLastTwoWeeksDesigns()
     {
         $now = new DateTime();
 
@@ -119,5 +119,43 @@ class Comparator
         );
 
         return $lastWeeksDesigns - $previousWeeksDesigns;
+    }
+
+    public function getMostNewClientsByEmployeeLastMonth(): array
+    {
+        $previousMonth = new DateTime('-28 days');
+
+        $newClientCountByEmployee = $this->database->select(
+            'client',
+            [
+                '[>]employee' => ['employeeid' => 'id']
+            ],
+            [
+                'employee.name(name)',
+                'count' => Medoo::raw('COUNT(client.id)')
+            ],
+            Medoo::raw(
+                'WHERE EXTRACT(YEAR_MONTH FROM `date_added`) = :previousMonth GROUP BY `employeeid`',
+                [
+                    ':previousMonth' => $previousMonth->format('Ym')
+                ]
+            )
+        );
+
+        if (!$newClientCountByEmployee) {
+            return [];
+        }
+
+        $maxClientCount = max(array_column($newClientCountByEmployee, 'count'));
+
+        $employeeWithMostNewClients = [];
+
+        foreach ($newClientCountByEmployee as $value) {
+            if ($value['count'] == $maxClientCount) {
+                $employeeWithMostNewClients[] = $value['name'];
+            }
+        }
+
+        return $employeeWithMostNewClients;
     }
 }
