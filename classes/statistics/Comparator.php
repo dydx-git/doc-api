@@ -143,10 +143,14 @@ class Comparator
         );
 
         if (!$newClientCountByEmployee) {
-            return [];
+            return [0];
         }
 
         $maxClientCount = max(array_column($newClientCountByEmployee, 'count'));
+
+        if ($maxClientCount === 0) {
+            return [0]; // this indicates that there were no high counts
+        }
 
         $employeeWithMostNewClients = [];
 

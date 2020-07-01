@@ -59,20 +59,20 @@ class CompilationsGenerator
     public function getSalesContribution()
     {
         $employeeDesignCountEachMonth =
-         $this->database->select('design', [
-             '[>]client' => ['clientid' => 'id'],
-             '[>]employee' => ['client.employeeid' => 'id'],
-         ], [
-             'employee.id',
-             'employee.name',
-             'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
-             'count' => Medoo::raw('COUNT(`design`.`id`)'),
-         ], [
-             'employee.name[!]' => 'Un-assigned/Non-pursuing',
-             'GROUP' => Medoo::raw(
-                 'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
-             ),
-         ]);
+            $this->database->select('design', [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ], [
+                'employee.id',
+                'employee.name',
+                'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
+                'count' => Medoo::raw('COUNT(`design`.`id`)'),
+            ], [
+                'employee.name[!]' => 'Un-assigned/Non-pursuing',
+                'GROUP' => Medoo::raw(
+                    'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
+                ),
+            ]);
 
         return $this->getMonthlyDesignCountByEmployee(
             $employeeDesignCountEachMonth
@@ -93,5 +93,32 @@ class CompilationsGenerator
         }
 
         return $result;
+    }
+
+    public function getClientDesignsLastMonth()
+    {
+        $pastMonth = new DateTime('-1 month');
+
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id']
+            ],
+            [
+                'client.id' => [
+                    'client.id(id)',
+                    'client.name(name)',
+                    'employee.name(salesrep)',
+                    'value' => Medoo::raw('COUNT(`design`.`id`)')
+                ]
+            ],
+            Medoo::raw(
+                'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth GROUP BY clientid',
+                [
+                    ':previousMonth' => $pastMonth->format('Ym')
+                ]
+            )
+        );
     }
 }

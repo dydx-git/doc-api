@@ -61,19 +61,26 @@ class AveragesCalculator
     {
         $previous_month = new DateTime('-1 month');
 
-        $clientDesignsCount = $this->database->select('design', [
-            '[>]client' => ['clientid' => 'id'],
-        ], [
-            'client.id',
-            'client.name',
-            'client.date_added',
-            'count' => Medoo::raw('COUNT(`design`.`id`)'),
-        ], [
-            'design.date[<=]' => $previous_month->format('Y-m-d'),
-            'GROUP' => 'clientid',
-            'ORDER' => ['count' => 'DESC'],
-            'LIMIT' => 5,
-        ]);
+        $clientDesignsCount = $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id']
+            ],
+            [
+                'clientid' => [
+                    'client.id',
+                    'client.name',
+                    'client.date_added',
+                    'employee.name(salesrep)',
+                    'value' => Medoo::raw('COUNT(`design`.`id`)')
+                ]
+            ],
+            [
+                'design.date[<=]' => $previous_month->format('Y-m-d'),
+                'GROUP' => 'clientid'
+            ]
+        );
 
         return $this->divideByMonthForEachRespectively($clientDesignsCount);
     }
@@ -98,25 +105,23 @@ class AveragesCalculator
 
     private function divideByMonthForEachRespectively(array $arrayData): array
     {
-        $previous_month = new DateTime('-1 month');
-        $i = 0;
+        $pastMonth = new DateTime('-1 month');
 
-        foreach ($arrayData as $data) {
-            $clientAddedDate = new DateTime($data['date_added']);
-            //skip items with low contribution
-            if ($data['count'] < 10) {
+        foreach ($arrayData as $key => $value) {
+            if ($value['value'] < 10) {
                 continue;
             }
 
-            $interval = $clientAddedDate->diff($previous_month);
+            $clientAddedDate = new DateTime($value['date_added']);
+            $interval = $clientAddedDate->diff($pastMonth);
             $numberOfMonths = ($interval->format('%y') * 12) + $interval->format('%m');
-            $result[$i]['id'] = $data['id'];
-            $result[$i]['name'] = $data['name'];
-            $result[$i]['avg'] = round($data['count'] / $numberOfMonths, 2);
-            ++$i;
+
+            $arrayData[$key]['value'] = round($arrayData[$key]['value'] / $numberOfMonths, 2);
+
+            unset($arrayData[$key]['date_added']);
         }
 
-        return $result;
+        return $arrayData;
     }
 
     private function sumLeftChestAndFullback(array $leftChests, array $fullbacks): array

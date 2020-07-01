@@ -4,9 +4,13 @@ namespace Controller;
 
 use statistics\AveragesCalculator;
 use statistics\Comparator;
+use statistics\CompilationsGenerator;
 
 class StatisticsController extends Controller
 {
+    private $clientMonthlyAverages;
+    private $clientLastMonthDesigns;
+
     public function mostNewClientsAction()
     {
         $comparator = new Comparator();
@@ -31,8 +35,92 @@ class StatisticsController extends Controller
         echo json_encode($comparator->getLastTwoWeeksDesigns());
     }
 
+    public function slowerClientsAction()
+    {
+        $this->setClientMonthlyAverages();
+        $this->setClientsLastMonthDesigns();
+
+        $stayingClients = array_intersect_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages);
+        
+        foreach ($stayingClients as $key => $value) {
+            $diff = $this->clientMonthlyAverages[$key]['value'] - $value['value'];
+            $percentSlower = ($diff / $this->clientMonthlyAverages[$key]['value']) * 100;
+            if ($percentSlower >= 40) {
+                $stayingClients[$key]['value'] = $percentSlower;
+            } else {
+                unset($stayingClients[$key]);
+            }
+        }
+
+        return $stayingClients;
+    }
+
+    public function departingClientsAction()
+    {
+        $this->setClientMonthlyAverages();
+        $this->setClientsLastMonthDesigns();
+        $departingClients = array_diff_key(
+            $this->clientMonthlyAverages,
+            $this->clientLastMonthDesigns
+        );
+
+        usort($departingClients, function ($a, $b) {
+            return $b['value'] <=> $a['value'];
+        });
+
+        return array_slice($departingClients, 0, 15);
+    }
+
+    public function newClientsAction()
+    {
+        $this->setClientMonthlyAverages();
+        $this->setClientsLastMonthDesigns();
+
+        return array_diff_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages);
+    }
+
     public function readAction()
     {
-        $post = file_get_contents('php://input');
+        // calling these four functions in a sequence
+        // as they depend on the same data. So, instead of
+        // calculating the same data for each request. It's better
+        // to do calculation/db fetching once and send all the data
+        // in one request to the front end. These are public methods
+        // so they can be called individually as well
+        echo json_encode([
+            'new' => $this->newClientsAction(),
+            'departing' => $this->departingClientsAction(),
+            'slow' => $this->slowerClientsAction(),
+            'top' => $this->topFiveClientsAction()
+        ]);
+    }
+
+    public function topFiveClientsAction()
+    {
+        $this->setClientsLastMonthDesigns();
+
+        usort($this->clientLastMonthDesigns, function ($a, $b) {
+            return $b['value'] <=> $a['value'];
+        });
+
+        return array_slice($this->clientLastMonthDesigns, 0, 5);
+    }
+
+    private function setClientsLastMonthDesigns()
+    {
+        if ($this->clientLastMonthDesigns) {
+            return;
+        }
+        $generator = new CompilationsGenerator();
+        $this->clientLastMonthDesigns = $generator->getClientDesignsLastMonth();
+    }
+
+    private function setClientMonthlyAverages()
+    {
+        if ($this->clientMonthlyAverages) {
+            return;
+        }
+        $avgCalculator = new AveragesCalculator();
+        $this->clientMonthlyAverages = $avgCalculator->getClientDesigns();
     }
 }
