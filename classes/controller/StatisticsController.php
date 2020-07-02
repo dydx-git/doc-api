@@ -41,18 +41,18 @@ class StatisticsController extends Controller
         $this->setClientsLastMonthDesigns();
 
         $stayingClients = array_intersect_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages);
-        
+
         foreach ($stayingClients as $key => $value) {
             $diff = $this->clientMonthlyAverages[$key]['value'] - $value['value'];
             $percentSlower = ($diff / $this->clientMonthlyAverages[$key]['value']) * 100;
             if ($percentSlower >= 40) {
-                $stayingClients[$key]['value'] = $percentSlower;
+                $stayingClients[$key]['value'] = round($percentSlower);
             } else {
                 unset($stayingClients[$key]);
             }
         }
 
-        return $stayingClients;
+        return array_values($stayingClients);
     }
 
     public function departingClientsAction()
