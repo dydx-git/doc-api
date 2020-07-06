@@ -76,7 +76,7 @@ class StatisticsController extends Controller
         $this->setClientMonthlyAverages();
         $this->setClientsLastMonthDesigns();
 
-        return array_diff_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages);
+        return array_values(array_diff_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages));
     }
 
     public function readAction()
@@ -122,5 +122,11 @@ class StatisticsController extends Controller
         }
         $avgCalculator = new AveragesCalculator();
         $this->clientMonthlyAverages = $avgCalculator->getClientDesigns();
+    }
+
+    public function salesContributionByEmployeeAction()
+    {
+        $generator = new CompilationsGenerator();
+        echo json_encode($generator->getSalesContribution());
     }
 }

@@ -58,6 +58,8 @@ class CompilationsGenerator
 
     public function getSalesContribution()
     {
+        $fullYear = new DateTime('-13 months');
+
         $employeeDesignCountEachMonth =
             $this->database->select('design', [
                 '[>]client' => ['clientid' => 'id'],
@@ -69,6 +71,7 @@ class CompilationsGenerator
                 'count' => Medoo::raw('COUNT(`design`.`id`)'),
             ], [
                 'employee.name[!]' => 'Un-assigned/Non-pursuing',
+                'date[>]' => $fullYear->format('Y-m-d'),
                 'GROUP' => Medoo::raw(
                     'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
                 ),
@@ -81,6 +84,8 @@ class CompilationsGenerator
 
     private function getMonthlyDesignCountByEmployee(array $arrayData)
     {
+        $result = [];
+
         foreach ($arrayData as $key => $data) {
             if ('0000-00' == $data['date']) {
                 continue;
