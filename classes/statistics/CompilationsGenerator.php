@@ -26,13 +26,13 @@ class CompilationsGenerator
                 'revenue' => Medoo::raw('SUM(`revenue`)'),
                 'date' => Medoo::raw(
                     'DATE_FORMAT(`date`, \'%Y-%m\')'
-                )
+                ),
             ],
             [
                 'GROUP' => Medoo::raw(
                     'EXTRACT(YEAR_MONTH FROM `date`)'
                 ),
-                'ORDER' => '`date`'
+                'ORDER' => '`date`',
             ]
         );
     }
@@ -82,24 +82,6 @@ class CompilationsGenerator
         );
     }
 
-    private function getMonthlyDesignCountByEmployee(array $arrayData)
-    {
-        $result = [];
-
-        foreach ($arrayData as $key => $data) {
-            if ('0000-00' == $data['date']) {
-                continue;
-            }
-            $result[$data['date']][$key]['count'] = $data['count'];
-            $result[$data['date']][$key]['id'] = $data['id'];
-            $result[$data['date']][$key]['name'] = $data['name'];
-            $date = new DateTime($data['date']);
-            $result[$data['date']][$key]['month'] = $date;
-        }
-
-        return $result;
-    }
-
     public function getClientDesignsLastMonth()
     {
         $pastMonth = new DateTime('-1 month');
@@ -108,22 +90,54 @@ class CompilationsGenerator
             'design',
             [
                 '[>]client' => ['clientid' => 'id'],
-                '[>]employee' => ['client.employeeid' => 'id']
+                '[>]employee' => ['client.employeeid' => 'id'],
             ],
             [
                 'client.id' => [
                     'client.id(id)',
                     'client.name(name)',
                     'employee.name(salesrep)',
-                    'value' => Medoo::raw('COUNT(`design`.`id`)')
-                ]
+                    'value' => Medoo::raw('COUNT(`design`.`id`)'),
+                ],
             ],
             Medoo::raw(
                 'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth GROUP BY clientid',
                 [
-                    ':previousMonth' => $pastMonth->format('Ym')
+                    ':previousMonth' => $pastMonth->format('Ym'),
                 ]
             )
         );
+    }
+
+    private function getMonthlyDesignCountByEmployee(array $arrayData)
+    {
+        $allReps = array_unique(array_column($arrayData, 'name'));
+        $result['labels'] = array_unique(array_column($arrayData, 'date'));
+
+        foreach ($arrayData as $key => $data) {
+            $formattedData[
+                $data['date']][$key]['count'] = $data['count'];
+            $formattedData[
+                $data['date']][$key]['name'] = $data['name'];
+        }
+
+        $index = 0;
+
+        foreach ($formattedData as $month => $data) {
+            $reps = array_column($data, 'name');
+            $missingReps = array_diff($allReps, $reps);
+
+            foreach ($missingReps as $rep) {
+                $result['data'][$rep][$index] = 0;
+            }
+
+            foreach ($data as $value) {
+                $result['data'][$value['name']][$index] = $value['count'];
+            }
+
+            ++$index;
+        }
+
+        return $result;
     }
 }
