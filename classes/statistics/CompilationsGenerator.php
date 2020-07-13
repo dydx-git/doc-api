@@ -32,7 +32,7 @@ class CompilationsGenerator
                 'GROUP' => Medoo::raw(
                     'EXTRACT(YEAR_MONTH FROM `date`)'
                 ),
-                'ORDER' => '`date`',
+                'ORDER' => 'date',
             ]
         );
     }
@@ -52,6 +52,25 @@ class CompilationsGenerator
                 'GROUP' => Medoo::raw(
                     'EXTRACT(YEAR_MONTH FROM `invoice`.`date`)'
                 ),
+                'ORDER' => 'date',
+            ]
+        );
+    }
+
+    public function getRevenueByCompany()
+    {
+        $pastMonth = new DateTime('-1 month');
+
+        return $this->database->select(
+            'revenue',
+            [
+                '[>]company' => ['companyid' => 'id'],
+            ],
+            [
+                'name' => ['revenue'],
+            ],
+            [
+                'date' => $pastMonth->format('Y-m-2'),
             ]
         );
     }
@@ -112,7 +131,7 @@ class CompilationsGenerator
     private function getMonthlyDesignCountByEmployee(array $arrayData)
     {
         $allReps = array_unique(array_column($arrayData, 'name'));
-        $result['labels'] = array_unique(array_column($arrayData, 'date'));
+        $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));
 
         foreach ($arrayData as $key => $data) {
             $formattedData[

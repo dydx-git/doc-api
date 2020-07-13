@@ -91,7 +91,10 @@ class StatisticsController extends Controller
             'new' => $this->newClientsAction(),
             'departing' => $this->departingClientsAction(),
             'slow' => $this->slowerClientsAction(),
-            'top' => $this->topFiveClientsAction()
+            'top' => [
+                'label' => array_column($this->topFiveClientsAction(), 'name'),
+                'data' => array_column($this->topFiveClientsAction(), 'value'),
+            ],
         ]);
     }
 
@@ -104,6 +107,24 @@ class StatisticsController extends Controller
         });
 
         return array_slice($this->clientLastMonthDesigns, 0, 5);
+    }
+
+    public function salesContributionByEmployeeAction()
+    {
+        $generator = new CompilationsGenerator();
+        echo json_encode($generator->getSalesContribution());
+    }
+
+    public function revenueByCompanyAction()
+    {
+        $generator = new CompilationsGenerator();
+        echo json_encode($generator->getRevenueByCompany());
+    }
+
+    public function vendorAverageAction()
+    {
+        $avgCalculator = new AveragesCalculator();
+        echo json_encode($avgCalculator->getVendorDesigns());
     }
 
     private function setClientsLastMonthDesigns()
@@ -122,11 +143,5 @@ class StatisticsController extends Controller
         }
         $avgCalculator = new AveragesCalculator();
         $this->clientMonthlyAverages = $avgCalculator->getClientDesigns();
-    }
-
-    public function salesContributionByEmployeeAction()
-    {
-        $generator = new CompilationsGenerator();
-        echo json_encode($generator->getSalesContribution());
     }
 }

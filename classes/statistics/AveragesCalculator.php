@@ -54,7 +54,12 @@ class AveragesCalculator
             $fullbackResult
         );
 
-        return $this->divideByMonthsPassed($totalDesignCount);
+        $data = $this->divideByMonthsPassed($totalDesignCount);
+
+        $result['label'] = array_column($data, 'name');
+        $result['data'] = array_column($data, 'avg');
+
+        return $result;
     }
 
     public function getClientDesigns(): array
@@ -65,7 +70,7 @@ class AveragesCalculator
             'design',
             [
                 '[>]client' => ['clientid' => 'id'],
-                '[>]employee' => ['client.employeeid' => 'id']
+                '[>]employee' => ['client.employeeid' => 'id'],
             ],
             [
                 'clientid' => [
@@ -73,12 +78,12 @@ class AveragesCalculator
                     'client.name',
                     'client.date_added',
                     'employee.name(salesrep)',
-                    'value' => Medoo::raw('COUNT(`design`.`id`)')
-                ]
+                    'value' => Medoo::raw('COUNT(`design`.`id`)'),
+                ],
             ],
             [
                 'design.date[<=]' => $previous_month->format('Y-m-d'),
-                'GROUP' => 'clientid'
+                'GROUP' => 'clientid',
             ]
         );
 
@@ -150,6 +155,10 @@ class AveragesCalculator
         $numberOfMonths = ($interval->format('%y') * 12) + $interval->format('%m');
 
         foreach ($arrayData as $key => $value) {
+            $avg = round($value['count'] / $numberOfMonths, 2);
+            if ($avg < 30) {
+                continue;
+            }
             $result[$key]['name'] = $value['name'];
             $result[$key]['avg'] = round($value['count'] / $numberOfMonths, 2);
         }
