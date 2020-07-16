@@ -4,6 +4,8 @@ namespace Writers;
 
 use DateTime;
 use Medoo\Medoo;
+use models\Invoice;
+use Readers\InvoicesReader;
 
 class InvoicesWriter extends Writer
 {
@@ -15,7 +17,8 @@ class InvoicesWriter extends Writer
 
         $invoicingData = $this->addDateAndServiceCharges($revenueData);
 
-        if (!$this->invoiceExists()) {
+        $invoiceReader = new InvoicesReader();
+        if (!$invoiceReader->invoiceExists()) {
             $this->database->insert(
                 'invoice',
                 $invoicingData
@@ -37,7 +40,8 @@ class InvoicesWriter extends Writer
 
         $invoicingData = $this->addDateAndServiceCharges($clientRevenueData);
 
-        $invoiceId = $this->invoiceExists($clientid);
+        $invoiceReader = new InvoicesReader();
+        $invoiceId = $invoiceReader->invoiceExists($clientid);
 
         if (!$invoiceId) {
             $this->database->insert(
@@ -49,7 +53,7 @@ class InvoicesWriter extends Writer
                 'invoice',
                 $invoicingData,
                 [
-                    'id' => $invoiceId[0]
+                    'id' => $invoiceId[0],
                 ]
             );
         }
@@ -62,19 +66,19 @@ class InvoicesWriter extends Writer
         return $this->database->select(
             'design',
             [
-                '[>]client' => ['clientid' => 'id']
+                '[>]client' => ['clientid' => 'id'],
             ],
             [
                 'amount' => Medoo::raw('SUM(`price`)'),
                 'clientid',
-                'paym'
+                'paym',
             ],
             Medoo::raw(
-                "WHERE
-                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth
-                    {$this->getRawQueryAddition($clientid)}
-                    GROUP BY `clientid`",
-                $this->getRawParameters($clientid)
+                'WHERE
+                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth'.
+                    Invoice::getRawQueryAddition($clientid).
+                    'GROUP BY `clientid`',
+                Invoice::getRawParameters($clientid)
             )
         );
     }
@@ -86,7 +90,7 @@ class InvoicesWriter extends Writer
         $transactionSheet = [
             'pp' => 2.9,
             'cc' => 2.39,
-            'tc' => 2.9
+            'tc' => 2.9,
         ];
 
         foreach ($revenueData as $data) {
@@ -103,48 +107,5 @@ class InvoicesWriter extends Writer
         }
 
         return $invoicingData;
-    }
-
-    private function getRawQueryAddition(int $clientid = null)
-    {
-        if (!is_null($clientid)) {
-            return ' AND clientid = :clientid ';
-        } else {
-            return '';
-        }
-    }
-
-    private function getRawParameters(int $clientid = null)
-    {
-        $previousMonth = new DateTime('-1 month');
-
-        if (!is_null($clientid)) {
-            return [
-                ':previousMonth' => $previousMonth->format('Ym'),
-                ':clientid' => $clientid ?? ''
-            ];
-        } else {
-            return [
-                ':previousMonth' => $previousMonth->format('Ym')
-            ];
-        }
-    }
-
-    private function invoiceExists(int $clientid = null)
-    {
-        $data = $this->database->select(
-            'invoice',
-            [
-                'id'
-            ],
-            Medoo::raw(
-                "WHERE
-                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth
-                    {$this->getRawQueryAddition($clientid)}",
-                $this->getRawParameters($clientid)
-            )
-        );
-
-        return $data;
     }
 }

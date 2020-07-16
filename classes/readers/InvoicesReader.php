@@ -2,9 +2,11 @@
 
 namespace Readers;
 
+use DateTime;
 use enums\Company;
 use enums\InvoiceStatus;
 use Medoo\Medoo;
+use models\Invoice;
 
 class InvoicesReader extends Reader
 {
@@ -15,7 +17,7 @@ class InvoicesReader extends Reader
             [
                 '[>]client' => ['clientid' => 'id'],
                 '[>]company' => ['client.companyid' => 'id'],
-                '[>]paym' => ['client.paym' => 'id']
+                '[>]paym' => ['client.paym' => 'id'],
             ],
             [
                 'client.name(clientname)',
@@ -27,7 +29,7 @@ class InvoicesReader extends Reader
                 'invoice.awss(awss)',
                 'invoice.status(status)',
                 'invoice.date(date)',
-                'client.email(email)'
+                'client.email(email)',
             ],
             is_null($company) ?
                 ['status' => InvoiceStatus::PENDING()->getValue()] :
@@ -35,7 +37,7 @@ class InvoicesReader extends Reader
                     'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth AND client.companyid = :company',
                     [
                         ':previousMonth' => $this->pastMonth->format('Ym'),
-                        ':company' => $company
+                        ':company' => $company,
                     ]
                 )
         );
@@ -43,12 +45,49 @@ class InvoicesReader extends Reader
         return $this->bindStatusInfo($invoices);
     }
 
-    public function bindStatusInfo(array $invoices)
+    public function getCurrentMonthBillableClients()
+    {
+        $pastMonth = new DateTime('-1 month');
+
+        $data = $this->database->select(
+            'design',
+            [
+                'clientid' => Medoo::raw('DISTINCT (clientid)'),
+            ],
+            Medoo::raw(
+                'WHERE
+                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth',
+                [
+                    ':previousMonth' => $pastMonth->format('Ym'),
+                ]
+            )
+        );
+
+        return array_column($data, 'clientid');
+    }
+
+    public function invoiceExists(int $clientid = null)
+    {
+        return $this->database->select(
+            'invoice',
+            [
+                'id',
+            ],
+            Medoo::raw(
+                'WHERE
+                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth'.
+                    Invoice::getRawQueryAddition($clientid),
+                Invoice::getRawParameters($clientid)
+            )
+        );
+    }
+
+    private function bindStatusInfo(array $invoices)
     {
         $statusInfo = [
             0 => 'Due',
             1 => 'Paid',
-            -1 => 'Late'
+            -1 => 'Late',
         ];
 
         $invoicesData = [];

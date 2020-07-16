@@ -1,5 +1,9 @@
 <?php
 
+namespace Generators;
+
+use DatabaseConnector;
+use DateTime;
 use Medoo\Medoo;
 use Writers\InvoicesWriter;
 
@@ -13,7 +17,7 @@ class InvoiceGenerator
         ]);
     }
 
-    public function getFullSpecificMonthInfoOfAClient(string $yearMonth = null, int $clientid)
+    public function getFullSpecificMonthInfoOfAClient(int $clientid, string $yearMonth = null)
     {
         if (is_null($yearMonth)) {
             $previousMonth = new DateTime('-1 month');
@@ -35,7 +39,7 @@ class InvoiceGenerator
                     AND design.clientid = :clientid',
                 [
                     ':previousMonth' => $yearMonth->format('Ym'),
-                    ':clientid' => $clientid
+                    ':clientid' => $clientid,
                 ]
             )
         );
@@ -43,7 +47,7 @@ class InvoiceGenerator
         $invoicingInfo = $this->getClientAndCompanyInfo($clientid);
         $invoicingInfo['designinfo'] = $designs;
 
-        /*writing/updating to database the new/revised invoice data*/
+        // writing/updating to database the new/revised invoice data
         $invoicesWriter = new InvoicesWriter();
         $invoicesWriter->WriteOrUpdateSingleInvoice($clientid);
 
@@ -55,25 +59,26 @@ class InvoiceGenerator
         $clientInfo = $this->database->select(
             'client',
             [
-                '[>]company' => ['companyid' => 'id']
+                '[>]company' => ['companyid' => 'id'],
             ],
             [
                 'clientinfo' => [
+                    'client.id',
                     'client.name(clientname)',
                     'client.address(clientaddress)',
                     'paym',
                     'phone',
-                    'client.email(clientemail)'
+                    'client.email(clientemail)',
                 ],
                 'companyinfo' => [
                     'company.name(companyname)',
                     'company.email(companyemail)',
                     'website',
                     'company.address(companyaddress)',
-                ]
+                ],
             ],
             [
-                'client.id' => $clientid
+                'client.id' => $clientid,
             ]
         );
 

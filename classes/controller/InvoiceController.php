@@ -3,6 +3,7 @@
 namespace Controller;
 
 use enums\Company;
+use Generators\InvoicePdfGenerator;
 use Readers\InvoicesReader;
 
 class InvoiceController extends Controller
@@ -14,15 +15,22 @@ class InvoiceController extends Controller
         $companyToEnums = [
             'bww' => Company::BWW(),
             'itec' => Company::ITEC(),
-            'thread' => Company::THREAD()
+            'thread' => Company::THREAD(),
         ];
 
         if (!array_key_exists($id, $companyToEnums)) {
             echo json_encode($invoicesReader->Read());
+
             return;
         }
 
         $companyEnum = $companyToEnums[$id];
         echo json_encode($invoicesReader->Read($companyEnum));
+    }
+
+    public function generateAction($id = '', $idparent = null)
+    {
+        $generator = new InvoicePdfGenerator($this->twig);
+        $generator->generate($id, $idparent);
     }
 }
