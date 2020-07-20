@@ -2,7 +2,7 @@
 
 namespace Controller;
 
-class InvoiceController extends Controller
+class EmailController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
