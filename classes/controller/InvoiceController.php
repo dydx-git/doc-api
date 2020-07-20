@@ -33,4 +33,10 @@ class InvoiceController extends Controller
         $generator = new InvoicePdfGenerator($this->twig);
         $generator->generate($id, $idparent);
     }
+
+    public function getBillableClients()
+    {
+        $reader = new InvoicesReader();
+        echo json_encode($reader->getCurrentMonthBillableClients());
+    }
 }

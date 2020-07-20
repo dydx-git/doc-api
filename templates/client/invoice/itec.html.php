@@ -6,7 +6,9 @@
 
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,400" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.2/css/bootstrap.min.css" rel="stylesheet">
-    
+    <script src="https://kendo.cdn.telerik.com/2017.1.118/js/jquery.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2017.1.118/js/kendo.all.min.js"></script>
+    <script src="https://kendo.cdn.telerik.com/2019.2.514/js/pako_deflate.min.js"></script>
   </head>
   <body style="font: 'Roboto', sans-serif;">
     <br>
@@ -139,7 +141,7 @@
         </div>
       </div>
       <p id="isEmailingOn" data-id="{{ should_email }}"></p>
-    <!-- <script src="/doc-api/js/pdf-gen.js"></script> -->
+    <script src="/doc-api/js/pdf-gen.js"></script>
 
   </div></body>
 </html>

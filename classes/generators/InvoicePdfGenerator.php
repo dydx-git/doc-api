@@ -4,7 +4,6 @@ namespace Generators;
 
 use DatabaseConnector;
 use DateTime;
-use Dompdf\Dompdf;
 use Medoo\Medoo;
 use Readers\InvoicesReader;
 use Twig;
@@ -38,26 +37,7 @@ class InvoicePdfGenerator
 
         if ($clientid) {
             $data = $generator->getFullSpecificMonthInfoOfAClient($clientid, $yearMonth);
-
-            $htmlContent = $this->twig->render('client/invoice/itec.html.php', [
-                'client' => $data['clientinfo'],
-                'designs' => $data['designinfo'],
-                'amount' => array_sum(array_column($data['designinfo'], 'price')),
-                'charges' => $paymCharges[$data['clientinfo']['paym']],
-                'result' => $reader->invoiceExists($clientid),
-                'now' => new DateTime('-1 month'),
-                'should_email' => false,
-            ]);
-
-            return;
-        }
-
-        $reader = new InvoicesReader();
-        $clients = $reader->getCurrentMonthBillableClients();
-
-        foreach ($clients as $client) {
-            $data = $generator->getFullSpecificMonthInfoOfAClient($client, $yearMonth);
-            $invoiceId = $reader->invoiceExists($client)[0];
+            $invoiceId = $reader->invoiceExists($clientid)[0];
             $htmlContent = $this->twig->render('client/invoice/itec.html.php', [
                 'client' => $data['clientinfo'],
                 'designs' => $data['designinfo'],
@@ -67,15 +47,8 @@ class InvoicePdfGenerator
                 'now' => new DateTime('-1 month'),
                 'should_email' => false,
             ]);
+
+            echo $htmlContent;
         }
-
-        $dompdf = new Dompdf();
-        $dompdf->loadHtml($htmlContent);
-
-        // Render the HTML as PDF
-        $dompdf->render();
-
-        // Output the generated PDF to Browser
-        $dompdf->stream();
     }
 }
