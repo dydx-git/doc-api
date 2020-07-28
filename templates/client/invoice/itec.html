@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BWW Invoice</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body
+    style="
+      position: relative;
+      width: 21cm;
+      height: 29.7cm;
+      margin: 0 auto;
+      color: #555555;
+      background: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+    "
+  >
+    <header
+      class="clearfix"
+      style="
+        padding: 10px 0;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #aaaaaa;
+      "
+    >
+      <div id="logo" style="float: left;">
+        <img
+          src="/doc-api/img/itec-logo.png"
+          alt="Company Logo"
+          height="50px"
+        />
+      </div>
+      {% if client.paym != 'ch' %} {% set client.paym = 'Check' %} {% if
+      client.paym == 'tc' %} {% set client.paym = 'Not Available' %} {% set
+      percent = 3.2 %} {% elseif client.paym == 'pp' %} {% set client.paym =
+      'PayPal' %} {% set percent = 2.9 %} {% elseif client.paym == 'cc' %} {%
+      set client.paym = 'Credit Card' %} {% set percent = 2.39 %} {% endif %} {%
+      endif %}
+      <div
+        id="company"
+        style="float: right; text-align: right; margin-top: -80px;"
+      >
+        <h2
+          class="name"
+          style="font-size: 1.4em; font-weight: normal; margin: 0;"
+        >
+          iTec Designs
+        </h2>
+        <div>PO Box 721</div>
+        <div>
+          Stone Mountain<br />
+          GA 30086
+        </div>
+        <div>(404) 382-0651</div>
+        <div>
+          <a
+            href="mailto:itecdesigns0@gmail.com"
+            style="color: #270044; text-decoration: none;"
+            >itecdesigns0@gmail.com</a
+          >
+        </div>
+      </div>
+    </header>
+    <main>
+      <div id="details" class="clearfix" style="margin-bottom: 50px;">
+        <div
+          id="client"
+          style="
+            padding-left: 6px;
+            border-left: 6px solid #270044;
+            float: left;
+          "
+        >
+          <div class="to" style="color: #777777;">INVOICE TO:</div>
+          <h2
+            class="name"
+            style="font-size: 1.4em; font-weight: normal; margin: 0;"
+          >
+            {{ client.clientname }}
+          </h2>
+          {% set address = client.clientaddress|split(',') %}
+          <div class="address">{{ address[0] }}</div>
+          <div class="address">{{ address[1:]|join(', ') }}</div>
+          <div>{{ client.phone }}</div>
+          <div class="email">
+            {% set email = client.clientemail|split('/') %} {% set length =
+            email|length %} {% if length >= 2 %} {% set length = length-1 %}
+            <a
+              href="mailto:{{ email[0] }}"
+              style="color: #270044; text-decoration: none;"
+              >{{ email[0] }}
+            </a>
+            <span><br />{{ "and " ~ length ~ ' more email(s)'}}</span>
+            {% else %}
+            <a
+              href="mailto:{{ client.clientemail }}"
+              style="color: #270044; text-decoration: none;"
+              >{{ client.clientemail|length > 30 ? client.clientemail|slice(0,
+              30) ~ '...' : client.clientemail }}
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        <div id="invoice" style="float: right; text-align: right;">
+          <h1
+            style="
+              color: #270044;
+              font-size: 2.4em;
+              line-height: 1em;
+              font-weight: normal;
+              margin: -110px 0 10px 0;
+            "
+          >
+            INVOICE #{{ result }}
+          </h1>
+          <div class="date" style="font-size: 1.1em; color: #777777;">
+            Invoice Month: {{now | date("F Y")}}
+          </div>
+          <div class="date" style="font-size: 1.1em; color: #777777;">
+            Due Date: {{ now | date("m")+1 }}/15/{{ now | date("Y") }}
+          </div>
+        </div>
+      </div>
+      <table
+        border="0"
+        cellspacing="0"
+        cellpadding="0"
+        style="
+          width: 100%;
+          border-collapse: collapse;
+          border-spacing: 0;
+          margin-bottom: 20px;
+        "
+        width="100%"
+        align="center"
+      >
+        <thead>
+          <tr>
+            <th
+              class="no"
+              style="
+                padding: 20px;
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                font-size: 1.6em;
+                background: #dddddd;
+              "
+              align="center"
+            >
+              #
+            </th>
+            <th
+              class="desc"
+              style="
+                padding: 20px;
+                background: #eeeeee;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                text-align: left;
+              "
+              align="left"
+            >
+              DESIGN NAME
+            </th>
+            <th
+              class="unit"
+              style="
+                padding: 20px;
+                text-align: right;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                background: #dddddd;
+              "
+              align="right"
+            >
+              DATE
+            </th>
+            <th
+              class="unit"
+              style="
+                padding: 20px;
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                background: #dddddd;
+              "
+              align="center"
+            ></th>
+            <th
+              class="total"
+              style="
+                padding: 20px;
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                background: #eeeeee;
+              "
+              align="center"
+            >
+              PRICE
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if designs.0 is defined %} {% for design in designs %}
+          <tr>
+            <td
+              class="no"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                font-size: 1.2em;
+                background: #dddddd;
+              "
+              align="center"
+            >
+              {{ loop.index }}
+            </td>
+            <td
+              class="desc"
+              style="
+                padding: 10px;
+                background: #eeeeee;
+                border-bottom: 1px solid #ffffff;
+                text-align: left;
+              "
+              align="left"
+            >
+              <h3
+                style="
+                  font-size: 1.2em;
+                  font-weight: normal;
+                  margin: 0 10px 5px 0;
+                "
+              >
+                {{ design.designname }}
+              </h3>
+            </td>
+            <td
+              class="unit"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: right;
+                background: #dddddd;
+                font-size: 1.2em;
+                margin: 0 10px 5px 0;
+              "
+              align="right"
+            >
+              {{ design.date | date('dS F') }}
+            </td>
+            <td
+              class="unit"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                background: #dddddd;
+                font-size: 1.2em;
+                margin: 0 10px 5px 0;
+              "
+              align="center"
+            ></td>
+            <td
+              class="total"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                background: #eeeeee;
+                font-size: 1.2em;
+              "
+              align="center"
+            >
+              ${{ design.price }}
+            </td>
+          </tr>
+          {% endfor %} {% else %}
+          <tr>
+            <td
+              class="no"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                font-size: 1.2em;
+                background: #dddddd;
+              "
+              align="center"
+            >
+              01
+            </td>
+            <td
+              class="desc"
+              style="
+                padding: 10px;
+                background: #eeeeee;
+                border-bottom: 1px solid #ffffff;
+                text-align: left;
+              "
+              align="left"
+            >
+              <h3
+                style="
+                  font-size: 1.2em;
+                  font-weight: normal;
+                  margin: 0 10px 5px 0;
+                  padding-right: 10px;
+                "
+              >
+                {{ designs.designname }}
+              </h3>
+            </td>
+            <td
+              class="unit"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                background: #dddddd;
+                font-size: 1.2em;
+                margin: 0 10px 5px 0;
+              "
+              align="center"
+            >
+              {{ designs.date | date('dS F') }}
+            </td>
+            <td
+              class="total"
+              style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: right;
+                background: #eeeeee;
+                font-size: 1.2em;
+              "
+              align="right"
+            >
+              ${{ designs.price }}
+            </td>
+          </tr>
+          {% endif %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td
+              colspan="2"
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                font-size: 1.2em;
+                white-space: nowrap;
+                border-top: none;
+                border: none;
+              "
+              align="right"
+            ></td>
+            <td
+              colspan="2"
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                font-size: 1.2em;
+                white-space: nowrap;
+                border-top: none;
+              "
+              align="right"
+            >
+              SUBTOTAL
+            </td>
+            <td
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                font-size: 1.2em;
+                white-space: nowrap;
+                border-top: none;
+              "
+              align="right"
+            >
+              ${{ "%.2f" | format(amount) }}
+            </td>
+          </tr>
+          <tr>
+            <td
+              colspan="2"
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                font-size: 1.2em;
+                white-space: nowrap;
+                border-top: 1px solid #aaaaaa;
+                border: none;
+              "
+              align="right"
+            ></td>
+            <td
+              colspan="2"
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                font-size: 1.2em;
+                white-space: nowrap;
+                border-top: 1px solid #aaaaaa;
+              "
+              align="right"
+            >
+              {{ client.paym }} CHARGES ({{ percent }}%)
+            </td>
+            <td
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                font-size: 1.2em;
+                white-space: nowrap;
+                border-top: 1px solid #aaaaaa;
+              "
+              align="right"
+            >
+              ${{ "%.2f"|format(charges) }}
+            </td>
+          </tr>
+          <tr>
+            <td
+              colspan="2"
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                white-space: nowrap;
+                color: #270044;
+                font-size: 1.4em;
+                border-top: 1px solid #270044;
+                border: none;
+              "
+              align="right"
+            ></td>
+            <td
+              colspan="2"
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                white-space: nowrap;
+                color: #270044;
+                font-size: 1.4em;
+                border-top: 1px solid #270044;
+              "
+              align="right"
+            >
+              GRAND TOTAL
+            </td>
+            <td
+              style="
+                text-align: right;
+                padding: 10px 20px;
+                background: #ffffff;
+                border-bottom: none;
+                white-space: nowrap;
+                color: #270044;
+                font-size: 1.4em;
+                border-top: 1px solid #270044;
+              "
+              align="right"
+            >
+              ${{ "%.2f" | format(amount + charges) }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      <div id="thanks" style="font-size: 2em; margin-bottom: 50px;">
+        Thank you!
+      </div>
+      <div
+        id="notices"
+        style="padding-left: 6px; border-left: 6px solid #270044;"
+      >
+        <div>NOTICE:</div>
+        <div class="notice" style="font-size: 1.2em;">
+          A finance charge of 1.5% will be made on unpaid balances after 30
+          days.
+        </div>
+      </div>
+    </main>
+    <footer
+      style="
+        color: #777777;
+        width: 100%;
+        height: 30px;
+        position: absolute;
+        bottom: 0;
+        border-top: 1px solid #aaaaaa;
+        padding: 8px 0;
+        text-align: center;
+      "
+    >
+      Invoice was created on a computer and is valid without the signature and
+      seal.
+    </footer>
+  </body>
+</html>

@@ -38,7 +38,7 @@ class InvoicePdfGenerator
         if ($clientid) {
             $data = $generator->getFullSpecificMonthInfoOfAClient($clientid, $yearMonth);
             $invoiceId = $reader->invoiceExists($clientid)[0];
-            $htmlContent = $this->twig->render('client/invoice/itec.html.php', [
+            $htmlContent = $this->twig->render('client/invoice/thread.html', [
                 'client' => $data['clientinfo'],
                 'designs' => $data['designinfo'],
                 'amount' => array_sum(array_column($data['designinfo'], 'price')),
@@ -48,7 +48,9 @@ class InvoicePdfGenerator
                 'should_email' => false,
             ]);
 
-            echo $htmlContent;
+            $mpdf = new \Mpdf\Mpdf();
+            $mpdf->WriteHTML($htmlContent);
+            $mpdf->Output();
         }
     }
 }
