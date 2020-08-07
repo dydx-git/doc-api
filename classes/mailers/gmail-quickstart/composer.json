@@ -1,0 +1,12 @@
+{
+  "name": "aldig/gmail-quickstart",
+  "authors": [
+    {
+      "name": "Muhammad Taha",
+      "email": "al.dighton@outlook.com"
+    }
+  ],
+  "require": {
+    "google/apiclient": "^2.0"
+  }
+}
