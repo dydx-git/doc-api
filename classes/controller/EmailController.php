@@ -23,7 +23,7 @@ class EmailController extends Controller
     {
         $gmail = new GmailAuthenticator();
         echo '<!DOCTYPE html><html>';
-        echo $gmail->go();
+        $gmail->go();
         echo '</html>';
     }
 }

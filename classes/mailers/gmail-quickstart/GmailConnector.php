@@ -83,9 +83,9 @@ class GmailConnector
                 mkdir(dirname($tokenPath), 0700, true);
             }
             file_put_contents($tokenPath, json_encode($client->getAccessToken()));
-        } else {
-            echo '<p>not expired</p>';
         }
+        // echo 'not expired';
+
         $this->isConnected = true;
 
         return $client;

@@ -3,27 +3,152 @@
 class GmailClientHelper
 {
     protected Google_Client $client;
+    protected Google_Service_Gmail $service;
 
     public function __construct($client)
     {
         $this->client = $client;
+        $this->service = new Google_Service_Gmail($this->client);
+    }
+
+    public function readUserEmailInfo()
+    {
+        $user = 'me';
+        $results = $this->service->users->getProfile($user);
+    }
+
+    public function readUnreadEmails(string $timeRangeFromNow = '-1 week')
+    {
+        $baseTime = new DateTime('+1 day');
+        $endTime = new DateTime('+1 day');
+        $endTime = $endTime->modify($timeRangeFromNow)->format('Y/n/j');
+        $messageIdsThreads = $this->listMessages(
+            'me',
+            "is:unread is:inbox after:{$endTime} before:{$baseTime->format('Y/n/j')}"
+        );
+        $messageIds = array_keys($messageIdsThreads);
+        $emails = [];
+        $i = 0;
+        foreach ($messageIds as $id) {
+            $msg = $this->getMessage($id);
+            $emails[$i]['content'] = $this->msg_body($msg);
+            $emails[$i]['attachment'] = $this->getAttachments($id, $msg->getPayload()->parts);
+            ++$i;
+        }
+
+        return $emails;
     }
 
     public function readLabels()
     {
-        $service = new Google_Service_Gmail($this->client);
-
-        // Print the labels in the user's account.
         $user = 'me';
-        $results = $service->users->getProfile($user);
-        var_dump($results);
-        // if (0 == count($results->getLabels())) {
-        //     echo "No labels found.\n";
-        // } else {
-        //     echo "Labels:\n";
-        //     foreach ($results->getLabels() as $label) {
-        //         printf("- %s\n", $label->getName());
-        //     }
-        // }
+        $results = $this->service->users_labels->listUsersLabels($user);
+
+        if (0 != count($results->getLabels())) {
+            echo "Labels:\n";
+            foreach ($results->getLabels() as $label) {
+                printf("- %s\n", $label->getName());
+            }
+        }
+    }
+
+    public function listMessages(string $userId, string $query)
+    {
+        $pageToken = null;
+        $messages = [];
+        $opt_param = [];
+        do {
+            try {
+                if ($pageToken) {
+                    $opt_param['pageToken'] = $pageToken;
+                }
+                if ($query) {
+                    $opt_param['q'] = $query;
+                }
+                $messagesResponse = $this->service->users_messages->listUsersMessages($userId, $opt_param);
+
+                if ($messagesResponse->getMessages()) {
+                    $messages = $messagesResponse->getMessages();
+                    $pageToken = $messagesResponse->getNextPageToken();
+                }
+            } catch (Exception $e) {
+                echo 'An error occurred: '.$e->getMessage();
+            }
+        } while ($pageToken);
+
+        foreach ($messages as $message) {
+            // echo 'Message with ID: '.$message->getId().'<br/>';
+        }
+
+        return array_column($messages, 'threadId', 'id');
+    }
+
+    private function getMessage($messageId, string $userId = null)
+    {
+        try {
+            $userId = $userId ?? 'me';
+
+            return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
+            // echo 'Message with ID: '.$message->getId().' retrieved.';
+        } catch (Exception $e) {
+            echo 'An error occurred: '.$e->getMessage();
+        }
+    }
+
+    private function decodeBody($encoded)
+    {
+        $sanitizedData = strtr($encoded, '-_', '+/');
+
+        return base64_decode($sanitizedData);
+    }
+
+    private function msg_body_recursive($part)
+    {
+        if ('text/html' == $part->mimeType) {
+            return ['html' => $this->decodeBody($part->body->data)];
+        }
+        if ('text/plain' == $part->mimeType) {
+            return ['plain' => $this->decodeBody($part->body->data)];
+        }
+        if ($part->parts) {
+            $return = [];
+            foreach ($part->parts as $sub_part) {
+                $result = $this->msg_body_recursive($sub_part);
+                $return = array_merge($return, $result);
+                if (array_key_exists('html', $return)) {
+                    break;
+                }
+            }
+
+            return $return;
+        }
+
+        return [];
+    }
+
+    private function getAttachments($messageId, $parts)
+    {
+        $attachments = [];
+        foreach ($parts as $part) {
+            if (!empty($part->body->attachmentId)) {
+                $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
+                $attachments[] = [
+                    'filename' => $part->filename,
+                    'mimeType' => $part->mimeType,
+                    'data' => strtr($attachment->data, '-_', '+/'),
+                ];
+            } elseif (!empty($part->parts)) {
+                $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts));
+            }
+        }
+
+        return $attachments;
+    }
+
+    private function msg_body($msg)
+    {
+        $body = $this->msg_body_recursive($msg->payload);
+
+        return array_key_exists('html', $body) ? $body['html'] : $body['plain'];
     }
 }
