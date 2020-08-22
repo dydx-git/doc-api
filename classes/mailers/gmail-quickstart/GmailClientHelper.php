@@ -31,7 +31,8 @@ class GmailClientHelper
         $i = 0;
         foreach ($messageIds as $id) {
             $msg = $this->getMessage($id);
-            $emails[$i]['content'] = $this->msg_body($msg);
+            $emails[$i]['content']['body'] = $this->msg_body($msg);
+            $emails[$i]['content']['subject'] = $this->getHeader($msg->getPayload()->getHeaders(), 'Subject');
             $emails[$i]['attachment'] = $this->getAttachments($id, $msg->getPayload()->parts);
             ++$i;
         }
@@ -131,11 +132,11 @@ class GmailClientHelper
         $attachments = [];
         foreach ($parts as $part) {
             if (!empty($part->body->attachmentId)) {
-                $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
+                // $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
                 $attachments[] = [
                     'filename' => $part->filename,
                     'mimeType' => $part->mimeType,
-                    'data' => strtr($attachment->data, '-_', '+/'),
+                    // 'data' => strtr($attachment->data, '-_', '+/'),
                 ];
             } elseif (!empty($part->parts)) {
                 $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts));
@@ -150,5 +151,14 @@ class GmailClientHelper
         $body = $this->msg_body_recursive($msg->payload);
 
         return array_key_exists('html', $body) ? $body['html'] : $body['plain'];
+    }
+
+    public function getHeader($headers, $name)
+    {
+        foreach($headers as $header) {
+            if($header['name'] == $name) {
+                return $header['value'];
+            }
+        }
     }
 }
