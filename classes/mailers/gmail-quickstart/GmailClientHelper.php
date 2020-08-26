@@ -40,6 +40,20 @@ class GmailClientHelper
         return $emails;
     }
 
+    public function isEmailSentThisWeek(string $emailToCheck)
+    {
+        $baseTime = new DateTime('+1 day');
+        $endTime = new DateTime('+1 day');
+        $endTime = $endTime->modify('-1 week')->format('Y/n/j');
+
+        $emailIdsFromClient = $this->listMessages(
+            'me',
+            "is:sent {$emailToCheck} after:{$endTime} before:{$baseTime->format('Y/n/j')}"
+        );
+
+        return count($emailIdsFromClient) > 0 ? true : false;
+    }
+
     public function readLabels()
     {
         $user = 'me';
@@ -77,11 +91,16 @@ class GmailClientHelper
             }
         } while ($pageToken);
 
-        foreach ($messages as $message) {
-            // echo 'Message with ID: '.$message->getId().'<br/>';
-        }
-
         return array_column($messages, 'threadId', 'id');
+    }
+
+    private function getHeader($headers, $name)
+    {
+        foreach ($headers as $header) {
+            if ($header['name'] == $name) {
+                return $header['value'];
+            }
+        }
     }
 
     private function getMessage($messageId, string $userId = null)
@@ -151,14 +170,5 @@ class GmailClientHelper
         $body = $this->msg_body_recursive($msg->payload);
 
         return array_key_exists('html', $body) ? $body['html'] : $body['plain'];
-    }
-
-    public function getHeader($headers, $name)
-    {
-        foreach($headers as $header) {
-            if($header['name'] == $name) {
-                return $header['value'];
-            }
-        }
     }
 }
