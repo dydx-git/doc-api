@@ -15,7 +15,8 @@
     "delight-im/auth": "^8.1",
     "eftec/routeone": "^1.11",
     "myclabs/php-enum": "^1.7",
-    "catfan/medoo": "^1.7"
+    "catfan/medoo": "^1.7",
+    "html2text/html2text": "^4.3"
   },
   "autoload": {
     "classmap": [

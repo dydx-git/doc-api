@@ -23,7 +23,7 @@ class InvoiceMailing
 
             $invoice_status = $invoices_status[$client['id']];
 
-            if ($invoice_status != '0') { // we'll be skipping invoices that are paid (i.e  non-zero)
+            if ('0' != $invoice_status) { // we'll be skipping invoices that are paid (i.e  non-zero)
                 continue;
             }
 
@@ -44,21 +44,22 @@ class InvoiceMailing
             $invoice_date = new DateTime($invoice['date']);
             if ($invoice_date->format('m') == $previous_month->format('m')) {
                 return true;
-            } else {
-                return false;
             }
+
+            return false;
         }
     }
 
-    private function get_invoicing_email(string $email)
+    public function get_invoicing_email(string $email)
     {   // Here, I'm assuming that we want to send invoices
         // to all contacts. We'll put the emails inside
         // paranthesis for when we want to exclude an email
 
         $invoicing_email = explode('/', $email);
         foreach ($invoicing_email as $key => $value) {
-            $invoicing_email[$key] = preg_replace("/\([^)]+\)/", "", $value); // implements exclusion rule
+            $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', $value); // implements exclusion rule
         }
+
         return array_filter($invoicing_email);
     }
 }

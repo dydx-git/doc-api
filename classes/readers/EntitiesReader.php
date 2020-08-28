@@ -2,18 +2,17 @@
 
 namespace Readers;
 
-use auth\Login;
-use Readers\Reader;
-
 class EntitiesReader extends Reader
 {
-    public function Read($entities = false): array
+    public function Read($entities = false, string $label = null): array
     {
+        $label = $label ?? 'name';
+
         return $this->database->select(
             $entities,
             [
                 'id(value)',
-                'name(label)'
+                "{$label}(label)",
             ]
         );
     }

@@ -12,13 +12,13 @@ class GmailAuthenticator
 
     public function go()
     {
-        $connector = new GmailConnector(Company::THREAD());
+        $connector = new GmailConnector(Company::BWW());
 
         if (!$connector->isConnected) {
             $connector->getUnauthenticatedData();
         }
         $gmail = new GmailClientHelper($connector->getClient());
 
-        return $gmail->isEmailSentThisWeek('calah@cottoncargo.com');
+        return $gmail->readUnreadEmails();
     }
 }

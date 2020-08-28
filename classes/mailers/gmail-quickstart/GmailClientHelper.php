@@ -1,5 +1,7 @@
 <?php
 
+use Readers\EntitiesReader;
+
 class GmailClientHelper
 {
     protected Google_Client $client;
@@ -26,14 +28,29 @@ class GmailClientHelper
             'me',
             "is:unread is:inbox after:{$endTime} before:{$baseTime->format('Y/n/j')}"
         );
+
+        $entityReader = new EntitiesReader();
+        $clientEmails = $entityReader->Read('client', 'email');
+        $clientEmails = array_column($clientEmails, 'label');
+        foreach ($clientEmails as $email) {
+            foreach ($this->parseMultipleEmails($email) as $parsedEmail) {
+                $parsedClientEmails[] = $parsedEmail;
+            }
+        }
+
         $messageIds = array_keys($messageIdsThreads);
         $emails = [];
         $i = 0;
         foreach ($messageIds as $id) {
             $msg = $this->getMessage($id);
-            $emails[$i]['content']['body'] = $this->msg_body($msg);
-            $emails[$i]['content']['subject'] = $this->getHeader($msg->getPayload()->getHeaders(), 'Subject');
-            $emails[$i]['attachment'] = $this->getAttachments($id, $msg->getPayload()->parts);
+            $headers = $msg->getPayload()->getHeaders();
+            if (!$this->isEmailProcessingNeeded($headers, $parsedClientEmails)) {
+                continue;
+            }
+            $emails[$i]['content']['body'] = (new \Html2Text\Html2Text($this->msg_body($msg)))->getText();
+            $emails[$i]['content']['subject'] = $this->getHeader($headers, 'Subject');
+            $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
+            $emails[$i]['attachment'] = count($attachment) > 0 ? $attachment[0] : $attachment;
             ++$i;
         }
 
@@ -94,6 +111,16 @@ class GmailClientHelper
         return array_column($messages, 'threadId', 'id');
     }
 
+    private function isEmailProcessingNeeded($header, $clientEmails)
+    {
+        $currentSender = $this->getHeader($header, 'From');
+        if (preg_match_all('/<(.*?)>/', $currentSender, $matches)) {
+            $currentSender = reset($matches[1]);
+        }
+
+        return in_array($currentSender, $clientEmails);
+    }
+
     private function getHeader($headers, $name)
     {
         foreach ($headers as $header) {
@@ -101,6 +128,20 @@ class GmailClientHelper
                 return $header['value'];
             }
         }
+    }
+
+    private function parseMultipleEmails(string $email)
+    {
+        // Here, I'm assuming that we want to send invoices
+        // to all contacts. We'll put the emails inside
+        // paranthesis for when we want to exclude an email
+
+        $invoicing_email = explode('/', $email);
+        foreach ($invoicing_email as $key => $value) {
+            $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', $value); // implements exclusion rule
+        }
+
+        return array_filter($invoicing_email);
     }
 
     private function getMessage($messageId, string $userId = null)
