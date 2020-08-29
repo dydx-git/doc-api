@@ -21,8 +21,10 @@ class SpellChecker
 
     public function check(string $text)
     {
+        if (strlen($text) <= 1) return $text;
+
         $data = array (
-            'text' => urlencode("HolloWrld NelloWorld")
+            'text' => urlencode($text)
         );
         $options = array (
             'http' => array (
@@ -32,9 +34,11 @@ class SpellChecker
             )
         );
         $context  = stream_context_create($options);
+
+        sleep(1);
         $result = file_get_contents($this->endpoint . $this->params, false, $context);
 
-        if ($result === false) {
+        if ($result == false) {
             return $text;
         }
 
