@@ -38,6 +38,8 @@ class GmailClientHelper
             }
         }
 
+        $spellChecker = new SpellChecker();
+
         $messageIds = array_keys($messageIdsThreads);
         $emails = [];
         $i = 0;
@@ -47,10 +49,14 @@ class GmailClientHelper
             if (!$this->isEmailProcessingNeeded($headers, $parsedClientEmails)) {
                 continue;
             }
-            $emails[$i]['content']['body'] = (new \Html2Text\Html2Text($this->msg_body($msg)))->getText();
-            $emails[$i]['content']['subject'] = $this->getHeader($headers, 'Subject');
+            $emails[$i]['body'] = (new \Html2Text\Html2Text($this->msg_body($msg)))->getText();
+            $subject = $this->getHeader($headers, 'Subject');
+            $emails[$i]['designName'][] = $spellChecker->check($subject);
             $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
-            $emails[$i]['attachment'] = count($attachment) > 0 ? $attachment[0] : $attachment;
+            $attachment = count($attachment) > 0 ? $attachment[0] : $attachment;
+            if (array_key_exists('filename', $attachment)) {
+                $emails[$i]['designName'][] = $spellChecker->check($attachment['filename']);
+            }
             ++$i;
         }
 
