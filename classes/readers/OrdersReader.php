@@ -51,8 +51,8 @@ class OrdersReader extends Reader
 
     private function bindOrRemoveAdditionalInfo(array $designs, bool $showAllOrders)
     {
-        $serials = array_column($designs, 'serial');
-        $designsRanker = new SerialRanker(max($serials));
+        $serials = array_column($designs, 'serial', 'status');
+        $designsRanker = new SerialRanker($serials);
 
         foreach ($designs as $design) {
             if ($showAllOrders) {
