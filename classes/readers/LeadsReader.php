@@ -10,14 +10,9 @@ class LeadsReader extends Reader
 {
     // this reads the last saved document
     // since last two weeks by default
-    public function Read(array $dateLimits = null): array
+    public function Read(): array
     {
         $authenticator = new Login();
-
-        $baseTime = $dateLimits[0] ?? new DateTime('-2 weeks');
-        $endTime = $dateLimits[1] ?? $this->now;
-        $baseTime = $baseTime->format('Y-m-d H:i:s');
-        $endTime = $endTime->format('Y-m-d H:i:s');
 
         return $this->database->select(
             'content',
@@ -25,7 +20,6 @@ class LeadsReader extends Reader
             [
                 // 'employeeid' => $authenticator->getCurrentEmployeeId(),
                 'employeeid' => 1,
-                'date[<>]' => [$baseTime, $endTime],
                 'ORDER' => ['date' => 'DESC'],
                 'LIMIT' => 1
             ]
