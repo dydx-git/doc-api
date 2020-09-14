@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use enums\Company;
 use GmailAuthenticator;
 
 class EmailController extends Controller
@@ -21,9 +22,8 @@ class EmailController extends Controller
 
     public function createDraftAction()
     {
-        $gmail = new GmailAuthenticator();
-        echo '<!DOCTYPE html><html>';
-        var_dump($gmail->go());
-        echo '</html>';
+        $gmail = new GmailAuthenticator(Company::BWW());
+        $gmail = $gmail->getGmailClient();
+        return $gmail->isEmailSentThisWeek('shirticapga@gmail.com');
     }
 }

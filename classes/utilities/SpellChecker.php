@@ -10,10 +10,9 @@ class SpellChecker
     private $headers;
 
     public function __construct() {
-        $test = __DIR__.'/../../credentials.ini';
-        $ini = parse_ini_file($test);
+        $ini = parse_ini_file(__DIR__.'/../../credentials.ini');
         $this->endpoint = $ini['bingSpellCheckEndpoint'] . '/bing/v7.0/spellcheck?';
-        $this->params = 'mkt=en-us&mode=spell';
+        $this->params = 'mkt=en-us&mode=proof';
         $this->key = $ini['bingSpellCheckKey'];
         $this->headers = "Content-type: application/x-www-form-urlencoded\r\n" .
 	    "Ocp-Apim-Subscription-Key: $this->key\r\n";
@@ -35,7 +34,6 @@ class SpellChecker
         );
         $context  = stream_context_create($options);
 
-        sleep(1);
         $result = file_get_contents($this->endpoint . $this->params, false, $context);
 
         if ($result == false) {

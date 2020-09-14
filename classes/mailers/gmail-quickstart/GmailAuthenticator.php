@@ -6,19 +6,20 @@ require __DIR__.'/vendor/autoload.php';
 
 class GmailAuthenticator
 {
-    public function __construct()
+    private GmailClientHelper $gmail;
+    public function __construct(Company $company)
     {
-    }
-
-    public function go()
-    {
-        $connector = new GmailConnector(Company::BWW());
+        $connector = new GmailConnector($company);
 
         if (!$connector->isConnected) {
             $connector->getUnauthenticatedData();
         }
-        $gmail = new GmailClientHelper($connector->getClient());
+        $this->gmail = new GmailClientHelper($connector->getClient());
+    }
 
-        return $gmail->readUnreadEmails();
+    public function getGmailClient()
+    {
+
+        return $this->gmail;
     }
 }

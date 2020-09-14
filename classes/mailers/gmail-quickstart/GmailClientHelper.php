@@ -38,16 +38,20 @@ class GmailClientHelper
             }
         }
 
+        $signStripper = new EmailSignStripper();
+
         $messageIds = array_keys($messageIdsThreads);
         $emails = [];
         $i = 0;
         foreach ($messageIds as $id) {
             $msg = $this->getMessage($id);
             $headers = $msg->getPayload()->getHeaders();
-            if (!$this->isEmailProcessingNeeded($headers, $parsedClientEmails)) {
+            $currentSender = $this->getCurrentSender($headers);
+            if (!$this->isEmailProcessingNeeded($currentSender, $parsedClientEmails)) {
                 continue;
             }
-            $emails[$i]['body'] = $this->msg_body($msg);
+            $emails[$i]['body'] = $signStripper->strip($this->msg_body($msg), $currentSender);
+            // $emails[$i]['body'] = $this->msg_body($msg);
             $subject = $this->getHeader($headers, 'Subject');
             $emails[$i]['designName'][] = $subject;
             $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
@@ -115,15 +119,20 @@ class GmailClientHelper
         return array_column($messages, 'threadId', 'id');
     }
 
-    private function isEmailProcessingNeeded($header, $clientEmails)
+    private function isEmailProcessingNeeded($currentSender, $clientEmails)
+    {
+        // return in_array($currentSender, $clientEmails);
+        return true;
+    }
+
+    private function getCurrentSender($header)
     {
         $currentSender = $this->getHeader($header, 'From');
         if (preg_match_all('/<(.*?)>/', $currentSender, $matches)) {
             $currentSender = reset($matches[1]);
         }
 
-        // return in_array($currentSender, $clientEmails);
-        return true;
+        return $currentSender ??= null;
     }
 
     private function getHeader($headers, $name)
