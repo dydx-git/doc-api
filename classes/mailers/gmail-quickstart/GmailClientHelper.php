@@ -1,6 +1,7 @@
 <?php
 
 use Readers\EntitiesReader;
+use Soundasleep\Html2Text;
 
 class GmailClientHelper
 {
@@ -38,7 +39,7 @@ class GmailClientHelper
             }
         }
 
-        $signStripper = new EmailSignStripper();
+        $ner = new NamedEntityRecognizer();
 
         $messageIds = array_keys($messageIdsThreads);
         $emails = [];
@@ -50,8 +51,13 @@ class GmailClientHelper
             if (!$this->isEmailProcessingNeeded($currentSender, $parsedClientEmails)) {
                 continue;
             }
-            $emails[$i]['body'] = $signStripper->strip($this->msg_body($msg), $currentSender);
-            // $emails[$i]['body'] = $this->msg_body($msg);
+            $msgBody = Html2Text::convert($this->msg_body($msg));
+            $entitiesToRemove = $ner->recognize($msgBody);
+
+            foreach ($entitiesToRemove as $entity) {
+                $msgBody = str_ireplace($entity, "", $msgBody);
+            }
+            
             $subject = $this->getHeader($headers, 'Subject');
             $emails[$i]['designName'][] = $subject;
             $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
@@ -121,8 +127,7 @@ class GmailClientHelper
 
     private function isEmailProcessingNeeded($currentSender, $clientEmails)
     {
-        // return in_array($currentSender, $clientEmails);
-        return true;
+        return in_array($currentSender, $clientEmails);
     }
 
     private function getCurrentSender($header)

@@ -14,7 +14,7 @@
     "eftec/routeone": "^1.11",
     "myclabs/php-enum": "^1.7",
     "catfan/medoo": "^1.7",
-    "html2text/html2text": "^4.3"
+    "soundasleep/html2text": "~1.1"
   },
   "autoload": {
     "classmap": [

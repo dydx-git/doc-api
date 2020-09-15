@@ -4,6 +4,7 @@ namespace Controller;
 
 use enums\Company;
 use GmailAuthenticator;
+use NamedEntityRecognizer;
 
 class EmailController extends Controller
 {
@@ -24,6 +25,6 @@ class EmailController extends Controller
     {
         $gmail = new GmailAuthenticator(Company::BWW());
         $gmail = $gmail->getGmailClient();
-        return $gmail->isEmailSentThisWeek('shirticapga@gmail.com');
+        return $gmail->readUnreadEmails();
     }
 }
