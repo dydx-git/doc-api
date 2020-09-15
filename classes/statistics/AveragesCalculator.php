@@ -121,6 +121,8 @@ class AveragesCalculator
             $interval = $clientAddedDate->diff($pastMonth);
             $numberOfMonths = ($interval->format('%y') * 12) + $interval->format('%m');
 
+            $numberOfMonths = $numberOfMonths == 0 ? 1 : $numberOfMonths;
+
             $arrayData[$key]['value'] = round($arrayData[$key]['value'] / $numberOfMonths, 2);
 
             unset($arrayData[$key]['date_added']);
