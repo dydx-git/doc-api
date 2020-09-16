@@ -79,6 +79,12 @@ class StatisticsController extends Controller
         return array_values(array_diff_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages));
     }
 
+    public function revenueByCompanyAction()
+    {
+        $generator = new CompilationsGenerator();
+        echo json_encode($generator->getLatestRevenueByCompany());
+    }
+
     public function readAction()
     {
         // calling these four functions in a sequence
@@ -113,12 +119,6 @@ class StatisticsController extends Controller
     {
         $generator = new CompilationsGenerator();
         echo json_encode($generator->getSalesContribution());
-    }
-
-    public function revenueByCompanyAction()
-    {
-        $generator = new CompilationsGenerator();
-        echo json_encode($generator->getRevenueByCompany());
     }
 
     public function vendorAverageAction()

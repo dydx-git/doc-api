@@ -57,7 +57,7 @@ class CompilationsGenerator
         );
     }
 
-    public function getRevenueByCompany()
+    public function getLatestRevenueByCompany()
     {
         $pastMonth = new DateTime('-1 month');
 
