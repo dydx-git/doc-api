@@ -40,6 +40,7 @@ class GmailClientHelper
         }
 
         $ner = new NamedEntityRecognizer();
+        $speller = new SpellChecker();
 
         $messageIds = array_keys($messageIdsThreads);
         $emails = [];
@@ -47,7 +48,7 @@ class GmailClientHelper
         foreach ($messageIds as $id) {
             $msg = $this->getMessage($id);
             $headers = $msg->getPayload()->getHeaders();
-            $currentSender = $this->getCurrentSender($headers);
+            $currentSender = $this->getCurrentSender($headers)['email'];
             if (!$this->isEmailProcessingNeeded($currentSender, $parsedClientEmails)) {
                 continue;
             }
@@ -57,13 +58,13 @@ class GmailClientHelper
             foreach ($entitiesToRemove as $entity) {
                 $msgBody = str_ireplace($entity, "", $msgBody);
             }
-            
+            $emails[$i]['body'] = $msgBody;
             $subject = $this->getHeader($headers, 'Subject');
-            $emails[$i]['designName'][] = $subject;
+            $emails[$i]['designName'][] = $speller->check(ucwords($subject));
             $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
             $attachment = count($attachment) > 0 ? $attachment[0] : $attachment;
             if (array_key_exists('filename', $attachment)) {
-                $emails[$i]['designName'][] = $attachment['filename'];
+                $emails[$i]['designName'][] = ucwords($speller->removeExtensions($attachment['filename']));
             }
             ++$i;
         }
@@ -134,10 +135,13 @@ class GmailClientHelper
     {
         $currentSender = $this->getHeader($header, 'From');
         if (preg_match_all('/<(.*?)>/', $currentSender, $matches)) {
-            $currentSender = reset($matches[1]);
+            return [
+                'name' => strtok($currentSender, "<"),
+                'email' => reset($matches[1])
+            ];
         }
 
-        return $currentSender ??= null;
+        return null;
     }
 
     private function getHeader($headers, $name)

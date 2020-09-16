@@ -23,8 +23,8 @@ class EmailController extends Controller
 
     public function createDraftAction()
     {
-        $gmail = new GmailAuthenticator(Company::BWW());
+        $gmail = new GmailAuthenticator(Company::ITEC());
         $gmail = $gmail->getGmailClient();
-        return $gmail->readUnreadEmails();
+        var_dump($gmail->readUnreadEmails());
     }
 }
