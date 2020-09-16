@@ -23,7 +23,7 @@ class CompilationsGenerator
         return $this->database->select(
             'revenue',
             [
-                'revenue' => Medoo::raw('SUM(`revenue`)'),
+                'amount' => Medoo::raw('SUM(`revenue`)'),
                 'date' => Medoo::raw(
                     'DATE_FORMAT(`date`, \'%Y-%m\')'
                 ),
@@ -37,7 +37,7 @@ class CompilationsGenerator
         );
     }
 
-    public function getPendingRevenue()
+    public function getMonthlyPendingAmount()
     {
         return $this->database->select(
             'invoice',

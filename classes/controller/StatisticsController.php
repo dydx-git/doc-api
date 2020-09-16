@@ -85,6 +85,18 @@ class StatisticsController extends Controller
         echo json_encode($generator->getLatestRevenueByCompany());
     }
 
+    public function monthlyRevenueAction()
+    {
+        $generator = new CompilationsGenerator();
+        echo json_encode($generator->getTotalMonthlyRevenue());
+    }
+
+    public function monthlyPendingAmountAction()
+    {
+        $generator = new CompilationsGenerator();
+        echo json_encode($generator->getMonthlyPendingAmount());
+    }
+
     public function readAction()
     {
         // calling these four functions in a sequence
