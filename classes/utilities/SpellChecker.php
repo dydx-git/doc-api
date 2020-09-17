@@ -21,7 +21,7 @@ class SpellChecker
     public function check(string $text)
     {
         if (strlen($text) <= 1) return $text;
-
+        
         $data = array (
             'text' => urlencode($text)
         );
@@ -51,5 +51,10 @@ class SpellChecker
         }
         
         return $corrections;
+    }
+
+    public function removeExtensions(string $text)
+    {
+        return preg_replace('/\\.[^.\\s]{3,4}$/', '', $text);
     }
 }
