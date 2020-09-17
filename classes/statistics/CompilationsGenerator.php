@@ -96,9 +96,17 @@ class CompilationsGenerator
                 ),
             ]);
 
-        return $this->getMonthlyDesignCountByEmployee(
+        $designCountByEmployee = $this->getMonthlyDesignCountByEmployee(
             $employeeDesignCountEachMonth
         );
+
+        foreach ($designCountByEmployee['data'] as $key => $value) {
+            if (!$value[count($value) - 2]) {
+                unset($designCountByEmployee['data'][$key]);
+            }
+        }
+
+        return $designCountByEmployee;
     }
 
     public function getClientDesignsLastMonth()

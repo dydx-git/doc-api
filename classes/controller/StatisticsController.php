@@ -85,16 +85,34 @@ class StatisticsController extends Controller
         echo json_encode($generator->getLatestRevenueByCompany());
     }
 
+    public function monthlyRevenueDetailsAction()
+    {
+        $revenue = $this->monthlyRevenueAction();
+        $pending = $this->monthlyPendingAmountAction();
+
+        $revenue = array_column($revenue, 'amount', 'date');
+        $pending = array_column($pending, 'amount', 'date');
+
+        foreach ($revenue as $key => $value) {
+            $data['data']['revenue'][] = $value;
+            $data['label'][] = $key;
+            $data['data']['pending'][] = 
+            !array_key_exists($key, $pending) ? $value : round($value - $pending[$key], 2);
+        }
+
+        echo json_encode($data);
+    }
+
     public function monthlyRevenueAction()
     {
         $generator = new CompilationsGenerator();
-        echo json_encode($generator->getTotalMonthlyRevenue());
+        return $generator->getTotalMonthlyRevenue();
     }
 
     public function monthlyPendingAmountAction()
     {
         $generator = new CompilationsGenerator();
-        echo json_encode($generator->getMonthlyPendingAmount());
+        return $generator->getMonthlyPendingAmount();
     }
 
     public function readAction()
