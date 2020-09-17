@@ -1,23 +1,29 @@
 <?php
 
+use Fuse\Fuse;
 use Readers\EntitiesReader;
+use Readers\OrdersReader;
 use Soundasleep\Html2Text;
 
 class GmailClientHelper
 {
     protected Google_Client $client;
     protected Google_Service_Gmail $service;
+    protected NamedEntityRecognizer $ner;
+    protected SpellChecker $speller;
 
     public function __construct($client)
     {
         $this->client = $client;
         $this->service = new Google_Service_Gmail($this->client);
+        $this->ner = new NamedEntityRecognizer();
+        $this->speller = new SpellChecker();
     }
 
     public function readUserEmailInfo()
     {
         $user = 'me';
-        $results = $this->service->users->getProfile($user);
+        return $this->service->users->getProfile($user);
     }
 
     public function readUnreadEmails(string $timeRangeFromNow = '-1 week')
@@ -30,46 +36,40 @@ class GmailClientHelper
             "is:unread is:inbox after:{$endTime} before:{$baseTime->format('Y/n/j')}"
         );
 
-        $entityReader = new EntitiesReader();
-        $clientEmails = $entityReader->Read('client', 'email');
-        $clientEmails = array_column($clientEmails, 'label');
-        foreach ($clientEmails as $email) {
-            foreach ($this->parseMultipleEmails($email) as $parsedEmail) {
-                $parsedClientEmails[] = $parsedEmail;
-            }
-        }
-
-        $ner = new NamedEntityRecognizer();
-        $speller = new SpellChecker();
-
         $messageIds = array_keys($messageIdsThreads);
+
+        return $this->getMessageDetails($messageIds);
+    }
+
+    public function getMessageDetails(array $messageIds)
+    {
+        $allClientEmails = $this->getAllClientEmails();
+
         $emails = [];
         $i = 0;
         foreach ($messageIds as $id) {
             $msg = $this->getMessage($id);
             $headers = $msg->getPayload()->getHeaders();
             $currentSender = $this->getCurrentSender($headers)['email'];
-            if (!$this->isEmailProcessingNeeded($currentSender, $parsedClientEmails)) {
+            if (!$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
                 continue;
             }
             $msgBody = Html2Text::convert($this->msg_body($msg));
-            $entitiesToRemove = $ner->recognize($msgBody);
+            $entitiesToRemove = $this->ner->recognize($msgBody);
 
             foreach ($entitiesToRemove as $entity) {
                 $msgBody = str_ireplace($entity, "", $msgBody);
             }
             $emails[$i]['body'] = $msgBody;
             $subject = $this->getHeader($headers, 'Subject');
-            $emails[$i]['designName'][] = $speller->check(ucwords($subject));
+            $emails[$i]['designName'][] = $this->speller->check(ucwords($subject));
             $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
             $attachment = count($attachment) > 0 ? $attachment[0] : $attachment;
             if (array_key_exists('filename', $attachment)) {
-                $emails[$i]['designName'][] = ucwords($speller->removeExtensions($attachment['filename']));
+                $emails[$i]['designName'][] = ucwords($this->speller->removeExtensions($attachment['filename']));
             }
             ++$i;
         }
-
-        return $emails;
     }
 
     public function isEmailSentThisWeek(string $emailToCheck)
@@ -84,6 +84,29 @@ class GmailClientHelper
         );
 
         return count($emailIdsFromClient) > 0 ? true : false;
+    }
+
+    public function verifyDesignEntry()
+    {
+        $reader = new OrdersReader();
+        $designsThisMonth = $reader->read();
+
+        $entityReader = new EntitiesReader();
+        $clientEmails = $entityReader->Read('client', 'email');
+        $clientEmails = array_column($clientEmails, 'label', 'value');
+        
+        $i = 0;
+        foreach ($designsThisMonth as $designDetails) {
+            $design[$i]['name'] = $designDetails['name'];
+            $design[$i]['email'] = $clientEmails[$designDetails['clientid']];
+            $i++;
+        }
+
+        $fuse = new Fuse(array_column($design, 'name'), [
+            'includeScore' => true,
+            'threshold' => 0.8
+        ]);
+        return $fuse->search('King Crown Logo');
     }
 
     public function readLabels()
@@ -151,6 +174,20 @@ class GmailClientHelper
                 return $header['value'];
             }
         }
+    }
+
+    public function getAllClientEmails()
+    {
+        $entityReader = new EntitiesReader();
+        $clientEmails = $entityReader->Read('client', 'email');
+        $clientEmails = array_column($clientEmails, 'label');
+        foreach ($clientEmails as $email) {
+            foreach ($this->parseMultipleEmails($email) as $parsedEmail) {
+                $parsedClientEmails[] = $parsedEmail;
+            }
+        }
+
+        return $parsedClientEmails;
     }
 
     private function parseMultipleEmails(string $email)

@@ -25,6 +25,6 @@ class EmailController extends Controller
     {
         $gmail = new GmailAuthenticator(Company::ITEC());
         $gmail = $gmail->getGmailClient();
-        var_dump($gmail->readUnreadEmails());
+        var_dump($gmail->verifyDesignEntry());
     }
 }
