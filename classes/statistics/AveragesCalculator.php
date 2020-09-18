@@ -29,37 +29,14 @@ class AveragesCalculator
 
     public function getVendorDesigns(): array
     {
-        $leftChestResult = $this->database->select('design', [
-            '[>]vendor' => ['vendorid' => 'id'],
-        ], [
-            'vendor.name',
-            'count' => Medoo::raw('COUNT(`design`.`id`)'),
-        ], [
-            'price[<]' => 15,
-            'GROUP' => 'vendorid',
-        ]);
+        $sixMonthsAgo = new DateTime('first day of -6 months');
 
-        $fullbackResult = $this->database->select('design', [
-            '[>]vendor' => ['vendorid' => 'id'],
-        ], [
-            'vendor.name',
-            'count' => Medoo::raw('COUNT(`design`.`id`) * 2'),
-        ], [
-            'price[>=]' => 15,
-            'GROUP' => 'vendorid',
-        ]);
+        $totalDesignCount = CalculationHelper::sumLeftChestAndFullback($sixMonthsAgo);
 
-        $totalDesignCount = $this->sumLeftChestAndFullback(
-            $leftChestResult,
-            $fullbackResult
-        );
+        $numberOfMonths = CalculationHelper::monthsPassedSinceCalculator($sixMonthsAgo);
+        $data = CalculationHelper::divideByMonthsPassed($totalDesignCount, $numberOfMonths);
 
-        $data = $this->divideByMonthsPassed($totalDesignCount);
-
-        $result['label'] = array_column($data, 'name');
-        $result['data'] = array_column($data, 'avg');
-
-        return $result;
+        return $data;
     }
 
     public function getClientDesigns(): array
@@ -129,42 +106,5 @@ class AveragesCalculator
         }
 
         return $arrayData;
-    }
-
-    private function sumLeftChestAndFullback(array $leftChests, array $fullbacks): array
-    {
-        $leftChestsByIds = array_column($leftChests, 'count', 'name');
-        $fullbacksByIds = array_column($fullbacks, 'count', 'name');
-        $i = 0;
-
-        foreach ($leftChestsByIds as $key => $value) {
-            $result[$i]['name'] = $key;
-            $result[$i]['count'] = $value + $fullbacksByIds[$key];
-            ++$i;
-        }
-
-        return $result;
-    }
-
-    private function divideByMonthsPassed(array $arrayData): array
-    {
-        $baseDate = new DateTime('2018-05-01');
-        $headDate = new DateTime();
-        $headDate->modify('first day of this month');
-
-        $interval = $baseDate->diff($headDate);
-
-        $numberOfMonths = ($interval->format('%y') * 12) + $interval->format('%m');
-
-        foreach ($arrayData as $key => $value) {
-            $avg = round($value['count'] / $numberOfMonths, 2);
-            if ($avg < 30) {
-                continue;
-            }
-            $result[$key]['name'] = $value['name'];
-            $result[$key]['avg'] = round($value['count'] / $numberOfMonths, 2);
-        }
-
-        return $result;
     }
 }

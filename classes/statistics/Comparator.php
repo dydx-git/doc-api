@@ -162,4 +162,20 @@ class Comparator
 
         return $employeeWithMostNewClients;
     }
+
+    public function getVendorSpecificSummary($vendorid, DateTime $forMonth)
+    {
+        $designCount = CalculationHelper::sumLeftChestAndFullback($forMonth, $vendorid);
+
+        $numberOfMonths = CalculationHelper::monthsPassedSinceCalculator($forMonth);
+        $designCount = CalculationHelper::divideByMonthsPassed($designCount, $numberOfMonths);
+
+        $result = [];
+        foreach ($designCount as $key => $value) {
+            $result[$key] = $value['avg'];
+        }
+        $result['name'] = reset($designCount)['name'];
+
+        return $result;
+    }
 }

@@ -1,0 +1,101 @@
+<?php
+
+namespace statistics;
+
+use DatabaseConnector;
+use DateTime;
+use Medoo\Medoo;
+
+class CalculationHelper
+{
+    public static function sumLeftChestAndFullback(DateTime $baseDate, $vendorid = null): array
+    {
+        $headDate = new DateTime('first day of this month');
+
+        $whereConditions = [
+            'date[<>]' => [$baseDate->format('Y-m-d'), $headDate->format('Y-m-d')],
+            'GROUP' => 'vendorid'
+        ];
+
+        if ($vendorid) {
+            $whereConditions['vendorid'] = $vendorid;
+        }
+
+        $database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
+
+        $whereConditions['price[<]'] = 15;
+        $leftChests = $database->select('design', [
+            '[>]vendor' => ['vendorid' => 'id'],
+            ], [
+                'vendor.name',
+                'count' => Medoo::raw('COUNT(`design`.`id`)'),
+            ], 
+            $whereConditions
+        );
+        unset($whereConditions['price[<]']);
+
+        $whereConditions['price[>=]'] = 15;
+        $fullbacks = $database->select('design', [
+            '[>]vendor' => ['vendorid' => 'id'],
+            ], [
+                'vendor.name',
+                'count' => Medoo::raw('COUNT(`design`.`id`) * 2'),
+            ],
+            $whereConditions 
+        );
+
+        if ($vendorid) {
+            $leftChests = array_values($leftChests);
+            $fullbacks = array_values($fullbacks);
+
+            return [
+                'leftchests' => reset($leftChests),
+                'fullbacks' => reset($fullbacks)
+            ];
+        }
+
+        $leftChestsByIds = array_column($leftChests, 'count', 'name');
+        $fullbacksByIds = array_column($fullbacks, 'count', 'name');
+        $i = 0;
+
+        foreach ($leftChestsByIds as $key => $value) {
+            $result[$i]['name'] = $key;
+            $fullbackCount = array_key_exists($key, $fullbacksByIds) ? $fullbacksByIds[$key] : 0; 
+            $result[$i]['count'] = $value + $fullbackCount;
+            ++$i;
+        }
+
+        return $result;
+    }
+
+    public static function monthsPassedSinceCalculator(DateTime $baseDate)
+    {
+        $headDate = new DateTime('first day of this month');
+
+        $interval = $baseDate->diff($headDate);
+
+        return ($interval->format('%y') * 12) + $interval->format('%m');
+    }
+
+    public static function divideByMonthsPassed(array $arrayData, int $numberOfMonths = null): array
+    {
+        if (!$numberOfMonths) {
+            $baseDate = new DateTime('2018-05-01');
+            $numberOfMonths = $this->monthsPassedSinceCalculator($baseDate);
+        }
+
+        foreach ($arrayData as $key => $value) {
+            $avg = round($value['count'] / $numberOfMonths, 2);
+            if ($avg < 3) {
+                continue;
+            }
+            $result[$key]['name'] = $value['name'];
+            $result[$key]['avg'] = round($value['count'] / $numberOfMonths, 2);
+        }
+
+        return $result;
+    }
+}

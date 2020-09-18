@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use DateTime;
 use statistics\AveragesCalculator;
 use statistics\Comparator;
 use statistics\CompilationsGenerator;
@@ -154,7 +155,19 @@ class StatisticsController extends Controller
     public function vendorAverageAction()
     {
         $avgCalculator = new AveragesCalculator();
-        echo json_encode($avgCalculator->getVendorDesigns());
+        $data = $avgCalculator->getVendorDesigns();
+
+        $data['label'] = array_column($data, 'name');
+        $data['data'] = array_column($data, 'avg');
+
+        echo json_encode($data);
+    }
+
+    public function vendorSummaryAction($id = '', $idparent = '')
+    {
+        $date = new DateTime("first day of -{$idparent} month");
+        $comparator = new Comparator();
+        echo json_encode($comparator->getVendorSpecificSummary($id, $date));
     }
 
     private function setClientsLastMonthDesigns()
