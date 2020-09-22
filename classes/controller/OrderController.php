@@ -23,13 +23,13 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
         
-        $this->database->select(
+        $this->database->insert(
             'design',
             [
                 'name' => $post['name'],
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
-                'date' => new DateTime(),
+                'date' => (new DateTime())->format('Y-m-d'),
                 'rush' => $post['rush'],
                 'price' => $post['price']
             ]
@@ -38,17 +38,19 @@ class OrderController extends Controller
 
     public function updateAction()
     {
+        $post = json_decode(file_get_contents('php://input'), true);
+
         $this->database->update(
             'design',
             [
-                'name' => $_POST['order_name'],
-                'clientid' => $_POST['client_id'],
-                'vendorid' => $_POST['vendor'],
-                'date' => $_POST['date'],
-                'price' => $_POST['price']
+                'name' => $post['order_name'],
+                'clientid' => $post['client_id'],
+                'vendorid' => $post['vendor'],
+                'date' => $post['date'],
+                'price' => $post['price']
             ],
             [
-                'id' => $_POST['id']
+                'id' => $post['id']
             ]
         );
     }
@@ -90,22 +92,26 @@ class OrderController extends Controller
 
     public function deleteAction()
     {
-        $this->database->delete('design', ['id' => $_POST['id']]);
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $this->database->delete('design', ['id' => $post['id']]);
     }
 
     public function toggleStatusAction()
     {
+        $post = json_decode(file_get_contents('php://input'), true);
+
         $this->database->query(
-            'UPDATE `design` SET `status` = `status` - 1 WHERE `id` = :id',
+            'UPDATE `design` SET `status` = IF(`status` = 1, 0, 1) WHERE `id` = :id',
             [
-                ':id' => $_POST['id']
+                ':id' => $post['id']
             ]
         );
     }
 
     public function reorderAction()
     {
-        foreach ($_POST['serialsDict'] as $rowId) {
+        foreach ($post['serialsDict'] as $rowId) {
             $this->database->debug()->update(
                 'design',
                 [
