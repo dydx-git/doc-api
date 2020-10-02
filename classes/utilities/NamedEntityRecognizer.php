@@ -17,8 +17,8 @@ class NamedEntityRecognizer
 
     public function recognize(string $emailMsg)
     {
-        // return $message;
-        // if (strlen($message) <= 1 || strlen($email) <= 1) return $message;
+        return [];
+        if (strlen($emailMsg) <= 1 || strlen($emailMsg) <= 1) return $emailMsg;
 
         $data = array (
             'documents' => [

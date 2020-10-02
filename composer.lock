@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1c3e31b555d5959a12368141c5b23795",
+    "content-hash": "6999aaad5bc257c416d0b4fee3daa4e2",
     "packages": [
         {
             "name": "catfan/medoo",
@@ -361,6 +361,49 @@
             ],
             "description": "Fuzzy search for PHP based on Bitap algorithm",
             "time": "2020-03-10T10:18:12+00:00"
+        },
+        {
+            "name": "lucascavalcante/fuzzy-search",
+            "version": "v1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lucascavalcante/fuzzy-search.git",
+                "reference": "4f904078378f0f7e3cc6776f95db4e14bd781c3a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lucascavalcante/fuzzy-search/zipball/4f904078378f0f7e3cc6776f95db4e14bd781c3a",
+                "reference": "4f904078378f0f7e3cc6776f95db4e14bd781c3a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">= 7.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "FuzzySearch\\": "src/FuzzySearch"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Lucas Cavalcante",
+                    "email": "lucascavalcante@gmail.com"
+                }
+            ],
+            "description": "A PHP library that turns easy fuzzy string searching",
+            "keywords": [
+                "fuzzy",
+                "matching",
+                "search",
+                "searching",
+                "string"
+            ],
+            "time": "2019-06-28T13:13:19+00:00"
         },
         {
             "name": "myclabs/php-enum",

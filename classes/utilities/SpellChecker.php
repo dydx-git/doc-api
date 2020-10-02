@@ -20,6 +20,7 @@ class SpellChecker
 
     public function check(string $text)
     {
+        return $text;
         if (strlen($text) <= 1) return $text;
         
         $data = array (

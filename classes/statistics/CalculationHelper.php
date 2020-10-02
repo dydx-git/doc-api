@@ -84,7 +84,7 @@ class CalculationHelper
     {
         if (!$numberOfMonths) {
             $baseDate = new DateTime('2018-05-01');
-            $numberOfMonths = $this->monthsPassedSinceCalculator($baseDate);
+            $numberOfMonths = self::monthsPassedSinceCalculator($baseDate);
         }
 
         foreach ($arrayData as $key => $value) {

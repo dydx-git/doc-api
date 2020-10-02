@@ -1,6 +1,8 @@
 <?php
 
+use enums\Company;
 use Fuse\Fuse;
+use Medoo\Medoo;
 use Readers\EntitiesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
@@ -11,6 +13,7 @@ class GmailClientHelper
     protected Google_Service_Gmail $service;
     protected NamedEntityRecognizer $ner;
     protected SpellChecker $speller;
+    private Medoo $database;
 
     public function __construct($client)
     {
@@ -18,6 +21,10 @@ class GmailClientHelper
         $this->service = new Google_Service_Gmail($this->client);
         $this->ner = new NamedEntityRecognizer();
         $this->speller = new SpellChecker();
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
     }
 
     public function readUserEmailInfo()
@@ -41,6 +48,31 @@ class GmailClientHelper
         return $this->getMessageDetails($messageIds);
     }
 
+    public function readAllEmailsInAMonth(string $monthFromNow = '-1')
+    {
+        $dateRange = $this->getStartAndEndDateForMonth($monthFromNow);
+        $messageIdsThreads = $this->listMessages(
+            'me',
+            "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
+        );
+
+        $messageIds = array_keys($messageIdsThreads);
+
+        return $messageIds;
+    }
+
+    private function getStartAndEndDateForMonth(string $monthFromNow = '-1')
+    {
+        $now = new DateTime();
+        if ($now->format('d') > 5) {
+            $monthFromNow = 'this';
+        }
+        $baseTime = new DateTime("first day of {$monthFromNow} month");
+        $endTime = new DateTime("last day of {$monthFromNow} month");
+
+        return ['baseTime' => $baseTime, 'endTime' => $endTime];
+    }
+
     public function getMessageDetails(array $messageIds)
     {
         $allClientEmails = $this->getAllClientEmails();
@@ -54,12 +86,14 @@ class GmailClientHelper
             if (!$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
                 continue;
             }
+            libxml_use_internal_errors(true);
             $msgBody = Html2Text::convert($this->msg_body($msg));
             $entitiesToRemove = $this->ner->recognize($msgBody);
 
             foreach ($entitiesToRemove as $entity) {
                 $msgBody = str_ireplace($entity, "", $msgBody);
             }
+            $emails[$i]['id'] = $id;
             $emails[$i]['body'] = $msgBody;
             $subject = $this->getHeader($headers, 'Subject');
             $emails[$i]['designName'][] = $this->speller->check(ucwords($subject));
@@ -70,6 +104,8 @@ class GmailClientHelper
             }
             ++$i;
         }
+
+        return $emails;
     }
 
     public function isEmailSentThisWeek(string $emailToCheck)
@@ -84,6 +120,21 @@ class GmailClientHelper
         );
 
         return count($emailIdsFromClient) > 0 ? true : false;
+    }
+
+    public function saveToProcessedEmails(array $data)
+    {
+        $query = "INSERT IGNORE INTO <processed_email> (<id>, <matched>) VALUES (:id, :matched)";
+        $this->database->query($query, [
+            ":id" => $data['id'],
+            ":matched" => $data['matched']
+        ]);
+    }
+
+    public function removeJunkEmailTags($subject)
+    {
+        $subject = preg_replace("/([\[\(] *)?(RE?S?|FYI|FWD?) *([-:;)\]][ :;\])-]*|$)|\]+ *$/im", '', $subject);
+        return trim($subject);
     }
 
     public function verifyDesignEntry()
@@ -102,11 +153,43 @@ class GmailClientHelper
             $i++;
         }
 
-        $fuse = new Fuse(array_column($design, 'name'), [
+        $fuse = new Fuse($design, [
             'includeScore' => true,
-            'threshold' => 0.8
+            'threshold' => 0.3,
+            'keys' => ["name"]
         ]);
-        return $fuse->search('King Crown Logo');
+
+        $emailIds = $this->readAllEmailsInAMonth();
+        
+        $relevantEmailIds = array_unique($this->getUnprocessedEmailIds($emailIds));
+        $emails = $this->getMessageDetails($relevantEmailIds);
+
+        $subjectsToIgnore = ["Re: Any New Orders?"];
+        foreach ($emails as $email) {
+            foreach ($email['designName'] as $possibleDesignName) {
+                $possibleDesignName = $this->removeJunkEmailTags($possibleDesignName);
+
+                if (strlen($possibleDesignName) <= 2 || 
+                    strpos($possibleDesignName, "IMG") === 0 || 
+                    in_array($possibleDesignName, $subjectsToIgnore)) {
+                    continue;
+                }
+                $results = $fuse->search($possibleDesignName);
+                if (!$results) {
+                    $this->saveToProcessedEmails([
+                        'id' => $email['id'],
+                        'matched' => 0
+                    ]);
+                }
+                foreach ($results as $result) {
+                    $matchedEmails[$possibleDesignName] = $result['item'];
+                    $this->saveToProcessedEmails([
+                        'id' => $email['id'],
+                        'matched' => 1
+                    ]);
+                }
+            }
+        }
     }
 
     public function readLabels()
@@ -135,6 +218,7 @@ class GmailClientHelper
                 if ($query) {
                     $opt_param['q'] = $query;
                 }
+                $opt_param['maxResults'] = 1000;
                 $messagesResponse = $this->service->users_messages->listUsersMessages($userId, $opt_param);
 
                 if ($messagesResponse->getMessages()) {
@@ -153,6 +237,19 @@ class GmailClientHelper
     {
         return in_array($currentSender, $clientEmails);
     }
+    
+    public function getUnprocessedEmailIds($currentEmailIds)
+    {
+        $dateRange = $this->getStartAndEndDateForMonth();
+        $processedEmailsThisMonth = $this->database->select('processed_email', 'id');
+        // $processedEmailsThisMonth = $this->database->select('processed_email', 'id', [
+        //     'date_processed[<>]' => [
+        //         $dateRange['baseTime']->format('Y-m-d'), 
+        //         $dateRange['endTime']->format('Y-m-d')
+        //     ]
+        // ]);
+        return array_diff($currentEmailIds, $processedEmailsThisMonth);
+    }
 
     private function getCurrentSender($header)
     {
@@ -164,7 +261,7 @@ class GmailClientHelper
             ];
         }
 
-        return null;
+        return ['name' => null, 'email' => null];
     }
 
     private function getHeader($headers, $name)
