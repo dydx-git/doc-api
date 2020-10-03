@@ -1,6 +1,6 @@
 <?php
 
-require_once dirname(__FILE__).'/../auth/base32static.php';
+require_once dirname(__FILE__) . '/../auth/base32static.php';
 use League\OAuth2\Client\Provider\Google;
 use PHPMailer\PHPMailer\OAuth;
 use PHPMailer\PHPMailer\PHPMailer;

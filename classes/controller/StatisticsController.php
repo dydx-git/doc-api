@@ -97,7 +97,7 @@ class StatisticsController extends Controller
         foreach ($revenue as $key => $value) {
             $data['data']['revenue'][] = $value;
             $data['label'][] = $key;
-            $data['data']['pending'][] = 
+            $data['data']['pending'][] =
             !array_key_exists($key, $pending) ? $value : round($value - $pending[$key], 2);
         }
 

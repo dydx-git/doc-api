@@ -75,7 +75,7 @@ class InvoicesReader extends Reader
             ],
             Medoo::raw(
                 'WHERE
-                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth'.
+                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth' .
                     Invoice::getRawQueryAddition($clientid),
                 Invoice::getRawParameters($clientid)
             )

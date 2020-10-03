@@ -1,7 +1,5 @@
 <?php
 
-use function PHPSTORM_META\type;
-
 class SpellChecker
 {
     private $endpoint;
@@ -9,31 +7,34 @@ class SpellChecker
     private $key;
     private $headers;
 
-    public function __construct() {
-        $ini = parse_ini_file(__DIR__.'/../../credentials.ini');
+    public function __construct()
+    {
+        $ini = parse_ini_file(__DIR__ . '/../../credentials.ini');
         $this->endpoint = $ini['bingSpellCheckEndpoint'] . '/bing/v7.0/spellcheck?';
         $this->params = 'mkt=en-us&mode=proof';
         $this->key = $ini['bingSpellCheckKey'];
         $this->headers = "Content-type: application/x-www-form-urlencoded\r\n" .
-	    "Ocp-Apim-Subscription-Key: $this->key\r\n";
+        "Ocp-Apim-Subscription-Key: $this->key\r\n";
     }
 
     public function check(string $text)
     {
         return $text;
-        if (strlen($text) <= 1) return $text;
-        
-        $data = array (
+        if (strlen($text) <= 1) {
+            return $text;
+        }
+
+        $data = [
             'text' => urlencode($text)
-        );
-        $options = array (
-            'http' => array (
+        ];
+        $options = [
+            'http' => [
                 'header' => $this->headers,
                 'method' => 'POST',
                 'content' => http_build_query($data)
-            )
-        );
-        $context  = stream_context_create($options);
+            ]
+        ];
+        $context = stream_context_create($options);
 
         $result = file_get_contents($this->endpoint . $this->params, false, $context);
 
@@ -42,15 +43,19 @@ class SpellChecker
         }
 
         $result = json_decode($result);
-        
-        if (!property_exists($result, 'correctionType')) return $text;
-        if ($result->correctionType !== 'High') return $text;
+
+        if (!property_exists($result, 'correctionType')) {
+            return $text;
+        }
+        if ($result->correctionType !== 'High') {
+            return $text;
+        }
 
         $corrections = [];
         foreach ($result->flaggedTokens as $value) {
             $corrections[$value->token] = $value->suggestions[0]->suggestion;
         }
-        
+
         return $corrections;
     }
 

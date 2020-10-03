@@ -4,12 +4,12 @@ namespace Readers;
 
 class EntitiesReader extends Reader
 {
-    public function Read($entities = false, string $label = null): array
+    public function Read($entity = false, string $label = null): array
     {
         $label = $label ?? 'name';
 
         return $this->database->select(
-            $entities,
+            $entity,
             [
                 'id(value)',
                 "{$label}(label)",

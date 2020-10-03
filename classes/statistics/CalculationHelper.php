@@ -5,6 +5,7 @@ namespace statistics;
 use DatabaseConnector;
 use DateTime;
 use Medoo\Medoo;
+use Readers\ClientsReader;
 
 class CalculationHelper
 {
@@ -27,24 +28,37 @@ class CalculationHelper
         ]);
 
         $whereConditions['price[<]'] = 15;
-        $leftChests = $database->select('design', [
-            '[>]vendor' => ['vendorid' => 'id'],
-            ], [
+        $leftChests = $database->select(
+            'design',
+            [
+                '[>]vendor' => ['vendorid' => 'id'],
+            ],
+            [
                 'vendor.name',
                 'count' => Medoo::raw('COUNT(`design`.`id`)'),
-            ], 
+            ],
             $whereConditions
         );
         unset($whereConditions['price[<]']);
 
+        $reader = new ClientsReader();
+        $clientPrices = $reader->getRegularPrice();
+        $clientIdsWithThisPrice = array_filter($clientPrices, function ($price) {
+            return (int)$price == 15;
+        });
+
         $whereConditions['price[>=]'] = 15;
-        $fullbacks = $database->select('design', [
-            '[>]vendor' => ['vendorid' => 'id'],
-            ], [
+        $whereConditions['clientid[!]'] = array_keys($clientIdsWithThisPrice);
+        $fullbacks = $database->select(
+            'design',
+            [
+                '[>]vendor' => ['vendorid' => 'id'],
+            ],
+            [
                 'vendor.name',
                 'count' => Medoo::raw('COUNT(`design`.`id`) * 2'),
             ],
-            $whereConditions 
+            $whereConditions
         );
 
         if ($vendorid) {
@@ -63,7 +77,7 @@ class CalculationHelper
 
         foreach ($leftChestsByIds as $key => $value) {
             $result[$i]['name'] = $key;
-            $fullbackCount = array_key_exists($key, $fullbacksByIds) ? $fullbacksByIds[$key] : 0; 
+            $fullbackCount = array_key_exists($key, $fullbacksByIds) ? $fullbacksByIds[$key] : 0;
             $result[$i]['count'] = $value + $fullbackCount;
             ++$i;
         }

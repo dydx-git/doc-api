@@ -3,7 +3,6 @@
 namespace Readers;
 
 use auth\Login;
-use PDO;
 use Medoo\Medoo;
 
 class ClientsReader extends Reader
@@ -74,9 +73,8 @@ class ClientsReader extends Reader
 
         $pricesByClients = [];
 
-        foreach($clientPrices as $clientPrice)
-        {
-            if(!isset($pricesByClients[$clientPrice['clientid']])){
+        foreach ($clientPrices as $clientPrice) {
+            if (!isset($pricesByClients[$clientPrice['clientid']])) {
                 $pricesByClients[$clientPrice['clientid']] = $clientPrice['price'];
             }
         }

@@ -4,7 +4,7 @@ class DatabaseConnector
 {
     public static function getPdo()
     {
-        $ini = parse_ini_file(__DIR__.'/../../../../doc_includes/config.ini');
+        $ini = parse_ini_file(__DIR__ . '/../../../../doc_includes/config.ini');
         $databaseName = $ini['dbname'];
         $username = $ini['username'];
         $password = $ini['password'];

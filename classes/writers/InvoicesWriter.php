@@ -75,8 +75,8 @@ class InvoicesWriter extends Writer
             ],
             Medoo::raw(
                 'WHERE
-                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth'.
-                    Invoice::getRawQueryAddition($clientid).
+                    EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth' .
+                    Invoice::getRawQueryAddition($clientid) .
                     'GROUP BY `clientid`',
                 Invoice::getRawParameters($clientid)
             )

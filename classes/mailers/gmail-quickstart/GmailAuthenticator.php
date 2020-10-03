@@ -2,11 +2,12 @@
 
 use enums\Company;
 
-require __DIR__.'/vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
 
 class GmailAuthenticator
 {
     private GmailClientHelper $gmail;
+
     public function __construct(Company $company)
     {
         $connector = new GmailConnector($company);
@@ -19,7 +20,6 @@ class GmailAuthenticator
 
     public function getGmailClient()
     {
-
         return $this->gmail;
     }
 }

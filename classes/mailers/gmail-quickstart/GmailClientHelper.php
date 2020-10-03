@@ -1,6 +1,5 @@
 <?php
 
-use enums\Company;
 use Fuse\Fuse;
 use Medoo\Medoo;
 use Readers\EntitiesReader;
@@ -91,10 +90,12 @@ class GmailClientHelper
             $entitiesToRemove = $this->ner->recognize($msgBody);
 
             foreach ($entitiesToRemove as $entity) {
-                $msgBody = str_ireplace($entity, "", $msgBody);
+                $msgBody = str_ireplace($entity, '', $msgBody);
             }
             $emails[$i]['id'] = $id;
             $emails[$i]['body'] = $msgBody;
+            $emails[$i]['email'] = $currentSender;
+            $emails[$i]['date'] = $this->getHeader($headers, 'Date');
             $subject = $this->getHeader($headers, 'Subject');
             $emails[$i]['designName'][] = $this->speller->check(ucwords($subject));
             $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
@@ -124,16 +125,20 @@ class GmailClientHelper
 
     public function saveToProcessedEmails(array $data)
     {
-        $query = "INSERT IGNORE INTO <processed_email> (<id>, <matched>) VALUES (:id, :matched)";
+        $query = 'INSERT IGNORE INTO <processed_email> (<id>, <matched>, <doc_match>, <email_match>) VALUES (:id, :matched, :doc_match, :email_match)';
         $this->database->query($query, [
-            ":id" => $data['id'],
-            ":matched" => $data['matched']
+            ':id' => $data['id'],
+            ':matched' => $data['matched'],
+            ':doc_match' => $data['doc_match'],
+            ':email_match' => $data['email_match']
         ]);
     }
 
     public function removeJunkEmailTags($subject)
     {
         $subject = preg_replace("/([\[\(] *)?(RE?S?|FYI|FWD?) *([-:;)\]][ :;\])-]*|$)|\]+ *$/im", '', $subject);
+        $omit = ['Logo', 'Vector', 'The', 'PO'];
+        $subject = preg_replace('/\b(' . implode('|', $omit) . ')\b/u', '', $subject);
         return trim($subject);
     }
 
@@ -142,52 +147,83 @@ class GmailClientHelper
         $reader = new OrdersReader();
         $designsThisMonth = $reader->read();
 
-        $entityReader = new EntitiesReader();
-        $clientEmails = $entityReader->Read('client', 'email');
-        $clientEmails = array_column($clientEmails, 'label', 'value');
-        
+        $clientEmails = $this->getAllClientEmails();
+
         $i = 0;
         foreach ($designsThisMonth as $designDetails) {
             $design[$i]['name'] = $designDetails['name'];
+            $design[$i]['date'] = $designDetails['date'];
             $design[$i]['email'] = $clientEmails[$designDetails['clientid']];
             $i++;
         }
 
         $fuse = new Fuse($design, [
             'includeScore' => true,
-            'threshold' => 0.3,
-            'keys' => ["name"]
+            'threshold' => 0.5,
+            'keys' => ['name']
         ]);
 
         $emailIds = $this->readAllEmailsInAMonth();
-        
+
         $relevantEmailIds = array_unique($this->getUnprocessedEmailIds($emailIds));
         $emails = $this->getMessageDetails($relevantEmailIds);
 
-        $subjectsToIgnore = ["Re: Any New Orders?"];
+        $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
         foreach ($emails as $email) {
             foreach ($email['designName'] as $possibleDesignName) {
+                $matchFound = false;
                 $possibleDesignName = $this->removeJunkEmailTags($possibleDesignName);
 
-                if (strlen($possibleDesignName) <= 2 || 
-                    strpos($possibleDesignName, "IMG") === 0 || 
+                if (strlen($possibleDesignName) <= 2 ||
+                    strpos($possibleDesignName, 'IMG') === 0 ||
+                    strpos($possibleDesignName, 'As We Discussed') !== false ||
+                    strpos($possibleDesignName, 'Invoice #') !== false ||
                     in_array($possibleDesignName, $subjectsToIgnore)) {
+                    $this->saveToProcessedEmails([
+                        'id' => $email['id'],
+                        'matched' => 0,
+                        'email_match' => $possibleDesignName,
+                        'doc_match' => null
+                    ]);
                     continue;
                 }
                 $results = $fuse->search($possibleDesignName);
-                if (!$results) {
-                    $this->saveToProcessedEmails([
-                        'id' => $email['id'],
-                        'matched' => 0
-                    ]);
-                }
+
                 foreach ($results as $result) {
-                    $matchedEmails[$possibleDesignName] = $result['item'];
+                    $clientEmail = $result['item']['email'];
+                    $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
+
+                    if (!in_array($email['email'], $clientEmail)) {
+                        continue;
+                    }
+
+                    $emailDate = new DateTime($email['date']);
+                    $designDate = new DateTime($result['item']['date']);
+                    $diff = $designDate->diff($emailDate)->d;
+
+                    if ($diff >= 2) {
+                        continue;
+                    }
+
                     $this->saveToProcessedEmails([
                         'id' => $email['id'],
-                        'matched' => 1
+                        'matched' => 1,
+                        'email_match' => $possibleDesignName,
+                        'doc_match' => $result['item']['name']
                     ]);
+                    $matchFound = true;
+                    break;
                 }
+
+                if ($matchFound) {
+                    continue;
+                }
+                $this->saveToProcessedEmails([
+                    'id' => $email['id'],
+                    'matched' => 0,
+                    'email_match' => $possibleDesignName,
+                    'doc_match' => null
+                ]);
             }
         }
     }
@@ -226,7 +262,7 @@ class GmailClientHelper
                     $pageToken = $messagesResponse->getNextPageToken();
                 }
             } catch (Exception $e) {
-                echo 'An error occurred: '.$e->getMessage();
+                echo 'An error occurred: ' . $e->getMessage();
             }
         } while ($pageToken);
 
@@ -237,14 +273,14 @@ class GmailClientHelper
     {
         return in_array($currentSender, $clientEmails);
     }
-    
+
     public function getUnprocessedEmailIds($currentEmailIds)
     {
         $dateRange = $this->getStartAndEndDateForMonth();
         $processedEmailsThisMonth = $this->database->select('processed_email', 'id');
         // $processedEmailsThisMonth = $this->database->select('processed_email', 'id', [
         //     'date_processed[<>]' => [
-        //         $dateRange['baseTime']->format('Y-m-d'), 
+        //         $dateRange['baseTime']->format('Y-m-d'),
         //         $dateRange['endTime']->format('Y-m-d')
         //     ]
         // ]);
@@ -256,7 +292,7 @@ class GmailClientHelper
         $currentSender = $this->getHeader($header, 'From');
         if (preg_match_all('/<(.*?)>/', $currentSender, $matches)) {
             return [
-                'name' => strtok($currentSender, "<"),
+                'name' => strtok($currentSender, '<'),
                 'email' => reset($matches[1])
             ];
         }
@@ -273,15 +309,14 @@ class GmailClientHelper
         }
     }
 
-    public function getAllClientEmails()
+    public function getAllClientEmails(array $data = null)
     {
         $entityReader = new EntitiesReader();
         $clientEmails = $entityReader->Read('client', 'email');
-        $clientEmails = array_column($clientEmails, 'label');
-        foreach ($clientEmails as $email) {
-            foreach ($this->parseMultipleEmails($email) as $parsedEmail) {
-                $parsedClientEmails[] = $parsedEmail;
-            }
+        $clientEmails = array_column($clientEmails, 'label', 'value');
+        foreach ($clientEmails as $key => $value) {
+            $parsedEmails = $this->parseMultipleEmails($value);
+            $parsedClientEmails[$key] = count($parsedEmails) == 1 ? reset($parsedEmails) : $parsedEmails;
         }
 
         return $parsedClientEmails;
@@ -309,7 +344,7 @@ class GmailClientHelper
             return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
             // echo 'Message with ID: '.$message->getId().' retrieved.';
         } catch (Exception $e) {
-            echo 'An error occurred: '.$e->getMessage();
+            echo 'An error occurred: ' . $e->getMessage();
         }
     }
 

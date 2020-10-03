@@ -4,7 +4,6 @@ require_once dirname(__FILE__) . '/base32static.php';
 
 class TokenAuth6238
 {
-
     /**
      * verify
      *
@@ -30,14 +29,14 @@ class TokenAuth6238
 
     public static function getTokenCode($secretkey, $rangein30s = 3)
     {
-        $result = "";
+        $result = '';
         $key = base32static::decode($secretkey);
         $unixtimestamp = time() / 30;
 
         for ($i = -($rangein30s); $i <= $rangein30s; $i++) {
             $checktime = (int) ($unixtimestamp + $i);
             $thiskey = self::oath_hotp($key, $checktime);
-            $result = $result . " # " . self::oath_truncate($thiskey, 6);
+            $result = $result . ' # ' . self::oath_truncate($thiskey, 6);
         }
 
         return $result;
@@ -45,7 +44,7 @@ class TokenAuth6238
 
     public static function getTokenCodeDebug($secretkey, $rangein30s = 3)
     {
-        $result = "";
+        $result = '';
         print "<br/>SecretKey: $secretkey <br/>";
 
         $key = base32static::decode($secretkey);
@@ -59,10 +58,10 @@ class TokenAuth6238
             print "Calculating oath_hotp from (int)(unixtimestamp +- 30sec offset): $checktime basing on secret key<br/>";
 
             $thiskey = self::oath_hotp($key, $checktime, true);
-            print "======================================================<br/>";
-            print "CheckTime: $checktime oath_hotp:" . $thiskey . "<br/>";
+            print '======================================================<br/>';
+            print "CheckTime: $checktime oath_hotp:" . $thiskey . '<br/>';
 
-            $result = $result . " # " . self::oath_truncate($thiskey, 6, true);
+            $result = $result . ' # ' . self::oath_truncate($thiskey, 6, true);
         }
 
         return $result;
@@ -70,17 +69,17 @@ class TokenAuth6238
 
     public static function getBarCodeUrl($username, $domain, $secretkey, $issuer)
     {
-        $url = "http://chart.apis.google.com/chart";
-        $url = $url . "?chs=200x200&chld=M|0&cht=qr&chl=otpauth://totp/";
-        $url = $url . $username . "@" . $domain . "%3Fsecret%3D" . $secretkey . '%26issuer%3D' . rawurlencode($issuer);
+        $url = 'http://chart.apis.google.com/chart';
+        $url = $url . '?chs=200x200&chld=M|0&cht=qr&chl=otpauth://totp/';
+        $url = $url . $username . '@' . $domain . '%3Fsecret%3D' . $secretkey . '%26issuer%3D' . rawurlencode($issuer);
 
         return $url;
     }
 
     public static function generateRandomClue($length = 16)
     {
-        $b32 = "234567QWERTYUIOPASDFGHJKLZXCVBNM";
-        $s = "";
+        $b32 = '234567QWERTYUIOPASDFGHJKLZXCVBNM';
+        $s = '';
 
         for ($i = 0; $i < $length; $i++) {
             $s .= $b32[rand(0, 31)];
@@ -91,7 +90,7 @@ class TokenAuth6238
 
     private static function hotp_tobytestream($key)
     {
-        $result = array();
+        $result = [];
         $last = strlen($key);
         for ($i = 0; $i < $last; $i = $i + 2) {
             $x = $key[$i] + $key[$i + 1];
@@ -105,12 +104,12 @@ class TokenAuth6238
 
     private static function oath_hotp($key, $counter, $debug = false)
     {
-        $result = "";
+        $result = '';
         $orgcounter = $counter;
-        $cur_counter = array(0, 0, 0, 0, 0, 0, 0, 0);
+        $cur_counter = [0, 0, 0, 0, 0, 0, 0, 0];
 
         if ($debug) {
-            print "Packing counter $counter (" . dechex($counter) . ")into binary string - pay attention to hex representation of key and binary representation<br/>";
+            print "Packing counter $counter (" . dechex($counter) . ')into binary string - pay attention to hex representation of key and binary representation<br/>';
         }
 
         for ($i = 7; $i >= 0; $i--) {
@@ -118,7 +117,7 @@ class TokenAuth6238
             $cur_counter[$i] = pack('C*', $counter);
 
             if ($debug) {
-                print $cur_counter[$i] . "(" . dechex(ord($cur_counter[$i])) . ")" . " from $counter <br/>";
+                print $cur_counter[$i] . '(' . dechex(ord($cur_counter[$i])) . ')' . " from $counter <br/>";
             }
 
             $counter = $counter >> 8;
@@ -126,10 +125,10 @@ class TokenAuth6238
 
         if ($debug) {
             foreach ($cur_counter as $char) {
-                print ord($char) . " ";
+                print ord($char) . ' ';
             }
 
-            print "<br/>";
+            print '<br/>';
         }
 
         $binary = implode($cur_counter);
@@ -138,8 +137,8 @@ class TokenAuth6238
         str_pad($binary, 8, chr(0), STR_PAD_LEFT);
 
         if ($debug) {
-            print "Prior to HMAC calculation pad with zero on the left until 8 characters.<br/>";
-            print "Calculate sha1 HMAC(Hash-based Message Authentication Code http://en.wikipedia.org/wiki/HMAC).<br/>";
+            print 'Prior to HMAC calculation pad with zero on the left until 8 characters.<br/>';
+            print 'Calculate sha1 HMAC(Hash-based Message Authentication Code http://en.wikipedia.org/wiki/HMAC).<br/>';
             print "hash_hmac ('sha1', $binary, $key)<br/>";
         }
 
@@ -154,18 +153,18 @@ class TokenAuth6238
 
     private static function oath_truncate($hash, $length = 6, $debug = false)
     {
-        $result = "";
+        $result = '';
 
         // Convert to dec
         if ($debug) {
-            print "converting hex hash into characters<br/>";
+            print 'converting hex hash into characters<br/>';
         }
 
         $hashcharacters = str_split($hash, 2);
 
         if ($debug) {
             print_r($hashcharacters);
-            print "<br/>and convert to decimals:<br/>";
+            print '<br/>and convert to decimals:<br/>';
         }
 
         for ($j = 0; $j < count($hashcharacters); $j++) {
@@ -182,8 +181,8 @@ class TokenAuth6238
         $offset = $hmac_result[19] & 0xf;
 
         if ($debug) {
-            print "Calculating offset as 19th element of hmac:" . $hmac_result[19] . "<br/>";
-            print "offset:" . $offset;
+            print 'Calculating offset as 19th element of hmac:' . $hmac_result[19] . '<br/>';
+            print 'offset:' . $offset;
         }
 
         $result = (

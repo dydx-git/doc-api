@@ -2,7 +2,6 @@
 
 namespace Controller;
 
-use enums\Company;
 use Readers\EntitiesReader;
 
 class EntityController extends Controller

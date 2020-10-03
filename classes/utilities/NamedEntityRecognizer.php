@@ -6,38 +6,41 @@ class NamedEntityRecognizer
     private $key;
     private $headers;
 
-    public function __construct() {
-        $ini = parse_ini_file(__DIR__.'/../../credentials.ini');
-        $this->endpoint = $ini['azureNEREndpoint'];
+    public function __construct()
+    {
+        $ini = parse_ini_file(__DIR__ . '/../../credentials.ini');
+        $this->endpoint = $ini['azureNEREndpoint'] . 'text/analytics/v3.0/entities/recognition/general';
         $this->key = $ini['azureNERKey'];
         $this->headers = "Content-Type: application/json\r\n" .
-        "Ocp-Apim-Subscription-Key: $this->key\r\n" . 
+        "Ocp-Apim-Subscription-Key: $this->key\r\n" .
         "Accept: application/json\r\n";
     }
 
     public function recognize(string $emailMsg)
     {
         return [];
-        if (strlen($emailMsg) <= 1 || strlen($emailMsg) <= 1) return $emailMsg;
+        if (strlen($emailMsg) <= 1 || strlen($emailMsg) <= 1) {
+            return $emailMsg;
+        }
 
-        $data = array (
+        $data = [
             'documents' => [
                 [
-                    "id" => 1,
-                    "language" => "en",
-                    "text" => $emailMsg
+                    'id' => 1,
+                    'language' => 'en',
+                    'text' => $emailMsg
                 ]
             ]
-        );
+        ];
 
-        $options = array (
-            'http' => array (
+        $options = [
+            'http' => [
                 'header' => $this->headers,
                 'method' => 'POST',
                 'content' => json_encode($data)
-            )
-        );
-        $context  = stream_context_create($options);
+            ]
+        ];
+        $context = stream_context_create($options);
 
         $result = file_get_contents($this->endpoint, false, $context);
 

@@ -11,7 +11,7 @@ class OrderController extends Controller
     public function readAction($id = '', $idparent = '')
     {
         $ordersReader = new OrdersReader($this->pdo);
-        
+
         $orders = ('all' == $idparent)
                     ? $ordersReader->Read($showAllorders = true)
                     : $ordersReader->Read($showAllorders = false);
@@ -22,7 +22,7 @@ class OrderController extends Controller
     public function createAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
-        
+
         $this->database->insert(
             'design',
             [

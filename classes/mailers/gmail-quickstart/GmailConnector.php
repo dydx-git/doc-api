@@ -10,7 +10,7 @@ class GmailConnector
 
     public function __construct(Company $company)
     {
-        $this->credentials = __DIR__.'/credentials.json';
+        $this->credentials = __DIR__ . '/credentials.json';
         $this->isConnected = false;
         $this->company = $company;
         $this->client = $this->createClient();
@@ -51,7 +51,7 @@ class GmailConnector
         // The file token.json stores the user's access and refresh tokens, and is
         // created automatically when the authorization flow completes for the first
         // time.
-        $tokenPath = __DIR__."/tokens/{$this->company}-token.json";
+        $tokenPath = __DIR__ . "/tokens/{$this->company}-token.json";
         if (file_exists($tokenPath)) {
             $accessToken = json_decode(file_get_contents($tokenPath), true);
             $client->setAccessToken($accessToken);
