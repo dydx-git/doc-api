@@ -113,52 +113,14 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        foreach ($post['serialsDict'] as $rowId) {
-            $this->database->update(
-                'design',
-                [
-                    'serial' => $rowId['newData']
-                ],
-                [
-                    'id' => $rowId['oldData']
-                ]
-            );
-        }
-    }
-
-    public function reviseAction()
-    {
-        $post = json_decode(file_get_contents('php://input'), true);
-        
-        $this->database->insert('revision', [
-            'description' => $post['desc'],
-            'date' => (new DateTime())->format('Y-m-d'),
-            'designid' => $post['designid']
-        ]);
-    }
-
-    public function readRevisionAction($id = '')
-    {
-        $revisions = $this->database->select('revision', 
-        [
-            'id',
-            'description(desc)',
-            'date'
-        ], [
-            'designid' => $id
-        ]);
-
-        echo json_encode($revisions);
-    }
-
-    public function updateRevisionAction()
-    {
-        $post = json_decode(file_get_contents('php://input'), true);
-
-        $this->database->update('revision', [
-            'description' => $post['desc']
-        ], [
-            'id' => $post['id']
-        ]);
+        $this->database->update(
+            'design',
+            [
+                'serial' => (int)$post['newData']
+            ],
+            [
+                'id' => (int)$post['oldData']
+            ]
+        );
     }
 }

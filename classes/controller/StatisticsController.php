@@ -170,6 +170,22 @@ class StatisticsController extends Controller
         echo json_encode($comparator->getVendorSpecificSummary($id, $date));
     }
 
+    public function topClientsOfEmployeeAction()
+    {
+        $comparator = new Comparator();
+        $result = $comparator->getEmployeeTopClientsLastWeek();
+
+        echo json_encode($result);
+    }
+
+    public function designCountOfEmployeeAction()
+    {
+        $comparator = new Comparator();
+        $result = $comparator->getEmployeeDesignCountEachWeek();
+
+        echo json_encode($result);
+    }
+
     private function setClientsLastMonthDesigns()
     {
         if ($this->clientLastMonthDesigns) {
