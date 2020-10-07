@@ -10,7 +10,7 @@ class SpellChecker
     public function __construct()
     {
         $ini = parse_ini_file(__DIR__ . '/../../credentials.ini');
-        $this->endpoint = $ini['bingSpellCheckEndpoint'] . '/bing/v7.0/spellcheck?';
+        $this->endpoint = $ini['bingSpellCheckEndpoint'] . 'bing/v7.0/spellcheck?';
         $this->params = 'mkt=en-us&mode=proof';
         $this->key = $ini['bingSpellCheckKey'];
         $this->headers = "Content-type: application/x-www-form-urlencoded\r\n" .

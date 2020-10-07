@@ -8,7 +8,7 @@ class EntityController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
-        $entitiesReader = new EntitiesReader;
+        $entitiesReader = new EntitiesReader();
         $result = $entitiesReader->Read($id);
 
         echo json_encode($result);

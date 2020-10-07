@@ -1,5 +1,6 @@
 <?php
 
+use enums\Company;
 use Fuse\Fuse;
 use Medoo\Medoo;
 use Readers\EntitiesReader;
@@ -12,14 +13,16 @@ class GmailClientHelper
     protected Google_Service_Gmail $service;
     protected NamedEntityRecognizer $ner;
     protected SpellChecker $speller;
+    protected Company $company;
     private Medoo $database;
 
-    public function __construct($client)
+    public function __construct(Google_Client $client, Company $company)
     {
         $this->client = $client;
         $this->service = new Google_Service_Gmail($this->client);
         $this->ner = new NamedEntityRecognizer();
         $this->speller = new SpellChecker();
+        $this->company = $company;
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
@@ -142,6 +145,42 @@ class GmailClientHelper
         return trim($subject);
     }
 
+    private function createMessage($sender, $to, $subject, $messageText)
+    {
+        $message = new Google_Service_Gmail_Message();
+
+        $rawMessageString = "From: <{$sender}>\r\n";
+        $rawMessageString .= "To: <{$to}>\r\n";
+        $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
+        $rawMessageString .= "MIME-Version: 1.0\r\n";
+        $rawMessageString .= "Content-Type: text/html; charset=utf-8\r\n";
+        $rawMessageString .= 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n";
+        $rawMessageString .= "{$messageText}\r\n";
+
+        $rawMessage = strtr(base64_encode($rawMessageString), array('+' => '-', '/' => '_'));
+
+        $message->setRaw($rawMessage);
+        return $message;
+    }
+
+    public function sendEmail(string $to, string $subject, string $messageText)
+    {
+        $entityReader = new EntitiesReader();
+        $companyDetails = $entityReader->Read('company', 'email');
+        $companyEmail = array_column($companyDetails, 'label', 'value');
+        $companyEmail = $companyEmail[$this->company->getValue()];
+
+        $message = $this->createMessage($companyEmail, $to, $subject, $messageText);
+
+        try {
+            $message = $this->service->users_messages->send("me", $message);
+            echo 'Message with ID: ' . $message->getId() . ' sent.';
+            return $message;
+        } catch (Exception $e) {
+            echo 'An error occurred: ' . $e->getMessage();
+        }
+    }
+
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
@@ -177,7 +216,7 @@ class GmailClientHelper
                 if (strlen($possibleDesignName) <= 2 ||
                     strpos($possibleDesignName, 'IMG') === 0 ||
                     strpos($possibleDesignName, 'As We Discussed') !== false ||
-                    strpos($possibleDesignName, 'Invoice #') !== false ||
+                    strpos($possibleDesignName, 'Invoice') !== false ||
                     in_array($possibleDesignName, $subjectsToIgnore)) {
                     $this->saveToProcessedEmails([
                         'id' => $email['id'],

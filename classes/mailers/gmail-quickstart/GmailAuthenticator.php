@@ -15,7 +15,7 @@ class GmailAuthenticator
         if (!$connector->isConnected) {
             $connector->getUnauthenticatedData();
         }
-        $this->gmail = new GmailClientHelper($connector->getClient());
+        $this->gmail = new GmailClientHelper($connector->getClient(), $company);
     }
 
     public function getGmailClient()

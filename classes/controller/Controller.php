@@ -9,7 +9,6 @@ use Twig;
 
 abstract class Controller
 {
-    protected $pdo;
     protected $authenticator;
     protected $twig;
     protected Medoo $database;

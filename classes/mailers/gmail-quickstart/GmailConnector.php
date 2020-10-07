@@ -42,7 +42,7 @@ class GmailConnector
     {
         $client = new Google_Client();
         $client->setApplicationName('Gmail API PHP Quickstart');
-        $client->setScopes(Google_Service_Gmail::GMAIL_READONLY);
+        $client->setScopes(Google_Service_Gmail::MAIL_GOOGLE_COM);
         $client->setAuthConfig($this->credentials);
         $client->setAccessType('offline');
         $client->setPrompt('select_account consent');
