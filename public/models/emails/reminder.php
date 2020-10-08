@@ -38,7 +38,7 @@ if ('Sat' != $now->format('D') || 'Sun' != $now->format('D')) {
 
             $mailer = $mail_initializer->Start($current_company_id);
 
-            $email_content = file_get_contents(__DIR__.'/../../../templates/client/reminder.html');
+            $email_content = file_get_contents(__DIR__ . '/../../../templates/client/reminder.html');
 
             $current_company = $mail_initializer->get_companies_info($current_company_id);
 

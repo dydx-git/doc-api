@@ -157,7 +157,7 @@ class GmailClientHelper
         $rawMessageString .= 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n";
         $rawMessageString .= "{$messageText}\r\n";
 
-        $rawMessage = strtr(base64_encode($rawMessageString), array('+' => '-', '/' => '_'));
+        $rawMessage = strtr(base64_encode($rawMessageString), ['+' => '-', '/' => '_']);
 
         $message->setRaw($rawMessage);
         return $message;
@@ -173,7 +173,7 @@ class GmailClientHelper
         $message = $this->createMessage($companyEmail, $to, $subject, $messageText);
 
         try {
-            $message = $this->service->users_messages->send("me", $message);
+            $message = $this->service->users_messages->send('me', $message);
             echo 'Message with ID: ' . $message->getId() . ' sent.';
             return $message;
         } catch (Exception $e) {
@@ -346,33 +346,6 @@ class GmailClientHelper
                 return $header['value'];
             }
         }
-    }
-
-    public function getAllClientEmails(array $data = null)
-    {
-        $entityReader = new EntitiesReader();
-        $clientEmails = $entityReader->Read('client', 'email');
-        $clientEmails = array_column($clientEmails, 'label', 'value');
-        foreach ($clientEmails as $key => $value) {
-            $parsedEmails = $this->parseMultipleEmails($value);
-            $parsedClientEmails[$key] = count($parsedEmails) == 1 ? reset($parsedEmails) : $parsedEmails;
-        }
-
-        return $parsedClientEmails;
-    }
-
-    private function parseMultipleEmails(string $email)
-    {
-        // Here, I'm assuming that we want to send invoices
-        // to all contacts. We'll put the emails inside
-        // paranthesis for when we want to exclude an email
-
-        $invoicing_email = explode('/', $email);
-        foreach ($invoicing_email as $key => $value) {
-            $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', $value); // implements exclusion rule
-        }
-
-        return array_filter($invoicing_email);
     }
 
     private function getMessage($messageId, string $userId = null)

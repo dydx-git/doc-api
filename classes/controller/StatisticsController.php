@@ -56,7 +56,7 @@ class StatisticsController extends Controller
         return array_values($stayingClients);
     }
 
-    public function departingClientsAction()
+    public function departingClientsAction(int $id = 25)
     {
         $this->setClientMonthlyAverages();
         $this->setClientsLastMonthDesigns();
@@ -69,7 +69,7 @@ class StatisticsController extends Controller
             return $b['value'] <=> $a['value'];
         });
 
-        return array_slice($departingClients, 0, 15);
+        return array_slice($departingClients, 0, $id);
     }
 
     public function newClientsAction()

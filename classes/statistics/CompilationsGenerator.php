@@ -112,6 +112,7 @@ class CompilationsGenerator
     public function getClientDesignsLastMonth()
     {
         $pastMonth = new DateTime('-1 month');
+        $yesterday = new DateTime('-1 day');
 
         return $this->database->select(
             'design',
@@ -127,12 +128,10 @@ class CompilationsGenerator
                     'value' => Medoo::raw('COUNT(`design`.`id`)'),
                 ],
             ],
-            Medoo::raw(
-                'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth GROUP BY clientid',
-                [
-                    ':previousMonth' => $pastMonth->format('Ym'),
-                ]
-            )
+            [
+                'date[<>]' => [$pastMonth->format('Y-m-d'), $yesterday->format('Y-m-d')],
+                'GROUP' => 'clientid'
+            ]
         );
     }
 

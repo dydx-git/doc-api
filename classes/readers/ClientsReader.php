@@ -81,4 +81,31 @@ class ClientsReader extends Reader
 
         return $pricesByClients;
     }
+
+    public function getAllEmails()
+    {
+        $entityReader = new EntitiesReader();
+        $clientEmails = $entityReader->Read('client', 'email');
+        $clientEmails = array_column($clientEmails, 'label', 'value');
+        foreach ($clientEmails as $key => $value) {
+            $parsedEmails = $this->parseMultipleEmails($value);
+            $parsedClientEmails[$key] = count($parsedEmails) == 1 ? reset($parsedEmails) : $parsedEmails;
+        }
+
+        return $parsedClientEmails;
+    }
+
+    private function parseMultipleEmails(string $email)
+    {
+        // Here, I'm assuming that we want to send invoices
+        // to all contacts. We'll put the emails inside
+        // paranthesis for when we want to exclude an email
+
+        $invoicing_email = explode('/', $email);
+        foreach ($invoicing_email as $key => $value) {
+            $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', $value); // implements exclusion rule
+        }
+
+        return array_filter($invoicing_email);
+    }
 }

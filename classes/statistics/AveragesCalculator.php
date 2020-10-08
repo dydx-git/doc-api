@@ -41,7 +41,7 @@ class AveragesCalculator
 
     public function getClientDesigns(): array
     {
-        $previous_month = new DateTime('-1 month');
+        $previous_month = new DateTime('-2 month');
 
         $clientDesignsCount = $this->database->select(
             'design',
@@ -87,7 +87,7 @@ class AveragesCalculator
 
     private function divideByMonthForEachRespectively(array $arrayData): array
     {
-        $pastMonth = new DateTime('-1 month');
+        $pastMonth = new DateTime('-2 month');
 
         foreach ($arrayData as $key => $value) {
             if ($value['value'] < 10) {
