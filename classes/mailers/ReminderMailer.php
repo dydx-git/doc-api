@@ -4,6 +4,7 @@ use Controller\StatisticsController;
 use enums\Company;
 use Medoo\Medoo;
 use Readers\ClientsReader;
+use Readers\CompaniesReader;
 
 class ReminderMailer
 {
@@ -29,18 +30,11 @@ class ReminderMailer
         return $clientsToMail;
     }
 
-    public function getClientsToEmailToday()
+    public function getClientsToEmailToday(array $clientsToMail)
     {
-        $clientsToMail = $this->database->select('follow_up', [
-            'id',
-            'email',
-            'frequency',
-            'last_emailed'
-        ]);
-
         $now = new DateTime();
 
-        foreach ($clientsToMail as $client) {
+        foreach ($clientsToMail as $client) {    
             if (is_null($client['last_emailed'])) {
                 $clientsToMailToday[$client['id']] = $client;
                 continue;
@@ -60,14 +54,15 @@ class ReminderMailer
         return $clientsToMailToday ?? null;
     }
 
-    public function removeInactiveMails(array $follow_ups, array $clients_to_mail)
+    public function removeInactiveMails(array $clientsToMail)
     {
-        $follow_ups = array_column($follow_ups, 'email', 'id');
-        $inactive_mails = array_diff_key($follow_ups, $clients_to_mail);
+        $followUps = $this->database->select('follow_up', ['id']);
 
-        foreach ($inactive_mails as $key => $value) {
-            $emailsTable->delete($key);
-        }
+        $inactiveClients = array_diff_key(array_column($followUps, 'id'), $clientsToMail);
+        
+        $this->database->delete('follow_up', [
+            'id' => $inactiveClients
+        ]);
     }
 
     public function updateLastEmailed(int $mailedClientKey)
@@ -96,40 +91,71 @@ class ReminderMailer
             $this->database->insert('follow_up', [
                 'id' => $value,
                 'email' => is_array($clientEmail) ? reset($clientEmail) : $clientEmail,
-                'frequency' => 2,
+                'frequency' => 1,
                 'last_emailed' => null,
             ]);
         }
     }
 
-    private function getClientGroupedByCompany(array $clients)
-    {
-        return $this->database->select(
-            'client',
-            [
-                '[>]company' => ['companyid' => 'id'],
-                '[>]follow_up' => ['id' => 'id'],
-            ],
-            [
-                'follow_up.email',
-                'companyid',
-                'name' => Medoo::raw("substring_index(`client`.`name`, ' ', 1)")
-            ],
-            [
-                'client.id' => array_keys($clients)
-            ]
-        );
-    }
-
     public function send()
     {
-        $this->insertNewMailingEntries($this->getClientsToEmail());
-        $clientsToMail = $this->getClientGroupedByCompany($this->getClientsToEmailToday());
+        $clientsToMail = $this->getClientsToEmail();
+
+        $this->insertNewMailingEntries($clientsToMail);
+        $this->removeInactiveMails($clientsToMail);
+        
+        $clientsToMail = $this->database->select(
+            'follow_up', 
+        [
+            '[>]client' => ['id' => 'id']
+        ], 
+        [
+            'name' => Medoo::raw("substring_index(`client`.`name`, ' ', 1)"),
+            'follow_up.id',
+            'follow_up.email',
+            'frequency',
+            'last_emailed',
+            'companyid'
+        ]);
+
+        $clientsToMail = $this->getClientsToEmailToday($clientsToMail);
+
+        if (!$clientsToMail) {
+            return false;
+        }
+
+        $companiesReader = new CompaniesReader();
+        $companies = $companiesReader->Read();
 
         foreach ($clientsToMail as $client) {
             $company = new Company((int)$client['companyid']);
             $gmail = new GmailAuthenticator($company);
             $gmail = $gmail->getGmailClient();
+
+            $company = $companies[$client['companyid']];
+
+            $infoVariables = [
+                'EnterNameHere' => $client['name'],
+                'EnterCompanyNameHere' => $company['name'],
+                'EnterCompanyAddressHere' => $company['address']
+            ];
+
+            $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
+
+            foreach ($infoVariables as $infoReplace => $companyInfo) {
+                $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
+            }
+
+            // $send = $gmail->sendEmail(
+            //     [
+            //         'email' => $client['email'],
+            //         'name' => $client['name']
+            //     ], 'Any new orders?', $emailContent
+            // );
+
+            // if ($send->labelIds === 'SENT') {
+            //     $this->updateLastEmailed($client['id']);
+            // }
         }
     }
 }

@@ -12,13 +12,9 @@ use ReminderMailer;
 class EmailController extends Controller
 {
     protected Medoo $database;
-    private GmailClientHelper $gmail;
 
     public function __construct()
     {
-        $gmail = new GmailAuthenticator(Company::ITEC());
-        $this->gmail = $gmail->getGmailClient();
-
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
@@ -38,6 +34,6 @@ class EmailController extends Controller
     {
         $reminderMailer = new ReminderMailer();
 
-        var_dump($reminderMailer->getClientsToEmail());
+        $reminderMailer->send();
     }
 }

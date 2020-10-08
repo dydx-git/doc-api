@@ -10,7 +10,7 @@ class OrderController extends Controller
 {
     public function readAction($id = '', $idparent = '')
     {
-        $ordersReader = new OrdersReader($this->pdo);
+        $ordersReader = new OrdersReader();
 
         $orders = ('all' == $idparent)
                     ? $ordersReader->Read($showAllorders = true)

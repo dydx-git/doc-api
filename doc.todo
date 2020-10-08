@@ -78,12 +78,15 @@
  ✔ Allow easy copy of invoice number formatted for PayPal @done(20-03-19 16:53)
  ✔ Investigate the error 'At least one email address should be provided' when emailing @done(20-03-24 02:25)
  ✔ Fix reset password to actually work as intended @done(20-03-24 15:03)
- ☐ Fix forgot password UI to work reliably
+ ✔ Fix forgot password UI to work reliably @done(20-10-09 01:42)
  ✔ add enums for invoice and order status @done(20-06-18 01:32)
  ✔ Investigate why update selectbox in All Orders doesn't load value properly @done(20-04-01 19:32)
  ✔ Investigate where the username is set as admin @done(20-04-06 16:34)
- ☐ Investigate why daily orders counter doesn't work as expected
+ ✔ Investigate why daily orders counter doesn't work as expected @done(20-10-09 01:42)
  ✘ Delete username column in employee table on production @cancelled(20-06-18 01:32)
  ✔ Investigate invoices not downloading properly @done(20-06-18 01:31)
- ☐ Replace tinymce with quilljs
- ☐ Implement urldecode when serving up the saved leads
+ ✔ Replace tinymce with quilljs @done(20-10-09 01:42)
+ ✔ Implement urldecode when serving up the saved leads @done(20-10-09 01:42)
+ ☐ Match departing clients to the old one
+ ☐ Show hours along with day in human readable time
+ ☐ Implement sales rep goals

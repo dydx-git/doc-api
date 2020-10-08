@@ -3,6 +3,7 @@
 use enums\Company;
 use Fuse\Fuse;
 use Medoo\Medoo;
+use Readers\CompaniesReader;
 use Readers\EntitiesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
@@ -145,12 +146,18 @@ class GmailClientHelper
         return trim($subject);
     }
 
-    private function createMessage($sender, $to, $subject, $messageText)
+    private function createMessage(array $sender, array $to, $subject, $messageText)
     {
         $message = new Google_Service_Gmail_Message();
 
-        $rawMessageString = "From: <{$sender}>\r\n";
-        $rawMessageString .= "To: <{$to}>\r\n";
+        $senderEmail = $sender['email'];
+        $senderName = $sender['name'];
+
+        $recipientEmail = $to['email'];
+        $recipientName = $to['name'];
+
+        $rawMessageString = "From: {$senderName} <{$senderEmail}>\r\n";
+        $rawMessageString .= "To: {$recipientName} <{$recipientEmail}>\r\n";
         $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
         $rawMessageString .= "MIME-Version: 1.0\r\n";
         $rawMessageString .= "Content-Type: text/html; charset=utf-8\r\n";
@@ -163,14 +170,12 @@ class GmailClientHelper
         return $message;
     }
 
-    public function sendEmail(string $to, string $subject, string $messageText)
+    public function sendEmail(array $to, string $subject, string $messageText)
     {
-        $entityReader = new EntitiesReader();
-        $companyDetails = $entityReader->Read('company', 'email');
-        $companyEmail = array_column($companyDetails, 'label', 'value');
-        $companyEmail = $companyEmail[$this->company->getValue()];
-
-        $message = $this->createMessage($companyEmail, $to, $subject, $messageText);
+        $companiesReader = new CompaniesReader();
+        $companies = $companiesReader->Read();
+        $company = $companies[$this->company->getValue()];
+        $message = $this->createMessage($company, $to, $subject, $messageText);
 
         try {
             $message = $this->service->users_messages->send('me', $message);
