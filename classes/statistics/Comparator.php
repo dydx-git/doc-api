@@ -2,9 +2,9 @@
 
 namespace statistics;
 
+use auth\Login;
 use DatabaseConnector;
 use DateTime;
-use Delight\Auth\Auth;
 use Medoo\Medoo;
 
 class Comparator
@@ -21,11 +21,9 @@ class Comparator
 
     public function getEmployeeTopClientsLastWeek(): array
     {
-        $auth = new Auth(DatabaseConnector::getPdo());
+        $auth = new Login();
 
-        if (!$auth->getUserId()) {
-            return [];
-        }
+        $employeeId = $auth->getCurrentEmployeeId();
 
         $week_start = new DateTime('-1 week');
         $week_end = new DateTime();
@@ -45,7 +43,7 @@ class Comparator
                     $week_start->format('Y-m-d'),
                     $week_end->format('Y-m-d')
                 ],
-                'employee.id' => $auth->getUserId(),
+                'employee.id' => $employeeId,
                 'GROUP' => 'clientid',
                 'ORDER' => ['count' => 'DESC'],
                 'LIMIT' => 5
@@ -55,11 +53,9 @@ class Comparator
 
     public function getEmployeeDesignCountEachWeek(): array
     {
-        $auth = new Auth(DatabaseConnector::getPdo());
+        $auth = new Login();
 
-        if (!$auth->getUserId()) {
-            return [];
-        }
+        $employeeId = $auth->getCurrentEmployeeId();
 
         $now = new DateTime();
 
@@ -76,11 +72,9 @@ class Comparator
             Medoo::raw(
                 'WHERE
                 employee.id = :userid
-                AND EXTRACT(YEAR_MONTH FROM `date`) = :now
-                GROUP BY WEEK(`date`)',
+                GROUP BY WEEK(`date`) ORDER BY `week` DESC LIMIT 5',
                 [
-                    ':userid' => $auth->getUserId(),
-                    ':now' => $now->format('Ym')
+                    ':userid' => $employeeId
                 ]
             )
         );

@@ -173,7 +173,10 @@ class StatisticsController extends Controller
     public function topClientsOfEmployeeAction()
     {
         $comparator = new Comparator();
-        $result = $comparator->getEmployeeTopClientsLastWeek();
+        $data = $comparator->getEmployeeTopClientsLastWeek();
+
+        $result['label'] = array_column($data, 'name');
+        $result['data'] = array_column($data, 'count');
 
         echo json_encode($result);
     }
@@ -181,7 +184,14 @@ class StatisticsController extends Controller
     public function designCountOfEmployeeAction()
     {
         $comparator = new Comparator();
-        $result = $comparator->getEmployeeDesignCountEachWeek();
+        $data = $comparator->getEmployeeDesignCountEachWeek();
+
+        usort($data, function ($a, $b) {
+            return $a['week'] <=> $b['week'];
+        });
+
+        $result['label'] = array_column($data, 'week');
+        $result['data'] = array_column($data, 'count');
 
         echo json_encode($result);
     }
