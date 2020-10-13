@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use auth\Login;
 use DateTime;
 use Medoo\Medoo;
 use Readers\OrdersReader;
@@ -122,5 +123,34 @@ class OrderController extends Controller
                 'id' => (int)$post['oldData']
             ]
         );
+    }
+
+    public function employeePendingReadAction()
+    {
+        $auth = new Login();
+
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $result = $this->database->select(
+            'design', 
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'design.name(design(name))',
+                'price',
+                'date',
+                'client.name(clientname)',
+                'vendor.name(vendorname)'
+            ],
+            [
+                'status' => 0,
+                'client.employeeid' => $employeeId,
+                'ORDER' => ['design.id' => 'DESC']
+            ]
+        );
+
+        echo json_encode($result);
     }
 }
