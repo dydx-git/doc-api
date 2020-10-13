@@ -8,7 +8,7 @@ class ClientController extends Controller
 {
     public function readAction($id = '', $idparent = '', $event = '')
     {
-        $clientsReader = new ClientsReader($this->pdo);
+        $clientsReader = new ClientsReader();
         echo json_encode($clientsReader->Read());
     }
 
@@ -65,7 +65,7 @@ class ClientController extends Controller
 
     public function priceAction()
     {
-        $clientsReader = new ClientsReader($this->pdo);
+        $clientsReader = new ClientsReader();
         echo json_encode($clientsReader->getRegularPrice());
     }
 }

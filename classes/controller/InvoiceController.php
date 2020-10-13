@@ -10,7 +10,7 @@ class InvoiceController extends Controller
 {
     public function readAction($id = '')
     {
-        $invoicesReader = new InvoicesReader($this->pdo);
+        $invoicesReader = new InvoicesReader();
 
         $companyToEnums = [
             'bww' => Company::BWW(),
