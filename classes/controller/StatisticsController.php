@@ -65,11 +65,19 @@ class StatisticsController extends Controller
             $this->clientLastMonthDesigns
         );
 
-        usort($departingClients, function ($a, $b) {
+        foreach ($departingClients as $client) {
+            if (strpos($client['name'], 'Deprecated') !== false) {
+                continue;
+            }
+
+            $result[] = $client;
+        }
+
+        usort($result, function ($a, $b) {
             return $b['value'] <=> $a['value'];
         });
 
-        return array_slice($departingClients, 0, $id);
+        return array_slice($result, 0, $id);
     }
 
     public function newClientsAction()

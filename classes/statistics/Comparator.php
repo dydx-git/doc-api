@@ -23,7 +23,8 @@ class Comparator
     {
         $auth = new Login();
 
-        $employeeId = $auth->getCurrentEmployeeId();
+        // $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = 4;
 
         $week_start = new DateTime('-1 week');
         $week_end = new DateTime();
@@ -55,7 +56,8 @@ class Comparator
     {
         $auth = new Login();
 
-        $employeeId = $auth->getCurrentEmployeeId();
+        // $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = 4;
 
         $now = new DateTime();
 

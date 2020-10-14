@@ -10,13 +10,9 @@ class OrdersReader extends Reader
 {
     public function Read(bool $showAllOrders = false): array
     {
-        $past_forty_days = new DateTime('-40 days');
-        $date_ranges = [
-            $past_forty_days->format('Y-m-d'),
-            $this->now->format('Y-m-d')
-        ];
+        $pastFortyDays = new DateTime('-40 days');
         $whereParameters = [
-            'date[<>]' => $date_ranges,
+            'date[>]' => $pastFortyDays->format('Y-m-d'),
             'ORDER' => ['design.id' => 'DESC']
         ];
 

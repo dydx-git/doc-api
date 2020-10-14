@@ -41,7 +41,8 @@ class AveragesCalculator
 
     public function getClientDesigns(): array
     {
-        $previous_month = new DateTime('-2 month');
+        $baseDate = new DateTime('-8 month');
+        $headDate = new DateTime('-2 month');
 
         $clientDesignsCount = $this->database->select(
             'design',
@@ -59,7 +60,7 @@ class AveragesCalculator
                 ],
             ],
             [
-                'design.date[<=]' => $previous_month->format('Y-m-d'),
+                'design.date[<>]' => [$baseDate->format('Y-m-d'), $headDate->format('Y-m-d')],
                 'GROUP' => 'clientid',
             ]
         );
