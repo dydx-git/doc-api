@@ -3,8 +3,12 @@ RewriteEngine On
 RewriteCond %{REQUEST_URI} !-f
 RewriteCond %{REQUEST_URI} !-d
 RewriteCond %{REQUEST_URI} !-L
-# l = last
 RewriteRule ^(example|test|css|vendors|vendor|js|img|upload)($|/) - [L]
 RewriteRule ^(.*)$ router.php?req=$1 [L,QSA]
 
 </IfModule>
+
+Header edit Set-Cookie ^(.*)$ $1;SameSite=None;Secure
+
+php_value session.auto_start 1
+php_value session.cookie_secure 0
