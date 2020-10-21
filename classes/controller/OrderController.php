@@ -6,6 +6,7 @@ use auth\Login;
 use DateTime;
 use Medoo\Medoo;
 use Readers\OrdersReader;
+use utilities\SerialRanker;
 
 class OrderController extends Controller
 {
@@ -24,6 +25,22 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
+        $pastFortyDays = new DateTime('-40 days');
+        $designs = $this->database->select('design', 
+        [
+            'serial',
+            'status'
+        ], 
+        [
+            'date[>]' => $pastFortyDays->format('Y-m-d'),
+            'ORDER' => ['design.id' => 'DESC']
+        ]);
+
+        $serials = array_column($designs, 'serial', 'status');
+
+        $designsRanker = new SerialRanker($serials);
+        $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() + 1;
+
         $this->database->insert(
             'design',
             [
@@ -32,7 +49,8 @@ class OrderController extends Controller
                 'vendorid' => $post['vendorid'],
                 'date' => (new DateTime())->format('Y-m-d'),
                 'rush' => $post['rush'],
-                'price' => $post['price']
+                'price' => $post['price'],
+                'serial' => $serialToAddAfter - 1
             ]
         );
     }

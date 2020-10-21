@@ -1,10 +1,10 @@
 <?php
 
 date_default_timezone_set('Asia/Karachi');
-// header('Access-Control-Allow-Origin: *');
 
 require __DIR__ . '/vendor/autoload.php';
 
+use Controller\EmailController;
 use eftec\routeone\RouteOne;
 
 $allowedOrigins = ['https://www.threadtapes.com/doc', 'https://threadtapes.com/doc', 'http://localhost:5000', 'http://doc.test'];
@@ -29,21 +29,23 @@ header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Authorization');
 header('Content-Type: text/plain');
 
-// if (!isset($_SERVER['PHP_AUTH_USER'])) {
-//     // header('WWW-Authenticate: Basic realm="My Realm"');
-//     header('HTTP/1.0 401 Unauthorized');
-//     echo 'Text to send if user hits Cancel button';
-//     exit;
-// }
+if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
+    if ($_SERVER['PHP_AUTH_USER'] === "fJDNo7898k8m9K9p1yCdp7BAxYklEd1qwva" 
+    && $_SERVER['PHP_AUTH_PW'] === "Dbf57T8PkOPkPREwBYWV1X7DE37evgu6eA1e2HpvUEyOhXs2Ov"
+    && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
+        $emailController = new EmailController();
+        $emailController->sendReminderEmailsAction();
+    }
+}
 
 $post = json_decode(file_get_contents('php://input'), true);
 
-if (isset($post['username']) && isset($post['password'])) {
+if (isset($post['username']) && isset($post['password']) && !isset($_SESSION['masterCredentials'])) {
     $_SESSION['masterCredentials'] = ($post['username'] == 'oogway' && $post['password'] == 'osas') ? 'taha123' : null;
-    $ass = $_COOKIE['PHPSESSID'];
-}
+    echo '1';
 
-// $ass = $_SESSION['masterCredentials'];
+    die();
+}
 
 if (!isset($_SESSION['masterCredentials'])) {
     echo '-1';
@@ -53,4 +55,5 @@ if (!isset($_SESSION['masterCredentials'])) {
 
 $route = new RouteOne('.', null, false); // We create our router.
 $route->fetch(); // we fetch and convert our information
+$ass = $route->getController();
 $route->callObject('Controller\\' . ucfirst($route->getController()) . 'Controller'); // finally, we call the method inside the controller
