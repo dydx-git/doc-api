@@ -29,9 +29,11 @@ header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Authorization');
 header('Content-Type: text/plain');
 
+$ini = parse_ini_file(__DIR__ . '/../doc_includes/credentials.ini');
+
 if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
-    if ($_SERVER['PHP_AUTH_USER'] === "fJDNo7898k8m9K9p1yCdp7BAxYklEd1qwva" 
-    && $_SERVER['PHP_AUTH_PW'] === "Dbf57T8PkOPkPREwBYWV1X7DE37evgu6eA1e2HpvUEyOhXs2Ov"
+    if ($_SERVER['PHP_AUTH_USER'] === $ini['masterUsername']
+    && $_SERVER['PHP_AUTH_PW'] === $ini['masterPassword']
     && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
         $emailController = new EmailController();
         $emailController->sendReminderEmailsAction();
