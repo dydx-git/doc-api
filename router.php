@@ -29,7 +29,7 @@ header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Authorization');
 header('Content-Type: text/plain');
 
-$ini = parse_ini_file(__DIR__ . '/../doc_includes/credentials.ini');
+$ini = parse_ini_file(__DIR__ . '/../../doc_includes/credentials.ini');
 
 if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
     if ($_SERVER['PHP_AUTH_USER'] === $ini['masterUsername']
