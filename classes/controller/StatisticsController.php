@@ -12,12 +12,6 @@ class StatisticsController extends Controller
     private $clientMonthlyAverages;
     private $clientLastMonthDesigns;
 
-    public function mostNewClientsAction()
-    {
-        $comparator = new Comparator();
-        echo json_encode($comparator->getMostNewClientsByEmployeeLastMonth());
-    }
-
     public function avgWeeklyJobsAction()
     {
         $avgCalculator = new AveragesCalculator();
