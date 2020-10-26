@@ -87,8 +87,8 @@
  ✔ Investigate invoices not downloading properly @done(20-06-18 01:31)
  ✔ Replace tinymce with quilljs @done(20-10-09 01:42)
  ✔ Implement urldecode when serving up the saved leads @done(20-10-09 01:42)
- ☐ Match departing clients to the old one
- ☐ Show hours along with day in human readable time
+ ✔ Match departing clients to the old one @done(20-10-26 22:31)
+ ✔ Show hours along with day in human readable time @done(20-10-26 22:31)
  ☐ Implement sales rep goals
- ☐ Fix most new clients tab (Main stats)
- ☐ fix to show all sales rep in design count (Main stats)
+ ✔ Fix most new clients tab (Main stats) @done(20-10-26 22:31)
+ ✔ fix to show all sales rep in design count (Main stats) @done(20-10-26 22:31)
