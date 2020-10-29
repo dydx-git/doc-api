@@ -42,17 +42,19 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 
 $post = json_decode(file_get_contents('php://input'), true);
 
-if (isset($post['username']) && isset($post['password']) && !isset($_SESSION['masterCredentials'])) {
-    $_SESSION['masterCredentials'] = ($post['username'] == 'oogway' && $post['password'] == 'osas') ? 'taha123' : null;
-    echo '1';
-
-    die();
+if (isset($_SESSION['CREATED']) && (time() - $_SESSION['CREATED'] > 18000)) {
+    // last request was more than 30 minutes ago
+    session_unset();     // unset $_SESSION variable for the run-time
+    session_destroy();   // destroy session data in storage
 }
 
-if (!isset($_SESSION['masterCredentials'])) {
-    echo '-1';
-
-    die();
+if (!isset($_SESSION['CREATED'])) {
+    if (!isset($post['username'], $post['password'])
+    || !($post['username'] === $ini['masterUsername'] && $post['password'] === $ini['masterPassword'])) {
+        echo '-1';
+        die();
+    }
+    $_SESSION['CREATED'] = time();
 }
 
 $route = new RouteOne('.', null, false); // We create our router.
