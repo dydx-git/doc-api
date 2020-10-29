@@ -32,10 +32,12 @@ class ClientController extends Controller
                 unset($parameters[$key]);
             }
         }
-        $this->database->insert(
+        $result = $this->database->insert(
             'client',
             $parameters
-        );
+        )->rowCount() !== 0 ? true : false;
+
+        echo json_encode($result);
     }
 
     public function updateAction()

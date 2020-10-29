@@ -41,7 +41,7 @@ class OrderController extends Controller
         $designsRanker = new SerialRanker($serials);
         $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() + 1;
 
-        $this->database->insert(
+        $result = $this->database->insert(
             'design',
             [
                 'name' => $post['name'],
@@ -52,26 +52,34 @@ class OrderController extends Controller
                 'price' => $post['price'],
                 'serial' => $serialToAddAfter - 1
             ]
-        );
+        )->rowCount() !== 0 ? true : false;
+
+        echo json_encode($result);
     }
 
     public function updateAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
+        // this is a terrible hack. The date that I'm getting from JS
+        // is a day behind for some reason. So, this accomodates for that
+        $date = (new DateTime($post['date']))->modify('+1 day');
 
-        $this->database->update(
+        $result = $this->database->update(
             'design',
             [
-                'name' => $post['order_name'],
-                'clientid' => $post['client_id'],
-                'vendorid' => $post['vendor'],
-                'date' => $post['date'],
-                'price' => $post['price']
+                'name' => $post['name'],
+                'clientid' => $post['clientid'],
+                'vendorid' => $post['vendorid'],
+                'date' => $date,
+                'price' => $post['price'],
+                'rush' => $post['rush']
             ],
             [
                 'id' => $post['id']
             ]
-        );
+        )->rowCount() !== 0 ? true : false;
+
+        echo json_encode($result);
     }
 
     public function findDuplicateAction()

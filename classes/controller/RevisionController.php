@@ -10,11 +10,11 @@ class RevisionController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        $this->database->insert('revision', [
+        $result = $this->database->insert('revision', [
             'description' => $post['desc'],
             'date' => (new DateTime())->format('Y-m-d'),
             'designid' => $post['designid']
-        ]);
+        ])->rowCount() !== 0 ? true : false;
     }
 
     public function readAction($id = '')
