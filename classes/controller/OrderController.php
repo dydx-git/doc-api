@@ -60,9 +60,8 @@ class OrderController extends Controller
     public function updateAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
-        // this is a terrible hack. The date that I'm getting from JS
-        // is a day behind for some reason. So, this accomodates for that
-        $date = (new DateTime($post['date']))->modify('+1 day');
+        
+        $date = (new DateTime($post['date']))->format('Y-m-d H:i:s');
 
         $result = $this->database->update(
             'design',
@@ -70,7 +69,7 @@ class OrderController extends Controller
                 'name' => $post['name'],
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
-                'date' => $date->format('Y-m-d H:i:s'),
+                'date' => $date,
                 'price' => $post['price'],
                 'rush' => $post['rush']
             ],
