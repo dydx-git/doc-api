@@ -70,7 +70,7 @@ class OrderController extends Controller
                 'name' => $post['name'],
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
-                'date' => $date,
+                'date' => $date->format('Y-m-d H:i:s'),
                 'price' => $post['price'],
                 'rush' => $post['rush']
             ],
