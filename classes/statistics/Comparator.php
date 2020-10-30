@@ -87,34 +87,36 @@ class Comparator
         $now = new DateTime();
 
         if ('Mon' == $now->format('D')) {
-            $last_week = new DateTime('-1 week');
-            $previous_week = new DateTime('-2 week');
+            $lastWeek = new DateTime('-1 week');
+            $weekBeforeLastWeek = new DateTime('-2 week');
         } elseif ('Fri' == $now->format('D') || 'Sat' == $now->format('D')) {
-            $last_week = new DateTime();
-            $previous_week = new DateTime('-1 week');
+            $lastWeek = new DateTime();
+            $weekBeforeLastWeek = new DateTime('-1 week');
         } else {
             return 'The current week is being recorded. Check back on Mondays and Fridays';
         }
 
-        $previousWeeksDesigns = $this->database->count(
+        $weekBeforeLastWeeksDesigns = $this->database->count(
             'design',
-            [
-                'date[<>]' => [
-                    $last_week->format('Y-m-d'), $now->format('Y-m-d'),
-                ],
-            ]
+            Medoo::raw(
+                'WHERE YEARWEEK(`date`, 3) = :designDate',
+                [
+                    ':designDate' => $weekBeforeLastWeek->format('YW')
+                ]
+            )
         );
 
         $lastWeeksDesigns = $this->database->count(
             'design',
-            [
-                'date[<>]' => [
-                    $previous_week->format('Y-m-d'), $last_week->format('Y-m-d'),
-                ],
-            ]
+            Medoo::raw(
+                'WHERE YEARWEEK(`date`, 3) = :designDate',
+                [
+                    ':designDate' => $lastWeek->format('YW')
+                ]
+            )
         );
 
-        return $lastWeeksDesigns - $previousWeeksDesigns;
+        return $lastWeeksDesigns - $weekBeforeLastWeeksDesigns;
     }
 
     public function getVendorSpecificSummary($vendorid, DateTime $forMonth)
