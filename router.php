@@ -49,8 +49,11 @@ if (isset($_SESSION['CREATED']) && (time() - $_SESSION['CREATED'] > 18000)) {
 }
 
 if (!isset($_SESSION['CREATED'])) {
-    if (!isset($post['username'], $post['password'])
-    || !($post['username'] === $ini['masterUsername'] && $post['password'] === $ini['masterPassword'])) {
+    if (!isset($post['username'], $post['password'])) {
+        echo '-1';
+        die();
+    }
+    if (!($post['username'] === $ini['masterUsername'] && $post['password'] === $ini['masterPassword'])) {
         echo '-1';
         die();
     }
