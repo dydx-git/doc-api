@@ -25,14 +25,14 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        $pastFortyDays = new DateTime('-40 days');
+        $pastWeek = new DateTime('-7 days');
         $designs = $this->database->select('design', 
         [
             'serial',
             'status'
         ], 
         [
-            'date[>]' => $pastFortyDays->format('Y-m-d'),
+            'date[>]' => $pastWeek->format('Y-m-d'),
             'ORDER' => ['design.id' => 'DESC']
         ]);
 
@@ -47,7 +47,7 @@ class OrderController extends Controller
                 'name' => $post['name'],
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
-                'date' => (new DateTime())->format('Y-m-d'),
+                'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
                 'serial' => $serialToAddAfter - 1

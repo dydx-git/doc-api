@@ -82,6 +82,23 @@ class StatisticsController extends Controller
         return array_values(array_diff_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages));
     }
 
+    public function getTotalDesignsReceivedTodayAction()
+    {
+        $lastFourAM = new DateTime('4 AM');
+        $nextFourAM = (new DateTime('4 AM'))->modify('+24 hours');
+
+        $result = $this->database->count(
+            'design',
+            [
+                'date[<>]' => [
+                    $lastFourAM->format('Y-m-d'), $nextFourAM->format('Y-m-d'),
+                ],
+            ]
+        );
+
+        echo json_encode($result);
+    }
+
     public function revenueByCompanyAction()
     {
         $generator = new CompilationsGenerator();
