@@ -28,6 +28,26 @@ class InvoiceController extends Controller
         echo json_encode($invoicesReader->Read($companyEnum));
     }
 
+    public function updateStatusAction($id = '')
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $result = $this->database->query(
+            'UPDATE `invoice` SET `status` =' . '
+            CASE
+                WHEN `status` = 0 THEN 1
+                WHEN `status` = 1 THEN -1
+                WHEN `status` = -1 THEN 0
+            END' . 
+            ' WHERE `id` = :id',
+            [
+                ':id' => $post['id']
+            ]
+        )->rowCount() !== 0 ? true : false;
+        
+        echo json_encode($result);
+    }
+
     public function generateAction($id = '', $idparent = null)
     {
         $generator = new InvoicePdfGenerator($this->twig);

@@ -12,6 +12,8 @@ class InvoicesReader extends Reader
 {
     public function Read(Company $company = null): array
     {
+        $lastMonth = new DateTime('-1 month');
+
         $invoices = $this->database->select(
             'invoice',
             [
@@ -32,7 +34,11 @@ class InvoicesReader extends Reader
                 'client.email(email)',
             ],
             is_null($company) ?
-                ['status' => InvoiceStatus::PENDING()->getValue()] :
+                [
+                    'status' => InvoiceStatus::PENDING()->getValue(),
+                    'date[!]' => $lastMonth->format('Y-m-02'),
+                    'ORDER' => ['id' => 'DESC']
+                ] :
                 Medoo::raw(
                     'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth AND client.companyid = :company',
                     [

@@ -74,6 +74,8 @@ class OrdersReader extends Reader
                 $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
             }
 
+            $design['statusDesc'] = (int)$design['status'] !== 1 ? 'pending' : 'completed';
+
             $result[] = $design;
         }
 
