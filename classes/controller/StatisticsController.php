@@ -84,14 +84,21 @@ class StatisticsController extends Controller
 
     public function getTotalDesignsReceivedTodayAction()
     {
-        $lastFourAM = new DateTime('4 AM');
-        $nextFourAM = (new DateTime('4 AM'))->modify('+24 hours');
+        $currentDayFourAM = new DateTime('4 AM');
+        $yesterday = new DateTime('-1 day');
+        $currentDayFourAM->modify('-5 hours');
+        if ($currentDayFourAM->format("d") === $yesterday->format("d")) {
+            $baseTime = (new DateTime('4 AM'))->modify('-24 hours');
+        } else {
+            $baseTime = new DateTime('4 AM');
+        }
+        $headTime = new DateTime();
 
         $result = $this->database->count(
             'design',
             [
                 'date[<>]' => [
-                    $lastFourAM->format('Y-m-d'), $nextFourAM->format('Y-m-d'),
+                    $baseTime->format('Y-m-d'), $headTime->format('Y-m-d'),
                 ],
             ]
         );

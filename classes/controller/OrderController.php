@@ -50,7 +50,7 @@ class OrderController extends Controller
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
-                'serial' => $serialToAddAfter - 1
+                'serial' => ($serialToAddAfter - 1)*100
             ]
         )->rowCount() !== 0 ? true : false;
 
