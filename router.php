@@ -42,7 +42,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 
 $post = json_decode(file_get_contents('php://input'), true);
 
-if (isset($_SESSION['CREATED']) && (time() - $_SESSION['CREATED'] > 18000)) {
+if (isset($_SESSION['CREATED']) && (time() - $_SESSION['CREATED'] > 36000)) {
     // last request was more than 30 minutes ago
     session_unset();     // unset $_SESSION variable for the run-time
     session_destroy();   // destroy session data in storage
