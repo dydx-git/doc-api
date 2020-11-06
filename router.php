@@ -7,7 +7,7 @@ require __DIR__ . '/vendor/autoload.php';
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
 
-$allowedOrigins = ['https://www.threadtapes.com/doc', 'https://threadtapes.com/doc', 'http://localhost:5000', 'http://doc.test'];
+$allowedOrigins = ['https://www.threadtapes.com/doc', 'https://threadtapes.com/doc'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
