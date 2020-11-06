@@ -154,8 +154,7 @@ class OrderController extends Controller
     {
         $auth = new Login();
 
-        // $employeeId = $auth->getCurrentEmployeeId();
-        $employeeId = 4;
+        $employeeId = $auth->getCurrentEmployeeId();
 
         $result = $this->database->select(
             'design', 

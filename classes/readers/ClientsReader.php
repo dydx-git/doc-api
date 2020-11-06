@@ -12,7 +12,6 @@ class ClientsReader extends Reader
         $authenticator = new Login();
 
         $currentUser = $authenticator->get_username();
-        // $currentUser = 'admin';
         $employeeId = $authenticator->getCurrentEmployeeId();
 
         $whereParameter = ('admin' == $currentUser) ? [] : [

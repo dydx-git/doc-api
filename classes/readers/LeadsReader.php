@@ -16,8 +16,7 @@ class LeadsReader extends Reader
             'content',
             ['id', 'content', 'date'],
             [
-                // 'employeeid' => $authenticator->getCurrentEmployeeId(),
-                'employeeid' => 1,
+                'employeeid' => $authenticator->getCurrentEmployeeId(),
                 'ORDER' => ['date' => 'DESC'],
                 'LIMIT' => 1
             ]

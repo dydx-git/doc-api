@@ -13,8 +13,7 @@ class LeadsWriter extends Writer
         $leadsContent = $content ?? $_POST['content'];
 
         $authenticator = new Login();
-        // $currentEmployeeId = $authenticator->getCurrentEmployeeId();
-        $currentEmployeeId = 1;
+        $currentEmployeeId = $authenticator->getCurrentEmployeeId();
 
         $reader = new LeadsReader();
         $leadsToday = $reader->Read([
