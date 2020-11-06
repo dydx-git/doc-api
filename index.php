@@ -2,7 +2,7 @@
 
 use auth\Login;
 
-require_once __DIR__ . '/../../doc_includes/DatabaseConnection.php';
+require_once __DIR__ . '/../../../doc_includes/DatabaseConnection.php';
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/bootstrap.php';
 

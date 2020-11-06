@@ -8,7 +8,7 @@ class NamedEntityRecognizer
 
     public function __construct()
     {
-        $ini = parse_ini_file(__DIR__ . '/../../../../doc_includes/credentials.ini');
+        $ini = parse_ini_file(__DIR__ . '/../../../doc_includes/credentials.ini');
         $this->endpoint = $ini['azureNEREndpoint'] . 'text/analytics/v3.0/entities/recognition/general';
         $this->key = $ini['azureNERKey'];
         $this->headers = "Content-Type: application/json\r\n" .

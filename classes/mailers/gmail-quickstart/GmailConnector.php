@@ -10,7 +10,7 @@ class GmailConnector
 
     public function __construct(Company $company)
     {
-        $this->credentials = __DIR__ . '/../../../../doc_includes/credentials.json';
+        $this->credentials = __DIR__ . '/../../../doc_includes/credentials.json';
         $this->isConnected = false;
         $this->company = $company;
         $this->client = $this->createClient();
