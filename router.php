@@ -7,7 +7,7 @@ require __DIR__ . '/vendor/autoload.php';
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
 
-$allowedOrigins = ['https://www.threadtapes.com/doc', 'https://threadtapes.com/doc', 'http://localhost:5000'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
@@ -41,6 +41,10 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 }
 
 $post = json_decode(file_get_contents('php://input'), true);
+
+if (session_status() == PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (isset($_SESSION['CREATED']) && (time() - $_SESSION['CREATED'] > 36000)) {
     // last request was more than 30 minutes ago

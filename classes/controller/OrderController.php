@@ -26,15 +26,17 @@ class OrderController extends Controller
         $post = json_decode(file_get_contents('php://input'), true);
 
         $pastWeek = new DateTime('-7 days');
-        $designs = $this->database->select('design', 
-        [
-            'serial',
-            'status'
-        ], 
-        [
-            'date[>]' => $pastWeek->format('Y-m-d'),
-            'ORDER' => ['design.id' => 'DESC']
-        ]);
+        $designs = $this->database->select(
+            'design',
+            [
+                'serial',
+                'status'
+            ],
+            [
+                'date[>]' => $pastWeek->format('Y-m-d'),
+                'ORDER' => ['design.id' => 'DESC']
+            ]
+        );
 
         $serials = array_column($designs, 'serial', 'status');
 
@@ -50,7 +52,7 @@ class OrderController extends Controller
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
-                'serial' => ($serialToAddAfter - 1)*100
+                'serial' => ($serialToAddAfter - 1) * 100
             ]
         )->rowCount() !== 0 ? true : false;
 
@@ -60,7 +62,7 @@ class OrderController extends Controller
     public function updateAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
-        
+
         $date = (new DateTime($post['date']))->format('Y-m-d H:i:s');
 
         $result = $this->database->update(
@@ -139,15 +141,17 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        $this->database->update(
-            'design',
-            [
-                'serial' => (int)$post['newData']
-            ],
-            [
-                'id' => (int)$post['oldData']
-            ]
-        );
+        foreach ($post as $data) {
+            $this->database->update(
+                'design',
+                [
+                    'serial' => (int)$data['newData']
+                ],
+                [
+                    'id' => (int)$data['oldData']
+                ]
+            );
+        }
     }
 
     public function employeePendingReadAction()
@@ -157,7 +161,7 @@ class OrderController extends Controller
         $employeeId = $auth->getCurrentEmployeeId();
 
         $result = $this->database->select(
-            'design', 
+            'design',
             [
                 '[>]client' => ['clientid' => 'id'],
                 '[>]vendor' => ['vendorid' => 'id']
