@@ -39,24 +39,7 @@ class ClientsReader extends Reader
             $whereParameter
         );
 
-        return $this->bindPayments($clients);
-    }
-
-    private function bindPayments($clients)
-    {
-        $payMethods = [
-            'pp' => 'PayPal',
-            'cc' => 'Credit Card',
-            'ch' => 'Check',
-            'tc' => 'Not Available'
-        ];
-
-        foreach ($clients as $client) {
-            $client['paym'] = (empty($client['paym'])) ? 'Not Available' : $payMethods[$client['paym']];
-            $results[] = $client;
-        }
-
-        return $results;
+        return $clients;
     }
 
     // this method finds the price mode for each client
