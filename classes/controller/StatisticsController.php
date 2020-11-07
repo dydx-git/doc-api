@@ -87,7 +87,7 @@ class StatisticsController extends Controller
         $currentDayFourAM = new DateTime('4 AM');
         $yesterday = new DateTime('-1 day');
         $currentDayFourAM->modify('-5 hours');
-        if ($currentDayFourAM->format("d") === $yesterday->format("d")) {
+        if ($currentDayFourAM->format('d') === $yesterday->format('d')) {
             $baseTime = (new DateTime('4 AM'))->modify('-24 hours');
         } else {
             $baseTime = new DateTime('4 AM');
@@ -98,7 +98,7 @@ class StatisticsController extends Controller
             'design',
             [
                 'date[<>]' => [
-                    $baseTime->format('Y-m-d'), $headTime->format('Y-m-d'),
+                    $baseTime->format('Y-m-d H:i:s'), $headTime->format('Y-m-d H:i:s'),
                 ],
             ]
         );
