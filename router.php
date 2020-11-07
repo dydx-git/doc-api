@@ -7,7 +7,7 @@ require __DIR__ . '/vendor/autoload.php';
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
 
-$allowedOrigins = ['https://www.threadtapes.com/doc', 'https://threadtapes.com/doc'];
+$allowedOrigins = ['https://www.threadtapes.com/doc', 'https://threadtapes.com/doc', 'http://localhost:5000'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
@@ -58,6 +58,8 @@ if (!isset($_SESSION['CREATED'])) {
         die();
     }
     $_SESSION['CREATED'] = time();
+    echo 'successfully signed in';
+    die();
 }
 
 $route = new RouteOne('.', null, false); // We create our router.
