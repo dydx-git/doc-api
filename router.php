@@ -7,7 +7,7 @@ require __DIR__ . '/vendor/autoload.php';
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
@@ -47,7 +47,7 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-$authIPs = __DIR__ . '/../doc_includes/auth-ip.txt';
+$authIPs = __DIR__ . '/../doc_includes/auth-ip.csv';
 
 $authFile = new SplFileObject($authIPs, 'a+');
 
@@ -77,5 +77,4 @@ if (!isset($_SESSION['ipAddress'])) {
 
 $route = new RouteOne('.', null, false); // We create our router.
 $route->fetch(); // we fetch and convert our information
-$ass = $route->getController();
 $route->callObject('Controller\\' . ucfirst($route->getController()) . 'Controller'); // finally, we call the method inside the controller
