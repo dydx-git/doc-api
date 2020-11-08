@@ -14,7 +14,9 @@ class ClientController extends Controller
 
     public function createAction()
     {
-        $_POST = array_filter($_POST);
+        $post = json_decode(file_get_contents('php://input'), true);
+        $post = array_filter($post);
+
         $parameters = [
             'name' => null,
             'email' => null,
@@ -26,8 +28,8 @@ class ClientController extends Controller
         ];
 
         foreach ($parameters as $key => $value) {
-            if (array_key_exists($key, $_POST)) {
-                $parameters[$key] = $_POST[$key];
+            if (array_key_exists($key, $post)) {
+                $parameters[$key] = $post[$key];
             } else {
                 unset($parameters[$key]);
             }
@@ -42,27 +44,31 @@ class ClientController extends Controller
 
     public function updateAction()
     {
-        $this->database->update(
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $result = $this->database->update(
             'client',
             [
-                'name' => $_POST['client_name'],
-                'email' => $_POST['client_email'],
-                'phone' => $_POST['client_phone'],
-                'employeeid' => $_POST['employee'],
-                'companyid' => $_POST['company'],
-                'paym' => $_POST['paym'],
-                'address' => $_POST['client_address'],
-                'istcrequired' => $_POST['is_tc']
+                'name' => $post['name'],
+                'email' => $post['email'],
+                'phone' => $post['phone'],
+                'employeeid' => $post['employeeid'],
+                'companyid' => $post['companyid'],
+                'paym' => $post['paym'],
+                'address' => $post['address']
             ],
             [
-                'id' => $_POST['id']
+                'id' => $post['id']
             ]
-        );
+        )->rowCount() !== 0 ? true : false;
+
+        echo json_encode($result);
     }
 
     public function deleteAction()
     {
-        $this->database->delete('client', ['id' => $_POST['id']]);
+        $post = json_decode(file_get_contents('php://input'), true);
+        $this->database->delete('client', ['id' => $post['id']]);
     }
 
     public function priceAction()
