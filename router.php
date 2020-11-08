@@ -49,7 +49,7 @@ if (session_status() == PHP_SESSION_NONE) {
 
 $authIPs = __DIR__ . '/../doc_includes/auth-ip.txt';
 
-$authFile = new SplFileObject($authIPs, 'a');
+$authFile = new SplFileObject($authIPs, '+a');
 
 if (isset($_SESSION['ipAddress'], $_SESSION['created'])
 && ((time() - $_SESSION['created'] > 30000)
