@@ -7,7 +7,7 @@ require __DIR__ . '/vendor/autoload.php';
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
@@ -43,16 +43,23 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 $post = json_decode(file_get_contents('php://input'), true);
 
 if (session_status() == PHP_SESSION_NONE) {
+    session_set_cookie_params(0);
     session_start();
 }
 
-if (isset($_SESSION['CREATED']) && (time() - $_SESSION['CREATED'] > 36000)) {
-    // last request was more than 30 minutes ago
+$authIPs = __DIR__ . '/../doc_includes/auth-ip.txt';
+
+$authFile = new SplFileObject($authIPs, 'a');
+
+if (isset($_SESSION['ipAddress'], $_SESSION['created'])
+&& ((time() - $_SESSION['created'] > 30000)
+|| !in_array($_SESSION['ipAddress'], $authFile->fgetcsv()))) {
+    // last request was more than 8 hours ago
     session_unset();     // unset $_SESSION variable for the run-time
     session_destroy();   // destroy session data in storage
 }
 
-if (!isset($_SESSION['CREATED'])) {
+if (!isset($_SESSION['ipAddress'])) {
     if (!isset($post['username'], $post['password'])) {
         echo '-1';
         die();
@@ -61,7 +68,9 @@ if (!isset($_SESSION['CREATED'])) {
         echo '-1';
         die();
     }
-    $_SESSION['CREATED'] = time();
+    $_SESSION['ipAddress'] = $_SERVER['REMOTE_ADDR'];
+    $_SESSION['created'] = time();
+    $authFile->fputcsv([$_SESSION['ipAddress']]);
     echo 'successfully signed in';
     die();
 }
