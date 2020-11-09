@@ -13,7 +13,7 @@ class OrdersReader extends Reader
         $pastFortyDays = new DateTime('-40 days');
         $whereParameters = [
             'date[>]' => $pastFortyDays->format('Y-m-d'),
-            'ORDER' => ['design.id' => 'DESC']
+            'ORDER' => ['design.serial' => 'DESC']
         ];
 
         if ($showAllOrders) {
@@ -47,8 +47,7 @@ class OrdersReader extends Reader
 
     private function bindOrRemoveAdditionalInfo(array $designs, bool $showAllOrders)
     {
-        $serials = array_column($designs, 'serial', 'status');
-        $designsRanker = new SerialRanker($serials);
+        $designsRanker = new SerialRanker();
 
         foreach ($designs as $design) {
             if ($showAllOrders) {

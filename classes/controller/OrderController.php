@@ -24,24 +24,9 @@ class OrderController extends Controller
     public function createAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
-
-        $pastWeek = new DateTime('-7 days');
-        $designs = $this->database->select(
-            'design',
-            [
-                'serial',
-                'status'
-            ],
-            [
-                'date[>]' => $pastWeek->format('Y-m-d'),
-                'ORDER' => ['design.id' => 'DESC']
-            ]
-        );
-
-        $serials = array_column($designs, 'serial', 'status');
-
-        $designsRanker = new SerialRanker($serials);
-        $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() + 1;
+        
+        $designsRanker = new SerialRanker();
+        $serialToAddBefore = $designsRanker->findHighestCompletedDesignSerial() + 1;
 
         $result = $this->database->insert(
             'design',
@@ -52,7 +37,7 @@ class OrderController extends Controller
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
-                'serial' => ($serialToAddAfter - 10)
+                'serial' => ($serialToAddBefore + 10)
             ]
         )->rowCount() !== 0 ? true : false;
 
@@ -145,7 +130,7 @@ class OrderController extends Controller
             $this->database->update(
                 'design',
                 [
-                    'serial' => (int)$data['newData']
+                    'serial' => $data['newData']
                 ],
                 [
                     'id' => (int)$data['oldData']
