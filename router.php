@@ -6,8 +6,9 @@ require __DIR__ . '/vendor/autoload.php';
 
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
+use Medoo\Medoo;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
@@ -47,19 +48,24 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-$authIPs = __DIR__ . '/../doc_includes/auth-ip.csv';
+$database = new Medoo([
+    'pdo' => DatabaseConnector::getPdo(),
+    'database_type' => 'mysql',
+]);
+$authIPs = $database->select('authentication', ['ip_address']);
+$authIPs = array_column($authIPs, 'ip_address');
 
-$authFile = new SplFileObject($authIPs, 'a+');
+$ass = isset($_SESSION['ipAddress'], $_SESSION['created']);
 
 if (isset($_SESSION['ipAddress'], $_SESSION['created'])
 && ((time() - $_SESSION['created'] > 30000)
-|| !in_array($_SESSION['ipAddress'], $authFile->fgetcsv()))) {
+|| !in_array($_SESSION['ipAddress'], $authIPs))) {
     // last request was more than 8 hours ago
     session_unset();     // unset $_SESSION variable for the run-time
     session_destroy();   // destroy session data in storage
 }
 
-if (!isset($_SESSION['ipAddress'])) {
+if (!isset($_SESSION['ipAddress'], $_SESSION['created'])) {
     if (!isset($post['username'], $post['password'])) {
         echo '-1';
         die();
@@ -68,9 +74,10 @@ if (!isset($_SESSION['ipAddress'])) {
         echo '-1';
         die();
     }
+    
     $_SESSION['ipAddress'] = $_SERVER['REMOTE_ADDR'];
     $_SESSION['created'] = time();
-    $authFile->fputcsv([$_SESSION['ipAddress']]);
+    $database->insert('authentication', ['ip_address' => $_SESSION['ipAddress']]);
     echo 'successfully signed in';
     die();
 }
