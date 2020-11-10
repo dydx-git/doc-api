@@ -13,7 +13,7 @@ class OrdersReader extends Reader
         $pastFortyDays = new DateTime('-40 days');
         $whereParameters = [
             'date[>]' => $pastFortyDays->format('Y-m-d'),
-            'ORDER' => ['design.serial' => 'DESC']
+            'ORDER' => ['design.id' => 'DESC']
         ];
 
         if ($showAllOrders) {

@@ -9,7 +9,8 @@ use Medoo\Medoo;
 class SerialRanker
 {
     protected Medoo $database;
-    private $lowestPendingDesignSerial;
+    private $highestCompletedDesignSerial;
+    private $offset;
 
     public function __construct()
     {
@@ -17,31 +18,34 @@ class SerialRanker
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
         ]);
-        $this->lowestPendingDesignSerial = $this->findHighestCompletedDesignSerial();
+        $this->highestCompletedDesignSerial = $this->findHighestCompletedDesignSerial();
+        $this->offset = 100;
     }
 
     public function findHighestCompletedDesignSerial()
     {
-        $result = $this->database->select('design', 
-        [
-            'serial'
-        ], 
-        [
-            'status' => 1,
-            'ORDER' => ['serial' => 'DESC'],
-            'LIMIT' => 1
-        ]);
+        $result = $this->database->select(
+            'design',
+            [
+                'serial'
+            ],
+            [
+                'status' => 1,
+                'ORDER' => ['serial' => 'DESC'],
+                'LIMIT' => 1
+            ]
+        );
         $result = reset($result);
-        return $result['serial'];
+        return (int)$result['serial'];
     }
 
     public function Rank(int $designStatus, int $currentSerial)
     {
-        // place completed designs below the last pending design
+        // place completed designs above the highest completed design
         if (OrderStatus::PENDING()->getValue() == $designStatus) {
-            $currentSerial = $this->lowestPendingDesignSerial + 10;
+            $currentSerial = $currentSerial >= $this->highestCompletedDesignSerial ? $currentSerial : $this->highestCompletedDesignSerial + $this->offset;
         }
-
+        $this->offset += 80;
         return $currentSerial;
     }
 }
