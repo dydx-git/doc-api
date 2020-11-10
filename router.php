@@ -8,7 +8,7 @@ use Controller\EmailController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: text/plain');
@@ -74,7 +74,7 @@ if (!isset($_SESSION['ipAddress'], $_SESSION['created'])) {
         echo '-1';
         die();
     }
-    
+
     $_SESSION['ipAddress'] = $_SERVER['REMOTE_ADDR'];
     $_SESSION['created'] = time();
     $database->insert('authentication', ['ip_address' => $_SESSION['ipAddress']]);
