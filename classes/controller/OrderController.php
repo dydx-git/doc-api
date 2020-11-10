@@ -37,7 +37,7 @@ class OrderController extends Controller
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
-                'serial' => ($serialToAddBefore + 10)
+                'serial' => ($serialToAddBefore + 1)
             ]
         )->rowCount() !== 0 ? true : false;
 
@@ -126,14 +126,17 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
+        $designsRanker = new SerialRanker();
+        $serialToPutAbove = $designsRanker->findHighestPendingDesignSerial();
+
         foreach ($post as $data) {
             $this->database->update(
                 'design',
                 [
-                    'serial' => $data['newData']
+                    'serial' => $serialToPutAbove + $data['serial']
                 ],
                 [
-                    'id' => (int)$data['oldData']
+                    'id' => (int)$data['id']
                 ]
             );
         }

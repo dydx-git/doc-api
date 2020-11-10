@@ -30,7 +30,24 @@ class SerialRanker
                 'serial'
             ],
             [
-                'status' => 1,
+                'status' => OrderStatus::DONE()->getValue(),
+                'ORDER' => ['serial' => 'DESC'],
+                'LIMIT' => 1
+            ]
+        );
+        $result = reset($result);
+        return (int)$result['serial'];
+    }
+
+    public function findHighestPendingDesignSerial()
+    {
+        $result = $this->database->select(
+            'design',
+            [
+                'serial'
+            ],
+            [
+                'status' => OrderStatus::PENDING()->getValue(),
                 'ORDER' => ['serial' => 'DESC'],
                 'LIMIT' => 1
             ]
@@ -45,7 +62,7 @@ class SerialRanker
         if (OrderStatus::PENDING()->getValue() == $designStatus) {
             $currentSerial = $currentSerial >= $this->highestCompletedDesignSerial ? $currentSerial : $this->highestCompletedDesignSerial + $this->offset;
         }
-        $this->offset += 80;
+        $this->offset += 2;
         return $currentSerial;
     }
 }
