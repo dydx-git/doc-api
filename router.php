@@ -27,7 +27,7 @@ $ini = parse_ini_file(__DIR__ . '/../doc_includes/credentials.ini');
 if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
     if ($_SERVER['PHP_AUTH_USER'] === $ini['azureReminderUsername']
     && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
-    && $_SERVER['REQUEST_URI'] === '/email/sendReminder') {
+    && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
         $emailController = new EmailController();
         $emailController->sendReminderEmailsAction();
         die();
