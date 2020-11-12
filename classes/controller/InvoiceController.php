@@ -19,7 +19,7 @@ class InvoiceController extends Controller
         ];
 
         if (!array_key_exists($id, $companyToEnums)) {
-            echo json_encode($invoicesReader->Read());
+            echo json_encode($invoicesReader->Read(null, $id !== 'all'));
 
             return;
         }

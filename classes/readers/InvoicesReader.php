@@ -10,32 +10,39 @@ use models\Invoice;
 
 class InvoicesReader extends Reader
 {
-    public function Read(Company $company = null): array
+    public function Read(Company $company = null, bool $pendingOnly = null): array
     {
         $lastMonth = new DateTime('-1 month');
 
+        $columnsToSelect = [
+            'client.name(clientname)',
+            'company.name(companyname)',
+            'client.email(email)',
+            'invoice.id(id)',
+            'paym.name(paym)',
+            'invoice.amount(amount)',
+            'invoice.awss(awss)',
+            'invoice.status(status)',
+            'invoice.date(date)',
+            'client.email(email)',
+        ];
+        $tablesToJoin = [
+            '[>]client' => ['clientid' => 'id'],
+            '[>]company' => ['client.companyid' => 'id'],
+            '[>]paym' => ['client.paym' => 'id'],
+        ];
+        if (!$company && !$pendingOnly) {
+            $columnsToSelect[] = 'employee.name';
+            $tablesToJoin['[>]employee'] = ['client.employeeid' => 'id'];
+        }
+
         $invoices = $this->database->select(
             'invoice',
-            [
-                '[>]client' => ['clientid' => 'id'],
-                '[>]company' => ['client.companyid' => 'id'],
-                '[>]paym' => ['client.paym' => 'id'],
-            ],
-            [
-                'client.name(clientname)',
-                'company.name(companyname)',
-                'client.email(email)',
-                'invoice.id(id)',
-                'paym.name(paym)',
-                'invoice.amount(amount)',
-                'invoice.awss(awss)',
-                'invoice.status(status)',
-                'invoice.date(date)',
-                'client.email(email)',
-            ],
+            $tablesToJoin,
+            $columnsToSelect,
             is_null($company) ?
                 [
-                    'status' => InvoiceStatus::PENDING()->getValue(),
+                    'status' => $pendingOnly ? InvoiceStatus::PENDING()->getValue() : [0, 1, -1],
                     'date[!]' => $lastMonth->format('Y-m-02'),
                     'ORDER' => ['id' => 'DESC']
                 ] :
