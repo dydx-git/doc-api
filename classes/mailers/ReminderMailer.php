@@ -57,10 +57,15 @@ class ReminderMailer
     public function removeInactiveMails(array $clientsToMail)
     {
         $followUps = $this->database->select('follow_up', ['id']);
+        $followUps = array_column($followUps, 'id');
 
-        $inactiveClients = array_diff_key(array_column($followUps, 'id'), $clientsToMail);
+        $inactiveClients = array_diff($followUps, $clientsToMail);
         
-        $this->database->delete('follow_up', [
+        if (!$inactiveClients) {
+            return false;
+        }
+
+        $this->database->debug()->delete('follow_up', [
             'id' => $inactiveClients
         ]);
     }
@@ -69,9 +74,12 @@ class ReminderMailer
     {
         $now = new DateTime();
 
-        $this->database->update('follow_up', [
-            'id' => $mailedClientKey,
+        $this->database->update('follow_up', 
+        [
             'last_emailed' => $now->format('Y-m-d'),
+        ], 
+        [
+            'id' => $mailedClientKey
         ]);
     }
 
@@ -146,16 +154,17 @@ class ReminderMailer
                 $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
             }
 
-            // $send = $gmail->sendEmail(
-            //     [
-            //         'email' => $client['email'],
-            //         'name' => $client['name']
-            //     ], 'Any new orders?', $emailContent
-            // );
+            $send = $gmail->sendEmail(
+                [
+                    'email' => $client['email'],
+                    'name' => $client['name']
+                ], 'Any new orders?', $emailContent
+            );
 
-            // if ($send->labelIds === 'SENT') {
-            //     $this->updateLastEmailed($client['id']);
-            // }
+            if (reset($send->labelIds) === 'SENT') {
+                $this->updateLastEmailed($client['id']);
+                echo "email sent to " . $client['name'] . " from " . $company['name'];
+            }
         }
     }
 }

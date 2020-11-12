@@ -55,8 +55,6 @@ $database = new Medoo([
 $authIPs = $database->select('authentication', ['ip_address']);
 $authIPs = array_column($authIPs, 'ip_address');
 
-$ass = isset($_SESSION['ipAddress'], $_SESSION['created']);
-
 if (isset($_SESSION['ipAddress'], $_SESSION['created'])
 && ((time() - $_SESSION['created'] > 30000)
 || !in_array($_SESSION['ipAddress'], $authIPs))) {
