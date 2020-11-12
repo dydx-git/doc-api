@@ -10,9 +10,9 @@ use Medoo\Medoo;
 
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Content-Type: text/plain');
-    echo 'This HTTP resource is designed to handle POST only';
+    echo 'This HTTP resource is designed to handle POST and GET only';
 
     die();
 }
