@@ -65,7 +65,7 @@ class ReminderMailer
             return false;
         }
 
-        $this->database->debug()->delete('follow_up', [
+        $this->database->delete('follow_up', [
             'id' => $inactiveClients
         ]);
     }

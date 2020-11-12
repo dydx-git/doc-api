@@ -10,36 +10,35 @@ use Medoo\Medoo;
 
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $_SERVER['REQUEST_METHOD'] !== 'GET') {
-    header('Content-Type: text/plain');
-    echo 'This HTTP resource is designed to handle POST and GET only';
-
-    die();
-}
-
-if (!in_array($_SERVER['HTTP_ORIGIN'], $allowedOrigins)) {
+if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'], $allowedOrigins)) {
     header('Content-Type: text/plain');
     echo 'The origin is not correct';
-
     die();
 }
 
-header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
-header('Access-Control-Allow-Credentials: true');
-header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
-header('Access-Control-Allow-Headers: Authorization');
-header('Content-Type: text/plain');
+if (isset($_SERVER['HTTP_X_MS_WORKFLOW_ID']) && $_SERVER['HTTP_X_MS_WORKFLOW_ID'] !== '42f6683bf02a4fdd88ba384500faeb9c') {
+    header('Content-Type: text/plain');
+    echo 'Workflow ID unmatched';
+    die();
+}
 
 $ini = parse_ini_file(__DIR__ . '/../doc_includes/credentials.ini');
 
 if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
-    if ($_SERVER['PHP_AUTH_USER'] === $ini['masterUsername']
-    && $_SERVER['PHP_AUTH_PW'] === $ini['masterPassword']
-    && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
+    if ($_SERVER['PHP_AUTH_USER'] === $ini['azureReminderUsername']
+    && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
+    && $_SERVER['REQUEST_URI'] === '/email/sendReminder') {
         $emailController = new EmailController();
         $emailController->sendReminderEmailsAction();
+        die();
     }
 }
+
+header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN'] ?? 'None');
+header('Access-Control-Allow-Credentials: true');
+header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+header('Access-Control-Allow-Headers: Authorization');
+header('Content-Type: text/plain');
 
 $post = json_decode(file_get_contents('php://input'), true);
 
