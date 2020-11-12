@@ -114,12 +114,14 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        $this->database->query(
+        $result = $this->database->query(
             'UPDATE `design` SET `status` = IF(`status` = 1, 0, 1) WHERE `id` = :id',
             [
                 ':id' => $post['id']
             ]
-        );
+        )->rowCount() !== 0 ? true : false;
+
+        echo json_encode($result);
     }
 
     public function reorderAction()
