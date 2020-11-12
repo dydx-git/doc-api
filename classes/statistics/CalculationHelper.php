@@ -12,10 +12,10 @@ class CalculationHelper
     public static function sumLeftChestAndFullback(DateTime $baseDate, $vendorid = null): array
     {
         $headDate = new DateTime('first day of this month');
+        $headDate->modify('4 AM');
 
         $whereConditions = [
-            'date[<>]' => [$baseDate->format('Y-m-d'), $headDate->format('Y-m-d')],
-            'GROUP' => 'vendorid'
+            'date[<>]' => [$baseDate->format('Y-m-d 4:00:00'), $headDate->format('Y-m-d H:i:s')]
         ];
 
         if ($vendorid) {
@@ -27,7 +27,21 @@ class CalculationHelper
             'database_type' => 'mysql',
         ]);
 
-        $whereConditions['price[<]'] = 15;
+        $reader = new ClientsReader();
+        $clientPrices = $reader->getRegularPrice();
+        $clientIdsWithThisPrice = array_filter($clientPrices, function ($price) {
+            return (int)$price == 15;
+        });
+        $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
+
+        $whereConditions = array_merge($whereConditions, ["OR" => [
+            "price[<]" => 15, 
+            "AND" => [
+                "price" => 15,
+                "clientid" => $clientIdsWithThisPrice
+            ]
+        ]]);
+        
         $leftChests = $database->select(
             'design',
             [
@@ -37,18 +51,14 @@ class CalculationHelper
                 'vendor.name',
                 'count' => Medoo::raw('COUNT(`design`.`id`)'),
             ],
-            $whereConditions
+            [
+                "AND" => $whereConditions
+            ]
         );
-        unset($whereConditions['price[<]']);
-
-        $reader = new ClientsReader();
-        $clientPrices = $reader->getRegularPrice();
-        $clientIdsWithThisPrice = array_filter($clientPrices, function ($price) {
-            return (int)$price == 15;
-        });
+        unset($whereConditions['OR']);
 
         $whereConditions['price[>=]'] = 15;
-        $whereConditions['clientid[!]'] = array_keys($clientIdsWithThisPrice);
+        $whereConditions['clientid[!]'] = $clientIdsWithThisPrice;
         $fullbacks = $database->select(
             'design',
             [
