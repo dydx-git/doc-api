@@ -52,12 +52,14 @@ class CalculationHelper
                 'count' => Medoo::raw('COUNT(`design`.`id`)'),
             ],
             [
+                "GROUP" => 'vendorid',
                 "AND" => $whereConditions
             ]
         );
         unset($whereConditions['OR']);
 
         $whereConditions['price[>=]'] = 15;
+        $whereConditions['GROUP'] = 'vendorid';
         $whereConditions['clientid[!]'] = $clientIdsWithThisPrice;
         $fullbacks = $database->select(
             'design',
