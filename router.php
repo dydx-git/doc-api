@@ -47,6 +47,8 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
+echo json_encode(-1); die();
+
 $database = new Medoo([
     'pdo' => DatabaseConnector::getPdo(),
     'database_type' => 'mysql',
@@ -64,18 +66,18 @@ if (isset($_SESSION['ipAddress'], $_SESSION['created'])
 
 if (!isset($_SESSION['ipAddress'], $_SESSION['created'])) {
     if (!isset($post['username'], $post['password'])) {
-        echo '-1';
+        echo json_encode(-1);
         die();
     }
     if (!($post['username'] === $ini['masterUsername'] && $post['password'] === $ini['masterPassword'])) {
-        echo '-1';
+        echo json_encode(-1);
         die();
     }
 
     $_SESSION['ipAddress'] = $_SERVER['REMOTE_ADDR'];
     $_SESSION['created'] = time();
     $database->insert('authentication', ['ip_address' => $_SESSION['ipAddress']]);
-    echo 'successfully signed in';
+    echo json_encode(1);
     die();
 }
 
