@@ -24,7 +24,7 @@ class OrderController extends Controller
     public function createAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
-        
+
         $designsRanker = new SerialRanker();
         $serialToAddBefore = $designsRanker->findHighestCompletedDesignSerial() + 1;
 
@@ -132,7 +132,7 @@ class OrderController extends Controller
         $serialToPutAbove = $designsRanker->findHighestPendingDesignSerial();
 
         foreach ($post as $data) {
-            $this->database->update(
+            $result[] = $this->database->update(
                 'design',
                 [
                     'serial' => $serialToPutAbove + $data['serial']
@@ -140,8 +140,9 @@ class OrderController extends Controller
                 [
                     'id' => (int)$data['id']
                 ]
-            );
+            )->rowCount() !== 0 ? true : false;
         }
+        echo json_encode((bool) array_product($result));
     }
 
     public function employeePendingReadAction()
