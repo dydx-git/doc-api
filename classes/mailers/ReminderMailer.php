@@ -129,6 +129,7 @@ class ReminderMailer
         $clientsToMail = $this->getClientsToEmailToday($clientsToMail);
 
         if (!$clientsToMail) {
+            echo json_encode('no one to send email to');
             return false;
         }
 
