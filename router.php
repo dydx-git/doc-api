@@ -47,8 +47,6 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
-echo json_encode(-1); die();
-
 $database = new Medoo([
     'pdo' => DatabaseConnector::getPdo(),
     'database_type' => 'mysql',
