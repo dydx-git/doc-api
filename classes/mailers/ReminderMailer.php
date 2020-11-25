@@ -142,6 +142,7 @@ class ReminderMailer
             $gmail = $gmail->getGmailClient();
 
             if ($gmail->isEmailSentThisWeek($client['email'])) {
+                echo json_encode('email skipped as was already sent this week');
                 continue;
             }
 
