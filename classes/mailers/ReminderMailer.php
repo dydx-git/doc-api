@@ -41,7 +41,7 @@ class ReminderMailer
             }
 
             $lastEmailed = new DateTime($client['last_emailed']);
-            $weeksPassed = round($lastEmailed->diff($now)->days / 7);
+            $weeksPassed = intval($lastEmailed->diff($now)->days / 7);
 
             if (
                 ($weeksPassed == (int)$client['frequency']
