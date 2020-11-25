@@ -141,6 +141,10 @@ class ReminderMailer
             $gmail = new GmailAuthenticator($company);
             $gmail = $gmail->getGmailClient();
 
+            if ($gmail->isEmailSentThisWeek($client['email'])) {
+                continue;
+            }
+
             $company = $companies[$client['companyid']];
 
             $infoVariables = [
