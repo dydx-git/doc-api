@@ -35,24 +35,30 @@ class InvoicePdfGenerator
         );
         $paymCharges = array_column($paymCharges, 'tc', 'id');
 
-        $companies = [1 => 'bww', 2 => 'itec', 3 => 'thread'];
+        $companies = [1 => 'itec', 2 => 'bww', 3 => 'thread'];
 
         $data = $generator->getFullSpecificMonthInfoOfAClient($clientid, $yearMonth);
         $invoiceId = $reader->invoiceExists($clientid)[0];
         $company = (int)$data['companyinfo']['id'];
         $company = $companies[$company];
+        $amount = array_sum(array_column($data['designinfo'], 'price'));
         $htmlContent = $this->twig->render("client/invoice/$company.html", [
             'client' => $data['clientinfo'],
             'designs' => $data['designinfo'],
-            'amount' => array_sum(array_column($data['designinfo'], 'price')),
-            'charges' => $paymCharges[$data['clientinfo']['paym']],
+            'amount' => $amount,
+            'charges' => (int)$paymCharges[$data['clientinfo']['paym']] * $amount / 100,
             'result' => reset($invoiceId),
             'now' => new DateTime('-1 month'),
             'should_email' => false,
         ]);
+        unset($data['designinfo']);
 
         $mpdf = new \Mpdf\Mpdf();
         $mpdf->WriteHTML($htmlContent);
-        return $mpdf->Output('', 'S');
+        return [
+            $mpdf->Output('', 'S'),
+            $data,
+            reset($invoiceId)
+        ];
     }
 }

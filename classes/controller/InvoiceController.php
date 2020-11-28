@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use DateTime;
 use enums\Company;
 use Generators\InvoicePdfGenerator;
 use GmailAuthenticator;
@@ -74,14 +75,41 @@ class InvoiceController extends Controller
 
         $generator = new InvoicePdfGenerator($this->twig);
 
-        foreach ($billableClients as $client) {
-            $content = $generator->generate($client);
+        $previousMonth = new DateTime('-1 month');
 
+        foreach ($billableClients as $client) {
+            [$content, $clientData, $invoiceId] = $generator->generate($client);
+
+            $infoVariables = [
+                'EnterNameHere' => current(explode(' ', $clientData['clientinfo']['clientname'])),
+                'EnterInvoicePeriodHere' => $previousMonth->format('F, Y'),
+                'EnterLinkHere' => $clientData['companyinfo']['website'] . 'pay-now.html',
+                'EnterCompanyNameHere' => $clientData['companyinfo']['companyname'],
+                'EnterCompanyAddressHere' => $clientData['companyinfo']['companyaddress'],
+                'EnterCompanyWebsiteHere' => $clientData['companyinfo']['website'],
+                'EnterCompanyEmailHere' => $clientData['companyinfo']['companyemail'],
+            ];
+
+            $emailContent = file_get_contents(__DIR__ . '/../../templates/client/invoice-email/' . $clientData['clientinfo']['paym'] . '/email.html');
+
+            foreach ($infoVariables as $infoReplace => $companyInfo) {
+                $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
+            }
+
+            // $company = new Company((int)$clientData['companyinfo']['id']);
             $company = new Company(1);
             $gmail = new GmailAuthenticator($company);
             $gmail = $gmail->getGmailClient();
 
-            $gmail->sendEmail(['name' => 'Allen', 'email' => 'al.dighton@outlook.com'], 'Hi', 'Bye', $content);
+            $gmail->sendEmail(
+                [
+                    'name' => $clientData['clientinfo']['clientname'],
+                    'email' => $clientEmails[$client]
+                ],
+                'Invoice #' . $invoiceId . ' for the month of ' . $previousMonth->format('F Y'),
+                $emailContent,
+                $content
+            );
             die();
         }
     }

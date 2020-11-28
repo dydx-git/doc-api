@@ -158,7 +158,16 @@ class GmailClientHelper
         $recipientName = $to['name'];
 
         $rawMessageString = "From: {$senderName} <{$senderEmail}>\r\n";
-        $rawMessageString .= "To: {$recipientName} <{$recipientEmail}>\r\n";
+
+        if (is_array($recipientEmail)) {
+            $rawMessageString .= "To: {$recipientName} <{$recipientEmail[0]}>\r\n";
+            foreach ($recipientEmail as $email) {
+                $rawMessageString .= "CC: {$recipientName} <{$email}>\r\n";
+            }
+        } else {
+            $rawMessageString .= "To: {$recipientName} <{$recipientEmail}>\r\n";
+        }
+
         $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
         $rawMessageString .= "MIME-Version: 1.0\r\n";
 

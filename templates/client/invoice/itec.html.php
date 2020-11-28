@@ -16,7 +16,7 @@
     <div class="container" id="myCanvas">
       <div class="row iheader top-part" style="background-color: #270044; color: white; padding-top: 2%; min-height: 150px;">
         <div class="col-md-3" style="margin-top: 3%">
-          <span id="company" data-id="iTec"><img src="/doc-api/img/itec-logo.webp" alt="Company Logo" height="50px"></span>
+          <span id="company" data-id="iTec"><img src="/img/itec-logo.webp" alt="Company Logo" height="50px"></span>
         </div>
 
         {% if client.paym != 'cc' %}

@@ -116,7 +116,7 @@
               <tr>
                 <td class="title">
                   <img
-                    src="/doc-api/img/thread-logo.png"
+                    src="/img/thread-logo.png"
                     style="width: 100%; max-width: 300px;"
                   />
                 </td>
@@ -216,7 +216,7 @@
               "
               align="center"
             >
-              {{ paym }} Charges ({{ percent }}%)
+              Transaction Charges ({{ percent }}%)
             </th>
             <th
               scope="col"
@@ -256,7 +256,7 @@
               ${{ "%.2f" | format(charges) }}
             </td>
             <td data-label="Period" style="text-align: center;" align="center">
-              {{ "%.2f" | format(amount + charges) }}
+              ${{ "%.2f" | format(amount + charges) }}
             </td>
           </tr>
         </tbody>
@@ -415,16 +415,16 @@
             <td style="text-align: right;" align="right">
               <b>Subtotal:</b>
             </td>
-            <td>$540.00</td>
+            <td>${{ "%.2f" | format(amount) }}</td>
           </tr>
           <tr>
             <td></td>
             <td></td>
             <td></td>
-            <td style="text-align: right;" align="right">
-              <b>Charges:</b>
+            <td style="text-align: right; white-space: nowrap; overflow: hidden;" align="right">
+              <b>Transaction Charges:</b>
             </td>
-            <td>$2.48</td>
+            <td>${{ "%.2f" | format(charges) }}</td>
           </tr>
           <tr>
             <td></td>
@@ -433,7 +433,7 @@
             <td style="text-align: right;" align="right">
               <span style="color: 8b0000;"><b>Total:</b></span>
             </td>
-            <td>$542.48</td>
+            <td>${{ "%.2f" | format(amount + charges) }}</td>
           </tr>
         </tbody>
       </table>
