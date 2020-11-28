@@ -19,7 +19,7 @@ class InvoiceGenerator
 
     public function getFullSpecificMonthInfoOfAClient(int $clientid, string $yearMonth = null)
     {
-        if (is_null($yearMonth)) {
+        if (!$yearMonth) {
             $previousMonth = new DateTime('-1 month');
             $yearMonth = $previousMonth;
         } else {
@@ -71,6 +71,7 @@ class InvoiceGenerator
                     'client.email(clientemail)',
                 ],
                 'companyinfo' => [
+                    'company.id',
                     'company.name(companyname)',
                     'company.email(companyemail)',
                     'website',

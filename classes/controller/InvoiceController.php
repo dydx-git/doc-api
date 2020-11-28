@@ -4,7 +4,10 @@ namespace Controller;
 
 use enums\Company;
 use Generators\InvoicePdfGenerator;
+use GmailAuthenticator;
+use Readers\ClientsReader;
 use Readers\InvoicesReader;
+use Writers\InvoicesWriter;
 
 class InvoiceController extends Controller
 {
@@ -38,25 +41,48 @@ class InvoiceController extends Controller
                 WHEN `status` = 0 THEN 1
                 WHEN `status` = 1 THEN -1
                 WHEN `status` = -1 THEN 0
-            END' . 
+            END' .
             ' WHERE `id` = :id',
             [
                 ':id' => $post['id']
             ]
         )->rowCount() !== 0 ? true : false;
-        
+
         echo json_encode($result);
     }
 
-    public function generateAction($id = '', $idparent = null)
+    public function generateCollectionsAction()
+    {
+        $writer = new InvoicesWriter();
+        $writer->Write();
+    }
+
+    public function generateInvoicePDFAction($id = '', $idparent = null)
     {
         $generator = new InvoicePdfGenerator($this->twig);
+
         $generator->generate($id, $idparent);
     }
 
-    public function getBillableClients()
+    public function generateAllInvoicesPDFAction()
     {
-        $reader = new InvoicesReader();
-        echo json_encode($reader->getCurrentMonthBillableClients());
+        $invoicesReader = new InvoicesReader();
+        $billableClients = $invoicesReader->getCurrentMonthBillableClients();
+
+        $clientsReader = new ClientsReader();
+        $clientEmails = $clientsReader->getAllEmails();
+
+        $generator = new InvoicePdfGenerator($this->twig);
+
+        foreach ($billableClients as $client) {
+            $content = $generator->generate($client);
+
+            $company = new Company(1);
+            $gmail = new GmailAuthenticator($company);
+            $gmail = $gmail->getGmailClient();
+
+            $gmail->sendEmail(['name' => 'Allen', 'email' => 'al.dighton@outlook.com'], 'Hi', 'Bye', $content);
+            die();
+        }
     }
 }

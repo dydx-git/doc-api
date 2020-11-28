@@ -11,8 +11,6 @@ class InvoicesWriter extends Writer
 {
     public function Write(): bool
     {
-        $previousMonth = new DateTime('-1 month');
-
         $revenueData = $this->calculateRevenueLastMonthPerClient();
 
         $invoicingData = $this->addDateAndServiceCharges($revenueData);
@@ -77,7 +75,7 @@ class InvoicesWriter extends Writer
                 'WHERE
                     EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth' .
                     Invoice::getRawQueryAddition($clientid) .
-                    'GROUP BY `clientid`',
+                    ' GROUP BY `clientid`',
                 Invoice::getRawParameters($clientid)
             )
         );

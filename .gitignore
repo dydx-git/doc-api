@@ -4,3 +4,4 @@
 /classes/mailers/gmail-quickstart/vendor/
 /classes/mailers/gmail-quickstart/credentials.json
 /credentials.ini
+/.tmp/

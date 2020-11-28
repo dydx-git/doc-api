@@ -4,7 +4,6 @@ use enums\Company;
 use Fuse\Fuse;
 use Medoo\Medoo;
 use Readers\CompaniesReader;
-use Readers\EntitiesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
 
@@ -146,9 +145,11 @@ class GmailClientHelper
         return trim($subject);
     }
 
-    private function createMessage(array $sender, array $to, $subject, $messageText)
+    private function createMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
     {
         $message = new Google_Service_Gmail_Message();
+
+        $boundary = uniqid(rand(), true);
 
         $senderEmail = $sender['email'];
         $senderName = $sender['name'];
@@ -160,6 +161,21 @@ class GmailClientHelper
         $rawMessageString .= "To: {$recipientName} <{$recipientEmail}>\r\n";
         $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
         $rawMessageString .= "MIME-Version: 1.0\r\n";
+
+        if ($attachment) {
+            $fileName = 'rest.pdf';
+            $mimeType = 'application/octet-stream';
+            $rawMessageString .= 'Content-type: Multipart/Mixed; boundary="' . $boundary . '"' . "\r\n";
+            $rawMessageString .= "\r\n--{$boundary}\r\n";
+            $rawMessageString .= 'Content-Type: ' . $mimeType . '; name="' . $fileName . '";' . "\r\n";
+            $rawMessageString .= 'Content-ID: <' . $senderEmail . '>' . "\r\n";
+            $rawMessageString .= 'Content-Description: ' . $fileName . ';' . "\r\n";
+            $rawMessageString .= 'Content-Disposition: attachment; filename="' . rawurlencode($fileName) . '";\r\n';
+            $rawMessageString .= 'Content-Transfer-Encoding: base64' . "\r\n\r\n";
+            $rawMessageString .= $attachment . "\r\n";
+            $rawMessageString .= "--{$boundary}\r\n";
+        }
+
         $rawMessageString .= "Content-Type: text/html; charset=utf-8\r\n";
         $rawMessageString .= 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n";
         $rawMessageString .= "{$messageText}\r\n";
@@ -170,12 +186,12 @@ class GmailClientHelper
         return $message;
     }
 
-    public function sendEmail(array $to, string $subject, string $messageText)
+    public function sendEmail(array $to, string $subject, string $messageText, $attachment = null)
     {
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read();
         $company = $companies[$this->company->getValue()];
-        $message = $this->createMessage($company, $to, $subject, $messageText);
+        $message = $this->createMessage($company, $to, $subject, $messageText, $attachment);
 
         try {
             $message = $this->service->users_messages->send('me', $message);
@@ -322,12 +338,12 @@ class GmailClientHelper
     {
         $dateRange = $this->getStartAndEndDateForMonth();
         $processedEmailsThisMonth = $this->database->select('processed_email', 'id');
-        // $processedEmailsThisMonth = $this->database->select('processed_email', 'id', [
-        //     'date_processed[<>]' => [
-        //         $dateRange['baseTime']->format('Y-m-d'),
-        //         $dateRange['endTime']->format('Y-m-d')
-        //     ]
-        // ]);
+        $processedEmailsThisMonth = $this->database->select('processed_email', 'id', [
+            'date_processed[<>]' => [
+                $dateRange['baseTime']->format('Y-m-d'),
+                $dateRange['endTime']->format('Y-m-d')
+            ]
+        ]);
         return array_diff($currentEmailIds, $processedEmailsThisMonth);
     }
 

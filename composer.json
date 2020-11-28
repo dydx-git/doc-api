@@ -14,7 +14,8 @@
     "eftec/routeone": "^1.11",
     "myclabs/php-enum": "^1.7",
     "catfan/medoo": "^1.7",
-    "loilo/fuse": "^3.6"
+    "loilo/fuse": "^3.6",
+    "mpdf/mpdf": "^8.0"
   },
   "autoload": {
     "classmap": [

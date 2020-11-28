@@ -8,7 +8,7 @@ class Invoice
 {
     public static function getRawQueryAddition(int $clientid = null)
     {
-        if (!is_null($clientid)) {
+        if ($clientid) {
             return ' AND clientid = :clientid ';
         }
 
@@ -19,7 +19,7 @@ class Invoice
     {
         $previousMonth = new DateTime('-1 month');
 
-        if (!is_null($clientid)) {
+        if ($clientid) {
             return [
                 ':previousMonth' => $previousMonth->format('Ym'),
                 ':clientid' => $clientid ?? '',
