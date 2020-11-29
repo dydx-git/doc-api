@@ -2,11 +2,9 @@
 
 namespace Controller;
 
-use DateTime;
 use enums\Company;
 use Generators\InvoicePdfGenerator;
-use GmailAuthenticator;
-use Readers\ClientsReader;
+use InvoiceMailer;
 use Readers\InvoicesReader;
 use Writers\InvoicesWriter;
 
@@ -60,57 +58,14 @@ class InvoiceController extends Controller
 
     public function generateInvoicePDFAction($id = '', $idparent = null)
     {
-        $generator = new InvoicePdfGenerator($this->twig);
+        $generator = new InvoicePdfGenerator();
 
         $generator->generate($id, $idparent);
     }
 
-    public function generateAllInvoicesPDFAction()
+    public function sendAllInvoicesPDFAction()
     {
-        $invoicesReader = new InvoicesReader();
-        $billableClients = $invoicesReader->getCurrentMonthBillableClients();
-
-        $clientsReader = new ClientsReader();
-        $clientEmails = $clientsReader->getAllEmails();
-
-        $generator = new InvoicePdfGenerator($this->twig);
-
-        $previousMonth = new DateTime('-1 month');
-
-        foreach ($billableClients as $client) {
-            [$content, $clientData, $invoiceId] = $generator->generate($client);
-
-            $infoVariables = [
-                'EnterNameHere' => current(explode(' ', $clientData['clientinfo']['clientname'])),
-                'EnterInvoicePeriodHere' => $previousMonth->format('F, Y'),
-                'EnterLinkHere' => $clientData['companyinfo']['website'] . 'pay-now.html',
-                'EnterCompanyNameHere' => $clientData['companyinfo']['companyname'],
-                'EnterCompanyAddressHere' => $clientData['companyinfo']['companyaddress'],
-                'EnterCompanyWebsiteHere' => $clientData['companyinfo']['website'],
-                'EnterCompanyEmailHere' => $clientData['companyinfo']['companyemail'],
-            ];
-
-            $emailContent = file_get_contents(__DIR__ . '/../../templates/client/invoice-email/' . $clientData['clientinfo']['paym'] . '/email.html');
-
-            foreach ($infoVariables as $infoReplace => $companyInfo) {
-                $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
-            }
-
-            // $company = new Company((int)$clientData['companyinfo']['id']);
-            $company = new Company(1);
-            $gmail = new GmailAuthenticator($company);
-            $gmail = $gmail->getGmailClient();
-
-            $gmail->sendEmail(
-                [
-                    'name' => $clientData['clientinfo']['clientname'],
-                    'email' => $clientEmails[$client]
-                ],
-                'Invoice #' . $invoiceId . ' for the month of ' . $previousMonth->format('F Y'),
-                $emailContent,
-                $content
-            );
-            die();
-        }
+        $invoiceMailer = new InvoiceMailer();
+        $invoiceMailer->send();
     }
 }

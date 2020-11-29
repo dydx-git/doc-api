@@ -27,6 +27,7 @@ class GmailClientHelper
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
         ]);
+        $this->currentAuthenticatedUserEmail = $this->readUserEmailInfo()['emailAddress'];
     }
 
     public function readUserEmailInfo()
@@ -154,6 +155,11 @@ class GmailClientHelper
         $senderEmail = $sender['email'];
         $senderName = $sender['name'];
 
+        if ($senderEmail !== $this->currentAuthenticatedUserEmail) {
+            echo 'user sending email is not the same as the one signed in';
+            return false;
+        }
+
         $recipientEmail = $to['email'];
         $recipientName = $to['name'];
 
@@ -172,16 +178,16 @@ class GmailClientHelper
         $rawMessageString .= "MIME-Version: 1.0\r\n";
 
         if ($attachment) {
-            $fileName = 'rest.pdf';
+            $fileName = $attachment['name'];
             $mimeType = 'application/octet-stream';
             $rawMessageString .= 'Content-type: Multipart/Mixed; boundary="' . $boundary . '"' . "\r\n";
             $rawMessageString .= "\r\n--{$boundary}\r\n";
             $rawMessageString .= 'Content-Type: ' . $mimeType . '; name="' . $fileName . '";' . "\r\n";
             $rawMessageString .= 'Content-ID: <' . $senderEmail . '>' . "\r\n";
             $rawMessageString .= 'Content-Description: ' . $fileName . ';' . "\r\n";
-            $rawMessageString .= 'Content-Disposition: attachment; filename="' . rawurlencode($fileName) . '";\r\n';
+            $rawMessageString .= 'Content-Disposition: attachment; filename="' . $fileName . '";\r\n';
             $rawMessageString .= 'Content-Transfer-Encoding: base64' . "\r\n\r\n";
-            $rawMessageString .= $attachment . "\r\n";
+            $rawMessageString .= $attachment['content'] . "\r\n";
             $rawMessageString .= "--{$boundary}\r\n";
         }
 
@@ -204,7 +210,7 @@ class GmailClientHelper
 
         try {
             $message = $this->service->users_messages->send('me', $message);
-            echo 'Message with ID: ' . $message->getId() . ' sent.';
+            echo 'Message sent';
             return $message;
         } catch (Exception $e) {
             echo 'An error occurred: ' . $e->getMessage();
