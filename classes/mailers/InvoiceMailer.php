@@ -9,7 +9,6 @@ use Readers\InvoicesReader;
 class InvoiceMailer
 {
     protected Medoo $database;
-    protected $twig;
 
     public function __construct()
     {
@@ -17,10 +16,6 @@ class InvoiceMailer
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
         ]);
-
-        $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
-        $this->twig = new Twig\Environment($loader, ['debug' => true]);
-        $this->twig->addExtension(new \Twig\Extension\DebugExtension());
 
         $this->emailedClientsInvoice = false;
         $this->previousMonth = new DateTime('-1 month');
@@ -65,58 +60,70 @@ class InvoiceMailer
         return $result;
     }
 
-    public function send()
+    private function prepareEmailBody(array $data)
+    {
+        $infoVariables = [
+            'EnterNameHere' => current(explode(' ', $data['clientinfo']['clientname'])),
+            'EnterInvoicePeriodHere' => $this->previousMonth->format('F, Y'),
+            'EnterLinkHere' => $data['companyinfo']['website'] . 'pay-now.html',
+            'EnterCompanyNameHere' => $data['companyinfo']['companyname'],
+            'EnterCompanyAddressHere' => $data['companyinfo']['companyaddress'],
+            'EnterCompanyWebsiteHere' => $data['companyinfo']['website'],
+            'EnterCompanyEmailHere' => $data['companyinfo']['companyemail'],
+        ];
+
+        $emailContent = file_get_contents(__DIR__ . '/../../templates/client/invoice-email/' . $data['clientinfo']['paym'] . '/email.html');
+
+        foreach ($infoVariables as $infoReplace => $companyInfo) {
+            $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
+        }
+
+        return $emailContent;
+    }
+
+    public function send(int $client)
+    {
+        $generator = new InvoicePdfGenerator();
+        [$content, $clientData, $invoiceId] = $generator->generate($client);
+
+        $clientsReader = new ClientsReader();
+
+        $parsedEmail = $clientsReader->parseMultipleEmails($clientData['clientinfo']['clientemail']);
+        $parsedClientEmail = count($parsedEmail) == 1 ? reset($parsedEmail) : $parsedEmail;
+
+        $emailContent = $this->prepareEmailBody($clientData);
+
+        $company = new Company((int)$clientData['companyinfo']['id']);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getGmailClient();
+
+        $send = $gmail->sendEmail(
+            [
+                'name' => $clientData['clientinfo']['clientname'],
+                'email' => $parsedClientEmail
+            ],
+            ($this->isEmailSentAlready($client) ? 'Revised ' : '') . "Invoice #$invoiceId for the month of " . $this->previousMonth->format('F Y'),
+            $emailContent,
+            ['name' => "Invoice #$invoiceId.pdf", 'content' => $content]
+        );
+
+        if (reset($send->labelIds) === 'SENT') {
+            $this->updateInvoiceEmaied($invoiceId);
+            echo 'email sent to ' . $client;
+        }
+    }
+
+    public function sendAll()
     {
         $invoicesReader = new InvoicesReader();
         $billableClients = $invoicesReader->getCurrentMonthBillableClients();
-
-        $clientsReader = new ClientsReader();
-        $clientEmails = $clientsReader->getAllEmails();
-
-        $generator = new InvoicePdfGenerator($this->twig);
 
         foreach ($billableClients as $client) {
             if ($this->isEmailSentAlready($client)) {
                 continue;
             }
 
-            [$content, $clientData, $invoiceId] = $generator->generate($client);
-
-            $infoVariables = [
-                'EnterNameHere' => current(explode(' ', $clientData['clientinfo']['clientname'])),
-                'EnterInvoicePeriodHere' => $this->previousMonth->format('F, Y'),
-                'EnterLinkHere' => $clientData['companyinfo']['website'] . 'pay-now.html',
-                'EnterCompanyNameHere' => $clientData['companyinfo']['companyname'],
-                'EnterCompanyAddressHere' => $clientData['companyinfo']['companyaddress'],
-                'EnterCompanyWebsiteHere' => $clientData['companyinfo']['website'],
-                'EnterCompanyEmailHere' => $clientData['companyinfo']['companyemail'],
-            ];
-
-            $emailContent = file_get_contents(__DIR__ . '/../../templates/client/invoice-email/' . $clientData['clientinfo']['paym'] . '/email.html');
-
-            foreach ($infoVariables as $infoReplace => $companyInfo) {
-                $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
-            }
-
-            // $company = new Company((int)$clientData['companyinfo']['id']);
-            $company = new Company(1);
-            $gmail = new GmailAuthenticator($company);
-            $gmail = $gmail->getGmailClient();
-
-            $send = $gmail->sendEmail(
-                [
-                    'name' => $clientData['clientinfo']['clientname'],
-                    'email' => $clientEmails[$client]
-                ],
-                "Invoice #$invoiceId for the month of " . $this->previousMonth->format('F Y'),
-                $emailContent,
-                ['name' => "Invoice #$invoiceId.pdf", 'content' => $content]
-            );
-
-            if (reset($send->labelIds) === 'SENT') {
-                $this->updateInvoiceEmaied($invoiceId);
-                echo 'email sent to ' . $client;
-            }
+            $this->send($client);
         }
     }
 }

@@ -10,15 +10,19 @@ use Twig;
 
 class InvoicePdfGenerator
 {
+    protected Medoo $database;
     protected $twig;
 
-    public function __construct(Twig\Environment $twig)
+    public function __construct()
     {
-        $this->twig = $twig;
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
         ]);
+
+        $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
+        $this->twig = new Twig\Environment($loader, ['debug' => true]);
+        $this->twig->addExtension(new \Twig\Extension\DebugExtension());
     }
 
     public function generate(int $clientid, string $yearMonth = null)

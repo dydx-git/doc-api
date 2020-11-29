@@ -68,7 +68,7 @@
  ✔ allow user accounts @done(20-01-02 12:47)
  @low ☐ allow more liberal control over reminder emails
  ✘ add company name field while adding client @cancelled(20-03-21 06:21)
- @low ☐ Add 'revised' label to invoices when amount changes
+ ✔ @low ☐ Add 'revised' label to invoices when amount changes @done(20-11-29 11:22)
  ✔ add 'no transaction' option in add_client template @done(20-03-20 19:43)
  @low ☐ build an algorithm for easy sales rep switching for clients
  ✔ ☐ investigate why designs are not added @done(20-04-06 20:48)
@@ -92,4 +92,4 @@
  ☐ Implement sales rep goals
  ✔ Fix most new clients tab (Main stats) @done(20-10-26 22:31)
  ✔ fix to show all sales rep in design count (Main stats) @done(20-10-26 22:31)
- ☐ fix fullback and left chest counter
+ ✔ fix fullback and left chest counter @done(20-11-29 11:24)

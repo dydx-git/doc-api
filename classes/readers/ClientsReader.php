@@ -64,7 +64,7 @@ class ClientsReader extends Reader
         return $pricesByClients;
     }
 
-    public function getAllEmails()
+    public function getAllEmails(string $email = null)
     {
         $entityReader = new EntitiesReader();
         $clientEmails = $entityReader->Read('client', 'email');
@@ -77,7 +77,7 @@ class ClientsReader extends Reader
         return $parsedClientEmails;
     }
 
-    private function parseMultipleEmails(string $email)
+    public function parseMultipleEmails(string $email)
     {
         // Here, I'm assuming that we want to send invoices
         // to all contacts. We'll put the emails inside

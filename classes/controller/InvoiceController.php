@@ -58,7 +58,7 @@ class InvoiceController extends Controller
 
     public function generateInvoicePDFAction($id = '', $idparent = null)
     {
-        $generator = new InvoicePdfGenerator();
+        // $generator = new InvoicePdfGenerator();
 
         $generator->generate($id, $idparent);
     }
@@ -66,6 +66,19 @@ class InvoiceController extends Controller
     public function sendAllInvoicesPDFAction()
     {
         $invoiceMailer = new InvoiceMailer();
-        $invoiceMailer->send();
+        $invoiceMailer->sendAll();
+    }
+
+    public function sendInvoicePDFAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        if (!$post) {
+            echo 'nothing posted';
+            return;
+        }
+
+        $invoiceMailer = new InvoiceMailer();
+        $invoiceMailer->send($post['id']);
     }
 }
