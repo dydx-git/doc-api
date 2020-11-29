@@ -3,6 +3,7 @@
 namespace Controller;
 
 use auth\Login;
+use CaseFixer;
 use DateTime;
 use Medoo\Medoo;
 use Readers\OrdersReader;
@@ -31,7 +32,7 @@ class OrderController extends Controller
         $result = $this->database->insert(
             'design',
             [
-                'name' => $post['name'],
+                'name' => CaseFixer::fix($post['name']),
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
