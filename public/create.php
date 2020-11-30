@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__.'/../../../doc_includes/DatabaseConnection.php';
+require __DIR__.'/../../doc_includes/DatabaseConnection.php';
 require __DIR__.'/../vendor/autoload.php';
 
 if (isset($_POST['order_name'], $_POST['client_id'], $_POST['price'])) {

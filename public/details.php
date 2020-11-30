@@ -1,7 +1,7 @@
 <?php
 
 require __DIR__.'/../vendor/autoload.php';
-require_once __DIR__.'/../../../doc_includes/DatabaseConnection.php';
+require_once __DIR__.'/../../doc_includes/DatabaseConnection.php';
 
 $itemID = $_POST['id'];
 $action = $_GET['action'] ?? $action;
