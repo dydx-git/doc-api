@@ -54,9 +54,9 @@ if ('Sat' != $now->format('D') || 'Sun' != $now->format('D')) {
 
             $mailer->setContent('Reminder (Digitizing & Vector Arts)', $email_content);
 
-            if ($mailer->mailTo($value)) {
-                $reminder->updateLastEmailed($emailsTable, $key);
-            }
+            // if ($mailer->mailTo($value)) {
+            //     $reminder->updateLastEmailed($emailsTable, $key);
+            // }
 
             $mailer->clearSenderInfo();
         }
