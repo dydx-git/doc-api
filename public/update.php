@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . "/../../doc_includes/DatabaseConnection.php";
+require_once __DIR__ . "/../../../doc_includes/DatabaseConnection.php";
 
 try {
     require __DIR__ . '/../vendor/autoload.php';

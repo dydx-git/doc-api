@@ -2,7 +2,7 @@
 
 ini_set('max_execution_time', '0');
 require __DIR__.'/../../../vendor/autoload.php';
-require_once __DIR__.'/../../../../doc_includes/DatabaseConnection.php';
+require_once __DIR__.'/../../../../../doc_includes/DatabaseConnection.php';
 use PHPMailer\PHPMailer\PHPMailer;
 
 $authentication = new DatabaseTable($pdo, '2fa_pass', 'id');
