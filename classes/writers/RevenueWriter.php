@@ -42,9 +42,6 @@ class RevenueWriter extends Writer
                         'companyid' => $revenue['companyid'],
                         'revenue' => $revenue['sum'],
                         'date' => $previousMonth->format('Y-m-02')
-                    ],
-                    [
-                        'id' => $lastMonthRevenue[$revenue['companyid']]
                     ]
                 );
 
