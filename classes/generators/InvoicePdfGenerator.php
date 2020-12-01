@@ -4,6 +4,7 @@ namespace Generators;
 
 use DatabaseConnector;
 use DateTime;
+use enums\InvoicePDFOutputMode;
 use Medoo\Medoo;
 use Readers\InvoicesReader;
 use Twig;
@@ -25,7 +26,7 @@ class InvoicePdfGenerator
         $this->twig->addExtension(new \Twig\Extension\DebugExtension());
     }
 
-    public function generate(int $clientid, string $yearMonth = null)
+    public function generate(int $clientid, InvoicePDFOutputMode $outputMode, string $yearMonth = null)
     {
         $generator = new InvoiceGenerator();
         $reader = new InvoicesReader();
@@ -42,6 +43,12 @@ class InvoicePdfGenerator
         $companies = [1 => 'itec', 2 => 'bww', 3 => 'thread'];
 
         $data = $generator->getFullSpecificMonthInfoOfAClient($clientid, $yearMonth);
+
+        if (!$data) {
+            echo json_encode(false);
+            return false;
+        }
+
         $invoiceId = $reader->invoiceExists($clientid)[0];
         $company = (int)$data['companyinfo']['id'];
         $company = $companies[$company];
@@ -60,7 +67,7 @@ class InvoicePdfGenerator
         $mpdf = new \Mpdf\Mpdf();
         $mpdf->WriteHTML($htmlContent);
         return [
-            $mpdf->Output('', 'S'),
+            $mpdf->Output('', $outputMode),
             $data,
             reset($invoiceId)
         ];

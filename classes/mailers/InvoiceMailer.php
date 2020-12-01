@@ -1,6 +1,7 @@
 <?php
 
 use enums\Company;
+use enums\InvoicePDFOutputMode;
 use Generators\InvoicePdfGenerator;
 use Medoo\Medoo;
 use Readers\ClientsReader;
@@ -81,10 +82,16 @@ class InvoiceMailer
         return $emailContent;
     }
 
-    public function send(int $client)
+    public function send(int $client, string $outputMode = 'S')
     {
+        $outputMode = new InvoicePDFOutputMode($outputMode);
+
         $generator = new InvoicePdfGenerator();
-        [$content, $clientData, $invoiceId] = $generator->generate($client);
+        [$content, $clientData, $invoiceId] = $generator->generate($client, $outputMode);
+
+        if (!$content) {
+            return false;
+        }
 
         $clientsReader = new ClientsReader();
 

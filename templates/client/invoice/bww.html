@@ -235,15 +235,15 @@
           {% endif %}
           <tr>
             <td colspan="4">SUBTOTAL</td>
-            <td class="total">$5,200.00</td>
+            <td class="total">${{ "%.2f" | format(amount) }}</td>
           </tr>
           <tr>
-            <td colspan="4">TAX 25%</td>
-            <td class="total">$1,300.00</td>
+            <td colspan="4">TRANSACTION CHARGES</td>
+            <td class="total">${{ "%.2f" | format(charges) }}</td>
           </tr>
           <tr>
             <td colspan="4" class="grand total">GRAND TOTAL</td>
-            <td class="grand total">$6,500.00</td>
+            <td class="grand total">${{ "%.2f" | format(amount + charges) }}</td>
           </tr>
         </tbody>
       </table>
@@ -255,7 +255,7 @@
         </div>
       </div>
     </main>
-    <footer>
+    <footer style="text-align: center">
       Invoice was created on a computer and is valid without the signature and
       seal.
     </footer>

@@ -112,4 +112,10 @@ class InvoicesReader extends Reader
 
         return $invoicesData;
     }
+
+    public function readInvoiceAmount(int $invoiceId)
+    {
+        $result = $this->database->select('invoice', ['amount'], ['id' => $invoiceId]);
+        return $result;
+    }
 }

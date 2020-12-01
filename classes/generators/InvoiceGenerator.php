@@ -44,6 +44,10 @@ class InvoiceGenerator
             )
         );
 
+        if (!$designs) {
+            return false;
+        }
+
         $invoicingInfo = $this->getClientAndCompanyInfo($clientid);
         $invoicingInfo['designinfo'] = $designs;
 

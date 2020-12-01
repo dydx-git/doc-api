@@ -3,10 +3,8 @@
 namespace Controller;
 
 use enums\Company;
-use Generators\InvoicePdfGenerator;
 use InvoiceMailer;
 use Readers\InvoicesReader;
-use Writers\InvoicesWriter;
 
 class InvoiceController extends Controller
 {
@@ -50,19 +48,6 @@ class InvoiceController extends Controller
         echo json_encode($result);
     }
 
-    public function generateCollectionsAction()
-    {
-        $writer = new InvoicesWriter();
-        $writer->Write();
-    }
-
-    public function generateInvoicePDFAction($id = '', $idparent = null)
-    {
-        // $generator = new InvoicePdfGenerator();
-
-        $generator->generate($id, $idparent);
-    }
-
     public function sendAllInvoicesPDFAction()
     {
         $invoiceMailer = new InvoiceMailer();
@@ -75,10 +60,10 @@ class InvoiceController extends Controller
 
         if (!$post) {
             echo 'nothing posted';
-            return;
+            return false;
         }
 
         $invoiceMailer = new InvoiceMailer();
-        $invoiceMailer->send($post['id']);
+        $invoiceMailer->send($post['id'], $post['mode']);
     }
 }
