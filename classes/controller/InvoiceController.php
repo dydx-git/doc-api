@@ -56,6 +56,7 @@ class InvoiceController extends Controller
 
     public function sendInvoicePDFAction()
     {
+        ob_start();
         $post = json_decode(file_get_contents('php://input'), true);
 
         if (!$post) {

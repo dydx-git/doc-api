@@ -49,8 +49,11 @@ class InvoicePdfGenerator
             return false;
         }
 
-        $invoiceId = $reader->invoiceExists($clientid)[0];
-        $invoiceId = reset($invoiceId);
+        $invoiceId = $reader->invoiceExists($clientid);
+        if ($invoiceId) {
+            $invoiceId = $invoiceId[0];
+            $invoiceId = reset($invoiceId);
+        }
         $company = (int)$data['companyinfo']['id'];
         $company = $companies[$company];
         $amount = array_sum(array_column($data['designinfo'], 'price'));
@@ -66,8 +69,11 @@ class InvoicePdfGenerator
         unset($data['designinfo']);
 
         $mpdf = new \Mpdf\Mpdf();
+        $mpdf->showImageErrors = true;
         $mpdf->WriteHTML($htmlContent);
+
         header('Access-Control-Expose-Headers:Content-Disposition');
+        ob_end_clean();
         return [
             $mpdf->Output("Invoice #$invoiceId.pdf", $outputMode),
             $data,

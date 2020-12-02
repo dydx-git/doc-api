@@ -81,7 +81,7 @@ class InvoicesReader extends Reader
 
     public function invoiceExists(int $clientid = null)
     {
-        return $this->database->select(
+        $result = $this->database->select(
             'invoice',
             [
                 'id',
@@ -93,6 +93,12 @@ class InvoicesReader extends Reader
                 Invoice::getRawParameters($clientid)
             )
         );
+
+        if (count($result) > 0) {
+            return $result;
+        }
+
+        return false;
     }
 
     private function bindStatusInfo(array $invoices)

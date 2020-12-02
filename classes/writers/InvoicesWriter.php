@@ -30,6 +30,11 @@ class InvoicesWriter extends Writer
 
     public function WriteOrUpdateSingleInvoice(int $clientid): bool
     {
+        $invoiceReader = new InvoicesReader();
+        if (!$invoiceReader->invoiceExists()) {
+            return false;
+        }
+
         $clientRevenueData = $this->calculateRevenueLastMonthPerClient($clientid);
 
         if (!$clientRevenueData) {
