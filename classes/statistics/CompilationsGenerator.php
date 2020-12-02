@@ -77,8 +77,8 @@ class CompilationsGenerator
 
     public function getSalesContribution()
     {
-        $fullYear = new DateTime('-13 months');
-        $now = new DateTime();
+        $fullYear = new DateTime('first day of -13 months');
+        $now = new DateTime('+1 day');
 
         $employeeDesignCountEachMonth =
             $this->database->select('design', [
@@ -112,8 +112,8 @@ class CompilationsGenerator
 
     public function getClientDesignsLastMonth()
     {
-        $pastMonth = new DateTime('-1 month');
-        $yesterday = new DateTime('-1 day');
+        $pastMonth = new DateTime('first day of -1 month');
+        $yesterday = new DateTime();
 
         return $this->database->select(
             'design',
