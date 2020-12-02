@@ -43,7 +43,8 @@ class InvoiceMailer
         $this->emailedClientsInvoice = $this->database->select('invoice', [
             'clientid', 'emailed'
         ], [
-            'date[>=]' => $this->previousMonth->format('Y-m-01')
+            'date[>=]' => $this->previousMonth->format('Y-m-01'),
+            'emailed' => 1
         ]);
         $this->emailedClientsInvoice = array_column($this->emailedClientsInvoice, 'emailed', 'clientid');
 
@@ -104,12 +105,14 @@ class InvoiceMailer
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getGmailClient();
 
+        $isEmailSentAlready = $this->isEmailSentAlready($client);
+
         $send = $gmail->sendEmail(
             [
                 'name' => $clientData['clientinfo']['clientname'],
                 'email' => $parsedClientEmail
             ],
-            ($this->isEmailSentAlready($client) ? 'Revised ' : '') . "Invoice #$invoiceId for the month of " . $this->previousMonth->format('F Y'),
+            ($isEmailSentAlready ? 'Revised ' : '') . "Invoice #$invoiceId for the month of " . $this->previousMonth->format('F Y'),
             $emailContent,
             ['name' => "Invoice #$invoiceId.pdf", 'content' => $content]
         );
