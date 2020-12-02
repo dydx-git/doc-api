@@ -95,7 +95,8 @@ class InvoicesReader extends Reader
         );
 
         if (count($result) > 0) {
-            return $result;
+            $result = $result[0];
+            return reset($result);
         }
 
         return false;

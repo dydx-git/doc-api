@@ -50,10 +50,7 @@ class InvoicePdfGenerator
         }
 
         $invoiceId = $reader->invoiceExists($clientid);
-        if ($invoiceId) {
-            $invoiceId = $invoiceId[0];
-            $invoiceId = reset($invoiceId);
-        }
+
         $company = (int)$data['companyinfo']['id'];
         $company = $companies[$company];
         $amount = array_sum(array_column($data['designinfo'], 'price'));

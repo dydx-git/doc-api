@@ -122,8 +122,14 @@ class InvoiceMailer
 
     public function sendAll()
     {
-        $invoicesReader = new InvoicesReader();
-        $billableClients = $invoicesReader->getCurrentMonthBillableClients();
+        $invoiceReader = new InvoicesReader();
+
+        if (!$invoiceReader->invoiceExists()) {
+            echo json_encode('please generate revenue or invoices first');
+            return false;
+        }
+
+        $billableClients = $invoiceReader->getCurrentMonthBillableClients();
 
         foreach ($billableClients as $client) {
             if ($this->isEmailSentAlready($client)) {
