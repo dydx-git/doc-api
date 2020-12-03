@@ -167,6 +167,7 @@ class GmailClientHelper
 
         if (is_array($recipientEmail)) {
             $rawMessageString .= "To: {$recipientName} <{$recipientEmail[0]}>\r\n";
+            array_shift($recipientEmail);
             foreach ($recipientEmail as $email) {
                 $rawMessageString .= "CC: {$recipientName} <{$email}>\r\n";
             }
