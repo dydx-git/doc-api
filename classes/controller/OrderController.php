@@ -108,7 +108,9 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        $this->database->delete('design', ['id' => $post['id']]);
+        $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
+
+        echo json_encode($result);
     }
 
     public function toggleStatusAction()
