@@ -58,7 +58,7 @@ class InvoicePdfGenerator
             'client' => $data['clientinfo'],
             'designs' => $data['designinfo'],
             'amount' => $amount,
-            'charges' => (int)$paymCharges[$data['clientinfo']['paym']] * $amount / 100,
+            'charges' => $paymCharges[$data['clientinfo']['paym']] * $amount / 100,
             'result' => $invoiceId,
             'now' => new DateTime('-1 month'),
             'should_email' => false,
