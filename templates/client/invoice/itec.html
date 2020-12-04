@@ -27,19 +27,19 @@
     </div>
 
     {% if client.paym != 'ch' %}
-      {% set paym = 'Check' %}
-      {% if client.paym == 'tc' %}
-        {% set paym = 'Not Available' %}
-        {% set percent = 3.2 %}
-      {% elseif client.paym == 'pp' %}
-        {% set paym = 'PayPal' %}
-        {% set percent = 2.9 %}
-      {% elseif client.paym == 'cc' %}
-        {% set paym = 'Card' %}
-        {% set percent = 2.39 %}
-      {% endif %}
+    {% set paym = 'Check' %}
+    {% if client.paym == 'tc' %}
+    {% set paym = 'Not Available' %}
+    {% set percent = 2.9 %}
+    {% elseif client.paym == 'pp' %}
+    {% set paym = 'PayPal' %}
+    {% set percent = 2.9 %}
+    {% elseif client.paym == 'cc' %}
+    {% set paym = 'Card' %}
+    {% set percent = 2.39 %}
     {% endif %}
-    
+    {% endif %}
+
     <div id="company" style="float: right; text-align: right; margin-top: -80px;">
       <h2 class="name" style="font-size: 1.4em; font-weight: normal; margin: 0;">
         iTec Designs

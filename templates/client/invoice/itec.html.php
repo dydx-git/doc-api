@@ -21,7 +21,7 @@
 
         {% if client.paym != 'cc' %}
             {% if client.paym == 'tc' %}
-                {% set percent = 3.2 %}
+                {% set percent = 2.9 %}
             {% elseif client.paym == 'pp' %}
                 {% set percent = 2.9 %}
             {% elseif client.paym == 'cc' %}
