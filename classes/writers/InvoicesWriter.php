@@ -90,14 +90,17 @@ class InvoicesWriter extends Writer
     {
         $previousMonth = new DateTime('-1 month');
 
-        $transactionSheet = [
-            'pp' => 2.9,
-            'cc' => 2.39,
-            'tc' => 2.9,
-        ];
+        $paymCharges = $this->database->select(
+            'paym',
+            [
+                'id',
+                'tc',
+            ],
+        );
+        $paymCharges = array_column($paymCharges, 'tc', 'id');
 
         foreach ($revenueData as $data) {
-            $transactionCharge = $transactionSheet[$data['paym']] ?? 2.9;
+            $transactionCharge = $paymCharges[$data['paym']];
             $amount = $data['amount'];
             $data['date'] = $previousMonth->format('Y-m-02');
             $data['awss'] = round($amount + ($amount * $transactionCharge / 100), 2);
