@@ -56,7 +56,7 @@ class InvoicesWriter extends Writer
                 'invoice',
                 $invoicingData,
                 [
-                    'id' => $invoiceId[0],
+                    'id' => $invoiceId,
                 ]
             );
         }
