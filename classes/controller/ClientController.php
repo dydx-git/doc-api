@@ -34,11 +34,19 @@ class ClientController extends Controller
                 unset($parameters[$key]);
             }
         }
+
+        if (!isset($post['name'], $post['phone'], $post['paym'], $post['companyid'], $post['employeeid'])) {
+            http_response_code(400);
+            echo json_encode("some required parameters are missing.\r\nRequest not completed");
+            return false;
+        }
+
         $result = $this->database->insert(
             'client',
             $parameters
         )->rowCount() !== 0 ? true : false;
 
+        $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
     }
 
