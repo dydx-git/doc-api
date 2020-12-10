@@ -22,14 +22,20 @@ class UserController extends Controller
 
     public function statusAction()
     {
-        echo json_encode($this->authenticator->isUserLoggedIn());
+        $result = $this->authenticator->isUserLoggedIn();
+
+        $result ? http_response_code(201) : http_response_code(401);
+        echo json_encode($result);
     }
 
     public function loginAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        echo json_encode($this->authenticator->authenticate($post['username'], $post['password']));
+        $result = $this->authenticator->authenticate($post['username'], $post['password']);
+
+        $result === true ? http_response_code(201) : http_response_code(401);
+        echo json_encode($result);
     }
 
     public function forgotPasswordAction()

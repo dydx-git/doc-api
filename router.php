@@ -11,12 +11,14 @@ use Medoo\Medoo;
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'], $allowedOrigins)) {
+    http_response_code(403);
     header('Content-Type: text/plain');
     echo 'The origin is not correct';
     die();
 }
 
 if (isset($_SERVER['HTTP_X_MS_WORKFLOW_ID']) && $_SERVER['HTTP_X_MS_WORKFLOW_ID'] !== '42f6683bf02a4fdd88ba384500faeb9c') {
+    http_response_code(401);
     header('Content-Type: text/plain');
     echo 'Workflow ID unmatched';
     die();
@@ -28,6 +30,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
     if ($_SERVER['PHP_AUTH_USER'] === $ini['azureReminderUsername']
     && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
     && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
+        http_response_code(202);
         $emailController = new EmailController();
         $emailController->sendReminderEmailsAction();
         die();
@@ -64,10 +67,12 @@ if (isset($_SESSION['ipAddress'], $_SESSION['created'])
 
 if (!isset($_SESSION['ipAddress'], $_SESSION['created'])) {
     if (!isset($post['username'], $post['password'])) {
+        http_response_code(401);
         echo json_encode(-1);
         die();
     }
     if (!($post['username'] === $ini['masterUsername'] && $post['password'] === $ini['masterPassword'])) {
+        http_response_code(401);
         echo json_encode(-1);
         die();
     }
@@ -75,6 +80,7 @@ if (!isset($_SESSION['ipAddress'], $_SESSION['created'])) {
     $_SESSION['ipAddress'] = $_SERVER['REMOTE_ADDR'];
     $_SESSION['created'] = time();
     $database->insert('authentication', ['ip_address' => $_SESSION['ipAddress']]);
+    http_response_code(200);
     echo json_encode(1);
     die();
 }
