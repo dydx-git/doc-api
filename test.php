@@ -1,16 +1,19 @@
 <?php
 
+use enums\Company;
+
 require __DIR__ . '/vendor/autoload.php';
 
-header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
-header('Access-Control-Allow-Credentials: true');
-header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
-header('Access-Control-Allow-Headers: Authorization');
-header('Content-Type: text/plain');
+$company = new Company(1);
+$gmail = new GmailAuthenticator($company);
+$gmail = $gmail->getMessagesHelper();
 
-if (isset($_SESSION['page_count'])) {
-    $_SESSION['page_count'] += 1;
-} else {
-    $_SESSION['page_count'] = 1;
-}
- echo 'You are visitor number ' . $_SESSION['page_count'];
+// $relevantThreads = $gmail->readAllEmailsInAMonth('-1', true);
+// foreach ($relevantThreads as $threadId) {
+//     foreach ($gmail->getThread($threadId) as $message) {
+//         echo $gmail->getMessageDetails($message->getId())['body'];
+//     }
+// }
+// $gmail->getMultipleMessagesDetails(['176580648155b853', '176578666ae7c2ae']);
+
+$gmail->readAllInAMonth();

@@ -3,6 +3,7 @@
 use enums\Company;
 use Fuse\Fuse;
 use Medoo\Medoo;
+use Readers\ClientsReader;
 use Readers\CompaniesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
@@ -48,23 +49,25 @@ class GmailClientHelper
 
         $messageIds = array_keys($messageIdsThreads);
 
-        return $this->getMessageDetails($messageIds);
+        foreach ($messageIds as $messageId) {
+            // code...
+        }
+        return $this->getMultipleMessagesDetails($messageIds);
     }
 
-    public function readAllEmailsInAMonth(string $monthFromNow = '-1')
+    public function readAllInAMonth(string $monthFromNow = '-1', bool $getThreads = false)
     {
         $dateRange = $this->getStartAndEndDateForMonth($monthFromNow);
-        $messageIdsThreads = $this->listMessages(
+        //listIds is a child method
+        $messageIdsThreads = $this->listIds(
             'me',
             "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
         );
 
-        $messageIds = array_keys($messageIdsThreads);
-
-        return $messageIds;
+        return $messageIdsThreads;
     }
 
-    private function getStartAndEndDateForMonth(string $monthFromNow = '-1')
+    protected function getStartAndEndDateForMonth(string $monthFromNow = '-1')
     {
         $now = new DateTime();
         if ($now->format('d') > 5) {
@@ -76,38 +79,44 @@ class GmailClientHelper
         return ['baseTime' => $baseTime, 'endTime' => $endTime];
     }
 
-    public function getMessageDetails(array $messageIds)
+    public function getMultipleMessagesDetails(array $messageIds)
     {
-        $allClientEmails = $this->getAllClientEmails();
+        $clientsReader = new ClientsReader();
+        $allClientEmails = $clientsReader->getAllEmails();
 
         $emails = [];
-        $i = 0;
         foreach ($messageIds as $id) {
-            $msg = $this->getMessage($id);
-            $headers = $msg->getPayload()->getHeaders();
-            $currentSender = $this->getCurrentSender($headers)['email'];
-            if (!$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
-                continue;
-            }
-            libxml_use_internal_errors(true);
-            $msgBody = Html2Text::convert($this->msg_body($msg));
-            $entitiesToRemove = $this->ner->recognize($msgBody);
+            $emails[] = $this->getMessageDetails($id, $allClientEmails, true);
+        }
 
-            foreach ($entitiesToRemove as $entity) {
-                $msgBody = str_ireplace($entity, '', $msgBody);
-            }
-            $emails[$i]['id'] = $id;
-            $emails[$i]['body'] = $msgBody;
-            $emails[$i]['email'] = $currentSender;
-            $emails[$i]['date'] = $this->getHeader($headers, 'Date');
-            $subject = $this->getHeader($headers, 'Subject');
-            $emails[$i]['designName'][] = $this->speller->check(ucwords($subject));
-            $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
-            $attachment = count($attachment) > 0 ? $attachment[0] : $attachment;
-            if (array_key_exists('filename', $attachment)) {
-                $emails[$i]['designName'][] = ucwords($this->speller->removeExtensions($attachment['filename']));
-            }
-            ++$i;
+        return $emails;
+    }
+
+    public function getMessageDetails(string $id, array $allClientEmails = [], bool $convertHtmlToText = false)
+    {
+        $msg = $this->getMessage($id);
+        $headers = $msg->getPayload()->getHeaders();
+        $currentSender = $this->getCurrentSender($headers)['email'];
+        if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
+            return;
+        }
+        libxml_use_internal_errors(true);
+        $msgBody = $convertHtmlToText ? Html2Text::convert($this->msg_body($msg)) : $this->msg_body($msg);
+        $entitiesToRemove = $this->ner->recognize($msgBody);
+
+        foreach ($entitiesToRemove as $entity) {
+            $msgBody = str_ireplace($entity, '', $msgBody);
+        }
+        $emails['id'] = $id;
+        $emails['body'] = $msgBody;
+        $emails['email'] = $currentSender;
+        $emails['date'] = $this->getHeader($headers, 'Date');
+        $subject = $this->getHeader($headers, 'Subject');
+        $emails['designName'][] = $this->speller->check(ucwords($subject));
+        $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
+        $attachment = count($attachment) > 0 ? $attachment[0] : $attachment;
+        if (array_key_exists('filename', $attachment)) {
+            $emails['designName'][] = ucwords($this->speller->removeExtensions($attachment['filename']));
         }
 
         return $emails;
@@ -317,7 +326,7 @@ class GmailClientHelper
         }
     }
 
-    public function listMessages(string $userId, string $query)
+    protected function listMessages(string $userId, string $query, bool $listThreads = false)
     {
         $pageToken = null;
         $messages = [];
@@ -331,18 +340,29 @@ class GmailClientHelper
                     $opt_param['q'] = $query;
                 }
                 $opt_param['maxResults'] = 1000;
-                $messagesResponse = $this->service->users_messages->listUsersMessages($userId, $opt_param);
+                $response = $listThreads ?
+                    $this->service->users_threads->listUsersThreads($userId, $opt_param) :
+                    $this->service->users_messages->listUsersMessages($userId, $opt_param);
 
-                if ($messagesResponse->getMessages()) {
-                    $messages = $messagesResponse->getMessages();
-                    $pageToken = $messagesResponse->getNextPageToken();
+                if ($listThreads) {
+                    if ($response->getThreads()) {
+                        $messages = $response->getThreads();
+                        $pageToken = $response->getNextPageToken();
+                    }
+
+                    continue;
+                }
+
+                if ($response->getMessages()) {
+                    $messages = $response->getMessages();
+                    $pageToken = $response->getNextPageToken();
                 }
             } catch (Exception $e) {
                 echo 'An error occurred: ' . $e->getMessage();
             }
         } while ($pageToken);
 
-        return array_column($messages, 'threadId', 'id');
+        return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
     }
 
     private function isEmailProcessingNeeded($currentSender, $clientEmails)
@@ -391,6 +411,18 @@ class GmailClientHelper
             $userId = $userId ?? 'me';
 
             return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
+            // echo 'Message with ID: '.$message->getId().' retrieved.';
+        } catch (Exception $e) {
+            echo 'An error occurred: ' . $e->getMessage();
+        }
+    }
+
+    public function getThread(string $threadId, string $userId = null)
+    {
+        try {
+            $userId = $userId ?? 'me';
+
+            return $this->service->users_threads->get($userId, $threadId);
             // echo 'Message with ID: '.$message->getId().' retrieved.';
         } catch (Exception $e) {
             echo 'An error occurred: ' . $e->getMessage();
