@@ -49,9 +49,6 @@ class GmailClientHelper
 
         $messageIds = array_keys($messageIdsThreads);
 
-        foreach ($messageIds as $messageId) {
-            // code...
-        }
         return $this->getMultipleMessagesDetails($messageIds);
     }
 
