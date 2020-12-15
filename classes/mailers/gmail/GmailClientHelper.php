@@ -98,7 +98,8 @@ class GmailClientHelper
             return;
         }
         libxml_use_internal_errors(true);
-        $msgBody = $convertHtmlToText ? Html2Text::convert($this->msg_body($msg)) : $this->msg_body($msg);
+        $msgHtml = $this->msg_body($msg);
+        $msgBody = $convertHtmlToText ? Html2Text::convert($msgHtml) : $msgHtml;
         $entitiesToRemove = $this->ner->recognize($msgBody);
 
         foreach ($entitiesToRemove as $entity) {
@@ -108,6 +109,7 @@ class GmailClientHelper
         $emails['body'] = $msgBody;
         $emails['email'] = $currentSender;
         $emails['date'] = $this->getHeader($headers, 'Date');
+        $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
         $emails['designName'][] = $this->speller->check(ucwords($subject));
         $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
@@ -117,6 +119,16 @@ class GmailClientHelper
         }
 
         return $emails;
+    }
+
+    private function extractImgSources(string $html)
+    {
+        preg_match_all('/(<img src=".*?")/', $html, $imgTags);
+
+        if (!$imgTags) return false;
+
+        $result = new RecursiveIteratorIterator(new RecursiveArrayIterator($imgTags));
+        return array_unique(iterator_to_array($result));
     }
 
     public function isEmailSentThisWeek(string $emailToCheck)
@@ -245,10 +257,10 @@ class GmailClientHelper
             'keys' => ['name']
         ]);
 
-        $emailIds = $this->readAllEmailsInAMonth();
+        $emailIds = $this->readAllInAMonth();
 
         $relevantEmailIds = array_unique($this->getUnprocessedEmailIds($emailIds));
-        $emails = $this->getMessageDetails($relevantEmailIds);
+        $emails = $this->getMultipleMessagesDetails($relevantEmailIds);
 
         $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
         foreach ($emails as $email) {
