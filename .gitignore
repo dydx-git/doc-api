@@ -1,7 +1,6 @@
 /vendor/
 /.vscode/
-/classes/mailers/gmail-quickstart/tokens/
-/classes/mailers/gmail-quickstart/vendor/
-/classes/mailers/gmail-quickstart/credentials.json
+/classes/mailers/gmail/tokens/
+/classes/mailers/gmail/vendor/
+/classes/mailers/gmail/credentials.json
 /credentials.ini
-/.tmp/
