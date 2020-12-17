@@ -44,4 +44,14 @@ class GmailThreadsHelper extends GmailClientHelper
 
         return array_column($messages, 'id');
     }
+
+    public function save(string $threadId)
+    {
+        return $this->database->insert(
+            'gmail_msgs',
+            [
+                'id' => $threadId
+            ]
+        )->rowCount() !== 0 ? true : false;
+    }
 }
