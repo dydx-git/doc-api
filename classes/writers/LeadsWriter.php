@@ -22,7 +22,7 @@ class LeadsWriter extends Writer
         ]);
 
         if (count($leadsToday) == 0) {
-            return $data = $this->database->insert(
+            return $this->database->insert(
                 'content',
                 [
                     'content' => $leadsContent,
@@ -32,9 +32,7 @@ class LeadsWriter extends Writer
         }
 
         $leadsToday = reset($leadsToday);
-        $contentDifference = (
-            strlen($leadsContent) - strlen($leadsToday['content'])
-        ) / abs(strlen($leadsToday['content']));
+        $contentDifference = (strlen($leadsContent) - strlen($leadsToday['content'])) / abs(strlen($leadsToday['content']));
 
         if ($contentDifference < -.60) {
             // if more than 60% content is missing from
@@ -47,8 +45,7 @@ class LeadsWriter extends Writer
             'content',
             [
                 'content' => $leadsContent,
-                'employeeid' => $currentEmployeeId,
-                'date' => $this->now->format('Y-m-d H:i:s')
+                'employeeid' => $currentEmployeeId
             ],
             [
                 'id' => $leadsToday['id']
