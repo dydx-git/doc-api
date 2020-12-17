@@ -2,21 +2,6 @@
 
 class GmailThreadsHelper extends GmailClientHelper
 {
-    public function readUnread(string $timeRangeFromNow = '-1 week')
-    {
-        $baseTime = new DateTime('+1 day');
-        $endTime = new DateTime('+1 day');
-        $endTime = $endTime->modify($timeRangeFromNow)->format('Y/n/j');
-        $messageIdsThreads = $this->listIds(
-            'me',
-            "is:unread is:inbox after:{$endTime} before:{$baseTime->format('Y/n/j')}"
-        );
-
-        $messageIds = array_keys($messageIdsThreads);
-
-        return $this->getMultipleMessagesDetails($messageIds);
-    }
-
     protected function listIds(string $userId, string $query)
     {
         $pageToken = null;
