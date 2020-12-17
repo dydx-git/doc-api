@@ -6,13 +6,15 @@ use auth\Login;
 
 class LeadsReader extends Reader
 {
-    // this reads the last saved document
-    // since last two weeks by default
-    public function Read($dateRange = null): array
+    // $pageNum is a mandatory parameter.
+    // I've only put it as optional so as
+    // to comply with Writer abstract class.
+    public function Read(int $pageNum = 1, $dateRange = null): array
     {
         $authenticator = new Login();
 
         $whereParameters = [
+            'page' => $pageNum,
             'employeeid' => $authenticator->getCurrentEmployeeId(),
             'ORDER' => ['date' => 'DESC'],
             'LIMIT' => 1

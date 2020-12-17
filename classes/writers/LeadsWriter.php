@@ -8,15 +8,13 @@ use Readers\LeadsReader;
 
 class LeadsWriter extends Writer
 {
-    public function Write(string $content = null): bool
+    public function Write(int $pageNum = 1, string $content = null): bool
     {
-        $leadsContent = $content ?? $_POST['content'];
-
         $authenticator = new Login();
         $currentEmployeeId = $authenticator->getCurrentEmployeeId();
 
         $reader = new LeadsReader();
-        $leadsToday = $reader->Read([
+        $leadsToday = $reader->Read($pageNum, [
             WorkTimeCalculator::getDayStartTime(),
             WorkTimeCalculator::getDayEndTime()
         ]);
@@ -25,14 +23,15 @@ class LeadsWriter extends Writer
             return $this->database->insert(
                 'content',
                 [
-                    'content' => $leadsContent,
-                    'employeeid' => $currentEmployeeId
+                    'content' => $content,
+                    'employeeid' => $currentEmployeeId,
+                    'page' => $pageNum
                 ]
             )->rowCount() !== 0 ? true : false;
         }
 
         $leadsToday = reset($leadsToday);
-        $contentDifference = (strlen($leadsContent) - strlen($leadsToday['content'])) / abs(strlen($leadsToday['content']));
+        $contentDifference = (strlen($content) - strlen($leadsToday['content'])) / abs(strlen($leadsToday['content']));
 
         if ($contentDifference < -.60) {
             // if more than 60% content is missing from
@@ -44,8 +43,7 @@ class LeadsWriter extends Writer
         return $this->database->update(
             'content',
             [
-                'content' => $leadsContent,
-                'employeeid' => $currentEmployeeId
+                'content' => $content
             ],
             [
                 'id' => $leadsToday['id']

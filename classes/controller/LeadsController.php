@@ -7,19 +7,19 @@ use Writers\LeadsWriter;
 
 class LeadsController extends Controller
 {
-    public function readAction($id = '', $idparent = '', $event = '')
+    public function readAction($id = '')
     {
         $leadsReader = new LeadsReader();
-        $data = $leadsReader->Read();
+        $data = $leadsReader->Read((int) $id);
         $data = reset($data); // gets the first element in the array
         echo $data ? $data['content'] : '';
     }
 
-    public function writeAction($id = '', $idparent = '', $event = '')
+    public function writeAction()
     {
-        $post = file_get_contents('php://input');
+        $post = json_decode(file_get_contents('php://input'));
 
         $leadsWriter = new LeadsWriter();
-        echo json_encode($leadsWriter->Write($post));
+        echo json_encode($leadsWriter->Write((int)$post->pageNum, $post->content));
     }
 }
