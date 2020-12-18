@@ -52,7 +52,7 @@ class GmailClientHelper
         return $this->getMultipleMessagesDetails($messageIds);
     }
 
-    public function readAllInAMonth(string $monthFromNow = '-1', bool $getThreads = false)
+    public function readAllInAMonth(string $monthFromNow = '-1')
     {
         $dateRange = $this->getStartAndEndDateForMonth($monthFromNow);
         //listIds is a child method
@@ -268,11 +268,13 @@ class GmailClientHelper
                 $matchFound = false;
                 $possibleDesignName = $this->removeJunkEmailTags($possibleDesignName);
 
-                if (strlen($possibleDesignName) <= 2 ||
+                if (
+                    strlen($possibleDesignName) <= 2 ||
                     strpos($possibleDesignName, 'IMG') === 0 ||
                     strpos($possibleDesignName, 'As We Discussed') !== false ||
                     strpos($possibleDesignName, 'Invoice') !== false ||
-                    in_array($possibleDesignName, $subjectsToIgnore)) {
+                    in_array($possibleDesignName, $subjectsToIgnore)
+                ) {
                     $this->saveToProcessedEmails([
                         'id' => $email['id'],
                         'matched' => 0,

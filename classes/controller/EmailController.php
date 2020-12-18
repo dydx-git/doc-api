@@ -25,6 +25,10 @@ class EmailController extends Controller
     {
     }
 
+    public function collectMonthlyThreads()
+    {
+    }
+
     public function sendInvoiceAction()
     {
         var_dump($_POST['pdfFile']);

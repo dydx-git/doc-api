@@ -1,5 +1,7 @@
 <?php
 
+use Readers\CompaniesReader;
+
 class GmailMessagesHelper extends GmailClientHelper
 {
     protected function listIds(string $userId, string $query)
@@ -32,11 +34,16 @@ class GmailMessagesHelper extends GmailClientHelper
 
     public function save(string $messageId, string $threadId)
     {
+        $companiesReader = new CompaniesReader();
+        $companies = $companiesReader->Read();
+        $company = $companies[$this->company->getValue()];
+
         return $this->database->insert(
             'gmail_msgs',
             [
                 'id' => $messageId,
-                'threadid' => $threadId
+                'threadid' => $threadId,
+                'companyid' => $company
             ]
         )->rowCount() !== 0 ? true : false;
     }
