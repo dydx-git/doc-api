@@ -12,7 +12,7 @@ class LeadsController extends Controller
         $leadsReader = new LeadsReader();
         $data = $leadsReader->Read((int) $id);
         $data = reset($data); // gets the first element in the array
-        echo $data ? $data['content'] : '';
+        echo $data ? json_encode($data['content']) : '';
     }
 
     public function writeAction()
