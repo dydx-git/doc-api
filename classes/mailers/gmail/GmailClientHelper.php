@@ -236,35 +236,54 @@ class GmailClientHelper
         }
     }
 
+    public function getLocalSavedUnprocessedMessageIds()
+    {
+        $dateRange = $this->getStartAndEndDateForMonth();
+        return $this->database->select('gmail_threads', [
+            'id'
+        ], [
+            'is_processed' => 0,
+            'date_processed[<>]' => [
+                $dateRange['baseTime']->format('Y-m-d'),
+                $dateRange['endTime']->format('Y-m-d')
+            ]
+        ]);
+    }
+
+    public function addToProcessedMessages(string $threadId, string $docMatch = null, string $emailMatch = null)
+    {
+        $dataFields = ['is_processed' => 1];
+
+        if ($docMatch && $emailMatch) {
+            $dataFields['doc_match'] = $docMatch;
+            $dataFields['email_match'] = $emailMatch;
+        }
+
+        return $this->database->update('gmail_threads', $dataFields, [
+            'id' => $threadId
+        ])->rowCount() !== 0 ? true : false;
+    }
+
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
         $designsThisMonth = $reader->read();
 
-        $clientEmails = $this->getAllClientEmails();
+        $clientsReader = new ClientsReader();
+        $clientEmails = $clientsReader->getAllEmails();
 
-        $i = 0;
-        foreach ($designsThisMonth as $designDetails) {
-            $design[$i]['name'] = $designDetails['name'];
-            $design[$i]['date'] = $designDetails['date'];
-            $design[$i]['email'] = $clientEmails[$designDetails['clientid']];
-            $i++;
-        }
-
-        $fuse = new Fuse($design, [
+        $fuse = new Fuse($designsThisMonth, [
             'includeScore' => true,
-            'threshold' => 0.5,
+            'threshold' => 0.7,
             'keys' => ['name']
         ]);
 
-        $emailIds = $this->readAllInAMonth();
-
-        $relevantEmailIds = array_unique($this->getUnprocessedEmailIds($emailIds));
-        $emails = $this->getMultipleMessagesDetails($relevantEmailIds);
+        $relevantEmailIds = $this->getLocalSavedUnprocessedMessageIds();
+        $messages = $this->getMultipleMessagesDetails($relevantEmailIds);
 
         $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
-        foreach ($emails as $email) {
-            foreach ($email['designName'] as $possibleDesignName) {
+        foreach ($messages as $message) {
+            foreach ($message['designName'] as $possibleDesignName) {
                 $matchFound = false;
                 $possibleDesignName = $this->removeJunkEmailTags($possibleDesignName);
 
@@ -275,12 +294,6 @@ class GmailClientHelper
                     strpos($possibleDesignName, 'Invoice') !== false ||
                     in_array($possibleDesignName, $subjectsToIgnore)
                 ) {
-                    $this->saveToProcessedEmails([
-                        'id' => $email['id'],
-                        'matched' => 0,
-                        'email_match' => $possibleDesignName,
-                        'doc_match' => null
-                    ]);
                     continue;
                 }
                 $results = $fuse->search($possibleDesignName);
@@ -289,11 +302,11 @@ class GmailClientHelper
                     $clientEmail = $result['item']['email'];
                     $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
 
-                    if (!in_array($email['email'], $clientEmail)) {
+                    if (!in_array($message['email'], $clientEmail)) {
                         continue;
                     }
 
-                    $emailDate = new DateTime($email['date']);
+                    $emailDate = new DateTime($message['date']);
                     $designDate = new DateTime($result['item']['date']);
                     $diff = $designDate->diff($emailDate)->d;
 
@@ -301,12 +314,7 @@ class GmailClientHelper
                         continue;
                     }
 
-                    $this->saveToProcessedEmails([
-                        'id' => $email['id'],
-                        'matched' => 1,
-                        'email_match' => $possibleDesignName,
-                        'doc_match' => $result['item']['name']
-                    ]);
+                    $this->addToProcessedMessages($message['id'], $possibleDesignName, $result['item']['name']);
                     $matchFound = true;
                     break;
                 }
@@ -314,12 +322,7 @@ class GmailClientHelper
                 if ($matchFound) {
                     continue;
                 }
-                $this->saveToProcessedEmails([
-                    'id' => $email['id'],
-                    'matched' => 0,
-                    'email_match' => $possibleDesignName,
-                    'doc_match' => null
-                ]);
+                $this->addToProcessedMessages($email['id'], $possibleDesignName, $result['item']['name']);
             }
         }
     }
