@@ -34,18 +34,13 @@ class GmailThreadsHelper extends GmailClientHelper
 
     public function save(string $threadId, array $additionalData = [])
     {
-        $companiesReader = new CompaniesReader();
-        $companies = $companiesReader->Read();
-        $company = $companies[$this->company->getValue()];
-
-
         $dataParameters = array_merge($additionalData, [
             'id' => $threadId,
-            'companyid' => $company
+            'companyid' => $this->company->getValue()
         ]);
 
         return $this->database->insert(
-            'gmail_msgs',
+            'gmail_threads',
             $dataParameters
 
         )->rowCount() !== 0 ? true : false;

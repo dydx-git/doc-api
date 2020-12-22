@@ -15,7 +15,7 @@ class GmailClientHelper
     protected NamedEntityRecognizer $ner;
     protected SpellChecker $speller;
     protected Company $company;
-    private Medoo $database;
+    protected Medoo $database;
 
     public function __construct(Google_Client $client, Company $company)
     {

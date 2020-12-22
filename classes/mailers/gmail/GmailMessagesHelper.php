@@ -32,19 +32,17 @@ class GmailMessagesHelper extends GmailClientHelper
         return array_column($messages, 'id');
     }
 
-    public function save(string $messageId, string $threadId)
+    public function save(array $data)
     {
+        // $data format should be:
+        // ['id' => $messageId, 'threadid' => $threadId]
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read();
         $company = $companies[$this->company->getValue()];
 
         return $this->database->insert(
             'gmail_msgs',
-            [
-                'id' => $messageId,
-                'threadid' => $threadId,
-                'companyid' => $company
-            ]
+            $data
         )->rowCount() !== 0 ? true : false;
     }
 }

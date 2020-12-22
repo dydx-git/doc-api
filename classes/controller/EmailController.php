@@ -25,8 +25,26 @@ class EmailController extends Controller
     {
     }
 
-    public function collectMonthlyThreads()
+    public function collectMonthlyMessages(string $id)
     {
+        $company = new Company((int)$id);
+        $gmail = new GmailAuthenticator($company);
+        $threadsHelper = $gmail->getThreadsHelper();
+        $messagesHelper = $gmail->getMessagesHelper();
+
+        $relevantThreads = $threadsHelper->readAllInAMonth();
+
+        foreach ($relevantThreads as $threadId) {
+            $i = 0;
+            $data = [];
+            $threadsHelper->save($threadId);
+            foreach ($threadsHelper->getThread($threadId) as $message) {
+                $data[$i]['id'] = $message->getId();
+                $data[$i]['threadid'] = $threadId;
+                $i++;
+            }
+            $messagesHelper->save($data);
+        }
     }
 
     public function sendInvoiceAction()
@@ -39,11 +57,5 @@ class EmailController extends Controller
         $reminderMailer = new ReminderMailer();
 
         $reminderMailer->send();
-    }
-
-    public function authAction()
-    {
-        $company = new Company(1);
-        $auth = new GmailAuthenticator($company);
     }
 }
