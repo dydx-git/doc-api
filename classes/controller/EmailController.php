@@ -58,4 +58,10 @@ class EmailController extends Controller
 
         $reminderMailer->send();
     }
+
+    public function authAction()
+    {
+        $company = new Company(1);
+        $auth = new GmailAuthenticator($company);
+    }
 }

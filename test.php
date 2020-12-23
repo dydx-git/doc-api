@@ -5,8 +5,13 @@ use enums\Company;
 
 require __DIR__ . '/vendor/autoload.php';
 
-$emailController = new EmailController();
-$emailController->collectMonthlyMessages(1);
+$company = new Company(1);
+$gmail = new GmailAuthenticator($company);
+$threadsHelper = $gmail->getThreadsHelper();
+$threadsHelper->verifyDesignEntry();
+
+// $emailController = new EmailController();
+// var_dump($emailController->collectMonthlyMessages(1));
 
 // foreach ($relevantThreads as $threadId) {
 //     foreach ($gmail->getThread($threadId) as $message) {

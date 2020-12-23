@@ -76,34 +76,36 @@ class GmailClientHelper
         return ['baseTime' => $baseTime, 'endTime' => $endTime];
     }
 
-    public function getMultipleMessagesDetails(array $messageIds)
+    public function getMultipleMessagesDetails(array $messageIds, array $clientEmails = [], bool $convertToHtml = false, bool $removeEntities = false)
     {
         $clientsReader = new ClientsReader();
-        $allClientEmails = $clientsReader->getAllEmails();
+        $allClientEmails = $clientEmails ?? $clientsReader->getAllEmails();
 
         $emails = [];
         foreach ($messageIds as $id) {
-            $emails[] = $this->getMessageDetails($id, $allClientEmails, true);
+            $emails[] = $this->getMessageDetails($id, $allClientEmails, $convertToHtml, $removeEntities);
         }
 
         return $emails;
     }
 
-    public function getMessageDetails(string $id, array $allClientEmails = [], bool $convertHtmlToText = false)
+    public function getMessageDetails(string $id, array $allClientEmails = [], bool $convertHtmlToText = true, bool $removeEntities = true)
     {
         $msg = $this->getMessage($id);
         $headers = $msg->getPayload()->getHeaders();
         $currentSender = $this->getCurrentSender($headers)['email'];
-        if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
+        if ($allClientEmails && $this->currentAuthenticatedUserEmail != $currentSender && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
             return;
         }
         libxml_use_internal_errors(true);
         $msgHtml = $this->msg_body($msg);
         $msgBody = $convertHtmlToText ? Html2Text::convert($msgHtml) : $msgHtml;
-        $entitiesToRemove = $this->ner->recognize($msgBody);
+        if ($removeEntities) {
+            $entitiesToRemove = $this->ner->recognize($msgBody);
 
-        foreach ($entitiesToRemove as $entity) {
-            $msgBody = str_ireplace($entity, '', $msgBody);
+            foreach ($entitiesToRemove as $entity) {
+                $msgBody = str_ireplace($entity, '', $msgBody);
+            }
         }
         $emails['id'] = $id;
         $emails['body'] = $msgBody;
@@ -156,11 +158,11 @@ class GmailClientHelper
         ]);
     }
 
-    public function removeJunkEmailTags($subject)
+    public function removeJunkEmailTagsAndCommonJobWords($subject)
     {
         $subject = preg_replace("/([\[\(] *)?(RE?S?|FYI|FWD?) *([-:;)\]][ :;\])-]*|$)|\]+ *$/im", '', $subject);
-        $omit = ['Logo', 'Vector', 'The', 'PO'];
-        $subject = preg_replace('/\b(' . implode('|', $omit) . ')\b/u', '', $subject);
+        $omit = ['Logo', 'Vector', 'The', 'PO', 'Cap', 'Hat', 'Left chest', 'Beanie', 'Vecto'];
+        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", '', $subject);
         return trim($subject);
     }
 
@@ -236,21 +238,37 @@ class GmailClientHelper
         }
     }
 
-    public function getLocalSavedUnprocessedMessageIds()
+    public function getLocalSavedUnprocessedMessageIdsGroupedByThreads()
     {
         $dateRange = $this->getStartAndEndDateForMonth();
-        return $this->database->select('gmail_threads', [
-            'id'
-        ], [
-            'is_processed' => 0,
-            'date_processed[<>]' => [
-                $dateRange['baseTime']->format('Y-m-d'),
-                $dateRange['endTime']->format('Y-m-d')
+        $result = $this->database->select(
+            'gmail_msgs',
+            [
+                '[>]gmail_threads' => ['threadid' => 'id']
+            ],
+            [
+                'threadid',
+                'gmail_msgs.id(msgid)'
+            ],
+            [
+                'is_processed' => 0,
+                'gmail_threads.date[<>](date)' => [
+                    $dateRange['baseTime']->format('Y-m-d'),
+                    $dateRange['endTime']->format('Y-m-d')
+                ]
             ]
-        ]);
+        );
+
+        $data = [];
+
+        foreach ($result as $item) {
+            $data[$item['threadid']][] = $item['msgid'];
+        }
+
+        return $data;
     }
 
-    public function addToProcessedMessages(string $threadId, string $docMatch = null, string $emailMatch = null)
+    public function addToProcessedThreads(string $threadId, string $docMatch = null, int $emailMatch = null)
     {
         $dataFields = ['is_processed' => 1];
 
@@ -274,56 +292,85 @@ class GmailClientHelper
 
         $fuse = new Fuse($designsThisMonth, [
             'includeScore' => true,
-            'threshold' => 0.7,
+            'threshold' => 0.3,
             'keys' => ['name']
         ]);
-
-        $relevantEmailIds = $this->getLocalSavedUnprocessedMessageIds();
-        $messages = $this->getMultipleMessagesDetails($relevantEmailIds);
-
         $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
-        foreach ($messages as $message) {
-            foreach ($message['designName'] as $possibleDesignName) {
-                $matchFound = false;
-                $possibleDesignName = $this->removeJunkEmailTags($possibleDesignName);
 
-                if (
-                    strlen($possibleDesignName) <= 2 ||
-                    strpos($possibleDesignName, 'IMG') === 0 ||
-                    strpos($possibleDesignName, 'As We Discussed') !== false ||
-                    strpos($possibleDesignName, 'Invoice') !== false ||
-                    in_array($possibleDesignName, $subjectsToIgnore)
-                ) {
+        $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
+
+        if (!$relevantThreadIds) {
+            return;
+        }
+
+        $unsuccessfulSearchTerms = [];
+
+        // continue signifies unsuccessful partial search
+        // break signifies a match
+        foreach ($relevantThreadIds as $threadId => $messageIds) {
+            $matchFound = false;
+            $messagesDetail = $this->getMultipleMessagesDetails($messageIds, $clientEmails);
+            foreach ($messagesDetail as $detail) {
+                if (!$detail || $matchFound) {
                     continue;
                 }
-                $results = $fuse->search($possibleDesignName);
-
-                foreach ($results as $result) {
-                    $clientEmail = $result['item']['email'];
-                    $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
-
-                    if (!in_array($message['email'], $clientEmail)) {
+                foreach ($detail['designName'] as $possibleDesignName) {
+                    $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
+                    if (in_array($possibleDesignName, $unsuccessfulSearchTerms) || $matchFound) {
+                        continue;
+                    }
+                    if (
+                        strlen($possibleDesignName) <= 2 ||
+                        strpos($possibleDesignName, 'IMG') === 0 ||
+                        strpos($possibleDesignName, 'Image') === 0 ||
+                        strpos($possibleDesignName, 'As We Discussed') !== false ||
+                        strpos($possibleDesignName, 'Invoice') !== false ||
+                        in_array($possibleDesignName, $subjectsToIgnore)
+                    ) {
                         continue;
                     }
 
-                    $emailDate = new DateTime($message['date']);
-                    $designDate = new DateTime($result['item']['date']);
-                    $diff = $designDate->diff($emailDate)->d;
+                    $results = $fuse->search($possibleDesignName);
 
-                    if ($diff >= 2) {
+                    if (!$results) {
+                        $unsuccessfulSearchTerms[] = $possibleDesignName;
+                        echo 'no results found ?? []';
+                        echo '\n\r';
                         continue;
                     }
 
-                    $this->addToProcessedMessages($message['id'], $possibleDesignName, $result['item']['name']);
-                    $matchFound = true;
-                    break;
-                }
+                    foreach ($results as $result) {
+                        if ($result['score'] < 0.1) {
+                            $this->addToProcessedThreads($threadId, $possibleDesignName, $result['item']['designid']);
+                            $matchFound = true;
+                            break;
+                        }
+                        $clientEmail = $clientEmails[$result['item']['clientid']];
+                        $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
 
-                if ($matchFound) {
-                    continue;
+                        if (!in_array($detail['email'], $clientEmail)) {
+                            echo 'client not matched';
+                            echo '\n\r';
+                            continue;
+                        }
+
+                        $emailDate = new DateTime($detail['date']);
+                        $designDate = new DateTime($result['item']['date']);
+                        $diff = $designDate->diff($emailDate)->d;
+
+                        if ($diff >= 3) {
+                            echo 'duration mismatch';
+                            echo '\n\r';
+                            continue;
+                        }
+
+                        $this->addToProcessedThreads($threadId, $possibleDesignName, $result['item']['designid']);
+                        $matchFound = true;
+                        break;
+                    }
                 }
-                $this->addToProcessedMessages($email['id'], $possibleDesignName, $result['item']['name']);
             }
+            $this->addToProcessedThreads($threadId);
         }
     }
 
