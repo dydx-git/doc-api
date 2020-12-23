@@ -35,13 +35,13 @@ class CalculationHelper
         $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
 
         $whereConditions = array_merge($whereConditions, ["OR" => [
-            "price[<]" => 15, 
+            "price[<]" => 15,
             "AND" => [
                 "price" => 15,
                 "clientid" => $clientIdsWithThisPrice
             ]
         ]]);
-        
+
         $leftChests = $database->select(
             'design',
             [
@@ -103,12 +103,13 @@ class CalculationHelper
 
         $interval = $baseDate->diff($headDate);
 
-        return ($interval->format('%y') * 12) + $interval->format('%m');
+        $result = ($interval->format('%y') * 12) + $interval->format('%m');
+        return  $result == 0 ? 1 : $result;
     }
 
     public static function divideByMonthsPassed(array $arrayData, int $numberOfMonths = null): array
     {
-        if (!$numberOfMonths) {
+        if (is_null($numberOfMonths)) {
             $baseDate = new DateTime('2018-05-01');
             $numberOfMonths = self::monthsPassedSinceCalculator($baseDate);
         }
