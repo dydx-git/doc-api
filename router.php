@@ -10,6 +10,13 @@ use Medoo\Medoo;
 
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
+if (!isset($_SERVER['HTTP_ORIGIN'])) {
+    http_response_code(403);
+    header('Content-Type: text/plain');
+    echo 'Cannot access API directly';
+    die();
+}
+
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'], $allowedOrigins)) {
     http_response_code(403);
     header('Content-Type: text/plain');
@@ -27,9 +34,11 @@ if (isset($_SERVER['HTTP_X_MS_WORKFLOW_ID']) && $_SERVER['HTTP_X_MS_WORKFLOW_ID'
 $ini = parse_ini_file(__DIR__ . '/../doc_includes/credentials.ini');
 
 if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
-    if ($_SERVER['PHP_AUTH_USER'] === $ini['azureReminderUsername']
-    && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
-    && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
+    if (
+        $_SERVER['PHP_AUTH_USER'] === $ini['azureReminderUsername']
+        && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
+        && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails'
+    ) {
         http_response_code(202);
         $emailController = new EmailController();
         $emailController->sendReminderEmailsAction();
@@ -57,9 +66,11 @@ $database = new Medoo([
 $authIPs = $database->select('authentication', ['ip_address']);
 $authIPs = array_column($authIPs, 'ip_address');
 
-if (isset($_SESSION['ipAddress'], $_SESSION['created'])
-&& ((time() - $_SESSION['created'] > 30000)
-|| !in_array($_SESSION['ipAddress'], $authIPs))) {
+if (
+    isset($_SESSION['ipAddress'], $_SESSION['created'])
+    && ((time() - $_SESSION['created'] > 30000)
+        || !in_array($_SESSION['ipAddress'], $authIPs))
+) {
     // last request was more than 8 hours ago
     session_unset();     // unset $_SESSION variable for the run-time
     session_destroy();   // destroy session data in storage
