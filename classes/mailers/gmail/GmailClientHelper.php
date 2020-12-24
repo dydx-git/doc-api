@@ -1,12 +1,13 @@
 <?php
 
 use enums\Company;
-use FuzzySearch\FuzzySearch;
+use VFou\Search\Engine;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
+use utilities\WorkTimeCalculator;
 
 class GmailClientHelper
 {
@@ -54,7 +55,7 @@ class GmailClientHelper
 
     public function readAllInAMonth(string $monthFromNow = '-1')
     {
-        $dateRange = $this->getStartAndEndDateForMonth($monthFromNow);
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
         //listIds is a child method
         $messageIdsThreads = $this->listIds(
             'me',
@@ -62,18 +63,6 @@ class GmailClientHelper
         );
 
         return $messageIdsThreads;
-    }
-
-    protected function getStartAndEndDateForMonth(string $monthFromNow = '-1')
-    {
-        $now = new DateTime();
-        if ($now->format('d') > 5) {
-            $monthFromNow = 'this';
-        }
-        $baseTime = new DateTime("first day of {$monthFromNow} month");
-        $endTime = new DateTime("last day of {$monthFromNow} month");
-
-        return ['baseTime' => $baseTime, 'endTime' => $endTime];
     }
 
     public function getMultipleMessagesDetails(array $messageIds, array $clientEmails = [], bool $convertToHtml = false, bool $removeEntities = false)
@@ -240,7 +229,7 @@ class GmailClientHelper
 
     public function getLocalSavedUnprocessedMessageIdsGroupedByThreads()
     {
-        $dateRange = $this->getStartAndEndDateForMonth();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
         $result = $this->database->select(
             'gmail_msgs',
             [
@@ -285,12 +274,22 @@ class GmailClientHelper
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->read();
+        $designsThisMonth = $reader->readSelected([
+            'design.id(id)',
+            'design.name(design(name))',
+            'date',
+            'clientid'
+        ]);
+
+        foreach ($designsThisMonth as $key => $value) {
+            $designsThisMonth[$key]['type'] = 'design';
+        }
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
-        var_dump($designsThisMonth); die();
-        $fuzzy = new FuzzySearch($designsThisMonth, 'name');
+        
+        $engine = new Engine($this->searchConfig);
+        $engine->updateMultiple($designsThisMonth);
         $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
 
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
@@ -326,7 +325,7 @@ class GmailClientHelper
                         continue;
                     }
 
-                    $results = $fuzzy->search($possibleDesignName, 4);
+                    $results = $engine->search($possibleDesignName);
 
                     if (!$results) {
                         $unsuccessfulSearchTerms[] = $possibleDesignName;
@@ -429,7 +428,7 @@ class GmailClientHelper
 
     public function getUnprocessedEmailIds($currentEmailIds)
     {
-        $dateRange = $this->getStartAndEndDateForMonth();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
         $processedEmailsThisMonth = $this->database->select('processed_email', 'id');
         $processedEmailsThisMonth = $this->database->select('processed_email', 'id', [
             'date_processed[<>]' => [

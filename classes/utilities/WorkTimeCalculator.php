@@ -31,4 +31,16 @@ class WorkTimeCalculator
 
         return $endTime;
     }
+    
+    public static function getStartAndEndDateForMonth(string $monthFromNow = '-1')
+    {
+        $now = new DateTime();
+        if ($now->format('d') > 5) {
+            $monthFromNow = 'this';
+        }
+        $baseTime = new DateTime("first day of {$monthFromNow} month");
+        $endTime = new DateTime("last day of {$monthFromNow} month");
+
+        return ['baseTime' => $baseTime, 'endTime' => $endTime];
+    }
 }
