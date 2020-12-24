@@ -1,7 +1,7 @@
 <?php
 
 use enums\Company;
-use Fuse\Fuse;
+use FuzzySearch\FuzzySearch;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
@@ -94,7 +94,7 @@ class GmailClientHelper
         $msg = $this->getMessage($id);
         $headers = $msg->getPayload()->getHeaders();
         $currentSender = $this->getCurrentSender($headers)['email'];
-        if ($allClientEmails && $this->currentAuthenticatedUserEmail != $currentSender && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
+        if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
             return;
         }
         libxml_use_internal_errors(true);
@@ -161,7 +161,7 @@ class GmailClientHelper
     public function removeJunkEmailTagsAndCommonJobWords($subject)
     {
         $subject = preg_replace("/([\[\(] *)?(RE?S?|FYI|FWD?) *([-:;)\]][ :;\])-]*|$)|\]+ *$/im", '', $subject);
-        $omit = ['Logo', 'Vector', 'The', 'PO', 'Cap', 'Hat', 'Left chest', 'Beanie', 'Vecto'];
+        $omit = ['Logo', 'Vector', 'The', 'PO', 'Cap', 'Hat', 'Left chest', 'Beanie', 'Vecto', 'Digitize', 'Digitizing'];
         $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", '', $subject);
         return trim($subject);
     }
@@ -289,12 +289,8 @@ class GmailClientHelper
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
-
-        $fuse = new Fuse($designsThisMonth, [
-            'includeScore' => true,
-            'threshold' => 0.3,
-            'keys' => ['name']
-        ]);
+        var_dump($designsThisMonth); die();
+        $fuzzy = new FuzzySearch($designsThisMonth, 'name');
         $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
 
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
@@ -330,7 +326,7 @@ class GmailClientHelper
                         continue;
                     }
 
-                    $results = $fuse->search($possibleDesignName);
+                    $results = $fuzzy->search($possibleDesignName, 4);
 
                     if (!$results) {
                         $unsuccessfulSearchTerms[] = $possibleDesignName;
@@ -349,8 +345,8 @@ class GmailClientHelper
                         $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
 
                         if (!in_array($detail['email'], $clientEmail)) {
-                            echo 'client not matched';
-                            echo '\n\r';
+                            var_dump($detail['email']);
+                            var_dump($clientEmail);
                             continue;
                         }
 
@@ -447,14 +443,25 @@ class GmailClientHelper
     private function getCurrentSender($header)
     {
         $currentSender = $this->getHeader($header, 'From');
-        if (preg_match_all('/<(.*?)>/', $currentSender, $matches)) {
-            return [
-                'name' => strtok($currentSender, '<'),
-                'email' => reset($matches[1])
-            ];
+        $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
+        if ($nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail) {
+            $currentSender = $this->getHeader($header, 'To');
+            if (is_null($currentSender)) {
+                $currentSender = $this->getHeader($header, 'Cc');
+            }
+            $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
         }
+        return $nameAndEmailAddress;
+    }
 
-        return ['name' => null, 'email' => null];
+    private function extractEmailAddressAndNameFromHeader(string $headerEmail) 
+    {
+        $data = ['name' => null, 'email' => null];
+        if (preg_match_all('/<(.*?)>/', $headerEmail, $matches)) {
+            $data['name'] = strtok($headerEmail, '<');
+            $data['email'] = reset($matches[1]);
+        }
+        return $data;
     }
 
     private function getHeader($headers, $name)
