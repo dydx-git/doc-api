@@ -78,9 +78,11 @@ class OrdersReader extends Reader
             $result[] = $design;
         }
 
-        usort($result, function ($a, $b) {
-            return $b['serial'] <=> $a['serial'];
-        });
+        if (!$showAllOrders) {
+            usort($result, function ($a, $b) {
+                return $b['serial'] <=> $a['serial'];
+            });
+        }
 
         return $result;
     }

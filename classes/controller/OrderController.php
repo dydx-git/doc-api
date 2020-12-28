@@ -15,9 +15,9 @@ class OrderController extends Controller
     {
         $ordersReader = new OrdersReader();
 
-        $orders = ('all' == $idparent)
-                    ? $ordersReader->Read($showAllorders = true)
-                    : $ordersReader->Read($showAllorders = false);
+        $orders = ('all' == $id)
+            ? $ordersReader->Read($showAllorders = true)
+            : $ordersReader->Read($showAllorders = false);
 
         echo json_encode($orders);
     }
