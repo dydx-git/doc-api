@@ -368,17 +368,40 @@ class GmailClientHelper
         }
     }
 
+    public function labelUnmatchedEmails()
+    {
+        $currentUnmatchedLabel = 'unmatched: ' . (new DateTime())->format('M Y');
+        $labelsData = $this->readLabels();
+        $relevantLabelId = array_search($currentUnmatchedLabel, $labelsData);
+        if (!$relevantLabelId) {
+            $relevantLabelId = $this->createUnmatchedLabel()->getId();
+        }
+
+        $relevantThreadIds = $this->getLocalSavedProcessedUnmatchedThreadsIds();
+        foreach ($relevantThreadIds as $threadId) {
+            $this->addLabel($relevantLabelId, $threadId);
+        }
+    }
+
     public function readLabels()
     {
         $user = 'me';
         $results = $this->service->users_labels->listUsersLabels($user);
 
-        if (0 != count($results->getLabels())) {
-            echo "Labels:\n";
-            foreach ($results->getLabels() as $label) {
-                printf("- %s\n", $label->getName());
-            }
+        foreach ($results->getLabels() as $label) {
+            $data[$label->getId()] = $label->getName();
         }
+
+        return $data;
+    }
+
+    public function createUnmatchedLabel()
+    {
+        $newLabel = new Google_Service_Gmail_Label();
+        $newLabel->setLabelListVisibility('labelShow');
+        $newLabel->setMessageListVisibility('show');
+        $newLabel->setName('unmatched: ' . (new DateTime())->format('M Y'));
+        return $this->service->users_labels->create('me', $newLabel);
     }
 
     protected function listMessages(string $userId, string $query, bool $listThreads = false)

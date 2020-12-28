@@ -1,6 +1,7 @@
 <?php
 
 use Readers\CompaniesReader;
+use utilities\WorkTimeCalculator;
 
 class GmailThreadsHelper extends GmailClientHelper
 {
@@ -44,5 +45,32 @@ class GmailThreadsHelper extends GmailClientHelper
             $dataParameters
 
         )->rowCount() !== 0 ? true : false;
+    }
+
+    public function getLocalSavedProcessedUnmatchedThreadsIds()
+    {
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $results = $this->database->select(
+            'gmail_threads',
+            [
+                'id'
+            ],
+            [
+                'is_processed' => 1,
+                'gmail_threads.date[<>](date)' => [
+                    $dateRange['baseTime']->format('Y-m-d'),
+                    $dateRange['endTime']->format('Y-m-d')
+                ],
+                'email_match' => null
+            ]
+        );
+        return array_column($results, 'id');
+    }
+
+    public function addLabel(string $labelId, string $threadId)
+    {
+        $request = new Google_Service_Gmail_ModifyThreadRequest();
+        $request->setAddLabelIds([$labelId]);
+        return $this->service->users_threads->modify('me', $threadId, $request);
     }
 }
