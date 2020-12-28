@@ -149,8 +149,9 @@ class GmailClientHelper
 
     public function removeJunkEmailTagsAndCommonJobWords($subject)
     {
+        $subject = strtolower($subject);
         $subject = preg_replace("/([\[\(] *)?(RE?S?|FYI|FWD?) *([-:;)\]][ :;\])-]*|$)|\]+ *$/im", '', $subject);
-        $omit = ['Logo', 'Vector', 'The', 'PO', 'Cap', 'Hat', 'Left chest', 'Beanie', 'Vecto', 'Digitize', 'Digitizing'];
+        $omit = ['logo', 'vector', 'the', 'po', 'cap', 'hat', 'left chest', 'beanie', 'vecto', 'digitize', 'digitizing'];
         $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", '', $subject);
         return trim($subject);
     }
@@ -283,9 +284,9 @@ class GmailClientHelper
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
-        
+
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
-        $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
+        $subjectsToIgnore = ['re: any new orders?', 'any new orders?'];
 
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
 
@@ -299,12 +300,11 @@ class GmailClientHelper
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
             $messagesDetail = $this->getMultipleMessagesDetails($messageIds, $clientEmails);
-            $notFound = 0;
             foreach ($messagesDetail as $detail) {
                 $matchFound = false;
                 if (!$detail) {
                     // throw new Exception("detail is null for some reason", 1);
-                    
+
                     continue;
                 }
                 foreach ($detail['designName'] as $possibleDesignName) {
@@ -313,16 +313,15 @@ class GmailClientHelper
                         break;
                     }
                     if (in_array($possibleDesignName, $unsuccessfulSearchTerms)) {
-                        $notFound+=1;
                         continue;
                     }
                     if (
                         strlen($possibleDesignName) <= 2 ||
-                        strpos($possibleDesignName, 'IMG') === 0 ||
-                        strpos($possibleDesignName, 'Image') === 0 ||
-                        strpos($possibleDesignName, 'Reminder') === 0 ||
-                        strpos($possibleDesignName, 'As We Discussed') !== false ||
-                        strpos($possibleDesignName, 'Invoice') !== false ||
+                        strpos($possibleDesignName, 'img') === 0 ||
+                        strpos($possibleDesignName, 'image') === 0 ||
+                        strpos($possibleDesignName, 'reminder') === 0 ||
+                        strpos($possibleDesignName, 'as we discussed') !== false ||
+                        strpos($possibleDesignName, 'invoice') !== false ||
                         in_array($possibleDesignName, $subjectsToIgnore)
                     ) {
                         continue;
@@ -331,26 +330,23 @@ class GmailClientHelper
                     $results = $fuzzy->search($possibleDesignName);
 
                     if (!$results) {
-                        $notFound+=1;
                         $unsuccessfulSearchTerms[] = $possibleDesignName;
-                        var_dump('no results found for: ' . $possibleDesignName);
+
                         continue;
                     }
-                    
+
                     foreach ($results as $result) {
                         $clientEmail = $clientEmails[$result[0]['clientid']];
                         $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
 
                         if (in_array($clientEmail[0] . $possibleDesignName . $result[0]['name'], $unsuccessfulSearchTerms)) {
-                            $notFound+=1;
                             continue;
                         }
 
                         if (!in_array($detail['email'], $clientEmail)) {
-                            $notFound+=1;
                             $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
-                            var_dump("actual email sender: " . $detail['email'] . ' vs found email sender: ' . $clientEmail[0]);
-                            var_dump("possible design name: " . $possibleDesignName . ' vs matched design name ' . $result[0]['name']);
+
+
                             continue;
                         }
 
@@ -359,8 +355,6 @@ class GmailClientHelper
                         $diff = $designDate->diff($emailDate)->d;
 
                         if ($diff >= 3) {
-                            $notFound+=1;
-                            var_dump('duration mismatch: ' . $possibleDesignName . ' vs ' . $result[0]['name']);
                             continue;
                         }
 
@@ -372,7 +366,6 @@ class GmailClientHelper
             }
             $this->addToProcessedThreads($threadId);
         }
-        var_dump($notFound);
     }
 
     public function readLabels()
@@ -472,7 +465,7 @@ class GmailClientHelper
         return $nameAndEmailAddress;
     }
 
-    private function extractEmailAddressAndNameFromHeader(string $headerEmail) 
+    private function extractEmailAddressAndNameFromHeader(string $headerEmail)
     {
         $data = ['name' => null, 'email' => null];
         if (preg_match_all('/<(.*?)>/', $headerEmail, $matches)) {
