@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a9f3177a8a8da91da29e2e809655d0d8",
+    "content-hash": "8241f6a466a49dde022cf674cfe98e5e",
     "packages": [
         {
             "name": "catfan/medoo",
@@ -974,6 +974,39 @@
                 }
             ],
             "time": "2020-10-27T19:28:23+00:00"
+        },
+        {
+            "name": "wataridori/simple-fuzzy-search",
+            "version": "0.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/wataridori/simple-fuzzy-search.git",
+                "reference": "cad84b3bfe1809aeafe2c3ce6811ec587af68080"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/wataridori/simple-fuzzy-search/zipball/cad84b3bfe1809aeafe2c3ce6811ec587af68080",
+                "reference": "cad84b3bfe1809aeafe2c3ce6811ec587af68080",
+                "shasum": ""
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "wataridori\\SFS\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0"
+            ],
+            "authors": [
+                {
+                    "name": "Tran Duc Thang",
+                    "email": "thangtd90@gmail.com"
+                }
+            ],
+            "description": "Simple Fuzzy Search for PHP",
+            "time": "2016-03-12T13:38:53+00:00"
         }
     ],
     "packages-dev": [],

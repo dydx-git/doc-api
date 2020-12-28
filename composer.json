@@ -16,7 +16,8 @@
     "catfan/medoo": "^1.7",
     "loilo/fuse": "^3.6",
     "mpdf/mpdf": "^8.0",
-    "lucascavalcante/fuzzy-search": "^1.0"
+    "lucascavalcante/fuzzy-search": "^1.0",
+    "wataridori/simple-fuzzy-search": "^0.1.1"
   },
   "autoload": {
     "classmap": [

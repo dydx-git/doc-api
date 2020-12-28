@@ -1,7 +1,7 @@
 <?php
 
 use enums\Company;
-use VFou\Search\Engine;
+use wataridori\SFS\SimpleFuzzySearch;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
@@ -83,8 +83,8 @@ class GmailClientHelper
         $msg = $this->getMessage($id);
         $headers = $msg->getPayload()->getHeaders();
         $currentSender = $this->getCurrentSender($headers)['email'];
-        if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails)) {
-            return;
+        if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
+            return false;
         }
         libxml_use_internal_errors(true);
         $msgHtml = $this->msg_body($msg);
@@ -281,15 +281,10 @@ class GmailClientHelper
             'clientid'
         ]);
 
-        foreach ($designsThisMonth as $key => $value) {
-            $designsThisMonth[$key]['type'] = 'design';
-        }
-
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
         
-        $engine = new Engine($this->searchConfig);
-        $engine->updateMultiple($designsThisMonth);
+        $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         $subjectsToIgnore = ['Re: Any New Orders?', 'Any New Orders?'];
 
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
@@ -303,21 +298,29 @@ class GmailClientHelper
         // continue signifies unsuccessful partial search
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
-            $matchFound = false;
             $messagesDetail = $this->getMultipleMessagesDetails($messageIds, $clientEmails);
+            $notFound = 0;
             foreach ($messagesDetail as $detail) {
-                if (!$detail || $matchFound) {
+                $matchFound = false;
+                if (!$detail) {
+                    // throw new Exception("detail is null for some reason", 1);
+                    
                     continue;
                 }
                 foreach ($detail['designName'] as $possibleDesignName) {
                     $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
-                    if (in_array($possibleDesignName, $unsuccessfulSearchTerms) || $matchFound) {
+                    if ($matchFound) {
+                        break;
+                    }
+                    if (in_array($possibleDesignName, $unsuccessfulSearchTerms)) {
+                        $notFound+=1;
                         continue;
                     }
                     if (
                         strlen($possibleDesignName) <= 2 ||
                         strpos($possibleDesignName, 'IMG') === 0 ||
                         strpos($possibleDesignName, 'Image') === 0 ||
+                        strpos($possibleDesignName, 'Reminder') === 0 ||
                         strpos($possibleDesignName, 'As We Discussed') !== false ||
                         strpos($possibleDesignName, 'Invoice') !== false ||
                         in_array($possibleDesignName, $subjectsToIgnore)
@@ -325,41 +328,43 @@ class GmailClientHelper
                         continue;
                     }
 
-                    $results = $engine->search($possibleDesignName);
+                    $results = $fuzzy->search($possibleDesignName);
 
                     if (!$results) {
+                        $notFound+=1;
                         $unsuccessfulSearchTerms[] = $possibleDesignName;
-                        echo 'no results found ?? []';
-                        echo '\n\r';
+                        var_dump('no results found for: ' . $possibleDesignName);
                         continue;
                     }
-
+                    
                     foreach ($results as $result) {
-                        if ($result['score'] < 0.1) {
-                            $this->addToProcessedThreads($threadId, $possibleDesignName, $result['item']['designid']);
-                            $matchFound = true;
-                            break;
-                        }
-                        $clientEmail = $clientEmails[$result['item']['clientid']];
+                        $clientEmail = $clientEmails[$result[0]['clientid']];
                         $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
 
+                        if (in_array($clientEmail[0] . $possibleDesignName . $result[0]['name'], $unsuccessfulSearchTerms)) {
+                            $notFound+=1;
+                            continue;
+                        }
+
                         if (!in_array($detail['email'], $clientEmail)) {
-                            var_dump($detail['email']);
-                            var_dump($clientEmail);
+                            $notFound+=1;
+                            $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
+                            var_dump("actual email sender: " . $detail['email'] . ' vs found email sender: ' . $clientEmail[0]);
+                            var_dump("possible design name: " . $possibleDesignName . ' vs matched design name ' . $result[0]['name']);
                             continue;
                         }
 
                         $emailDate = new DateTime($detail['date']);
-                        $designDate = new DateTime($result['item']['date']);
+                        $designDate = new DateTime($result[0]['date']);
                         $diff = $designDate->diff($emailDate)->d;
 
                         if ($diff >= 3) {
-                            echo 'duration mismatch';
-                            echo '\n\r';
+                            $notFound+=1;
+                            var_dump('duration mismatch: ' . $possibleDesignName . ' vs ' . $result[0]['name']);
                             continue;
                         }
 
-                        $this->addToProcessedThreads($threadId, $possibleDesignName, $result['item']['designid']);
+                        $this->addToProcessedThreads($threadId, $possibleDesignName, $result[0]['id']);
                         $matchFound = true;
                         break;
                     }
@@ -367,6 +372,7 @@ class GmailClientHelper
             }
             $this->addToProcessedThreads($threadId);
         }
+        var_dump($notFound);
     }
 
     public function readLabels()
@@ -421,9 +427,22 @@ class GmailClientHelper
         return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
     }
 
-    private function isEmailProcessingNeeded($currentSender, $clientEmails)
+    public function isEmailProcessingNeeded($currentSender, $clientEmails)
     {
-        return in_array($currentSender, $clientEmails);
+        if (!$currentSender) {
+            return false;
+        }
+        foreach ($clientEmails as $email) {
+            if (is_array($email)) {
+                if (in_array($currentSender, $email)) {
+                    return true;
+                };
+            }
+            if ($currentSender === $email) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function getUnprocessedEmailIds($currentEmailIds)
@@ -445,7 +464,7 @@ class GmailClientHelper
         $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
         if ($nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail) {
             $currentSender = $this->getHeader($header, 'To');
-            if (is_null($currentSender)) {
+            if (is_null($currentSender) || strlen($currentSender) < 2) {
                 $currentSender = $this->getHeader($header, 'Cc');
             }
             $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
