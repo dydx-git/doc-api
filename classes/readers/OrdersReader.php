@@ -12,12 +12,12 @@ class OrdersReader extends Reader
     {
         $pastFortyDays = new DateTime('-40 days');
         $whereParameters = [
-            'date[>]' => $pastFortyDays->format('Y-m-d'),
+            'date[>]' => $pastFortyDays->format('Y-m-d H:i:s'),
             'ORDER' => ['design.serial' => 'DESC']
         ];
 
         if ($showAllOrders) {
-            unset($whereParameters['date[<>]']);
+            unset($whereParameters['date[>]']);
         }
 
         $designData = $this->database->select(
