@@ -17,7 +17,9 @@ class OrdersReader extends Reader
         ];
 
         if ($showAllOrders) {
-            unset($whereParameters['date[>]']);
+            $whereParameters = [
+                'ORDER' => ['design.date' => 'DESC']
+            ];
         }
 
         $designData = $this->database->select(
