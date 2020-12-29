@@ -1,5 +1,6 @@
 <?php
 
+use Controller\EmailController;
 use enums\Company;
 use Readers\ClientsReader;
 use Readers\OrdersReader;
@@ -7,10 +8,10 @@ use wataridori\SFS\SimpleFuzzySearch;
 
 require __DIR__ . '/vendor/autoload.php';
 
-$company = new Company(1);
+$company = new Company(3);
 $gmail = new GmailAuthenticator($company);
 $threadsHelper = $gmail->getThreadsHelper();
-$threadsHelper->verifyDesignEntry();
+$threadsHelper->labelUnmatchedEmails();
 // $clientsReader = new ClientsReader();
 // $emails = $clientsReader->getAllEmails();
 // var_dump($threadsHelper->isEmailProcessingNeeded('jerry@medertees.com', $emails));
@@ -25,8 +26,8 @@ $threadsHelper->verifyDesignEntry();
 // var_dump($searcher->search("Wisconsin Citizens Vector"));
 
 
-// $emailController = new EmailController();
-// var_dump($emailController->collectMonthlyMessages(1));
+$emailController = new EmailController();
+// var_dump($emailController->verifyDesignEntry());
 
 // foreach ($relevantThreads as $threadId) {
 //     foreach ($gmail->getThread($threadId) as $message) {

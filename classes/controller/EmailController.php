@@ -61,7 +61,7 @@ class EmailController extends Controller
 
     public function authAction()
     {
-        $company = new Company(1);
+        $company = new Company(3);
         $auth = new GmailAuthenticator($company);
     }
 }

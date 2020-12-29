@@ -87,20 +87,20 @@ class GmailClientHelper
             return false;
         }
         libxml_use_internal_errors(true);
-        $msgHtml = $this->msg_body($msg);
-        $msgBody = $convertHtmlToText ? Html2Text::convert($msgHtml) : $msgHtml;
-        if ($removeEntities) {
-            $entitiesToRemove = $this->ner->recognize($msgBody);
+        // $msgHtml = $this->msg_body($msg);
+        // $msgBody = $convertHtmlToText ? Html2Text::convert($msgHtml) : $msgHtml;
+        // if ($removeEntities) {
+        //     $entitiesToRemove = $this->ner->recognize($msgBody);
 
-            foreach ($entitiesToRemove as $entity) {
-                $msgBody = str_ireplace($entity, '', $msgBody);
-            }
-        }
-        $emails['id'] = $id;
-        $emails['body'] = $msgBody;
+        //     foreach ($entitiesToRemove as $entity) {
+        //         $msgBody = str_ireplace($entity, '', $msgBody);
+        //     }
+        // }
+        // $emails['id'] = $id;
+        // $emails['body'] = $msgBody;
         $emails['email'] = $currentSender;
         $emails['date'] = $this->getHeader($headers, 'Date');
-        $emails['img'] = $this->extractImgSources($msgHtml);
+        // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
         $emails['designName'][] = $this->speller->check(ucwords($subject));
         $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
@@ -366,6 +366,7 @@ class GmailClientHelper
             }
             $this->addToProcessedThreads($threadId);
         }
+        var_dump($unsuccessfulSearchTerms);
     }
 
     public function labelUnmatchedEmails()

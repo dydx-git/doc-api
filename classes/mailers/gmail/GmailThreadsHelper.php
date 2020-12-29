@@ -22,7 +22,7 @@ class GmailThreadsHelper extends GmailClientHelper
                 $response = $this->service->users_threads->listUsersThreads($userId, $opt_param);
 
                 if ($response->getThreads()) {
-                    $messages = $response->getThreads();
+                    $messages = array_merge($messages, $response->getThreads());
                     $pageToken = $response->getNextPageToken();
                 }
             } catch (Exception $e) {
