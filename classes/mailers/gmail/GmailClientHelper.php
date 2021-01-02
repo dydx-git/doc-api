@@ -103,10 +103,12 @@ class GmailClientHelper
         // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
         $emails['designName'][] = $this->speller->check(ucwords($subject));
-        $attachment = $this->getAttachments($id, $msg->getPayload()->parts);
-        $attachment = count($attachment) > 0 ? $attachment[0] : $attachment;
-        if (array_key_exists('filename', $attachment)) {
-            $emails['designName'][] = ucwords($this->speller->removeExtensions($attachment['filename']));
+        $attachments = $this->getAttachments($id, $msg->getPayload()->parts);
+        foreach ($attachments as $attachment) {
+            $attachment = ucwords($this->speller->removeExtensions($attachment['filename']));
+            if (!in_array($attachment, $emails['designName'])) {
+                $emails['designName'][] = $attachment;
+            }
         }
 
         return $emails;
@@ -150,10 +152,11 @@ class GmailClientHelper
     public function removeJunkEmailTagsAndCommonJobWords($subject)
     {
         $subject = strtolower($subject);
-        $subject = preg_replace("/([\[\(] *)?(RE?S?|FYI|FWD?) *([-:;)\]][ :;\])-]*|$)|\]+ *$/im", '', $subject);
-        $omit = ['logo', 'vector', 'the', 'po', 'cap', 'hat', 'left chest', 'beanie', 'vecto', 'digitize', 'digitizing'];
-        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", '', $subject);
-        return trim($subject);
+        $subject = preg_replace("/Re\:|re\:|RE\:|Fwd\:|fwd\:|fw\:|FWD\:/i", '', $subject);
+        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', 'lc', 'fb', 'embroidery'];
+        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', $subject);
+        $subject = preg_replace('!\s+!', ' ', $subject);
+        return $subject;
     }
 
     private function createMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
@@ -288,6 +291,8 @@ class GmailClientHelper
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         $subjectsToIgnore = ['re: any new orders?', 'any new orders?'];
 
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
 
         if (!$relevantThreadIds) {
@@ -300,34 +305,87 @@ class GmailClientHelper
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
             $messagesDetail = $this->getMultipleMessagesDetails($messageIds, $clientEmails);
+            $matchFound = false;
             foreach ($messagesDetail as $detail) {
-                $matchFound = false;
                 if (!$detail) {
-                    // throw new Exception("detail is null for some reason", 1);
-
+                    continue;
+                }
+                $messageReceivedDate = new DateTime($detail['date']);
+                if ($messageReceivedDate->format('Y-m') !== $dateRange['baseTime']->format('Y-m')) {
                     continue;
                 }
                 foreach ($detail['designName'] as $possibleDesignName) {
                     $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
-                    if ($matchFound) {
-                        break;
-                    }
                     if (in_array($possibleDesignName, $unsuccessfulSearchTerms)) {
                         continue;
                     }
                     if (
-                        strlen($possibleDesignName) <= 2 ||
-                        strpos($possibleDesignName, 'img') === 0 ||
-                        strpos($possibleDesignName, 'image') === 0 ||
-                        strpos($possibleDesignName, 'reminder') === 0 ||
-                        strpos($possibleDesignName, 'as we discussed') !== false ||
-                        strpos($possibleDesignName, 'invoice') !== false ||
-                        in_array($possibleDesignName, $subjectsToIgnore)
+                        strlen(trim($possibleDesignName)) <= 2 ||
+                        strpos(trim($possibleDesignName), 'img') === 0 ||
+                        strpos(trim($possibleDesignName), 'image') === 0 ||
+                        strpos(trim($possibleDesignName), 'reminder') === 0 ||
+                        strpos(trim($possibleDesignName), 'as we discussed') !== false ||
+                        strpos(trim($possibleDesignName), 'invoice') === 0 ||
+                        in_array(trim($possibleDesignName), $subjectsToIgnore)
                     ) {
                         continue;
                     }
 
-                    $results = $fuzzy->search($possibleDesignName);
+                    if (strlen($possibleDesignName) > 20) {
+                        $results = [];
+                    } else {
+                        $results = $fuzzy->search($possibleDesignName);
+                    }
+
+                    $i = -1;
+                    while (!$results) {
+                        $modifiedDesignName = explode(' ', $possibleDesignName, $i);
+                        $i--;
+                        if (count($modifiedDesignName) < 1) {
+                            break;
+                        }
+                        $modifiedDesignName = trim(implode(' ', $modifiedDesignName));
+                        if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
+                            break;
+                        }
+                        if (strlen($modifiedDesignName) > 20) {
+                            continue;
+                        }
+                        $results = $fuzzy->search($modifiedDesignName);if (!$results) {
+                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
+                            continue;
+                        }
+                        if (count($results) > 3) {
+                            break;
+                        }
+                    }
+
+                    $j = 2;
+                    while (!$results) {
+                        if ($j > 5) {
+                            break;
+                        }
+                        $modifiedDesignName = explode(' ', $possibleDesignName, $j);
+                        $j++;
+                        $modifiedDesignName = end($modifiedDesignName);
+                        if (!$modifiedDesignName) {
+                            continue;
+                        }
+                        if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
+                            break;
+                        }
+                        if (strlen($modifiedDesignName) > 20) {
+                            continue;
+                        }
+                        $results = $fuzzy->search($modifiedDesignName);
+                        if (!$results) {
+                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
+                            continue;
+                        }
+                        if (count($results) > 3) {
+                            break;
+                        }
+                    }
 
                     if (!$results) {
                         $unsuccessfulSearchTerms[] = $possibleDesignName;
@@ -349,24 +407,25 @@ class GmailClientHelper
 
                             continue;
                         }
-
-                        $emailDate = new DateTime($detail['date']);
+                        
                         $designDate = new DateTime($result[0]['date']);
-                        $diff = $designDate->diff($emailDate)->d;
+                        $diff = $designDate->diff($messageReceivedDate)->d;
 
-                        if ($diff >= 3) {
+                        if ($diff > 3) {
                             continue;
                         }
 
                         $this->addToProcessedThreads($threadId, $possibleDesignName, $result[0]['id']);
                         $matchFound = true;
-                        break;
+                        break 3;
                     }
                 }
             }
-            $this->addToProcessedThreads($threadId);
+            if (!$matchFound) {
+                $this->addToProcessedThreads($threadId, null, null);
+            }
         }
-        var_dump($unsuccessfulSearchTerms);
+        $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
     }
 
     public function labelUnmatchedEmails()

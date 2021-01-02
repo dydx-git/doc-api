@@ -23,11 +23,14 @@ $threadsHelper->labelUnmatchedEmails();
 // 'clientid']);
 
 // $searcher = new SimpleFuzzySearch($designs, ['name']);
-// var_dump($searcher->search("Wisconsin Citizens Vector"));
+// var_dump($searcher->search("the word (fullback)"));
+// foreach ($designs as $design) {
+//     var_dump($design['name']);
+// }
 
 
 $emailController = new EmailController();
-// var_dump($emailController->verifyDesignEntry());
+// var_dump($emailController->collectMonthlyMessages(3));
 
 // foreach ($relevantThreads as $threadId) {
 //     foreach ($gmail->getThread($threadId) as $message) {
