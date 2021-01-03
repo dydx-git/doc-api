@@ -46,9 +46,9 @@ class OrdersReader extends Reader
         return $this->bindOrRemoveAdditionalInfo($designData, $showAllOrders);
     }
 
-    public function readSelected(array $columnsToInclude)
+    public function readSelectedColumnsWithinThisMonth(array $columnsToInclude, $monthFromNow = '-1')
     {
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
 
         return $this->database->select(
             'design',

@@ -11,7 +11,7 @@ require __DIR__ . '/vendor/autoload.php';
 $company = new Company(3);
 $gmail = new GmailAuthenticator($company);
 $threadsHelper = $gmail->getThreadsHelper();
-$threadsHelper->labelUnmatchedEmails();
+$threadsHelper->verifyDesignEntry();
 // $clientsReader = new ClientsReader();
 // $emails = $clientsReader->getAllEmails();
 // var_dump($threadsHelper->isEmailProcessingNeeded('jerry@medertees.com', $emails));

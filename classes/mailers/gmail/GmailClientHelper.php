@@ -246,7 +246,7 @@ class GmailClientHelper
             ],
             [
                 'is_processed' => 0,
-                'gmail_threads.date[<>](date)' => [
+                'gmail_msgs.date[<>](date)' => [
                     $dateRange['baseTime']->format('Y-m-d'),
                     $dateRange['endTime']->format('Y-m-d')
                 ],
@@ -280,7 +280,7 @@ class GmailClientHelper
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelected([
+        $designsThisMonth = $reader->readSelectedColumnsWithinThisMonth([
             'design.id(id)',
             'design.name(design(name))',
             'date',
@@ -291,19 +291,19 @@ class GmailClientHelper
         $clientEmails = $clientsReader->getAllEmails();
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
-        $subjectsToIgnore = ['re: any new orders?', 'any new orders?'];
 
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
 
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
 
         if (!$relevantThreadIds) {
-            return;
+            echo json_encode('no threads found');
+            return false;
         }
 
-        $unsuccessfulSearchTerms = [];
+        $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
 
-        // continue signifies unsuccessful partial search
+        // continue signifies an unsuccessful partial search
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
             $messagesDetail = $this->getMultipleMessagesDetails($messageIds, $clientEmails);
@@ -313,27 +313,18 @@ class GmailClientHelper
                     continue;
                 }
                 $messageReceivedDate = new DateTime($detail['date']);
-                if ($messageReceivedDate->format('Y-m') !== $dateRange['baseTime']->format('Y-m')) {
-                    continue;
-                }
                 foreach ($detail['designName'] as $possibleDesignName) {
                     $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
-                    if (in_array($possibleDesignName, $unsuccessfulSearchTerms)) {
-                        continue;
-                    }
-                    if (
-                        strlen(trim($possibleDesignName)) <= 2 ||
-                        strpos(trim($possibleDesignName), 'img') === 0 ||
-                        strpos(trim($possibleDesignName), 'image') === 0 ||
-                        strpos(trim($possibleDesignName), 'reminder') === 0 ||
-                        strpos(trim($possibleDesignName), 'as we discussed') !== false ||
-                        strpos(trim($possibleDesignName), 'invoice') === 0 ||
-                        in_array(trim($possibleDesignName), $subjectsToIgnore)
-                    ) {
+
+                    if ($this->isNameInvalid($possibleDesignName, $unsuccessfulSearchTerms)) {
                         continue;
                     }
 
-                    if (strlen($possibleDesignName) > 20) {
+                    if ($this->isNameTooLong($possibleDesignName)) {
+                        // if the query is too long or has lots
+                        // of words then there's a possibility that it'll 
+                        // attract many false positives. Hence, we leave
+                        // the searching to the "breaking recursive" modules
                         $results = [];
                     } else {
                         $results = $fuzzy->search($possibleDesignName);
@@ -341,16 +332,22 @@ class GmailClientHelper
 
                     $i = -1;
                     while (!$results) {
+                        if ($i < -3) {
+                            break;
+                        }
                         $modifiedDesignName = explode(' ', $possibleDesignName, $i);
                         $i--;
                         if (count($modifiedDesignName) < 1) {
                             break;
                         }
                         $modifiedDesignName = trim(implode(' ', $modifiedDesignName));
+                        if (!$modifiedDesignName) {
+                            continue;
+                        }
                         if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
                             break;
                         }
-                        if (strlen($modifiedDesignName) > 20) {
+                        if (strlen($modifiedDesignName) > 30) {
                             continue;
                         }
                         $results = $fuzzy->search($modifiedDesignName);
@@ -377,7 +374,7 @@ class GmailClientHelper
                         if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
                             break;
                         }
-                        if (strlen($modifiedDesignName) > 20) {
+                        if (strlen($modifiedDesignName) > 30) {
                             continue;
                         }
                         $results = $fuzzy->search($modifiedDesignName);
@@ -431,9 +428,36 @@ class GmailClientHelper
         $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
     }
 
+    public function getDateTimeFromHexId(string $id): DateTime
+    {
+        $milliseconds = hexdec(substr($id, 0, -5));
+        $seconds = ceil($milliseconds / 1000);
+        // the @ is important. Without it, the date is totally wrong
+        return new DateTime("@$seconds");
+    }
+
+    private function isNameInvalid(string $possibleDesignName, array $unsuccessfulSearchTerms)
+    {
+        $result =
+            strlen(trim($possibleDesignName)) <= 2 ||
+            strpos(trim($possibleDesignName), 'img') === 0 ||
+            strpos(trim($possibleDesignName), 'image') === 0 ||
+            strpos(trim($possibleDesignName), 'reminder') === 0 ||
+            strpos(trim($possibleDesignName), 'as we discussed') !== false ||
+            strpos(trim($possibleDesignName), 'invoice') === 0 ||
+            in_array(trim($possibleDesignName), $unsuccessfulSearchTerms);
+
+        return $result;
+    }
+
+    private function isNameTooLong($possibleDesignName)
+    {
+        return strlen($possibleDesignName) > 40;
+    }
+
     public function labelUnmatchedEmails()
     {
-        $currentUnmatchedLabel = 'unmatched: ' . (new DateTime())->format('M Y');
+        $currentUnmatchedLabel = 'unmatched: ' . (WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime'])->format('M Y');
         $labelsData = $this->readLabels();
         $relevantLabelId = array_search($currentUnmatchedLabel, $labelsData);
         if (!$relevantLabelId) {
@@ -463,7 +487,7 @@ class GmailClientHelper
         $newLabel = new Google_Service_Gmail_Label();
         $newLabel->setLabelListVisibility('labelShow');
         $newLabel->setMessageListVisibility('show');
-        $newLabel->setName('unmatched: ' . (new DateTime())->format('M Y'));
+        $newLabel->setName('unmatched: ' . (WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime'])->format('M Y'));
         return $this->service->users_labels->create('me', $newLabel);
     }
 

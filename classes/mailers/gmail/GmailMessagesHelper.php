@@ -36,7 +36,7 @@ class GmailMessagesHelper extends GmailClientHelper
     {
         // $data format should be:
         // ['id' => $messageId, 'threadid' => $threadId]
-        $query = 'INSERT IGNORE INTO <gmail_msgs> (<id>, <threadid>) VALUES (:id, :threadid)';
+        $query = 'INSERT IGNORE INTO <gmail_msgs> (<id>, <threadid>, <date>) VALUES (:id, :threadid, :date)';
         return $this->database->query($query, $data)->rowCount() !== 0 ? true : false;
     }
 }

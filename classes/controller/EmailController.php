@@ -42,16 +42,13 @@ class EmailController extends Controller
             $threadsHelper->save($threadId);
             foreach ($threadsHelper->getThread($threadId) as $message) {
                 $messageId = $message->getId();
-                $milliseconds = hexdec(substr($messageId, 0, -5));
-                $seconds = ceil($milliseconds / 1000);
-                // the @ is important. Without it, the date is totally wrong
-                $date = new DateTime("@$seconds");
+                $date = $messagesHelper->getDateTimeFromHexId($messageId);
                 if ($date->format('Y-m') != $monthStartDate) {
                     var_dump($messageId . ' ' . $date->format('Y-m'));
                     continue;
                 }
                 // the colons in key names are important
-                $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId]);
+                $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId, ':date' => $date->format('Y-m-d H:i:s')]);
             }
         }
     }

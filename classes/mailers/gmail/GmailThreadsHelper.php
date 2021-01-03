@@ -33,12 +33,12 @@ class GmailThreadsHelper extends GmailClientHelper
         return array_column($messages, 'id');
     }
 
-    public function save(string $threadId, array $additionalData = [])
+    public function save(string $threadId)
     {
-        $dataParameters = array_merge($additionalData, [
+        $dataParameters = [
             ':id' => $threadId,
             ':companyid' => $this->company->getValue()
-        ]);
+        ];
 
         $query = 'INSERT IGNORE INTO <gmail_threads> (<id>, <companyid>) VALUES (:id, :companyid)';
         return $this->database->query($query, $dataParameters)->rowCount() !== 0 ? true : false;
@@ -48,13 +48,16 @@ class GmailThreadsHelper extends GmailClientHelper
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
         $results = $this->database->select(
-            'gmail_threads',
+            'gmail_msgs',
             [
-                'id'
+                '[>]gmail_threads' => ['threadid' => 'id']
+            ],
+            [
+                'gmail_threads.id(id)'
             ],
             [
                 'is_processed' => 1,
-                'gmail_threads.date[<>](date)' => [
+                'gmail_msgs.date[<>](date)' => [
                     $dateRange['baseTime']->format('Y-m-d'),
                     $dateRange['endTime']->format('Y-m-d')
                 ],
