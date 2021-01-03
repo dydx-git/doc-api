@@ -68,7 +68,7 @@ $authIPs = array_column($authIPs, 'ip_address');
 
 if (
     isset($_SESSION['ipAddress'], $_SESSION['created'])
-    && ((time() - $_SESSION['created'] > 30000)
+    && ((time() - $_SESSION['created'] > 28800)
         || !in_array($_SESSION['ipAddress'], $authIPs))
 ) {
     // last request was more than 8 hours ago

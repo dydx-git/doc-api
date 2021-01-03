@@ -31,7 +31,7 @@ class Login
     public function authenticate(string $username, string $password)
     {
         try {
-            $this->auth->loginWithUsername($username, $password);
+            $this->auth->loginWithUsername($username, $password, 28800);
             return true;
         } catch (\Delight\Auth\UnknownUsernameException $e) {
             return 'Wrong username';
