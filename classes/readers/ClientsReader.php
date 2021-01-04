@@ -85,7 +85,7 @@ class ClientsReader extends Reader
 
         $invoicing_email = explode('/', $email);
         foreach ($invoicing_email as $key => $value) {
-            $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', $value); // implements exclusion rule
+            $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', trim($value)); // implements exclusion rule
         }
 
         return array_filter($invoicing_email);
