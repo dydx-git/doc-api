@@ -56,7 +56,8 @@ class GmailClientHelper
     public function readAllInAMonth(string $monthFromNow = '-1')
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
-        //listIds is a child method
+        // listIds is a child method but vscode can't find
+        // it for some reason
         $messageIdsThreads = $this->listIds(
             'me',
             "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
@@ -248,7 +249,8 @@ class GmailClientHelper
                 'gmail_threads.date[<>](date)' => [
                     $dateRange['baseTime']->format('Y-m-d'),
                     $dateRange['endTime']->format('Y-m-d')
-                ]
+                ],
+                'companyid' => $this->company->getValue()
             ]
         );
 
@@ -351,7 +353,8 @@ class GmailClientHelper
                         if (strlen($modifiedDesignName) > 20) {
                             continue;
                         }
-                        $results = $fuzzy->search($modifiedDesignName);if (!$results) {
+                        $results = $fuzzy->search($modifiedDesignName);
+                        if (!$results) {
                             $unsuccessfulSearchTerms[] = $modifiedDesignName;
                             continue;
                         }
@@ -407,11 +410,11 @@ class GmailClientHelper
 
                             continue;
                         }
-                        
+
                         $designDate = new DateTime($result[0]['date']);
                         $diff = $designDate->diff($messageReceivedDate)->d;
 
-                        if ($diff > 3) {
+                        if ($diff > 2) {
                             continue;
                         }
 

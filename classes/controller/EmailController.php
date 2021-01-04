@@ -3,11 +3,13 @@
 namespace Controller;
 
 use DatabaseConnector;
+use DateTime;
 use enums\Company;
 use GmailAuthenticator;
 use GmailClientHelper;
 use Medoo\Medoo;
 use ReminderMailer;
+use utilities\WorkTimeCalculator;
 
 class EmailController extends Controller
 {
@@ -32,18 +34,25 @@ class EmailController extends Controller
         $threadsHelper = $gmail->getThreadsHelper();
         $messagesHelper = $gmail->getMessagesHelper();
 
+        $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
+
         $relevantThreads = $threadsHelper->readAllInAMonth();
 
         foreach ($relevantThreads as $threadId) {
-            $i = 0;
-            $data = [];
             $threadsHelper->save($threadId);
             foreach ($threadsHelper->getThread($threadId) as $message) {
-                $data[$i]['id'] = $message->getId();
-                $data[$i]['threadid'] = $threadId;
-                $i++;
+                $messageId = $message->getId();
+                $milliseconds = hexdec(substr($messageId, 0, -5));
+                $seconds = ceil($milliseconds / 1000);
+                // the @ is important. Without it, the date is totally wrong
+                $date = new DateTime("@$seconds");
+                if ($date->format('Y-m') != $monthStartDate) {
+                    var_dump($messageId . ' ' . $date->format('Y-m'));
+                    continue;
+                }
+                // the colons in key names are important
+                $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId]);
             }
-            $messagesHelper->save($data);
         }
     }
 
@@ -62,6 +71,6 @@ class EmailController extends Controller
     public function authAction()
     {
         $company = new Company(3);
-        $auth = new GmailAuthenticator($company);
+        new GmailAuthenticator($company);
     }
 }

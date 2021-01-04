@@ -36,15 +36,12 @@ class GmailThreadsHelper extends GmailClientHelper
     public function save(string $threadId, array $additionalData = [])
     {
         $dataParameters = array_merge($additionalData, [
-            'id' => $threadId,
-            'companyid' => $this->company->getValue()
+            ':id' => $threadId,
+            ':companyid' => $this->company->getValue()
         ]);
 
-        return $this->database->insert(
-            'gmail_threads',
-            $dataParameters
-
-        )->rowCount() !== 0 ? true : false;
+        $query = 'INSERT IGNORE INTO <gmail_threads> (<id>, <companyid>) VALUES (:id, :companyid)';
+        return $this->database->query($query, $dataParameters)->rowCount() !== 0 ? true : false;
     }
 
     public function getLocalSavedProcessedUnmatchedThreadsIds()
@@ -61,7 +58,8 @@ class GmailThreadsHelper extends GmailClientHelper
                     $dateRange['baseTime']->format('Y-m-d'),
                     $dateRange['endTime']->format('Y-m-d')
                 ],
-                'email_match' => null
+                'email_match' => null,
+                'companyid' => $this->company->getValue()
             ]
         );
         return array_column($results, 'id');
