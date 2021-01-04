@@ -17,15 +17,13 @@ class InvoicesWriter extends Writer
 
         $invoiceReader = new InvoicesReader();
         if (!$invoiceReader->invoiceExists()) {
-            $this->database->insert(
+            $result = $this->database->insert(
                 'invoice',
                 $invoicingData
             );
-
-            return true;
         }
 
-        return false;
+        return $result->rowCount() !== 0 ? true : false;
     }
 
     public function WriteOrUpdateSingleInvoice(int $clientid): bool

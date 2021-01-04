@@ -15,11 +15,8 @@ class RevenueController extends Controller
     {
         $writer = new InvoicesWriter();
 
-        if ($writer->Write()) {
-            $revenueWriter = new RevenueWriter();
-            echo json_encode($revenueWriter->Write());
-        } else {
-            echo json_encode('there was a problem in generating revenue due to invoice generation');
-        }
+        $writer->Write();
+        $revenueWriter = new RevenueWriter();
+        echo json_encode($revenueWriter->Write());
     }
 }
