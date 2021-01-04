@@ -11,19 +11,23 @@ class InvoicesWriter extends Writer
 {
     public function Write(): bool
     {
-        $revenueData = $this->calculateRevenueLastMonthPerClient();
+        $invoiceReader = new InvoicesReader();
+        if ($invoiceReader->invoiceExists()) {
+            echo json_encode('invoice has already been generated');
+            return false;
+        }
 
+        $revenueData = $this->calculateRevenueLastMonthPerClient();
         $invoicingData = $this->addDateAndServiceCharges($revenueData);
 
-        $invoiceReader = new InvoicesReader();
         if (!$invoiceReader->invoiceExists()) {
             $result = $this->database->insert(
                 'invoice',
                 $invoicingData
             );
-        }
 
-        return $result->rowCount() !== 0 ? true : false;
+            return $result->rowCount() !== 0 ? true : false;
+        }
     }
 
     public function WriteOrUpdateSingleInvoice(int $clientid): bool
@@ -45,12 +49,12 @@ class InvoicesWriter extends Writer
         $invoiceId = $invoiceReader->invoiceExists($clientid);
 
         if (!$invoiceId) {
-            $this->database->insert(
+            $result = $this->database->insert(
                 'invoice',
                 $invoicingData
             );
         } else {
-            $this->database->update(
+            $result = $this->database->update(
                 'invoice',
                 $invoicingData,
                 [
@@ -59,7 +63,7 @@ class InvoicesWriter extends Writer
             );
         }
 
-        return true;
+        return $result->rowCount() !== 0 ? true : false;
     }
 
     private function calculateRevenueLastMonthPerClient(int $clientid = null)

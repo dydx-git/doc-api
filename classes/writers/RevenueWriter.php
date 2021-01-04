@@ -20,7 +20,7 @@ class RevenueWriter extends Writer
 
         if ($lastMonthRevenue) {
             foreach ($revenueByCompany as $revenue) {
-                $insert = $this->database->update(
+                $result = $this->database->update(
                     'revenue',
                     [
                         'revenue' => $revenue['sum']
@@ -29,14 +29,10 @@ class RevenueWriter extends Writer
                         'id' => $lastMonthRevenue[$revenue['companyid']]
                     ]
                 );
-
-                if ($insert->rowCount() == 0) {
-                    return false;
-                }
             }
         } else {
             foreach ($revenueByCompany as $revenue) {
-                $insert = $this->database->insert(
+                $result = $this->database->insert(
                     'revenue',
                     [
                         'companyid' => $revenue['companyid'],
@@ -44,10 +40,6 @@ class RevenueWriter extends Writer
                         'date' => $previousMonth->format('Y-m-02')
                     ]
                 );
-
-                if ($insert->rowCount() == 0) {
-                    return false;
-                }
             }
         }
 
@@ -65,10 +57,7 @@ class RevenueWriter extends Writer
             ],
             [
                 'companyid',
-                'sum' => Medoo::raw('SUM(invoice.amount)'),
-                'date' => Medoo::raw(
-                    'DATE_FORMAT(date, \'%Y-%m-02\')'
-                )
+                'sum' => Medoo::raw('SUM(invoice.amount)')
             ],
             Medoo::raw(
                 'WHERE

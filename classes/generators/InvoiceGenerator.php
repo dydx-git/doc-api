@@ -53,9 +53,12 @@ class InvoiceGenerator
 
         // writing/updating to database the new/revised invoice data
         $invoicesWriter = new InvoicesWriter();
-        $invoicesWriter->WriteOrUpdateSingleInvoice($clientid);
 
-        return $invoicingInfo;
+        if ($invoicesWriter->WriteOrUpdateSingleInvoice($clientid)) {
+            return $invoicingInfo;
+        } else {
+            return false;
+        }
     }
 
     private function getClientAndCompanyInfo(int $clientid)
