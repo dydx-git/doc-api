@@ -43,7 +43,6 @@ class InvoicesReader extends Reader
             is_null($company) ?
                 [
                     'status' => $pendingOnly ? InvoiceStatus::PENDING()->getValue() : [0, 1, -1],
-                    'date[!]' => $lastMonth->format('Y-m-02'),
                     'ORDER' => ['id' => 'DESC']
                 ] :
                 Medoo::raw(
