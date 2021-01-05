@@ -5,6 +5,7 @@ namespace Readers;
 use DateTime;
 use enums\OrderStatus;
 use utilities\SerialRanker;
+use utilities\WorkTimeCalculator;
 
 class OrdersReader extends Reader
 {
@@ -45,6 +46,22 @@ class OrdersReader extends Reader
         );
 
         return $this->bindOrRemoveAdditionalInfo($designData, $showAllOrders);
+    }
+
+    public function readSelectedColumnsWithinThisMonth(array $columnsToInclude, $monthFromNow = '-1')
+    {
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
+
+        return $this->database->select(
+            'design',
+            $columnsToInclude,
+            [
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ]
+            ]
+        );
     }
 
     private function bindOrRemoveAdditionalInfo(array $designs, bool $showAllOrders)
