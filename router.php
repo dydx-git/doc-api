@@ -8,7 +8,7 @@ use Controller\EmailController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000'];
 
 if (!isset($_SERVER['HTTP_ORIGIN'])) {
     http_response_code(403);
@@ -55,7 +55,9 @@ header('Content-Type: text/plain');
 $post = json_decode(file_get_contents('php://input'), true);
 
 if (session_status() == PHP_SESSION_NONE) {
-    session_set_cookie_params(0);
+    ini_set('session.gc_maxlifetime', 28800); // expires in 8 hours
+    ini_set('session.cookie_lifetime', 28800); // expires in 8 hours
+    session_set_cookie_params(28800);
     session_start();
 }
 
