@@ -155,7 +155,7 @@ class GmailClientHelper
         $subject = strtolower($subject);
         $subject = preg_replace("/Re\:|re\:|RE\:|Fwd\:|fwd\:|fw\:|FWD\:/i", '', $subject);
         $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', 'lc', 'fb', 'embroidery'];
-        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', $subject);
+        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', trim($subject));
         $subject = preg_replace('!\s+!', ' ', $subject);
         return $subject;
     }
@@ -292,8 +292,6 @@ class GmailClientHelper
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
 
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
-
         $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
 
         if (!$relevantThreadIds) {
@@ -356,6 +354,7 @@ class GmailClientHelper
                             continue;
                         }
                         if (count($results) > 3) {
+                            $results = [];
                             break;
                         }
                     }
@@ -383,6 +382,7 @@ class GmailClientHelper
                             continue;
                         }
                         if (count($results) > 3) {
+                            $results = [];
                             break;
                         }
                     }
@@ -403,7 +403,6 @@ class GmailClientHelper
 
                         if (!in_array($detail['email'], $clientEmail)) {
                             $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
-
 
                             continue;
                         }
