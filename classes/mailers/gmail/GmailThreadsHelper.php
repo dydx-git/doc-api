@@ -1,6 +1,8 @@
 <?php
 
+use Readers\ClientsReader;
 use Readers\CompaniesReader;
+use Readers\InvoicesReader;
 use utilities\WorkTimeCalculator;
 
 class GmailThreadsHelper extends GmailClientHelper
@@ -66,6 +68,37 @@ class GmailThreadsHelper extends GmailClientHelper
             ]
         );
         return array_column($results, 'id');
+    }
+
+    public function markPayPalPayment()
+    {
+        $invoicesReader = new InvoicesReader();
+        $unpaidClients = $invoicesReader->Read($this->company, true);
+        $acceptableSubjects = [
+            "you've got money",
+            "notification of payment received",
+            "payment received from"
+        ];
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $relevantMessageIds = $this->listIds(
+            "me",
+            "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')} from:(service@paypal.com)"
+        );
+        foreach ($relevantMessageIds as $id) {
+            $detail = $this->getMessageDetails($id);
+            foreach ($detail['designName'] as $possibleSubjectLine) {
+                $possibleSubjectLine = strtolower(trim($possibleSubjectLine));
+                if (!in_array(substr($possibleSubjectLine, 0, 21), $acceptableSubjects)) {
+                    continue;
+                }
+                preg_match_all("/[._a-zA-Z0-9-]+@[._a-zA-Z0-9-]+/i", $possibleSubjectLine, $matches);
+                if ($matches[0]) {
+                    $clientEmail = $matches[0];
+                    // mark this client as paid
+                    return true;
+                }
+            }
+        }
     }
 
     public function addLabel(string $labelId, string $threadId)

@@ -79,7 +79,7 @@ class GmailClientHelper
         return $emails;
     }
 
-    public function getMessageDetails(string $id, array $allClientEmails = [], bool $convertHtmlToText = true, bool $removeEntities = true)
+    public function getMessageDetails(string $id, array $allClientEmails = [], bool $convertHtmlToText = false, bool $removeEntities = false)
     {
         $msg = $this->getMessage($id);
         $headers = $msg->getPayload()->getHeaders();
@@ -232,7 +232,7 @@ class GmailClientHelper
         }
     }
 
-    public function getLocalSavedUnprocessedMessageIdsGroupedByThreads()
+    public function getLocalSavedMessageIdsGroupedByThreads(bool $unprocessedOnly = true)
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
         $result = $this->database->select(
@@ -245,7 +245,7 @@ class GmailClientHelper
                 'gmail_msgs.id(msgid)'
             ],
             [
-                'is_processed' => 0,
+                'is_processed' => $unprocessedOnly ? 0 : [0, 1],
                 'gmail_msgs.date[<>](date)' => [
                     $dateRange['baseTime']->format('Y-m-d'),
                     $dateRange['endTime']->format('Y-m-d')
@@ -292,7 +292,7 @@ class GmailClientHelper
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
 
-        $relevantThreadIds = $this->getLocalSavedUnprocessedMessageIdsGroupedByThreads();
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreads();
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
