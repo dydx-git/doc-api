@@ -8,7 +8,7 @@ use Controller\EmailController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
 if (!isset($_SERVER['HTTP_ORIGIN'])) {
     http_response_code(403);
