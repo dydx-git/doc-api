@@ -79,7 +79,7 @@ class GmailClientHelper
         return $emails;
     }
 
-    public function getMessageDetails(string $id, array $allClientEmails = [], bool $convertHtmlToText = false, bool $removeEntities = false)
+    public function getMessageDetails(string $id, array $allClientEmails = [], bool $includeEmailBody = false)
     {
         $msg = $this->getMessage($id);
         $headers = $msg->getPayload()->getHeaders();
@@ -87,18 +87,21 @@ class GmailClientHelper
         if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
             return false;
         }
-        libxml_use_internal_errors(true);
-        // $msgHtml = $this->msg_body($msg);
-        // $msgBody = $convertHtmlToText ? Html2Text::convert($msgHtml) : $msgHtml;
-        // if ($removeEntities) {
-        //     $entitiesToRemove = $this->ner->recognize($msgBody);
+        if ($includeEmailBody) {
+            libxml_use_internal_errors(true);
+            $msgHtml = $this->msg_body($msg);
+            $msgBody = Html2Text::convert($msgHtml);
+            // if ($removeEntities) {
+            //     $entitiesToRemove = $this->ner->recognize($msgBody);
 
-        //     foreach ($entitiesToRemove as $entity) {
-        //         $msgBody = str_ireplace($entity, '', $msgBody);
-        //     }
-        // }
-        // $emails['id'] = $id;
-        // $emails['body'] = $msgBody;
+            //     foreach ($entitiesToRemove as $entity) {
+            //         $msgBody = str_ireplace($entity, '', $msgBody);
+            //     }
+            // }
+            // $emails['id'] = $id;
+            $emails['bodyPlain'] = $msgBody;
+            $emails['bodyHtml'] = $msgHtml;
+        }
         $emails['email'] = $currentSender;
         $emails['date'] = $this->getHeader($headers, 'Date');
         // $emails['img'] = $this->extractImgSources($msgHtml);
@@ -228,7 +231,7 @@ class GmailClientHelper
             echo 'Message sent';
             return $message;
         } catch (Exception $e) {
-            echo 'An error occurred: ' . $e->getMessage();
+            error_log('An error occurred: ' . $e->getMessage());
         }
     }
 
@@ -522,7 +525,7 @@ class GmailClientHelper
                     $pageToken = $response->getNextPageToken();
                 }
             } catch (Exception $e) {
-                echo 'An error occurred: ' . $e->getMessage();
+                error_log('An error occurred: ' . $e->getMessage());
             }
         } while ($pageToken);
 

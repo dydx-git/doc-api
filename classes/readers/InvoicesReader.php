@@ -36,6 +36,21 @@ class InvoicesReader extends Reader
             $tablesToJoin['[>]employee'] = ['client.employeeid' => 'id'];
         }
 
+        $rawWhereParameters = [
+            ':previousMonth' => $lastMonth->format('Ym')
+        ];
+        $rawWhereQuery = 'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth';
+
+        if ($pendingOnly) {
+            $rawWhereParameters[':pending'] = InvoiceStatus::PENDING()->getValue();
+            $rawWhereQuery .= ' AND invoice.status = :pending';
+        }
+
+        if ($company) {
+            $rawWhereParameters[':company'] = $company->getValue();
+            $rawWhereQuery .= ' AND client.companyid = :company';
+        }
+
         $invoices = $this->database->select(
             'invoice',
             $tablesToJoin,
@@ -46,11 +61,8 @@ class InvoicesReader extends Reader
                     'ORDER' => ['id' => 'DESC']
                 ] :
                 Medoo::raw(
-                    'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth AND client.companyid = :company',
-                    [
-                        ':previousMonth' => $this->pastMonth->format('Ym'),
-                        ':company' => $company,
-                    ]
+                    $rawWhereQuery,
+                    $rawWhereParameters
                 )
         );
 
