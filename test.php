@@ -4,6 +4,7 @@ use Controller\EmailController;
 use enums\Company;
 use Readers\ClientsReader;
 use Readers\OrdersReader;
+use statistics\Comparator;
 use wataridori\SFS\SimpleFuzzySearch;
 
 require __DIR__ . '/vendor/autoload.php';
@@ -11,7 +12,9 @@ require __DIR__ . '/vendor/autoload.php';
 $company = new Company(3);
 $gmail = new GmailAuthenticator($company);
 $threadsHelper = $gmail->getThreadsHelper();
-$threadsHelper->markPayPalPayment();
+// $threadsHelper->markPayPalPayment();
+$comparator = new Comparator();
+$comparator->getMostNewClientsByEmployeeLastMonth();
 // $clientsReader = new ClientsReader();
 // $emails = $clientsReader->getAllEmails();
 // var_dump($threadsHelper->isEmailProcessingNeeded('jerry@medertees.com', $emails));

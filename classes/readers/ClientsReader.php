@@ -90,4 +90,29 @@ class ClientsReader extends Reader
 
         return array_filter($invoicing_email);
     }
+
+    public function getDeprecatedCustomers()
+    {
+        $result = $this->database->select(
+            'client',
+            [
+                'id1' => Medoo::raw('MIN(id)'),
+                'id2' => Medoo::raw('MAX(id)'),
+                'cnt' => Medoo::raw('COUNT(id)')
+            ],
+            [
+                'GROUP' => 'address',
+                'HAVING' => [
+                    'cnt' => 2
+                ]
+            ]
+        );
+
+        foreach ($result as $item) {
+            $data[] = $item['id1'];
+            $data[] = $item['id2'];
+        }
+
+        return $data;
+    }
 }

@@ -6,6 +6,8 @@ use auth\Login;
 use DatabaseConnector;
 use DateTime;
 use Medoo\Medoo;
+use Readers\ClientsReader;
+use utilities\WorkTimeCalculator;
 
 class Comparator
 {
@@ -56,8 +58,6 @@ class Comparator
         $auth = new Login();
 
         $employeeId = $auth->getCurrentEmployeeId();
-
-        $now = new DateTime();
 
         return $this->database->select(
             'design',
@@ -131,5 +131,49 @@ class Comparator
         $result['name'] = reset($designCount)['name'];
 
         return $result;
+    }
+
+    public function getMostNewClientsByEmployeeLastMonth(): array
+    {
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', 25);
+
+        $clientsReader = new ClientsReader();
+        $possibleDeprecatedClients = $clientsReader->getDeprecatedCustomers();
+
+        $newClientCountByEmployee = $this->database->select(
+            'client',
+            [
+                '[>]employee' => ['employeeid' => 'id']
+            ],
+            [
+                'employee.name(name)',
+                'count' => Medoo::raw('COUNT(client.id)')
+            ],
+            [
+                'date_added[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
+                'client.id[!]' => $possibleDeprecatedClients,
+                'GROUP' => 'employeeid'
+            ]
+        );
+
+        if (!$newClientCountByEmployee) {
+            return [0];
+        }
+
+        $maxClientCount = max(array_column($newClientCountByEmployee, 'count'));
+
+        if ($maxClientCount === 0) {
+            return [0]; // this indicates that there were no high counts
+        }
+
+        $employeeWithMostNewClients = [];
+
+        foreach ($newClientCountByEmployee as $value) {
+            if ($value['count'] == $maxClientCount) {
+                $employeeWithMostNewClients[] = $value['name'];
+            }
+        }
+
+        return $employeeWithMostNewClients;
     }
 }
