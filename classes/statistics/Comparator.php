@@ -42,8 +42,8 @@ class Comparator
             ],
             [
                 'design.date[<>]' => [
-                    $week_start->format('Y-m-d'),
-                    $week_end->format('Y-m-d')
+                    $week_start->format('Y-m-d H:i:s'),
+                    $week_end->format('Y-m-d H:i:s')
                 ],
                 'employee.id' => $employeeId,
                 'GROUP' => 'clientid',
@@ -57,7 +57,8 @@ class Comparator
     {
         $auth = new Login();
 
-        $employeeId = $auth->getCurrentEmployeeId();
+        // $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = 11;
 
         return $this->database->select(
             'design',
@@ -67,12 +68,12 @@ class Comparator
             ],
             [
                 'count' => Medoo::raw('COUNT(design.id)'),
-                'week' => Medoo::raw('WEEK(`date`)')
+                'week' => Medoo::raw('YEARWEEK(`date`)')
             ],
             Medoo::raw(
                 'WHERE
                 employee.id = :userid
-                GROUP BY WEEK(`date`) ORDER BY `week` DESC LIMIT 5',
+                GROUP BY YEARWEEK(`date`) ORDER BY `week` DESC LIMIT 5',
                 [
                     ':userid' => $employeeId
                 ]

@@ -124,7 +124,7 @@ class StatisticsController extends Controller
             $data['data']['revenue'][] = $value;
             $data['label'][] = $key;
             $data['data']['pending'][] =
-            !array_key_exists($key, $pending) ? $value : round($value - $pending[$key], 2);
+                !array_key_exists($key, $pending) ? $value : round($value - $pending[$key], 2);
         }
 
         echo json_encode($data);
@@ -211,10 +211,16 @@ class StatisticsController extends Controller
     {
         $comparator = new Comparator();
         $data = $comparator->getEmployeeDesignCountEachWeek();
+        $weekStart = new DateTime();
 
         usort($data, function ($a, $b) {
             return $a['week'] <=> $b['week'];
         });
+
+        foreach ($data as $key => $value) {
+            $data[$key]['week'] = ($weekStart->setISODate(substr($value['week'], 0, 4), substr($value['week'], -2)))->format('d M - ');
+            $data[$key]['week'] .= ($weekStart->modify('+7 days'))->format('d M');
+        }
 
         $result['label'] = array_column($data, 'week');
         $result['data'] = array_column($data, 'count');
