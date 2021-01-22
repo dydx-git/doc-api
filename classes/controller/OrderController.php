@@ -73,6 +73,7 @@ class OrderController extends Controller
             ]
         )->rowCount() !== 0 ? true : false;
 
+        $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
     }
 

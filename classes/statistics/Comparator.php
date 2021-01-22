@@ -57,8 +57,7 @@ class Comparator
     {
         $auth = new Login();
 
-        // $employeeId = $auth->getCurrentEmployeeId();
-        $employeeId = 11;
+        $employeeId = $auth->getCurrentEmployeeId();
 
         return $this->database->select(
             'design',
