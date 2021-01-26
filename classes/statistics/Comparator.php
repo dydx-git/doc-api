@@ -27,8 +27,11 @@ class Comparator
 
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $week_start = new DateTime('-1 week');
-        $week_end = new DateTime();
+        $current = Date('N') + 7;
+        $daysToSunday = 7 - $current;
+        $daysFromMonday = $current - 1;
+        $sunday = new DateTime(Date('Y-m-d', StrToTime("{$daysToSunday} Days")));
+        $monday = new DateTime(Date('Y-m-d', StrToTime("- {$daysFromMonday} Days")));
 
         return $this->database->select(
             'design',
@@ -42,8 +45,8 @@ class Comparator
             ],
             [
                 'design.date[<>]' => [
-                    $week_start->format('Y-m-d H:i:s'),
-                    $week_end->format('Y-m-d H:i:s')
+                    $monday->format('Y-m-d H:i:s'),
+                    $sunday->format('Y-m-d H:i:s')
                 ],
                 'employee.id' => $employeeId,
                 'GROUP' => 'clientid',
