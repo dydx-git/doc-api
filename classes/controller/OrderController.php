@@ -15,11 +15,12 @@ class OrderController extends Controller
     {
         $ordersReader = new OrdersReader();
 
-        $orders = ('all' == $id)
-            ? $ordersReader->Read($showAllorders = true)
-            : $ordersReader->Read($showAllorders = false);
+        $result = ('all' == $id)
+            ? $ordersReader->Read(true)
+            : $ordersReader->Read(false);
 
-        echo json_encode($orders);
+        $result ? http_response_code(201) : http_response_code(500);
+        echo json_encode($result);
     }
 
     public function createAction()
@@ -118,6 +119,7 @@ class OrderController extends Controller
 
         $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
 
+        $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
     }
 
@@ -132,6 +134,7 @@ class OrderController extends Controller
             ]
         )->rowCount() !== 0 ? true : false;
 
+        $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
     }
 
@@ -153,6 +156,23 @@ class OrderController extends Controller
                 ]
             )->rowCount() !== 0 ? true : false;
         }
+        $result = (bool) array_product($result);
+        if (!$result) {
+            http_response_code(500);
+            echo json_encode($result);
+            return;
+        }
+        $result = $this->database->select(
+            'design',
+            [
+                'serial'
+            ],
+            [
+                'LIMIT' => count($data),
+                'ORDER' => ['serial' => 'DESC']
+            ]
+        );
+        http_response_code(201);
         echo json_encode((bool) array_product($result));
     }
 

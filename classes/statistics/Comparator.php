@@ -160,20 +160,22 @@ class Comparator
         );
 
         if (!$newClientCountByEmployee) {
-            return [0];
+            return [];
         }
 
         $maxClientCount = max(array_column($newClientCountByEmployee, 'count'));
 
         if ($maxClientCount === 0) {
-            return [0]; // this indicates that there were no high counts
+            return []; // this indicates that there were no high counts
         }
 
         $employeeWithMostNewClients = [];
-
+        $i = 0;
         foreach ($newClientCountByEmployee as $value) {
-            if ($value['count'] == $maxClientCount) {
-                $employeeWithMostNewClients[$value['name']] = $value['count'];
+            if ($value['count'] == $maxClientCount || $maxClientCount - $value['count'] == 1) {
+                $employeeWithMostNewClients[$i]['count'] = $value['count'];
+                $employeeWithMostNewClients[$i]['label'] = $value['name'];
+                $i++;
             }
         }
 
