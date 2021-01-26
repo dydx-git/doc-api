@@ -5,6 +5,7 @@ namespace Controller;
 use auth\Login;
 use CaseFixer;
 use DateTime;
+use enums\OrderStatus;
 use Medoo\Medoo;
 use Readers\OrdersReader;
 use utilities\SerialRanker;
@@ -146,6 +147,7 @@ class OrderController extends Controller
         $serialToPutAbove = $designsRanker->findHighestPendingDesignSerial();
 
         foreach ($post as $data) {
+            $postedSortedSerial[] = (int)$serialToPutAbove + $data['serial'];
             $result[] = $this->database->update(
                 'design',
                 [
@@ -168,12 +170,24 @@ class OrderController extends Controller
                 'serial'
             ],
             [
-                'LIMIT' => count($data),
+                'status' => OrderStatus::PENDING()->getValue(),
+                'LIMIT' => count($post),
                 'ORDER' => ['serial' => 'DESC']
             ]
         );
-        http_response_code(201);
-        echo json_encode((bool) array_product($result));
+        $fetchedSortedSerial = array_column($result, 'serial');
+        sort($postedSortedSerial);
+        sort($fetchedSortedSerial);
+        if ($postedSortedSerial == $fetchedSortedSerial) {
+            http_response_code(201);
+        } else {
+            $this->resetDesignOrder() ? http_response_code(205) : http_response_code(500);
+        }
+    }
+
+    private function resetDesignOrder()
+    {
+        return $this->database->query('UPDATE `design` SET `serial` = `id`')->rowCount() !== 0 ? true : false;
     }
 
     public function employeePendingReadAction()
