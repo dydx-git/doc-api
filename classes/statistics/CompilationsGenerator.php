@@ -5,6 +5,7 @@ namespace statistics;
 use DatabaseConnector;
 use DateTime;
 use Medoo\Medoo;
+use utilities\WorkTimeCalculator;
 
 class CompilationsGenerator
 {
@@ -112,8 +113,7 @@ class CompilationsGenerator
 
     public function getClientDesignsLastMonth()
     {
-        $pastMonth = new DateTime('first day of -1 month');
-        $yesterday = new DateTime();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
 
         return $this->database->select(
             'design',
@@ -130,7 +130,7 @@ class CompilationsGenerator
                 ],
             ],
             [
-                'date[<>]' => [$pastMonth->format('Y-m-d'), $yesterday->format('Y-m-d')],
+                'date[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
                 'GROUP' => 'clientid'
             ]
         );
@@ -142,10 +142,8 @@ class CompilationsGenerator
         $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));
 
         foreach ($arrayData as $key => $data) {
-            $formattedData[
-                $data['date']][$key]['count'] = $data['count'];
-            $formattedData[
-                $data['date']][$key]['name'] = $data['name'];
+            $formattedData[$data['date']][$key]['count'] = $data['count'];
+            $formattedData[$data['date']][$key]['name'] = $data['name'];
         }
 
         $index = 0;
