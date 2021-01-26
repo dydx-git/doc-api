@@ -151,7 +151,6 @@ class StatisticsController extends Controller
         // in one request to the front end. These are public methods
         // so they can be called individually as well
         echo json_encode([
-            'new' => $this->newClientsAction(),
             'departing' => $this->departingClientsAction(),
             'slow' => $this->slowerClientsAction(),
             'top' => [
@@ -159,6 +158,12 @@ class StatisticsController extends Controller
                 'data' => array_column($this->topFiveClientsAction(), 'value'),
             ],
         ]);
+    }
+
+    public function repWithMostNewClientsAction()
+    {
+        $comparator = new Comparator();
+        echo json_encode($comparator->getMostNewClientsByEmployeeLastMonth());
     }
 
     public function topFiveClientsAction()

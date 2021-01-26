@@ -173,7 +173,7 @@ class Comparator
 
         foreach ($newClientCountByEmployee as $value) {
             if ($value['count'] == $maxClientCount) {
-                $employeeWithMostNewClients[] = $value['name'];
+                $employeeWithMostNewClients[$value['name']] = $value['count'];
             }
         }
 
