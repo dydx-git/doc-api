@@ -171,7 +171,6 @@ class OrderController extends Controller
                 'serial'
             ],
             [
-                'status' => OrderStatus::PENDING()->getValue(),
                 'LIMIT' => count($post),
                 'ORDER' => ['serial' => 'DESC']
             ]
