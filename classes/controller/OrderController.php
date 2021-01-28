@@ -20,7 +20,7 @@ class OrderController extends Controller
             ? $ordersReader->Read(true)
             : $ordersReader->Read(false);
 
-        $result ? http_response_code(201) : http_response_code(500);
+        $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
     }
 
@@ -120,7 +120,7 @@ class OrderController extends Controller
 
         $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
 
-        $result ? http_response_code(201) : http_response_code(500);
+        $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
     }
 
@@ -135,7 +135,7 @@ class OrderController extends Controller
             ]
         )->rowCount() !== 0 ? true : false;
 
-        $result ? http_response_code(201) : http_response_code(500);
+        $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
     }
 
