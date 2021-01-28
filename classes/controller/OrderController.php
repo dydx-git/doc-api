@@ -147,11 +147,12 @@ class OrderController extends Controller
         $serialToPutAbove = $designsRanker->findHighestPendingDesignSerial();
 
         foreach ($post as $data) {
-            $postedSortedSerial[] = (int)$serialToPutAbove + $data['serial'];
+            $newSerial = (int)$serialToPutAbove + $data['serial'];
+            $postedSortedSerial[] = $newSerial;
             $result[] = $this->database->update(
                 'design',
                 [
-                    'serial' => $serialToPutAbove + $data['serial']
+                    'serial' => $newSerial
                 ],
                 [
                     'id' => (int)$data['id']

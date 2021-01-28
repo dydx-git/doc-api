@@ -59,10 +59,11 @@ class SerialRanker
     public function Rank(int $designStatus, int $currentSerial)
     {
         // place completed designs above the highest completed design
-        if (OrderStatus::PENDING()->getValue() == $designStatus) {
-            $currentSerial = $currentSerial >= $this->highestCompletedDesignSerial ? $currentSerial : $this->highestCompletedDesignSerial + $this->offset;
+        if (OrderStatus::PENDING()->getValue() != $designStatus) {
+            return $currentSerial;
         }
-        $this->offset += 2;
+        $currentSerial +=
+            $this->highestCompletedDesignSerial;
         return $currentSerial;
     }
 }
