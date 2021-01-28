@@ -10,7 +10,7 @@ use Medoo\Medoo;
 
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
-if (!isset($_SERVER['HTTP_ORIGIN'])) {
+if (!isset($_SERVER['HTTP_ORIGIN']) && !isset($_SERVER['HTTP_X_MS_WORKFLOW_ID'])) {
     http_response_code(403);
     header('Content-Type: text/plain');
     echo 'Cannot access API directly';
@@ -68,7 +68,7 @@ if (session_status() == PHP_SESSION_NONE) {
     # default system save path so Debian's cron job doesn't
     # try to clean it up. The web server daemon must have
     # read/write permissions to this directory.
-    session_save_path(__DIR__ . '/../.sessions');
+    // session_save_path(__DIR__ . '/../.sessions');
 
     # Start the session
     session_start();
@@ -103,7 +103,7 @@ if (
     # default system save path so Debian's cron job doesn't
     # try to clean it up. The web server daemon must have
     # read/write permissions to this directory.
-    session_save_path(__DIR__ . '/../.sessions');
+    // session_save_path(__DIR__ . '/../.sessions');
 
     # Start the session
     session_start();
