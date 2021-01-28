@@ -17,6 +17,7 @@ class ClientsReader extends Reader
         $whereParameter = ('admin' == $currentUser) ? [] : [
             'employeeid' => $employeeId
         ];
+        $whereParameter['ORDER'] = ['clientid' => 'DESC'];
 
         $clients = $this->database->select(
             'client',
