@@ -136,7 +136,7 @@ class CompilationsGenerator
         );
     }
 
-    private function getMonthlyDesignCountByEmployee(array $arrayData)
+    public function getMonthlyDesignCountByEmployee(array $arrayData)
     {
         $allReps = array_unique(array_column($arrayData, 'name'));
         $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));

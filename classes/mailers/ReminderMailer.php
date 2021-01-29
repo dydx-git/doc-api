@@ -34,7 +34,7 @@ class ReminderMailer
     {
         $now = new DateTime();
 
-        foreach ($clientsToMail as $client) {    
+        foreach ($clientsToMail as $client) {
             if (is_null($client['last_emailed'])) {
                 $clientsToMailToday[$client['id']] = $client;
                 continue;
@@ -45,8 +45,9 @@ class ReminderMailer
 
             if (
                 ($weeksPassed == (int)$client['frequency']
-                && 0 != (int)$client['frequency'])
-                || $weeksPassed > 4) {
+                    && 0 != (int)$client['frequency'])
+                || $weeksPassed > 4
+            ) {
                 $clientsToMailToday[$client['id']] = $client;
             }
         }
@@ -60,7 +61,7 @@ class ReminderMailer
         $followUps = array_column($followUps, 'id');
 
         $inactiveClients = array_diff($followUps, $clientsToMail);
-        
+
         if (!$inactiveClients) {
             return false;
         }
@@ -74,13 +75,15 @@ class ReminderMailer
     {
         $now = new DateTime();
 
-        $this->database->update('follow_up', 
-        [
-            'last_emailed' => $now->format('Y-m-d'),
-        ], 
-        [
-            'id' => $mailedClientKey
-        ]);
+        $this->database->update(
+            'follow_up',
+            [
+                'last_emailed' => $now->format('Y-m-d'),
+            ],
+            [
+                'id' => $mailedClientKey
+            ]
+        );
     }
 
     private function insertNewMailingEntries(array $clientsToMail)
@@ -111,20 +114,21 @@ class ReminderMailer
 
         $this->insertNewMailingEntries($clientsToMail);
         $this->removeInactiveMails($clientsToMail);
-        
+
         $clientsToMail = $this->database->select(
-            'follow_up', 
-        [
-            '[>]client' => ['id' => 'id']
-        ], 
-        [
-            'name' => Medoo::raw("substring_index(`client`.`name`, ' ', 1)"),
-            'follow_up.id',
-            'follow_up.email',
-            'frequency',
-            'last_emailed',
-            'companyid'
-        ]);
+            'follow_up',
+            [
+                '[>]client' => ['id' => 'id']
+            ],
+            [
+                'name' => Medoo::raw("substring_index(`client`.`name`, ' ', 1)"),
+                'follow_up.id',
+                'follow_up.email',
+                'frequency',
+                'last_emailed',
+                'companyid'
+            ]
+        );
 
         $clientsToMail = $this->getClientsToEmailToday($clientsToMail);
 
@@ -139,7 +143,7 @@ class ReminderMailer
         foreach ($clientsToMail as $client) {
             $company = new Company((int)$client['companyid']);
             $gmail = new GmailAuthenticator($company);
-            $gmail = $gmail->getGmailClient();
+            $gmail = $gmail->getMessagesHelper();
 
             if ($gmail->isEmailSentThisWeek($client['email'])) {
                 echo json_encode('email skipped as was already sent this week');
@@ -164,7 +168,9 @@ class ReminderMailer
                 [
                     'email' => $client['email'],
                     'name' => $client['name']
-                ], 'Any new orders?', $emailContent
+                ],
+                'Any new orders?',
+                $emailContent
             );
 
             if (reset($send->labelIds) === 'SENT') {

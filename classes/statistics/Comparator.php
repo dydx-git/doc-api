@@ -83,6 +83,41 @@ class Comparator
         );
     }
 
+    public function getEmployeeLastMonthDesignCount()
+    {
+        $auth = new Login();
+        $currentUser = $auth->get_username();
+        $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = $currentUser == 'admin' ? null : $employeeId;
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+
+        $whereParameter = [
+            'date[<>]' => [
+                $dateRange['baseTime']->format('Y-m-d 00:00:01'),
+                $dateRange['endTime']->format('Y-m-d 00:00:01')
+            ],
+            'GROUP' => 'employeeid'
+        ];
+
+        if ($employeeId) {
+            $whereParameter['employeeid'] = $employeeId;
+        }
+
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ],
+            [
+                'employee.id(id)',
+                'employee.name(name)',
+                'count' => Medoo::raw('COUNT(`design`.`id`)'),
+            ],
+            $whereParameter
+        );
+    }
+
     public function getLastTwoWeeksDesigns()
     {
         $now = new DateTime();
@@ -136,28 +171,44 @@ class Comparator
         return $result;
     }
 
-    public function getMostNewClientsByEmployeeLastMonth(): array
+    public function getClientCountByEmployeeLastMonth(int $monthThreshold = 5): array
     {
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', 25);
+        $auth = new Login();
+        $currentUser = $auth->get_username();
+        $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = $currentUser == 'admin' ? null : $employeeId;
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', $monthThreshold);
 
         $clientsReader = new ClientsReader();
         $possibleDeprecatedClients = $clientsReader->getDeprecatedCustomers();
 
-        $newClientCountByEmployee = $this->database->select(
+        $whereParameter = [
+            'date_added[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
+            'client.id[!]' => $possibleDeprecatedClients,
+            'GROUP' => 'employeeid'
+        ];
+
+        if ($employeeId) {
+            $whereParameter['employeeid'] = $employeeId;
+        }
+
+        return $this->database->select(
             'client',
             [
                 '[>]employee' => ['employeeid' => 'id']
             ],
             [
+                'employee.id(id)',
                 'employee.name(name)',
                 'count' => Medoo::raw('COUNT(client.id)')
             ],
-            [
-                'date_added[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
-                'client.id[!]' => $possibleDeprecatedClients,
-                'GROUP' => 'employeeid'
-            ]
+            $whereParameter
         );
+    }
+
+    public function getMostNewClientsByEmployeeLastMonth(): array
+    {
+        $newClientCountByEmployee = $this->getClientCountByEmployeeLastMonth(25);
 
         if (!$newClientCountByEmployee) {
             return [];
