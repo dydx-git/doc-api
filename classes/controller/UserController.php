@@ -51,4 +51,9 @@ class UserController extends Controller
 
         var_dump($this->authenticator->reset_password($post['selector'], $post['token'], $post['password']));
     }
+
+    public function logoutAction()
+    {
+        $this->authenticator->logout();
+    }
 }

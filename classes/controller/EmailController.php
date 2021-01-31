@@ -62,7 +62,7 @@ class EmailController extends Controller
     {
         $reminderMailer = new ReminderMailer();
 
-        $reminderMailer->send();
+        return $reminderMailer->send();
     }
 
     public function authAction()

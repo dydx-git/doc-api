@@ -12,12 +12,6 @@ class GoalController extends Controller
     {
         $reader = new GoalsReader();
 
-        $auth = new Login();
-        $currentUser = $auth->get_username();
-        $employeeId = $auth->getCurrentEmployeeId();
-
-        $employeeId = $currentUser == 'admin' ? null : $employeeId;
-
         $goalTypeToFunctionMapping = [
             'clientcount' => 'getClientCountByEmployeeLastMonth',
             'designcount' => 'getEmployeeLastMonthDesignCount'
@@ -40,13 +34,17 @@ class GoalController extends Controller
                 if (!array_key_exists($result['id'], $goals)) {
                     continue;
                 }
-                if (!array_key_exists($key, $goals[$result['id']]) || in_array($result['id'], $zeroGoalAchievedEmployee)) {
+                $employeeGoalData = $goals[$result['id']];
+                if (!array_key_exists($key, $employeeGoalData)) {
                     $result['count'] = 0;
-                    $employeeGoal = 1;
+                    $employeeGoal = 10000; // any arbitrary value to indicate this employee goal does not exist
                 } else {
-                    $employeeGoal = $goals[$result['id']][$key];
+                    $employeeGoal = $employeeGoalData[$key];
                 }
-                $finalResult[$result['id']][$key . 'Diff'] = round($result['count']*100/$employeeGoal, 1);
+                $diff = $employeeGoal - $result['count'];
+                $finalResult[$result['id']][$key . 'Diff'] = $diff <= 0 ? 100 : round($result['count']*100/$employeeGoal, 1);
+                $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000 || $diff <= 0) ? 0 : $diff;
+                $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
                 if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name'])) {
                     $finalResult[$result['id']]['name'] = $result['name'];
                 }
@@ -55,7 +53,7 @@ class GoalController extends Controller
 
         $finalResult ? http_response_code(200) : http_response_code(500);
         $finalResult = count($finalResult) == 1 ? reset($finalResult) : $finalResult;
-        json_encode($finalResult);
+        echo json_encode($finalResult);
     }
 
     public function createAction()

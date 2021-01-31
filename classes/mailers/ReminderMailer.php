@@ -108,7 +108,7 @@ class ReminderMailer
         }
     }
 
-    public function send()
+    public function send(): bool
     {
         $clientsToMail = $this->getClientsToEmail();
 
@@ -141,42 +141,48 @@ class ReminderMailer
         $companies = $companiesReader->Read();
 
         foreach ($clientsToMail as $client) {
-            $company = new Company((int)$client['companyid']);
-            $gmail = new GmailAuthenticator($company);
-            $gmail = $gmail->getMessagesHelper();
+            try {
+                $company = new Company((int)$client['companyid']);
+                $gmail = new GmailAuthenticator($company);
+                $gmail = $gmail->getMessagesHelper();
 
-            if ($gmail->isEmailSentThisWeek($client['email'])) {
-                echo json_encode('email skipped as was already sent this week');
-                continue;
-            }
+                if ($gmail->isEmailSentThisWeek($client['email'])) {
+                    echo json_encode('email skipped as was already sent this week');
+                    continue;
+                }
 
-            $company = $companies[$client['companyid']];
+                $company = $companies[$client['companyid']];
 
-            $infoVariables = [
-                'EnterNameHere' => $client['name'],
-                'EnterCompanyNameHere' => $company['name'],
-                'EnterCompanyAddressHere' => $company['address']
-            ];
+                $infoVariables = [
+                    'EnterNameHere' => $client['name'],
+                    'EnterCompanyNameHere' => $company['name'],
+                    'EnterCompanyAddressHere' => $company['address']
+                ];
 
-            $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
+                $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
 
-            foreach ($infoVariables as $infoReplace => $companyInfo) {
-                $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
-            }
+                foreach ($infoVariables as $infoReplace => $companyInfo) {
+                    $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
+                }
 
-            $send = $gmail->sendEmail(
-                [
-                    'email' => $client['email'],
-                    'name' => $client['name']
-                ],
-                'Any new orders?',
-                $emailContent
-            );
+                $send = $gmail->sendEmail(
+                    [
+                        'email' => $client['email'],
+                        'name' => $client['name']
+                    ],
+                    'Any new orders?',
+                    $emailContent
+                );
 
-            if (reset($send->labelIds) === 'SENT') {
-                $this->updateLastEmailed($client['id']);
-                echo "email sent to " . $client['name'] . " from " . $company['name'];
+                if (reset($send->labelIds) === 'SENT') {
+                    $this->updateLastEmailed($client['id']);
+                    echo "email sent to " . $client['name'] . " from " . $company['name'];
+                }
+            } catch (Exception $e) {
+                echo 'Error: ' .$e->getMessage();
+                return false;
             }
         }
+        return true;
     }
 }
