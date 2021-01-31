@@ -39,9 +39,8 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
         && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
         && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails'
     ) {
-        http_response_code(202);
         $emailController = new EmailController();
-        $emailController->sendReminderEmailsAction();
+        $emailController->sendReminderEmailsAction() ? http_response_code(202) : http_response_code(206);
         die();
     }
 }
@@ -68,7 +67,7 @@ if (session_status() == PHP_SESSION_NONE) {
     # default system save path so Debian's cron job doesn't
     # try to clean it up. The web server daemon must have
     # read/write permissions to this directory.
-    // session_save_path(__DIR__ . '/../.sessions');
+    session_save_path(__DIR__ . '/../.sessions');
 
     # Start the session
     session_start();
@@ -103,7 +102,7 @@ if (
     # default system save path so Debian's cron job doesn't
     # try to clean it up. The web server daemon must have
     # read/write permissions to this directory.
-    // session_save_path(__DIR__ . '/../.sessions');
+    session_save_path(__DIR__ . '/../.sessions');
 
     # Start the session
     session_start();
