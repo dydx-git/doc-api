@@ -24,16 +24,18 @@ class GoalsReader extends Reader
         ];
 
         $results = $this->database->select('goal', [
-            'id',
-            'designcount',
-            'clientcount',
-            'invoicethreshold',
-            'employeeid',
-            'date'
+            'employeeid' => [
+                'id',
+                'designcount',
+                'clientcount',
+                'invoicethreshold',
+                'date',
+                'employeeid'
+            ]
         ], $whereParameter);
 
-        foreach ($results as $result) {
-            $finalResults[] = array_filter($result, function ($v) {
+        foreach ($results as $key => $result) {
+            $finalResults[$key] = array_filter($result, function ($v) {
                 return !is_null($v);
             });
         }

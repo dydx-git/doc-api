@@ -183,7 +183,7 @@ class Comparator
         $possibleDeprecatedClients = $clientsReader->getDeprecatedCustomers();
 
         $whereParameter = [
-            'date_added[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
+            'date_added[<>]' => [$dateRange['baseTime']->format('Y-m-d 00:00:01'), $dateRange['endTime']->format('Y-m-d 23:59:00')],
             'client.id[!]' => $possibleDeprecatedClients,
             'GROUP' => 'employeeid'
         ];
@@ -200,7 +200,7 @@ class Comparator
             [
                 'employee.id(id)',
                 'employee.name(name)',
-                'count' => Medoo::raw('COUNT(client.id)')
+                'count' => Medoo::raw('IFNULL(COUNT(client.id), 0)')
             ],
             $whereParameter
         );

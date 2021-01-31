@@ -13,7 +13,6 @@ class GoalController extends Controller
         $reader = new GoalsReader();
 
         $auth = new Login();
-        $auth->authenticate('admin', 'AugmentinCOVID');
         $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
 
@@ -27,27 +26,36 @@ class GoalController extends Controller
 
         $goals = $reader->read();
 
-        foreach ($goals as $goal) {
-            foreach ($goal as $key => $value) {
-                if (!array_key_exists($key, $goalTypeToFunctionMapping)) {
+        foreach ($goalTypeToFunctionMapping as $key => $value) {
+            $results[$key] = call_user_func(array($comparator, $value));
+            $zeroGoalAchievedEmployee = array_diff(array_keys($goals), array_column($results[$key], 'id'));
+            foreach ($zeroGoalAchievedEmployee as $value) {
+                $results[$key][] = [
+                    'id' => $value,
+                    'name' => null,
+                    'count' => 0
+                ];
+            }
+            foreach ($results[$key] as $result) {
+                if (!array_key_exists($result['id'], $goals)) {
                     continue;
                 }
-                $results[$key] = call_user_func(array($comparator, $goalTypeToFunctionMapping[$key]));
-                foreach ($results[$key] as $result) {
-                    $finalResult[$goal['employeeid']][$key . 'Diff'] = $goal[$key] - $result['count'];
+                if (!array_key_exists($key, $goals[$result['id']]) || in_array($result['id'], $zeroGoalAchievedEmployee)) {
+                    $result['count'] = 0;
+                    $employeeGoal = 1;
+                } else {
+                    $employeeGoal = $goals[$result['id']][$key];
+                }
+                $finalResult[$result['id']][$key . 'Diff'] = round($result['count']*100/$employeeGoal, 1);
+                if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name'])) {
+                    $finalResult[$result['id']]['name'] = $result['name'];
                 }
             }
         }
-    }
 
-    private function readAll()
-    {
-        # code...
-    }
-
-    private function readSingleEmployee()
-    {
-        # code...
+        $finalResult ? http_response_code(200) : http_response_code(500);
+        $finalResult = count($finalResult) == 1 ? reset($finalResult) : $finalResult;
+        json_encode($finalResult);
     }
 
     public function createAction()
