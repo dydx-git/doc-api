@@ -101,7 +101,7 @@ class ReminderMailer
             $clientEmail = $clientEmails[$value];
             $this->database->insert('follow_up', [
                 'id' => $value,
-                'email' => is_array($clientEmail) ? reset($clientEmail) : $clientEmail,
+                'email' => is_array($clientEmail) ? implode('/', $clientEmail) : $clientEmail,
                 'frequency' => 1,
                 'last_emailed' => null,
             ]);
@@ -165,9 +165,12 @@ class ReminderMailer
                     $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
                 }
 
+                $clientsReader = new ClientsReader();
+                $clientEmail = $clientsReader->parseMultipleEmails($client['email']);
+                $clientEmail = count($clientEmail) == 1 ? reset($clientEmail) : $clientEmail;
                 $send = $gmail->sendEmail(
                     [
-                        'email' => $client['email'],
+                        'email' => $clientEmail,
                         'name' => $client['name']
                     ],
                     'Any new orders?',
@@ -179,7 +182,7 @@ class ReminderMailer
                     echo "email sent to " . $client['name'] . " from " . $company['name'];
                 }
             } catch (Exception $e) {
-                echo 'Error: ' .$e->getMessage();
+                echo 'Error: ' . $e->getMessage();
                 return false;
             }
         }
