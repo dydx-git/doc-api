@@ -1,3 +1,7 @@
+<?php
+  include_once __DIR__ . "/../../templates/nav.html.php";
+?>
+
 <div class="container">
   <div class="row">
     <div id="admin" class="col s12">

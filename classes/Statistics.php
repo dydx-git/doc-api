@@ -27,8 +27,7 @@ class Statistics
         foreach ($revenueByMonth as $key => $value) {
             $sumOfMonthlyRevenue = 0;
             for ($i = 0; $i < 3; ++$i) {
-                $sumOfMonthlyRevenue += $revenue[
-                    $revenueByMonth[$key][$i]]['revenue'];
+                $sumOfMonthlyRevenue += $revenue[$revenueByMonth[$key][$i]]['revenue'];
             }
             $totalRevenueByMonth[$revenueDates[$key * 3]]['revenue'] = $sumOfMonthlyRevenue;
         }
@@ -71,8 +70,10 @@ class Statistics
         foreach ($designs as $design) {
             $design['date'] = new DateTime($design['date']);
 
-            if ($design['date'] >= $base_time
-                 & $design['date'] <= $head_time) {
+            if (
+                $design['date'] >= $base_time
+                & $design['date'] <= $head_time
+            ) {
                 $relevant_designs[] = $design;
             }
         }
@@ -88,8 +89,10 @@ class Statistics
         foreach ($designs as $design) {
             $design['date'] = new DateTime($design['date']);
 
-            if ($design['date']->format('Y-m-d')
-                == $base_time->format('Y-m-d')) {
+            if (
+                $design['date']->format('Y-m-d')
+                == $base_time->format('Y-m-d')
+            ) {
                 $relevant_designs[] = $design;
             }
         }
@@ -157,8 +160,8 @@ class Statistics
             $vendorDesignsPerMonth[$key]['name'] = $vendors[$key]['name'];
             $vendorDesignsPerMonth[$key]['designs'] =
                 round(($effectiveComplicatedDesigns[$vendors[$key]['id']]
-                 + array_count_values($simpleDesigns)[$vendors[$key]['id']])
-                / ($evaluation_period->days / 30));
+                    + array_count_values($simpleDesigns)[$vendors[$key]['id']])
+                    / ($evaluation_period->days / 30));
         }
 
         return $vendorDesignsPerMonth;
@@ -214,8 +217,7 @@ class Statistics
             }
 
             foreach ($effective_clients as $key => $value) {
-                $employee_key = $clients[
-                    array_search(
+                $employee_key = $clients[array_search(
                         $key,
                         array_column(
                             $clients,
@@ -265,7 +267,7 @@ class Statistics
         $head_time = null;
 
         $previous_month = is_null($option) ? $previous_month->modify('-1 month')
-                        : $previous_month->modify('-' . $previous_month->format('d') + 1 . ' days');
+            : $previous_month->modify('-' . ($previous_month->format('d') + 1) . ' days');
 
         if ($now->format('d') < 8 && !is_null($option)) {
             $previous_month->modify('-1 month');

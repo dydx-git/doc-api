@@ -30,7 +30,7 @@ if (is_null($leads_content)) {
         [$couple_weeks_ago, $now],
         ['date', 'DESC LIMIT 1']
     );
-    echo $leads_today['content'];
+    echo urldecode($leads_today['content']);
 } else {
     $start_time = new DateTime();
     $start_time->setTime(18, 00);
@@ -69,7 +69,7 @@ if (is_null($leads_content)) {
         } else {
             $leadsTable->insert([
                 'id' => $leads_today['id'],
-                'content' => $leads_content,
+                'content' => urlencode($leads_content),
                 'employeeid' => $current_user_id,
             ], true);
         }
