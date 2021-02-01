@@ -1,7 +1,7 @@
 <?php
 
 $url = 'model';
-require_once __DIR__.'/../../index.php';
+require_once __DIR__ . '/../../index.php';
 if ('True' == $isAuthenticated) {
     if (!isset($clientid)) {
         $now = new DateTime('-1 month');
@@ -15,9 +15,9 @@ if ('True' == $isAuthenticated) {
 
         $is_emailing_on = $_GET['emailing'] ?? 0;
 
-        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-        $designsTable = new DatabaseTable($pdo, 'design', 'id');
-        $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
+        $clientsTable = new CRUDDriver('client', 'id');
+        $designsTable = new CRUDDriver('design', 'id');
+        $invoicesTable = new CRUDDriver('invoice', 'id');
     } else {
         $is_generate_all = true;
     }
@@ -112,7 +112,7 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, 
+                    'now' => $now,
                     'should_email' => $is_emailing_on]);
             } elseif (2 == $client['companyid']) {
                 echo $twig->render('client/invoice/bww.html.php', [
@@ -121,7 +121,7 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, 
+                    'now' => $now,
                     'should_email' => $is_emailing_on]);
             } elseif (3 == $client['companyid']) {
                 echo $twig->render('client/invoice/thread.html.php', [
@@ -130,12 +130,12 @@ if ('True' == $isAuthenticated) {
                     'designs' => $designs,
                     'amount' => $amount,
                     'charges' => $charges,
-                    'now' => $now, 
+                    'now' => $now,
                     'should_email' => $is_emailing_on]);
             }
         }
     } else {
-        include_once __DIR__.'/../../templates/nav.html.php';
+        include_once __DIR__ . '/../../templates/nav.html.php';
         echo $twig->render('client/invoice/zero.html.php', [
             'client' => $client['name'],
             'now' => $now, ]);

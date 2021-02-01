@@ -1,41 +1,46 @@
 <?php
 
 $url = 'model';
-require_once __DIR__.'/../../index.php';
-$revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
-$invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
-$vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
-$designsTable = new DatabaseTable($pdo, 'design', 'id');
-$employeesTable = new DatabaseTable($pdo, 'employee', 'id');
-$clientsTable = new DatabaseTable($pdo, 'client', 'id');
-$companiesTable = new DatabaseTable($pdo, 'company', 'id');
-$emailsTable = new DatabaseTable($pdo, 'follow_up', 'id');
+require_once __DIR__ . '/../../index.php';
+$revenueTable = new CRUDDriver('revenue', 'id');
+$invoicesTable = new CRUDDriver('invoice', 'id');
+$vendorsTable = new CRUDDriver('vendor', 'id');
+$designsTable = new CRUDDriver('design', 'id');
+$employeesTable = new CRUDDriver('employee', 'id');
+$clientsTable = new CRUDDriver('client', 'id');
+$companiesTable = new CRUDDriver('company', 'id');
+$emailsTable = new CRUDDriver('follow_up', 'id');
 $evaluation_time = new DateTime('-8 months');
 $statistics = new Statistics($evaluation_time);
 $previous_month = new DateTime('-1 month');
 
 $revenue = $revenueTable->read([
-    'companyid', 'revenue', 'date', ]);
+    'companyid', 'revenue', 'date',
+]);
 $first_revenue_date = new DateTime($statistics->get_first_revenue_date($revenue));
 $revenue = $revenueTable->read([
-    'companyid', 'revenue', 'date', ], [$first_revenue_date, $previous_month]);
+    'companyid', 'revenue', 'date',
+], [$first_revenue_date, $previous_month]);
 
 $collection_pending = $invoicesTable->findPending(['amount', 'date'], [$first_revenue_date, $previous_month]);
 
 $pending_by_month = $statistics->get_monthly_pending($collection_pending);
 
 $invoices = $invoicesTable->read([
-    'id', 'clientid', 'awss', 'status', 'date', ], );
+    'id', 'clientid', 'awss', 'status', 'date',
+],);
 
 $vendors = $vendorsTable->read(['id', 'name']);
 
 $designs = $designsTable->read([
-    'id', 'name', 'price', 'clientid', 'vendorid', 'date', ]);
+    'id', 'name', 'price', 'clientid', 'vendorid', 'date',
+]);
 
 $employees = $employeesTable->read(['id', 'name']);
 
 $clients = $clientsTable->read([
-    'id', 'name', 'email', 'employeeid', 'companyid', 'istcrequired', 'date_added', ]);
+    'id', 'name', 'email', 'employeeid', 'companyid', 'istcrequired', 'date_added',
+]);
 
 $revenue_by_month = $statistics->get_monthly_revenue($revenue);
 
@@ -100,7 +105,7 @@ $avg_vendor_jobs = $statistics->average_vendor_jobs($designs, $vendors);
 $week_performance = $statistics->compare_weekly($designs);
 
 for ($i = 0; $i <= 16; ++$i) {
-    $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-'.$i.' months');
+    $jobs_contribution = $statistics->jobs_contribution($designs, $clients, $employees, '-' . $i . ' months');
     if (!is_null($jobs_contribution)) {
         $sales_performance[] = $jobs_contribution;
     }
@@ -126,7 +131,7 @@ foreach ($clients_staying as $key => $value) {
     }
 }
 
-// require __DIR__.'/emails/reminder.php';
+require __DIR__ . '/emails/reminder.php';
 
 $clients_leaving = $clientsTable->nameFinder($clients_leaving, $clients, $employees);
 $value_clients_leaving = array_slice($clients_leaving, 0, 40);
@@ -136,7 +141,8 @@ $clients_joining = $clientsTable->nameFinder($clients_joining, $clients, $employ
 $slower_now = $clientsTable->nameFinder($slower_now, $clients);
 
 $follow_ups = $emailsTable->read([
-    'id', 'email', 'frequency', 'last_emailed', ]);
+    'id', 'email', 'frequency', 'last_emailed',
+]);
 $follow_ups = array_column($follow_ups, 'frequency', 'id');
 
 $companies = $companiesTable->read(['id', 'name']);

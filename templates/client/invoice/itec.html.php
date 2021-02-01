@@ -2,37 +2,35 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <title>{{ client.name }} | {{ result }}</title>
-
+    <!-- <title>{{ client.name }} | {{ result }} -->
 
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,400" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.2/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="/doc/css/invoice/itec.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.2/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://kendo.cdn.telerik.com/2017.1.118/js/jquery.min.js"></script>
     <script src="https://kendo.cdn.telerik.com/2017.1.118/js/kendo.all.min.js"></script>
     <script src="https://kendo.cdn.telerik.com/2019.2.514/js/pako_deflate.min.js"></script>
   </head>
-  <body>
-    <br/>
-    <br/>
+  <body style="font: 'Roboto', sans-serif;">
+    <br>
+    <br>
     <div class="container" id="myCanvas">
-      <div class="row  iheader top-part">
+      <div class="row iheader top-part" style="background-color: #270044; color: white; padding-top: 2%; min-height: 150px;">
         <div class="col-md-3" style="margin-top: 3%">
-          <span id="company" data-id="iTec"><img src="/doc/img/itec-logo.webp" alt="Company Logo" height="50px"></span>
+          <span id="company" data-id="iTec"><img src="/img/itec-logo.webp" alt="Company Logo" height="50px"></span>
         </div>
 
-        {% if client.paym != 'Check' %}
-            {% if client.paym == 'Transaction' %}
-                {% set percent = 3.2 %}
-            {% elseif client.paym == 'PayPal' %}
+        {% if client.paym != 'cc' %}
+            {% if client.paym == 'tc' %}
                 {% set percent = 2.9 %}
-            {% elseif client.paym == 'Credit Card' %}
+            {% elseif client.paym == 'pp' %}
+                {% set percent = 2.9 %}
+            {% elseif client.paym == 'cc' %}
                 {% set percent = 2.39 %}
             {% endif %}
         {% endif %}
 
         <div class="col-md-6">
-          <h1 id="clientId" data-id="{{ client.id }}">INVOICE</h1>
+          <h1 id="clientId" data-id="{{ client.id }}" style="padding: 5% 20%; font: 500 3em/1.2 'Roboto', sans-serif;">INVOICE</h1>
       
         </div>
         
@@ -48,36 +46,36 @@
         
         
       </div>
-      <div class="row info-section ">
+      <div class="row info-section " style="padding: 6% 0;">
           <div class="col-md-4 text-left">
             <small class="title-text">Billed To</small>
                 <div>
-      <strong>{{ client.name }}</strong><br>
-        {% set email = client.email|split('/') %}
+      <strong>{{ client.clientname }}</strong><br>
+        {% set email = client.clientemail|split('/') %}
         {% set length = email|length %}
         {% if length >= 2 %}
             {% set length = length-1 %}
             <div>{{ email[0] }}</div>
             <div>{{ "and " ~ length ~ ' more email(s)'}}</div>
         {% else %}
-            <div>{{ client.email|length > 30 ? client.email|slice(0, 30) ~ '...' : client.email }}</div>
+            <div>{{ client.clientemail|length > 30 ? client.clientemail|slice(0, 30) ~ '...' : client.clientemail }}</div>
         {% endif %}
         <div>Phone: {{ client.phone }}</div>
-        {% set address = client.address|split(',') %}
+        {% set address = client.clientaddress|split(',') %}
         <div> {{ address[0] }} </div>   
         <div> {{ address[1:]|join(', ') }} </div>
     </div>
           </div>
            <div class="col-md-4  text-justify">
-         <small class="title-text">Invoice Number</small><br/>
+         <small class="title-text">Invoice Number</small><br>
            <strong data-id="{{ result }}" id="inv_num">{{ result }}</strong>
-             <br/>
-              <small class="title-text">Invoice Month</small><br/>
+             <br>
+              <small class="title-text">Invoice Month</small><br>
            <strong>{{ now | date("F Y") }}</strong>
         </div>
            <div class="col-md-4 total">
-        <small class="title-text">Invoice Total</small><br/>
-             <h1 class="total-amt">${{ "%.2f" | format(amount + charges) }}</h1>
+        <small class="title-text">Invoice Total</small><br>
+             <h1 class="total-amt" style="color: #270044;">${{ "%.2f" | format(amount + charges) }}</h1>
              <small class="title-text">Due on {{ now | date("m")+1 }}/15/{{ now | date("Y") }}</small>
             
         </div>
@@ -90,21 +88,21 @@
               <table class="table table-striped">
                 <thead>
                     <tr>
-                        <th class="right color-timeper">Serial No.</th>
-                        <th class="color-timeper">Order Name</th>
-                        <th class="color-timeper">Date</th>
-                        <th class="right color-timeper">Price</th>
+                        <th class="right color-timeper" style="color: #270044;">Serial No.</th>
+                        <th class="color-timeper" style="color: #270044;">Order Name</th>
+                        <th class="color-timeper" style="color: #270044;">Date</th>
+                        <th class="right color-timeper" style="color: #270044;">Price</th>
                     </tr>
                 </thead>
 
-                <hr class="line">
+                <hr class="line" style="width: 100%; display: block; border: 0; border-top: 3px solid #270044;">
 
                 <tbody>
                     {% if designs.0 is defined %}
                         {% for design in designs %}
                         <tr>
                             <td class="right">{{ loop.index }}</td>
-                            <td class="left strong">{{ design.name }}</td>
+                            <td class="left strong">{{ design.designname }}</td>
                             <td class="left">{{ design.date | date('dS F') }}</td>
                             <td class="right">${{ design.price }}</td>
                         </tr>
@@ -125,25 +123,25 @@
       <div class="bottom-part">
         <div class="row">
           <div class="col-md-7"></div>
-          <div class="col-md-3 text-right color-timeper"><strong>Subtotal</strong></div>
+          <div class="col-md-3 text-right color-timeper" style="color: #270044;"><strong>Subtotal</strong></div>
           <div class="col-md-2">${{ "%.2f" | format(amount) }}</div>
         </div>
         
          <div class="row">
           <div class="col-md-7 text-right"> <div class="col-md-6" style="position:relative"> 
-          <div id="watermark">Thank you!</div>
+          <div id="watermark" style="position: absolute; opacity: 0.5; left: 2px; z-index: 101; color: #aaa; font-size: 2em; width: 100%;">Thank you!</div>
       </div></div>
-          <div class="col-md-3 text-right color-timeper"><strong>{{ client.paym }} Charges ({{ percent }}%)</strong></div>
+          <div class="col-md-3 text-right color-timeper" style="color: #270044;"><strong>{{ client.paym }} Charges ({{ percent }}%)</strong></div>
           <div class="col-md-2">${{ "%.2f"|format(charges) }}</div>
         </div>
         <div class="row">
           <div class="col-md-7"></div>
-          <div class="col-md-3 text-right color-timeper"><strong>Total</strong></div>
+          <div class="col-md-3 text-right color-timeper" style="color: #270044;"><strong>Total</strong></div>
           <div class="col-md-2">${{ "%.2f" | format(amount + charges) }}</div>
         </div>
       </div>
       <p id="isEmailingOn" data-id="{{ should_email }}"></p>
-    <script src="/doc/js/pdf-gen.js"></script>
+    <script src="/doc-api/js/pdf-gen.js"></script>
 
-  </body>
+  </div></body>
 </html>

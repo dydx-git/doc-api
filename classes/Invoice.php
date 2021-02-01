@@ -50,6 +50,7 @@ class Invoice
                 $collections[] = $collection;
             }
         }
+
         return $collections;
     }
 }

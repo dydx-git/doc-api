@@ -1,10 +1,12 @@
 <?php
 
-require_once __DIR__.'/../../doc_includes/DatabaseConnection.php';
-require __DIR__.'/vendor/autoload.php';
-require __DIR__.'/bootstrap.php';
+use auth\Login;
 
-$authTable = new DatabaseTable($pdo, 'authentication', 'id');
+require_once __DIR__ . '/../../../doc_includes/DatabaseConnection.php';
+require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/bootstrap.php';
+
+$authTable = new CRUDDriver('authentication', 'id');
 
 $trusted_IPs = array_values($authTable->read(['ip_address']));
 
@@ -21,7 +23,7 @@ foreach ($trusted_IPs as $trusted_IP) {
 }
 
 if ('False' == $isAuthenticated) {
-    include __DIR__.'/index.html.php';
+    include __DIR__ . '/index.html.php';
     if (isset($_POST['password'])) {
         $twoFATable = new BasicAuth($pdo, '2fa_pass', 'id');
         $twoFA_pass = $twoFATable->findAll(['password']);
@@ -38,7 +40,7 @@ if ('False' == $isAuthenticated) {
             $authenticator->authenticate($_POST['username'], $_POST['password']);
             header('Refresh:0');
         } else {
-            include __DIR__.'/templates/auth/login.html.php';
+            include __DIR__ . '/templates/auth/login.html.php';
         }
     } else {
         $request = $_SERVER['REQUEST_URI'];
@@ -56,11 +58,11 @@ if ('False' == $isAuthenticated) {
                 $additional_url = null;
             }
             if (strpos($request, 'models')) {
-                require __DIR__.'/public/models/'.$additional_url.$url_base[0];
+                require __DIR__ . '/public/models/' . $additional_url . $url_base[0];
             } elseif (strpos($request, 'views')) {
-                require __DIR__.'/public/views/'.$additional_url.$url_base[0];
+                require __DIR__ . '/public/views/' . $additional_url . $url_base[0];
             } else {
-                require __DIR__.'/public/'.$url_base[0];
+                require __DIR__ . '/public/' . $url_base[0];
             }
         } else {
             $url_base = basename($request);
@@ -71,62 +73,62 @@ if ('False' == $isAuthenticated) {
                 case '/doc/':
                     $action = 'design';
                     $title = 'Orders';
-                    require __DIR__.'/public/home.php';
+                    require __DIR__ . '/public/home.php';
 
                     break;
                 case '/doc/index.php':
                     $action = 'design';
                     $title = 'Orders';
-                    require __DIR__.'/public/home.php';
+                    require __DIR__ . '/public/home.php';
 
                     break;
                 case '/doc/design/all':
                     $title = 'All Orders';
-                    require __DIR__.'/public/views/all-order.php';
+                    require __DIR__ . '/public/views/all-order.php';
 
                     break;
                 case '/doc/client':
                     $action = 'client';
                     $title = 'Clients';
-                    require __DIR__.'/public/home.php';
+                    require __DIR__ . '/public/home.php';
 
                     break;
                 case '/doc/stats':
                     $title = 'Revenue + Stats';
-                    require __DIR__.'/public/views/stats/nonvisual-stats.php';
+                    require __DIR__ . '/public/views/stats/nonvisual-stats.php';
 
                     break;
                 case '/doc/collection/bww':
                     $action = 'bww';
                     $title = 'Collection: BWW';
-                    require __DIR__.'/public/views/collection.php';
+                    require __DIR__ . '/public/views/collection.php';
 
                     break;
                 case '/doc/leads':
                     $title = 'Leads: ';
-                    require __DIR__.'/templates/leads.html.php';
+                    require __DIR__ . '/templates/leads.html.php';
 
                     break;
                 case '/doc/collection/itec':
                     $action = 'itec';
                     $title = 'Collection: iTec';
-                    require __DIR__.'/public/views/collection.php';
+                    require __DIR__ . '/public/views/collection.php';
 
                     break;
                 case '/doc/collection/thread':
                     $action = 'thread';
                     $title = 'Collection: Thread';
-                    require __DIR__.'/public/views/collection.php';
+                    require __DIR__ . '/public/views/collection.php';
 
                     break;
                 case '/doc/collection/pending':
                     $title = 'Pending Collection';
-                    require __DIR__.'/public/views/pending-collection.php';
+                    require __DIR__ . '/public/views/pending-collection.php';
 
                     break;
                 case '/doc/collection/all':
                     $title = 'All Collection';
-                    require __DIR__.'/public/views/all-collection.php';
+                    require __DIR__ . '/public/views/all-collection.php';
 
                     break;
                 case '/doc/reset_password':
@@ -141,7 +143,7 @@ if ('False' == $isAuthenticated) {
                         $authenticator->reset_password($selector, $token, $_POST['newPassword']);
                         header('https://www.threadtapes.com/doc');
                     } else {
-                        include __DIR__.'/templates/auth/pass-reset.html.php';
+                        include __DIR__ . '/templates/auth/pass-reset.html.php';
                     }
 
                     break;
@@ -150,7 +152,7 @@ if ('False' == $isAuthenticated) {
                     if (isset($_POST['forgotPasswordUsername'])) {
                         $authenticator->forgot_password($_POST['forgotPasswordUsername']);
                     } else {
-                        include __DIR__.'/templates/auth/forgot-pass.html.php';
+                        include __DIR__ . '/templates/auth/forgot-pass.html.php';
                     }
 
                     break;
@@ -160,7 +162,7 @@ if ('False' == $isAuthenticated) {
 
                     break;
                 default:
-                    require __DIR__.'/templates/404.html.php';
+                    require __DIR__ . '/templates/404.html.php';
 
                     break;
             }

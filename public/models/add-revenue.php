@@ -1,16 +1,16 @@
 <?php
 
 $url = 'model';
-require_once __DIR__.'/../../index.php';
+require_once __DIR__ . '/../../index.php';
 if ('True' == $isAuthenticated) {
-    require __DIR__.'/../../vendor/autoload.php';
+    require __DIR__ . '/../../vendor/autoload.php';
 
     $now = new DateTime();
     $now->modify('-1 month');
-    $invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
-    $revenueTable = new DatabaseTable($pdo, 'revenue', 'id');
-    $companiesTable = new DatabaseTable($pdo, 'company', 'id');
-    $clientsTable = new DatabaseTable($pdo, 'client', 'id');
+    $invoicesTable = new CRUDDriver('invoice', 'id');
+    $revenueTable = new CRUDDriver('revenue', 'id');
+    $companiesTable = new CRUDDriver('company', 'id');
+    $clientsTable = new CRUDDriver('client', 'id');
     $companies = ['bww' => 2, 'itec' => 1, 'thread' => 3];
 
     $invoice = $invoicesTable->read(['amount', 'clientid'], $now);

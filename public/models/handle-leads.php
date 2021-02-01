@@ -4,10 +4,10 @@
 // refactor all this code into a Leads.php class
 // in the next iteration
 
-require_once __DIR__.'/../../index.php';
+require_once __DIR__ . '/../../index.php';
 
-$leadsTable = new DatabaseTable($pdo, 'content', 'id');
-$employeesTable = new DatabaseTable($pdo, 'employee', 'id');
+$leadsTable = new CRUDDriver('content', 'id');
+$employeesTable = new CRUDDriver('employee', 'id');
 $now = new DateTime();
 
 $current_user = $authenticator->get_username();

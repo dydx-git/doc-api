@@ -6,9 +6,9 @@ if ($isAuthenticated == 'True') {
     try {
         require __DIR__ . '/../../vendor/autoload.php';
 
-        $designsTable = new DatabaseTable($pdo, 'design', 'id');
-        $clientsTable = new DatabaseTable($pdo, 'client', 'id');
-        $vendorsTable = new DatabaseTable($pdo, 'vendor', 'id');
+        $designsTable = new CRUDDriver('design', 'id');
+        $clientsTable = new CRUDDriver('client', 'id');
+        $vendorsTable = new CRUDDriver('vendor', 'id');
 
         $designs = $designsTable->read([
             'id', 'name', 'price', 'clientid', 'vendorid', 'date',

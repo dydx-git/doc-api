@@ -8,9 +8,9 @@ if ('True' == $isAuthenticated) {
 
     $id = $_POST['id'];
     if ('client' == $action) {
-        $object = new DatabaseTable($pdo, 'client', 'id');
+        $object = new CRUDDriver('client', 'id');
     } else {
-        $object = new DatabaseTable($pdo, 'design', 'id');
+        $object = new CRUDDriver('design', 'id');
     }
     $object->delete($id);
 } else {

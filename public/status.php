@@ -6,9 +6,9 @@ require __DIR__ . '/../vendor/autoload.php';
 
 $itemID = $_POST['id'];
 if ($action == 'collection') {
-    $object = new DatabaseTable($pdo, 'invoice', 'id');
+    $object = new CRUDDriver('invoice', 'id');
     $object->status($itemID);
 } else {
-    $object = new DatabaseTable($pdo, 'design', 'id');
+    $object = new CRUDDriver('design', 'id');
     $object->status($itemID);
 }

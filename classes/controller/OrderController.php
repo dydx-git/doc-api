@@ -1,0 +1,221 @@
+<?php
+
+namespace Controller;
+
+use auth\Login;
+use CaseFixer;
+use DateTime;
+use enums\OrderStatus;
+use Medoo\Medoo;
+use Readers\OrdersReader;
+use utilities\SerialRanker;
+
+class OrderController extends Controller
+{
+    public function readAction($id = '', $idparent = '')
+    {
+        $ordersReader = new OrdersReader();
+
+        $result = ('all' == $id)
+            ? $ordersReader->Read(true)
+            : $ordersReader->Read(false);
+
+        $result ? http_response_code(200) : http_response_code(500);
+        echo json_encode($result);
+    }
+
+    public function createAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        if (!isset($post['name'], $post['clientid'], $post['vendorid'], $post['rush'], $post['price'])) {
+            http_response_code(400);
+            echo json_encode("some required parameters are missing.\r\nRequest not completed");
+            return false;
+        }
+
+        $designsRanker = new SerialRanker();
+        $serialToAddBefore = $designsRanker->findHighestCompletedDesignSerial() + 1;
+
+        $result = $this->database->insert(
+            'design',
+            [
+                'name' => CaseFixer::fix($post['name']),
+                'clientid' => $post['clientid'],
+                'vendorid' => $post['vendorid'],
+                'date' => (new DateTime())->format('Y-m-d H:i:s'),
+                'rush' => $post['rush'],
+                'price' => $post['price'],
+                'serial' => ($serialToAddBefore + 1)
+            ]
+        )->rowCount() !== 0 ? true : false;
+
+        $result ? http_response_code(201) : http_response_code(500);
+        echo json_encode($result);
+    }
+
+    public function updateAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $date = (new DateTime($post['date']))->format('Y-m-d H:i:s');
+
+        $result = $this->database->update(
+            'design',
+            [
+                'name' => $post['name'],
+                'clientid' => $post['clientid'],
+                'vendorid' => $post['vendorid'],
+                'date' => $date,
+                'price' => $post['price'],
+                'rush' => $post['rush']
+            ],
+            [
+                'id' => $post['id']
+            ]
+        )->rowCount() !== 0 ? true : false;
+
+        $result ? http_response_code(201) : http_response_code(500);
+        echo json_encode($result);
+    }
+
+    public function findDuplicateAction()
+    {
+        $fortyDaysAgo = new DateTime('-40 days');
+        $now = new DateTime();
+
+        $duplicates = $this->database->select(
+            'design(mto)',
+            [
+                'name',
+            ],
+            Medoo::raw(
+                'WHERE
+                EXISTS (
+                  SELECT
+                    1
+                  FROM
+                    `design` mti
+                  WHERE
+                    mti.`name` = mto.`name`
+                    AND mti.`clientid` = mto.`clientid`
+                  LIMIT
+                    1, 1
+                )
+                AND (`date` BETWEEN :baseDate AND :headDate)',
+                [
+                    ':baseDate' => $fortyDaysAgo->format('Y-m-d'),
+                    ':headDate' => $now->format('Y-m-d'),
+                ]
+            )
+        );
+        $duplicates = array_unique(array_column($duplicates, 'name'));
+
+        echo json_encode($duplicates);
+    }
+
+    public function deleteAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
+
+        $result ? http_response_code(200) : http_response_code(500);
+        echo json_encode($result);
+    }
+
+    public function toggleStatusAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $result = $this->database->query(
+            'UPDATE `design` SET `status` = IF(`status` = 1, 0, 1) WHERE `id` = :id',
+            [
+                ':id' => $post['id']
+            ]
+        )->rowCount() !== 0 ? true : false;
+
+        $result ? http_response_code(200) : http_response_code(500);
+        echo json_encode($result);
+    }
+
+    public function reorderAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $designsRanker = new SerialRanker();
+        $serialToPutAbove = $designsRanker->findHighestPendingDesignSerial();
+
+        foreach ($post as $data) {
+            $newSerial = (int)$serialToPutAbove + $data['serial'];
+            $postedSortedSerial[] = $newSerial;
+            $result[] = $this->database->update(
+                'design',
+                [
+                    'serial' => $newSerial
+                ],
+                [
+                    'id' => (int)$data['id']
+                ]
+            )->rowCount() !== 0 ? true : false;
+        }
+        $result = (bool) array_product($result);
+        if (!$result) {
+            http_response_code(500);
+            echo json_encode($result);
+            return;
+        }
+        $result = $this->database->select(
+            'design',
+            [
+                'serial'
+            ],
+            [
+                'LIMIT' => count($post),
+                'ORDER' => ['serial' => 'DESC']
+            ]
+        );
+        $fetchedSortedSerial = array_column($result, 'serial');
+        sort($postedSortedSerial);
+        sort($fetchedSortedSerial);
+        if ($postedSortedSerial == $fetchedSortedSerial) {
+            http_response_code(201);
+        } else {
+            $this->resetDesignOrder() ? http_response_code(205) : http_response_code(500);
+        }
+    }
+
+    private function resetDesignOrder()
+    {
+        return $this->database->query('UPDATE `design` SET `serial` = `id`')->rowCount() !== 0 ? true : false;
+    }
+
+    public function employeePendingReadAction()
+    {
+        $auth = new Login();
+
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $result = $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'design.name(design(name))',
+                'price',
+                'date',
+                'client.name(clientname)',
+                'vendor.name(vendorname)'
+            ],
+            [
+                'status' => 0,
+                'client.employeeid' => $employeeId,
+                'ORDER' => ['design.id' => 'DESC']
+            ]
+        );
+
+        echo json_encode($result);
+    }
+}

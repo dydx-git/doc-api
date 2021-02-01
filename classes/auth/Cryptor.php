@@ -40,7 +40,7 @@ class Cryptor
     public function decrypt($data)
     {
         $iv_strlen = 2 * $this->iv_bytes();
-        if (preg_match("/^(.{" . $iv_strlen . "})(.+)$/", $data, $regs)) {
+        if (preg_match('/^(.{' . $iv_strlen . '})(.+)$/', $data, $regs)) {
             list(, $iv, $crypted_string) = $regs;
             if (ctype_xdigit($iv) && strlen($iv) % 2 == 0) {
                 return openssl_decrypt($crypted_string, $this->method, $this->key, 0, hex2bin($iv));

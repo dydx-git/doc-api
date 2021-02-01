@@ -2,13 +2,13 @@
 
 ini_set('max_execution_time', '0');
 require __DIR__.'/../../../vendor/autoload.php';
-require_once __DIR__.'/../../../../../doc_includes/DatabaseConnection.php';
+require_once __DIR__.'/../../../../doc_includes/DatabaseConnection.php';
 use PHPMailer\PHPMailer\PHPMailer;
 
-$authentication = new DatabaseTable($pdo, '2fa_pass', 'id');
-$invoicesTable = new DatabaseTable($pdo, 'invoice', 'id');
-$clientsTable = new DatabaseTable($pdo, 'client', 'id');
-$companiesTable = new DatabaseTable($pdo, 'company', 'id');
+$authentication = new CRUDDriver('2fa_pass', 'id');
+$invoicesTable = new CRUDDriver('invoice', 'id');
+$clientsTable = new CRUDDriver('client', 'id');
+$companiesTable = new CRUDDriver('company', 'id');
 
 $mail = new PHPMailer();
 $mailer = new Mail($mail);
@@ -43,8 +43,10 @@ if (!empty($invoicing_client)) {
     $current_company_id = $invoicing_client['companyid'];
     $mailer = $mail_initializer->Start($current_company_id);
 
-    if ('pp' != $invoicing_client['paym']) {
+    if ('pp' != $invoicing_client['paym'] || 'tc' != $invoicing_client['paym']) {
         $invoicing_client['paym'] = 'cc';
+    } else {
+        $invoicing_client['paym'] = 'pp';
     }
 
     $email_content = file_get_contents(__DIR__.'/../../../templates/client/invoice-email/'.$invoicing_client['paym'].'/email.html');
@@ -56,8 +58,6 @@ if (!empty($invoicing_client)) {
         'EnterInvoicePeriodHere' => $previous_month->format('F, Y'),
         'EnterLinkHere' => $current_company['website'].$current_company['paym_link'],
         'EnterCompanyNameHere' => $current_company['name'],
-        'EnterCompanyWebsiteHere' => $current_company['website'],
-        'EnterCompanyEmailHere' => $current_company['email'],
         'EnterCompanyAddressHere' => $current_company['address'],
     ];
 

@@ -1,0 +1,168 @@
+<?php
+
+namespace statistics;
+
+use DatabaseConnector;
+use DateTime;
+use Medoo\Medoo;
+use utilities\WorkTimeCalculator;
+
+class CompilationsGenerator
+{
+    private Medoo $database;
+
+    public function __construct()
+    {
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
+    }
+
+    public function getTotalMonthlyRevenue()
+    {
+        return $this->database->select(
+            'revenue',
+            [
+                'amount' => Medoo::raw('SUM(`revenue`)'),
+                'date' => Medoo::raw(
+                    'DATE_FORMAT(`date`, \'%Y-%m\')'
+                ),
+            ],
+            [
+                'GROUP' => Medoo::raw(
+                    'EXTRACT(YEAR_MONTH FROM `date`)'
+                ),
+                'ORDER' => 'date',
+            ]
+        );
+    }
+
+    public function getMonthlyPendingAmount()
+    {
+        return $this->database->select(
+            'invoice',
+            [
+                'amount' => Medoo::raw('SUM(`amount`)'),
+                'date' => Medoo::raw(
+                    'DATE_FORMAT(`invoice`.`date`, \'%Y-%m\')'
+                ),
+            ],
+            [
+                'status' => 0,
+                'GROUP' => Medoo::raw(
+                    'EXTRACT(YEAR_MONTH FROM `invoice`.`date`)'
+                ),
+                'ORDER' => 'date',
+            ]
+        );
+    }
+
+    public function getLatestRevenueByCompany()
+    {
+        $pastMonth = new DateTime('-1 month');
+
+        return $this->database->select(
+            'revenue',
+            [
+                '[>]company' => ['companyid' => 'id'],
+            ],
+            [
+                'name' => ['revenue'],
+            ],
+            [
+                'date' => $pastMonth->format('Y-m-2'),
+            ]
+        );
+    }
+
+    public function getSalesContribution()
+    {
+        $fullYear = new DateTime('first day of -13 months');
+        $now = new DateTime('+1 day');
+
+        $employeeDesignCountEachMonth =
+            $this->database->select('design', [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ], [
+                'employee.id',
+                'employee.name',
+                'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
+                'count' => Medoo::raw('COUNT(`design`.`id`)'),
+            ], [
+                'employee.name[!]' => 'Un-assigned/Non-pursuing',
+                'date[<>]' => [$fullYear->format('Y-m-d'), $now->format('Y-m-d')],
+                'GROUP' => Medoo::raw(
+                    'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
+                ),
+            ]);
+
+        $designCountByEmployee = $this->getMonthlyDesignCountByEmployee(
+            $employeeDesignCountEachMonth
+        );
+
+        foreach ($designCountByEmployee['data'] as $key => $value) {
+            if (!$value[count($value) - 2]) {
+                unset($designCountByEmployee['data'][$key]);
+            }
+        }
+
+        return $designCountByEmployee;
+    }
+
+    public function getClientDesignsLastMonth()
+    {
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ],
+            [
+                'client.id' => [
+                    'client.id(id)',
+                    'client.name(name)',
+                    'employee.name(salesrep)',
+                    'value' => Medoo::raw('COUNT(`design`.`id`)'),
+                ],
+            ],
+            [
+                'date[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
+                'GROUP' => 'clientid'
+            ]
+        );
+    }
+
+    public function getMonthlyDesignCountByEmployee(array $arrayData)
+    {
+        $allReps = array_unique(array_column($arrayData, 'name'));
+        $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));
+
+        foreach ($arrayData as $key => $data) {
+            $formattedData[$data['date']][$key]['count'] = $data['count'];
+            $formattedData[$data['date']][$key]['name'] = $data['name'];
+        }
+
+        $index = 0;
+
+        foreach ($formattedData as $month => $data) {
+            $reps = array_column($data, 'name');
+            $missingReps = array_diff($allReps, $reps);
+
+            foreach ($missingReps as $rep) {
+                $result['data'][$rep][$index] = 0;
+            }
+
+            foreach ($data as $value) {
+                $result['data'][$value['name']][$index] = $value['count'];
+            }
+
+            ++$index;
+        }
+
+        return $result;
+    }
+}

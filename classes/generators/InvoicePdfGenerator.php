@@ -1,0 +1,80 @@
+<?php
+
+namespace Generators;
+
+use DatabaseConnector;
+use DateTime;
+use enums\InvoicePDFOutputMode;
+use Medoo\Medoo;
+use Readers\InvoicesReader;
+use Twig;
+
+class InvoicePdfGenerator
+{
+    protected Medoo $database;
+    protected $twig;
+
+    public function __construct()
+    {
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
+
+        $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
+        $this->twig = new Twig\Environment($loader, ['debug' => true]);
+        $this->twig->addExtension(new \Twig\Extension\DebugExtension());
+    }
+
+    public function generate(int $clientid, InvoicePDFOutputMode $outputMode, string $yearMonth = null)
+    {
+        $generator = new InvoiceGenerator();
+        $reader = new InvoicesReader();
+
+        $paymCharges = $this->database->select(
+            'paym',
+            [
+                'id',
+                'tc',
+            ],
+        );
+        $paymCharges = array_column($paymCharges, 'tc', 'id');
+
+        $companies = [1 => 'itec', 2 => 'bww', 3 => 'thread'];
+
+        $data = $generator->getFullSpecificMonthInfoOfAClient($clientid, $yearMonth);
+
+        if (!$data) {
+            echo json_encode(false);
+            return false;
+        }
+
+        $invoiceId = $reader->invoiceExists($clientid);
+
+        $company = (int)$data['companyinfo']['id'];
+        $company = $companies[$company];
+        $amount = array_sum(array_column($data['designinfo'], 'price'));
+        $htmlContent = $this->twig->render("client/invoice/$company.html", [
+            'client' => $data['clientinfo'],
+            'designs' => $data['designinfo'],
+            'amount' => $amount,
+            'charges' => $paymCharges[$data['clientinfo']['paym']] * $amount / 100,
+            'result' => $invoiceId,
+            'now' => new DateTime('-1 month'),
+            'should_email' => false,
+        ]);
+        unset($data['designinfo']);
+
+        $mpdf = new \Mpdf\Mpdf();
+        $mpdf->showImageErrors = true;
+        $mpdf->WriteHTML($htmlContent);
+
+        header('Access-Control-Expose-Headers:Content-Disposition');
+        ob_end_clean();
+        return [
+            $mpdf->Output("Invoice #$invoiceId.pdf", $outputMode),
+            $data,
+            $invoiceId
+        ];
+    }
+}

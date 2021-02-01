@@ -110,7 +110,7 @@
                                         <strong> {{ client.paym }} Charges </strong>
                                     </td>
                                     {% if client.paym == 'Transaction' %}
-                                        {% set percent = 3.2 %}
+                                        {% set percent = 2.9 %}
                                     {% elseif client.paym == 'PayPal' %}
                                         {% set percent = 2.9 %}
                                     {% elseif client.paym == 'Credit Card' %}

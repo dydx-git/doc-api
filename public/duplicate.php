@@ -6,12 +6,12 @@ if ($isAuthenticated == 'True') {
     require __DIR__ . '/../vendor/autoload.php';
 
     $now = new DateTime();
-    $object = new DatabaseTable($pdo, 'design', 'id');
-    $duplicate = $object->findDuplicate($now);
+    $object = new CRUDDriver('design', 'id');
+    $duplicate = $object->findDuplicate();
     $duplicate = array_column(
         array_values(
-                        array_unique($duplicate, SORT_REGULAR)
-                    ),
+            array_unique($duplicate, SORT_REGULAR)
+        ),
         'name'
     );
 

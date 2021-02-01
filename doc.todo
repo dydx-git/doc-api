@@ -68,14 +68,28 @@
  ✔ allow user accounts @done(20-01-02 12:47)
  @low ☐ allow more liberal control over reminder emails
  ✘ add company name field while adding client @cancelled(20-03-21 06:21)
- @low ☐ Add 'revised' label to invoices when amount changes
+ ✔ @low ☐ Add 'revised' label to invoices when amount changes @done(20-11-29 11:22)
  ✔ add 'no transaction' option in add_client template @done(20-03-20 19:43)
  @low ☐ build an algorithm for easy sales rep switching for clients
- ✔ @today ☐ investigate why designs are not added @done(20-03-26 17:21)
+ ✔ ☐ investigate why designs are not added @done(20-04-06 20:48)
  ✔ Make the daily design count live @done(20-03-19 20:19)
- @low ☐ Make client design averages a weighted average by each month
+ ☐ Make client design averages a weighted average by each month
  ✔ Allow easy look-up of client local time @done(20-03-20 17:48)
  ✔ Allow easy copy of invoice number formatted for PayPal @done(20-03-19 16:53)
  ✔ Investigate the error 'At least one email address should be provided' when emailing @done(20-03-24 02:25)
  ✔ Fix reset password to actually work as intended @done(20-03-24 15:03)
- ☐ Fix forgot password UI to work reliably
+ ✔ Fix forgot password UI to work reliably @done(20-10-09 01:42)
+ ✔ add enums for invoice and order status @done(20-06-18 01:32)
+ ✔ Investigate why update selectbox in All Orders doesn't load value properly @done(20-04-01 19:32)
+ ✔ Investigate where the username is set as admin @done(20-04-06 16:34)
+ ✔ Investigate why daily orders counter doesn't work as expected @done(20-10-09 01:42)
+ ✘ Delete username column in employee table on production @cancelled(20-06-18 01:32)
+ ✔ Investigate invoices not downloading properly @done(20-06-18 01:31)
+ ✔ Replace tinymce with quilljs @done(20-10-09 01:42)
+ ✔ Implement urldecode when serving up the saved leads @done(20-10-09 01:42)
+ ✔ Match departing clients to the old one @done(20-10-26 22:31)
+ ✔ Show hours along with day in human readable time @done(20-10-26 22:31)
+ ☐ Implement sales rep goals
+ ✔ Fix most new clients tab (Main stats) @done(20-10-26 22:31)
+ ✔ fix to show all sales rep in design count (Main stats) @done(20-10-26 22:31)
+ ✔ fix fullback and left chest counter @done(20-11-29 11:24)
