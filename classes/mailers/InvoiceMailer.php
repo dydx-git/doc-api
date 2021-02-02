@@ -103,7 +103,7 @@ class InvoiceMailer
 
         $company = new Company((int)$clientData['companyinfo']['id']);
         $gmail = new GmailAuthenticator($company);
-        $gmail = $gmail->getGmailClient();
+        $gmail = $gmail->getThreadsHelper();
 
         $isEmailSentAlready = $this->isEmailSentAlready($client);
 

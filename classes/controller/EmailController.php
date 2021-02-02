@@ -53,11 +53,6 @@ class EmailController extends Controller
         }
     }
 
-    public function sendInvoiceAction()
-    {
-        var_dump($_POST['pdfFile']);
-    }
-
     public function sendReminderEmailsAction()
     {
         $reminderMailer = new ReminderMailer();
