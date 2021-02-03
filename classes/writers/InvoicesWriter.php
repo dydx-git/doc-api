@@ -63,7 +63,7 @@ class InvoicesWriter extends Writer
             );
         }
 
-        return $result->rowCount() !== 0 ? true : false;
+        return true;
     }
 
     private function calculateRevenueLastMonthPerClient(int $clientid = null)
