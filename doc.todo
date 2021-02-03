@@ -89,7 +89,8 @@
  ✔ Implement urldecode when serving up the saved leads @done(20-10-09 01:42)
  ✔ Match departing clients to the old one @done(20-10-26 22:31)
  ✔ Show hours along with day in human readable time @done(20-10-26 22:31)
- ☐ Implement sales rep goals
+ ✔ Implement sales rep goals @done(21-02-04 01:32)
  ✔ Fix most new clients tab (Main stats) @done(20-10-26 22:31)
  ✔ fix to show all sales rep in design count (Main stats) @done(20-10-26 22:31)
  ✔ fix fullback and left chest counter @done(20-11-29 11:24)
+ ☐ send thank you email to clients when marked paid
