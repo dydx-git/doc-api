@@ -9,7 +9,7 @@ use Medoo\Medoo;
 class SerialRanker
 {
     protected Medoo $database;
-    private $highestCompletedDesignSerial;
+    public $highestCompletedDesignSerial;
     private $offset;
 
     public function __construct()

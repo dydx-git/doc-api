@@ -35,7 +35,7 @@ class OrderController extends Controller
         }
 
         $designsRanker = new SerialRanker();
-        $serialToAddBefore = $designsRanker->findHighestCompletedDesignSerial() + 1;
+        $serialToAddBefore = $designsRanker->highestCompletedDesignSerial + 1;
 
         $result = $this->database->insert(
             'design',
