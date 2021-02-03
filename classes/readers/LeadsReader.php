@@ -21,8 +21,8 @@ class LeadsReader extends Reader
         ];
         if ($dateRange) {
             $whereParameters['date[<>]'] = [
-                $dateRange[0]->format('Y-m-d H:i:s'),
-                $dateRange[1]->format('Y-m-d H:i:s')
+                $dateRange[0]->format('Y-m-d H:i:01'),
+                $dateRange[1]->format('Y-m-d H:i:01')
             ];
         }
 

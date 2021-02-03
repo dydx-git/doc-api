@@ -46,8 +46,9 @@ class InvoiceMailer
             'date[>=]' => $this->previousMonth->format('Y-m-01'),
             'emailed' => 1
         ]);
-        $this->emailedClientsInvoice = array_column($this->emailedClientsInvoice, 'emailed', 'clientid');
-
+        if ($this->emailedClientsInvoice) {
+            $this->emailedClientsInvoice = array_column($this->emailedClientsInvoice, 'emailed', 'clientid');   
+        }
         return $this->isEmailSentAlready($client);
     }
 
@@ -103,7 +104,7 @@ class InvoiceMailer
 
         $company = new Company((int)$clientData['companyinfo']['id']);
         $gmail = new GmailAuthenticator($company);
-        $gmail = $gmail->getThreadsHelper();
+        $gmail = $gmail->getMessagesHelper();
 
         $isEmailSentAlready = $this->isEmailSentAlready($client);
 
