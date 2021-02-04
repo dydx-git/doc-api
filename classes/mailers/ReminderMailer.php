@@ -140,46 +140,53 @@ class ReminderMailer
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read();
 
+        $clientsToMailByCompany = [];
         foreach ($clientsToMail as $client) {
+            $clientsToMailByCompany[$client['companyid']][] = $client;
+        }
+        
+        foreach ($clientsToMailByCompany as $companyid => $clients) {
+            $gmail = null;
             try {
-                $company = new Company((int)$client['companyid']);
+                $company = new Company((int)$companyid);
                 $gmail = new GmailAuthenticator($company);
                 $gmail = $gmail->getMessagesHelper();
 
-                if ($gmail->isEmailSentThisWeek($client['email'])) {
-                    echo json_encode('email skipped as was already sent this week');
-                    continue;
-                }
-
-                $company = $companies[$client['companyid']];
-
-                $infoVariables = [
-                    'EnterNameHere' => $client['name'],
-                    'EnterCompanyNameHere' => $company['name'],
-                    'EnterCompanyAddressHere' => $company['address']
-                ];
-
-                $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
-
-                foreach ($infoVariables as $infoReplace => $companyInfo) {
-                    $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
-                }
-
-                $clientsReader = new ClientsReader();
-                $clientEmail = $clientsReader->parseMultipleEmails($client['email']);
-                $clientEmail = count($clientEmail) == 1 ? reset($clientEmail) : $clientEmail;
-                $send = $gmail->sendEmail(
-                    [
-                        'email' => $clientEmail,
-                        'name' => $client['name']
-                    ],
-                    'Any new orders?',
-                    $emailContent
-                );
-
-                if (reset($send->labelIds) === 'SENT') {
-                    $this->updateLastEmailed($client['id']);
-                    echo "email sent to " . $client['name'] . " from " . $company['name'];
+                foreach ($clients as $client) {
+                    if ($gmail->isEmailSentThisWeek($client['email'])) {
+                        echo json_encode('email skipped as was already sent this week');
+                        continue;
+                    }
+    
+                    $company = $companies[$client['companyid']];
+    
+                    $infoVariables = [
+                        'EnterNameHere' => $client['name'],
+                        'EnterCompanyNameHere' => $company['name'],
+                        'EnterCompanyAddressHere' => $company['address']
+                    ];
+    
+                    $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
+    
+                    foreach ($infoVariables as $infoReplace => $companyInfo) {
+                        $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
+                    }
+    
+                    $clientsReader = new ClientsReader();
+                    $clientEmail = $clientsReader->parseMultipleEmails($client['email']);
+                    $send = $gmail->sendEmail(
+                        [
+                            'email' => $clientEmail,
+                            'name' => $client['name']
+                        ],
+                        'Any new orders?',
+                        $emailContent
+                    );
+    
+                    if (reset($send->labelIds) === 'SENT') {
+                        $this->updateLastEmailed($client['id']);
+                        echo "email sent to " . $client['name'] . " from " . $company['name'];
+                    }   
                 }
             } catch (Exception $e) {
                 echo 'Error: ' . $e->getMessage();

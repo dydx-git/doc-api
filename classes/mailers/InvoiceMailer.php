@@ -97,8 +97,7 @@ class InvoiceMailer
 
         $clientsReader = new ClientsReader();
 
-        $parsedEmail = $clientsReader->parseMultipleEmails($clientData['clientinfo']['clientemail']);
-        $parsedClientEmail = count($parsedEmail) == 1 ? reset($parsedEmail) : $parsedEmail;
+        $parsedClientEmail = $clientsReader->parseMultipleEmails($clientData['clientinfo']['clientemail']);
 
         $emailContent = $this->prepareEmailBody($clientData);
 

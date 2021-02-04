@@ -71,8 +71,7 @@ class ClientsReader extends Reader
         $clientEmails = $entityReader->Read('client', 'email');
         $clientEmails = array_column($clientEmails, 'label', 'value');
         foreach ($clientEmails as $key => $value) {
-            $parsedEmails = $this->parseMultipleEmails($value);
-            $parsedClientEmails[$key] = count($parsedEmails) == 1 ? reset($parsedEmails) : $parsedEmails;
+            $parsedClientEmails[$key] = $this->parseMultipleEmails($value);
         }
 
         return $parsedClientEmails;
@@ -89,7 +88,8 @@ class ClientsReader extends Reader
             $invoicing_email[$key] = preg_replace('/\\([^)]+\\)/', '', trim($value)); // implements exclusion rule
         }
 
-        return array_filter($invoicing_email);
+        $result = array_filter($invoicing_email);
+        return count($result) == 1 ? reset($result) : $result;
     }
 
     public function getDeprecatedCustomers()

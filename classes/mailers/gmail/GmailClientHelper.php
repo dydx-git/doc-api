@@ -134,12 +134,20 @@ class GmailClientHelper
         $endTime = new DateTime('+1 day');
         $endTime = $endTime->modify('-1 week')->format('Y/n/j');
 
-        $emailIdsFromClient = $this->listMessages(
-            'me',
-            "is:sent {$emailToCheck} after:{$endTime} before:{$baseTime->format('Y/n/j')}"
-        );
+        $clientsReader = new ClientsReader();
+        $clientEmail = $clientsReader->parseMultipleEmails($emailToCheck);
+        foreach ($clientEmail as $email) {
+            $emailIdsFromClient = $this->listMessages(
+                'me',
+                "is:sent {$email} after:{$endTime} before:{$baseTime->format('Y/n/j')}"
+            );
+            $result = count($emailIdsFromClient) > 0;
+            if ($result == true) {
+                return true;
+            }
+        }
 
-        return count($emailIdsFromClient) > 0 ? true : false;
+        return false;
     }
 
     public function saveToProcessedEmails(array $data)
