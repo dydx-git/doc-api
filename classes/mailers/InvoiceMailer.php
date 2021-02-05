@@ -18,7 +18,6 @@ class InvoiceMailer
             'database_type' => 'mysql',
         ]);
 
-        $this->emailedClientsInvoice = false;
         $this->previousMonth = new DateTime('-1 month');
     }
 
@@ -36,20 +35,13 @@ class InvoiceMailer
 
     public function isEmailSentAlready($client)
     {
-        if ($this->emailedClientsInvoice !== false) {
-            return boolval($this->emailedClientsInvoice[$client]);
-        }
-
-        $this->emailedClientsInvoice = $this->database->select('invoice', [
+        $result = $this->database->select('invoice', [
             'clientid', 'emailed'
         ], [
             'date[>=]' => $this->previousMonth->format('Y-m-01'),
-            'emailed' => 1
+            'clientid' => $client
         ]);
-        if ($this->emailedClientsInvoice) {
-            $this->emailedClientsInvoice = array_column($this->emailedClientsInvoice, 'emailed', 'clientid');   
-        }
-        return $this->isEmailSentAlready($client);
+        return (bool) reset($result)['emailed'];
     }
 
     public function updateInvoiceEmaied($invoiceId)

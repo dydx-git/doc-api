@@ -136,6 +136,7 @@ class GmailClientHelper
 
         $clientsReader = new ClientsReader();
         $clientEmail = $clientsReader->parseMultipleEmails($emailToCheck);
+        $clientEmail = count($clientEmail) == 1 ? [$clientEmail] : $clientEmail;
         foreach ($clientEmail as $email) {
             $emailIdsFromClient = $this->listMessages(
                 'me',
@@ -236,7 +237,6 @@ class GmailClientHelper
 
         try {
             $message = $this->service->users_messages->send('me', $message);
-            echo 'Message sent';
             return $message;
         } catch (Exception $e) {
             error_log('An error occurred: ' . $e->getMessage());
