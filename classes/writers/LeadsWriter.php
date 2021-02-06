@@ -3,6 +3,7 @@
 namespace Writers;
 
 use auth\Login;
+use DateTime;
 use utilities\WorkTimeCalculator;
 use Readers\LeadsReader;
 
@@ -12,6 +13,7 @@ class LeadsWriter extends Writer
     {
         $authenticator = new Login();
         $currentEmployeeId = $authenticator->getCurrentEmployeeId();
+        $now = new DateTime();
 
         $reader = new LeadsReader();
         $leadsToday = $reader->Read($pageNum, [
@@ -25,7 +27,8 @@ class LeadsWriter extends Writer
                 [
                     'content' => $content,
                     'employeeid' => $currentEmployeeId,
-                    'page' => $pageNum
+                    'page' => $pageNum,
+                    'date' => $now->format('Y-m-d H:i:02')
                 ]
             )->rowCount() !== 0 ? true : false;
         }
