@@ -4,3 +4,5 @@
 /classes/mailers/gmail/vendor/
 /classes/mailers/gmail/credentials.json
 /credentials.ini
+/.phan/
+/var/
