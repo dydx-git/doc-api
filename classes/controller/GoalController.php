@@ -42,8 +42,9 @@ class GoalController extends Controller
                     $employeeGoal = $employeeGoalData[$key];
                 }
                 $diff = $employeeGoal - $result['count'];
-                $finalResult[$result['id']][$key . 'Diff'] = $diff <= 0 ? 100 : round($result['count']*100/$employeeGoal, 1);
-                $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000 || $diff <= 0) ? 0 : $diff;
+                $finalResult[$result['id']][$key . 'Percentage'] = $diff <= 0 ? 100 : round($result['count'] * 100 / $employeeGoal, 1);
+                $finalResult[$result['id']][$key . 'Diff'] = ($employeeGoal == 10000) ? 0 : $result['count'];
+                $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000) ? 0 : $employeeGoal;
                 $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
                 if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name'])) {
                     $finalResult[$result['id']]['name'] = $result['name'];

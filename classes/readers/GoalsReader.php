@@ -33,6 +33,7 @@ class GoalsReader extends Reader
             ]
         ], $whereParameter);
 
+        $finalResults = [];
         foreach ($results as $key => $result) {
             $finalResults[$key] = array_filter($result, function ($v) {
                 return !is_null($v);
