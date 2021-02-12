@@ -8,10 +8,10 @@ use Readers\ClientsReader;
 
 class ThankYouMailer extends Mailer
 {
-    public function prepareEmailBody(array $data) : string
+    public function prepareEmailBody(array $data): string
     {
         $infoVariables = [
-            'EnterNameHere' => $data['clientname'],
+            'EnterNameHere' => current(explode(' ', $data['clientname'])),
             'EnterInvoiceNumberHere' => $data['invoiceid'],
             'EnterCompanyNameHere' => $data['companyname'],
             'EnterCompanyAddressHere' => $data['companyaddress']
@@ -39,10 +39,10 @@ class ThankYouMailer extends Mailer
         );
     }
 
-    public function send(int $invoiceId) : bool
+    public function send(int $invoiceId): bool
     {
         $data = $this->database->select(
-            'client', 
+            'client',
             [
                 '[>]company' => ['companyid' => 'id'],
                 '[>]invoice' => ['id' => 'clientid']
@@ -61,7 +61,7 @@ class ThankYouMailer extends Mailer
                 'invoice.id' => $invoiceId
             ]
         );
-
+        $data = count($data) == 1 ? reset($data) : $data;
         if (!(bool) $data['status'] || (bool) $data['thankstatus']) {
             http_response_code(500);
             echo json_encode("invoice hasn't been paid yet or thank you email already sent");

@@ -25,6 +25,7 @@ class InvoicesReader extends Reader
             'invoice.status(status)',
             'invoice.date(date)',
             'client.email(email)',
+            'invoice.thanked(thanked)'
         ];
         $tablesToJoin = [
             '[>]client' => ['clientid' => 'id'],
