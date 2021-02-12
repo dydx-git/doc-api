@@ -3,24 +3,13 @@
 use enums\Company;
 use enums\InvoicePDFOutputMode;
 use Generators\InvoicePdfGenerator;
+use Mailer\Mailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\InvoicesReader;
 
-class InvoiceMailer
+class InvoiceMailer extends Mailer
 {
-    protected Medoo $database;
-
-    public function __construct()
-    {
-        $this->database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql',
-        ]);
-
-        $this->previousMonth = new DateTime('-1 month');
-    }
-
     public function is_month_correct(array $invoices)
     {
         foreach ($this->invoices as $invoice) {
@@ -33,7 +22,7 @@ class InvoiceMailer
         }
     }
 
-    public function isEmailSentAlready($client)
+    private function isEmailSentAlready($client)
     {
         $result = $this->database->select('invoice', [
             'clientid', 'emailed'
@@ -44,7 +33,7 @@ class InvoiceMailer
         return (bool) reset($result)['emailed'];
     }
 
-    public function updateInvoiceEmaied($invoiceId)
+    private function updateInvoiceEmaied($invoiceId)
     {
         $result = $this->database->update('invoice', [
             'emailed' => 1
@@ -55,7 +44,7 @@ class InvoiceMailer
         return $result;
     }
 
-    private function prepareEmailBody(array $data)
+    public function prepareEmailBody(array $data): string
     {
         $infoVariables = [
             'EnterNameHere' => current(explode(' ', $data['clientinfo']['clientname'])),
@@ -76,7 +65,7 @@ class InvoiceMailer
         return $emailContent;
     }
 
-    public function send(int $client, string $outputMode = 'S')
+    public function send(int $client, string $outputMode = 'S') : bool
     {
         $outputMode = new InvoicePDFOutputMode($outputMode);
 
@@ -111,7 +100,12 @@ class InvoiceMailer
 
         if (reset($send->labelIds) === 'SENT') {
             $this->updateInvoiceEmaied($invoiceId);
+            http_response_code(200);
             echo 'email sent to ' . $client;
+            return true;
+        } else {
+            http_response_code(500);
+            return false;
         }
     }
 
@@ -121,6 +115,7 @@ class InvoiceMailer
 
         if (!$invoiceReader->invoiceExists()) {
             echo json_encode('please generate revenue or invoices first');
+            http_response_code(500);
             return false;
         }
 

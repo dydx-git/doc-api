@@ -2,22 +2,13 @@
 
 use Controller\StatisticsController;
 use enums\Company;
+use Mailer\Mailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
 
-class ReminderMailer
+class ReminderMailer extends Mailer
 {
-    protected Medoo $database;
-
-    public function __construct()
-    {
-        $this->database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql',
-        ]);
-    }
-
     private function getClientsToEmail()
     {
         $statsController = new StatisticsController();
@@ -108,7 +99,25 @@ class ReminderMailer
         }
     }
 
-    public function send(): bool
+    public function prepareEmailBody(array $data): string
+    {
+        $infoVariables = [
+            'EnterNameHere' => $data['clientname'],
+            'EnterCompanyNameHere' => $data['companyname'],
+            'EnterCompanyAddressHere' => $data['companyaddress']
+        ];
+
+        $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
+
+        foreach ($infoVariables as $infoReplace => $companyInfo) {
+            $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
+        }
+
+        return $emailContent;
+    }
+
+    // it's better to use sendAll and use send like intended
+    public function send($id = null): bool
     {
         $clientsToMail = $this->getClientsToEmail();
 
@@ -160,17 +169,11 @@ class ReminderMailer
     
                     $company = $companies[$client['companyid']];
     
-                    $infoVariables = [
-                        'EnterNameHere' => $client['name'],
-                        'EnterCompanyNameHere' => $company['name'],
-                        'EnterCompanyAddressHere' => $company['address']
-                    ];
-    
-                    $emailContent = file_get_contents(__DIR__ . '/../../templates/client/reminder.html');
-    
-                    foreach ($infoVariables as $infoReplace => $companyInfo) {
-                        $emailContent = str_replace($infoReplace, $companyInfo, $emailContent);
-                    }
+                    $emailContent = $this->prepareEmailBody([
+                        'clientname' => $client['name'], 
+                        'companyname' => $company['name'], 
+                        'companyaddress' => $company['address']
+                    ]);
     
                     $clientsReader = new ClientsReader();
                     $clientEmail = $clientsReader->parseMultipleEmails($client['email']);

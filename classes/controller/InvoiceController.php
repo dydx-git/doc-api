@@ -4,6 +4,7 @@ namespace Controller;
 
 use enums\Company;
 use InvoiceMailer;
+use Mailer\ThankYouMailer;
 use Readers\InvoicesReader;
 
 class InvoiceController extends Controller
@@ -45,7 +46,16 @@ class InvoiceController extends Controller
             ]
         )->rowCount() !== 0 ? true : false;
 
+        $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
+    }
+
+    public function sendThankYouForPaymentEmailAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $mailer = new ThankYouMailer();
+        $mailer->send($post['id']);
     }
 
     public function sendAllInvoicesPDFAction()
@@ -61,6 +71,7 @@ class InvoiceController extends Controller
 
         if (!$post) {
             echo 'nothing posted';
+            http_response_code(500);
             return false;
         }
 
