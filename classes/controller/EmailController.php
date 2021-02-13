@@ -27,28 +27,30 @@ class EmailController extends Controller
     {
     }
 
-    public function collectMonthlyMessages(string $id)
+    public function collectMonthlyMessagesAction()
     {
-        $company = new Company((int)$id);
-        $gmail = new GmailAuthenticator($company);
-        $threadsHelper = $gmail->getThreadsHelper();
-        $messagesHelper = $gmail->getMessagesHelper();
+        $result = $this->database->select('company', 'id');
+        foreach ($result as $companyId) {
+            $company = new Company((int)$companyId);
+            $gmail = new GmailAuthenticator($company);
+            $threadsHelper = $gmail->getThreadsHelper();
+            $messagesHelper = $gmail->getMessagesHelper();
 
-        $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
+            $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
 
-        $relevantThreads = $threadsHelper->readAllInAMonth();
+            $relevantThreads = $threadsHelper->readAllInAMonth();
 
-        foreach ($relevantThreads as $threadId) {
-            $threadsHelper->save($threadId);
-            foreach ($threadsHelper->getThread($threadId) as $message) {
-                $messageId = $message->getId();
-                $date = $messagesHelper->getDateTimeFromHexId($messageId);
-                if ($date->format('Y-m') != $monthStartDate) {
-                    var_dump($messageId . ' ' . $date->format('Y-m'));
-                    continue;
+            foreach ($relevantThreads as $threadId) {
+                $threadsHelper->save($threadId);
+                foreach ($threadsHelper->getThread($threadId) as $message) {
+                    $messageId = $message->getId();
+                    $date = $messagesHelper->getDateTimeFromHexId($messageId);
+                    if ($date->format('Y-m') != $monthStartDate) {
+                        continue;
+                    }
+                    // the colons in key names are important
+                    $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId, ':date' => $date->format('Y-m-d H:i:s')]);
                 }
-                // the colons in key names are important
-                $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId, ':date' => $date->format('Y-m-d H:i:s')]);
             }
         }
     }

@@ -164,6 +164,7 @@ class ReminderMailer extends Mailer
                 foreach ($clients as $client) {
                     if ($gmail->isEmailSentThisWeek($client['email'])) {
                         echo json_encode('email skipped as was already sent this week');
+                        $this->updateLastEmailed($client['id']);
                         continue;
                     }
     

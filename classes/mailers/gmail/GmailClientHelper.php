@@ -338,7 +338,7 @@ class GmailClientHelper
                     } else {
                         $results = $fuzzy->search($possibleDesignName);
                     }
-
+                    // breaking recursive modules:
                     $i = -1;
                     while (!$results) {
                         if ($i < -3) {
@@ -364,7 +364,7 @@ class GmailClientHelper
                             $unsuccessfulSearchTerms[] = $modifiedDesignName;
                             continue;
                         }
-                        if (count($results) > 3) {
+                        if (count($results) > 5) {
                             $results = [];
                             break;
                         }
@@ -392,7 +392,7 @@ class GmailClientHelper
                             $unsuccessfulSearchTerms[] = $modifiedDesignName;
                             continue;
                         }
-                        if (count($results) > 3) {
+                        if (count($results) > 5) {
                             $results = [];
                             break;
                         }
@@ -462,7 +462,7 @@ class GmailClientHelper
 
     private function isNameTooLong($possibleDesignName)
     {
-        return strlen($possibleDesignName) > 40;
+        return strlen($possibleDesignName) > 50;
     }
 
     public function labelUnmatchedEmails()

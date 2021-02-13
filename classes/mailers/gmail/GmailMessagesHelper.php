@@ -21,7 +21,7 @@ class GmailMessagesHelper extends GmailClientHelper
                 $response = $this->service->users_messages->listUsersMessages($userId, $opt_param);
 
                 if ($response->getMessages()) {
-                    $messages = $response->getMessages();
+                    $messages = array_merge($messages, $response->getMessages());
                     $pageToken = $response->getNextPageToken();
                 }
             } catch (Exception $e) {
