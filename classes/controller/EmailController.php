@@ -55,6 +55,17 @@ class EmailController extends Controller
         }
     }
 
+    public function verifyDesignEntriesAction()
+    {
+        $result = $this->database->select('company', 'id');
+        foreach ($result as $companyId) {
+            $company = new Company((int)$companyId);
+            $gmail = new GmailAuthenticator($company);
+            $gmail = $gmail->getMessagesHelper();
+            $gmail->verifyDesignEntry();
+        }
+    }
+
     public function sendReminderEmailsAction()
     {
         $reminderMailer = new ReminderMailer();

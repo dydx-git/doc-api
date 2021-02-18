@@ -258,8 +258,8 @@ class GmailClientHelper
             [
                 'is_processed' => $unprocessedOnly ? 0 : [0, 1],
                 'gmail_msgs.date[<>](date)' => [
-                    $dateRange['baseTime']->format('Y-m-d'),
-                    $dateRange['endTime']->format('Y-m-d')
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
                 ],
                 'companyid' => $this->company->getValue()
             ]
@@ -585,9 +585,12 @@ class GmailClientHelper
         return $nameAndEmailAddress;
     }
 
-    private function extractEmailAddressAndNameFromHeader(string $headerEmail)
+    private function extractEmailAddressAndNameFromHeader(string $headerEmail = null)
     {
         $data = ['name' => null, 'email' => null];
+        if (!$headerEmail) {
+            return $data;
+        }
         if (preg_match_all('/<(.*?)>/', $headerEmail, $matches)) {
             $data['name'] = strtok($headerEmail, '<');
             $data['email'] = reset($matches[1]);
