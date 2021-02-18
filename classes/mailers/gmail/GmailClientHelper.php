@@ -83,7 +83,7 @@ class GmailClientHelper
     {
         $msg = $this->getMessage($id);
         $headers = $msg->getPayload()->getHeaders();
-        $currentSender = $this->getCurrentSender($headers)['email'];
+        $currentSender = strtolower($this->getCurrentSender($headers)['email']);
         if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
             return false;
         }
@@ -326,6 +326,7 @@ class GmailClientHelper
                     $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
 
                     if ($this->isNameInvalid($possibleDesignName, $unsuccessfulSearchTerms)) {
+                        $unsuccessfulSearchTerms[] = $possibleDesignName;
                         continue;
                     }
 
@@ -357,6 +358,7 @@ class GmailClientHelper
                             break;
                         }
                         if (strlen($modifiedDesignName) > 30) {
+                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
                             continue;
                         }
                         $results = $fuzzy->search($modifiedDesignName);
@@ -385,6 +387,7 @@ class GmailClientHelper
                             break;
                         }
                         if (strlen($modifiedDesignName) > 30) {
+                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
                             continue;
                         }
                         $results = $fuzzy->search($modifiedDesignName);
@@ -545,6 +548,7 @@ class GmailClientHelper
         if (!$currentSender) {
             return false;
         }
+        $currentSender = strtolower($currentSender);
         foreach ($clientEmails as $email) {
             if (is_array($email)) {
                 if (in_array($currentSender, $email)) {
