@@ -35,7 +35,7 @@ class OrderController extends Controller
         }
 
         $designsRanker = new SerialRanker();
-        $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() - 1;
+        $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() - $designsRanker->designsWithLowestPendingDesignSerial;
 
         $result = $this->database->insert(
             'design',

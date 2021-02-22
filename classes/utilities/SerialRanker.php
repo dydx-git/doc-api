@@ -11,6 +11,7 @@ class SerialRanker
     protected Medoo $database;
     public $highestCompletedDesignSerial;
     public $lowestPendingDesignSerial;
+    public $designsWithLowestPendingDesignSerial;
     private $offset;
 
     public function __construct()
@@ -21,6 +22,7 @@ class SerialRanker
         ]);
         $this->highestCompletedDesignSerial = $this->findHighestCompletedDesignSerial();
         $this->lowestPendingDesignSerial = $this->findLowestPendingDesignSerial();
+        $this->designsWithLowestPendingDesignSerial = $this->findDesignsWithLowestPendingDesignSerial($this->lowestPendingDesignSerial);
         $this->offset = 100;
     }
 
@@ -39,6 +41,11 @@ class SerialRanker
         );
         $result = reset($result);
         return (int)$result['serial'];
+    }
+
+    public function findDesignsWithLowestPendingDesignSerial(int $serial)
+    {
+        return $this->database->count('design', ['serial' => $serial]);
     }
 
     public function findLowestPendingDesignSerial()
