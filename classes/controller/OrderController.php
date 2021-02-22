@@ -35,7 +35,7 @@ class OrderController extends Controller
         }
 
         $designsRanker = new SerialRanker();
-        $serialToAddBefore = $designsRanker->highestCompletedDesignSerial + 1;
+        $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() - 1;
 
         $result = $this->database->insert(
             'design',
@@ -46,7 +46,7 @@ class OrderController extends Controller
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
-                'serial' => ($serialToAddBefore + 1)
+                'serial' => $serialToAddAfter
             ]
         )->rowCount() !== 0 ? true : false;
 
