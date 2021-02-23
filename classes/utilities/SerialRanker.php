@@ -57,6 +57,7 @@ class SerialRanker
             ],
             [
                 'status' => OrderStatus::PENDING()->getValue(),
+                'ORDER' => ['serial' => 'ASC'],
                 'LIMIT' => 1
             ]
         );
