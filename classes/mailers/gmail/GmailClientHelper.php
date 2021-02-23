@@ -291,17 +291,24 @@ class GmailClientHelper
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelectedColumnsWithinThisMonth([
-            'design.id(id)',
-            'design.name(design(name))',
-            'date',
-            'clientid'
-        ]);
+        $designsThisMonth = $reader->readSelectedColumnsWithinThisMonth(
+            [
+                'design.id(id)',
+                'design.name(design(name))',
+                'date',
+                'clientid'
+            ]
+        );
+
+        $designsGroupedByClientIds = [];
+        $clientIdsByEmail = [];
+
+        foreach ($designsThisMonth as $data) {
+            $designsGroupedByClientIds[$data['clientid']][] = $data;
+        }
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
-
-        $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
 
         $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreads();
 
@@ -322,6 +329,18 @@ class GmailClientHelper
                     continue;
                 }
                 $messageReceivedDate = new DateTime($detail['date']);
+                if (!array_key_exists($detail['email'], $clientIdsByEmail)) {
+                    $clientId = $this->isEmailProcessingNeeded($detail['email'], $clientEmails, true);
+                    if ($clientId) {
+                        $clientIdsByEmail[$detail['email']] = $clientId;
+                    }
+                } else {
+                    $clientId = $clientIdsByEmail[$detail['email']];
+                }
+                if (!in_array($clientId, array_keys($designsGroupedByClientIds))) {
+                    break;
+                }
+                $fuzzy = new SimpleFuzzySearch($designsGroupedByClientIds[$clientId], ['name']);
                 foreach ($detail['designName'] as $possibleDesignName) {
                     $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
 
@@ -543,20 +562,20 @@ class GmailClientHelper
         return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
     }
 
-    public function isEmailProcessingNeeded($currentSender, $clientEmails)
+    public function isEmailProcessingNeeded($currentSender, $clientEmails, $searchForId = false)
     {
         if (!$currentSender) {
             return false;
         }
         $currentSender = strtolower($currentSender);
-        foreach ($clientEmails as $email) {
+        foreach ($clientEmails as $id => $email) {
             if (is_array($email)) {
                 if (in_array($currentSender, $email)) {
-                    return true;
+                    return $searchForId ? $id : true;
                 };
             }
             if ($currentSender === $email) {
-                return true;
+                return $searchForId ? $id : true;
             }
         }
         return false;
