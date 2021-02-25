@@ -24,7 +24,7 @@ if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'], $allowe
     die();
 }
 
-if (isset($_SERVER['HTTP_X_MS_WORKFLOW_ID']) && $_SERVER['HTTP_X_MS_WORKFLOW_ID'] !== '42f6683bf02a4fdd88ba384500faeb9c') {
+if (isset($_SERVER['HTTP_X_MS_WORKFLOW_ID']) && !in_array($_SERVER['HTTP_X_MS_WORKFLOW_ID'], ['42f6683bf02a4fdd88ba384500faeb9c', '267b9793def341ee84d4a0c52d52160d', '1e3223b0cc7f40d78942c176db53a39c'])) {
     http_response_code(401);
     header('Content-Type: text/plain');
     echo 'Workflow ID unmatched';
@@ -37,11 +37,16 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
     if (
         $_SERVER['PHP_AUTH_USER'] === $ini['azureReminderUsername']
         && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
-        && $_SERVER['REQUEST_URI'] === '/email/sendReminderEmails'
     ) {
         $emailController = new EmailController();
-        $emailController->sendReminderEmailsAction() ? http_response_code(202) : http_response_code(206);
-        die();
+        if ($_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
+            $emailController->sendReminderEmailsAction() ? http_response_code(202) : http_response_code(206);
+            die();
+        } else if ($_SERVER['REQUEST_URI'] === '/email/collectMonthlyMessages') {
+            $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
+        } else if ($_SERVER['REQUEST_URI'] === '/email/verifyDesignEntries') {
+            $emailController->verifyDesignEntriesAction() ? http_response_code(202) : http_response_code(206);
+        }
     }
 }
 
