@@ -66,6 +66,21 @@ class GmailClientHelper
         return $messageIdsThreads;
     }
 
+    public function readAllInAWeek()
+    {
+        $headTime = new DateTime('+1 day');
+        $baseTime = new DateTime('-1 week');
+
+        // listIds is a child method but vscode can't find
+        // it for some reason
+        $messageIdsThreads = $this->listIds(
+            'me',
+            "is:inbox after:{$baseTime->format('Y/n/j')} AND before:{$headTime->format('Y/n/j')}"
+        );
+
+        return $messageIdsThreads;
+    }
+
     public function getMultipleMessagesDetails(array $messageIds, array $clientEmails = [], bool $convertToHtml = false, bool $removeEntities = false)
     {
         $clientsReader = new ClientsReader();

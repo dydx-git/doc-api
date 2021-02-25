@@ -27,18 +27,32 @@ class EmailController extends Controller
     {
     }
 
-    public function collectMonthlyMessagesAction()
+    public function collectGmailMessagesAction()
     {
         $result = $this->database->select('company', 'id');
+        $now = new DateTime();
+        $aWeekAgo = new DateTime('-1 week');
+        $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
         foreach ($result as $companyId) {
             $company = new Company((int)$companyId);
             $gmail = new GmailAuthenticator($company);
             $threadsHelper = $gmail->getThreadsHelper();
             $messagesHelper = $gmail->getMessagesHelper();
 
-            $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
+            $messagesBeforeFifthOfMonth = $this->database->count('gmail_msgs', [
+                'date[<>]' => [
+                    $aWeekAgo->format('Y-m-d H:i:s'),
+                    $now->format("Y-m-d H:i:s"),
+                ]
+            ]);
 
-            $relevantThreads = $threadsHelper->readAllInAMonth();
+            // assuming that we receive atleast 100 emails in total
+            // from all companies in a week
+            if ($messagesBeforeFifthOfMonth > 100) {
+                $relevantThreads = $threadsHelper->readAllInAWeek();
+            } else {
+                $relevantThreads = $threadsHelper->readAllInAMonth();
+            }
 
             foreach ($relevantThreads as $threadId) {
                 $threadsHelper->save($threadId);
@@ -53,6 +67,7 @@ class EmailController extends Controller
                 }
             }
         }
+        return true;
     }
 
     public function verifyDesignEntriesAction()

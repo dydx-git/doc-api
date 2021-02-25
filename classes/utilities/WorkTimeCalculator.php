@@ -36,7 +36,11 @@ class WorkTimeCalculator
     {
         $now = new DateTime();
         if ($now->format('d') > $monthThresholdDate) {
-            $monthFromNow = 'this';
+            if ($monthFromNow == -1) {
+                $monthFromNow = 'this';
+            } else {
+                $monthFromNow++;
+            }
         }
         $baseTime = new DateTime("first day of {$monthFromNow} month");
         $endTime = new DateTime("last day of {$monthFromNow} month");
