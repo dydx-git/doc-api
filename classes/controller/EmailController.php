@@ -81,6 +81,74 @@ class EmailController extends Controller
         }
     }
 
+    public function readDesignEmailVerificationReportAction(string $companyName = '')
+    {
+        $companyNameToCompanyId = [
+            'bww' => 2,
+            'itec' => 1,
+            'thread' => 3
+        ];
+        $result = $this->database->select(
+            'gmail_threads',
+            [
+                '[><]design' => ['email_match' => 'id'],
+                '[><]client' => ['design.clientid' => 'id'],
+                '[><]gmail_msgs' => ['id' => 'threadid']
+            ],
+            [
+                'gmail_threads.id(id)',
+                'design.name(designname)',
+                'doc_match(emailname)',
+                'client.name(clientname)',
+                'price',
+                'design.date(designdate)',
+                'gmail_msgs.date(emaildate)'
+            ],
+            [
+                'gmail_threads.companyid' => $companyNameToCompanyId[$companyName],
+                'is_processed' => 1
+            ]
+        );
+
+        echo json_encode($result);
+    }
+
+    public function labelUnmatchedEmailsAction(int $companyId)
+    {
+        $company = new Company((int)$companyId);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        $currentUnmatchedLabel = 'unmatched: ' . (WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime'])->format('M Y');
+        $labelsData = $gmail->readLabels();
+        $relevantLabelId = array_search($currentUnmatchedLabel, $labelsData);
+        if (!$relevantLabelId) {
+            $relevantLabelId = $gmail->createUnmatchedLabel()->getId();
+        }
+
+        $relevantThreadIds = $gmail->getLocalSavedProcessedUnmatchedThreadsIds();
+        foreach ($relevantThreadIds as $threadId) {
+            $gmail->addLabel($relevantLabelId, $threadId);
+        }
+    }
+
+    public function markDesignVerificationIncorrectAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $result = $this->database->update(
+            'gmail_threads',
+            [
+                'is_processed' => 0
+            ],
+            [
+                'id' => $post['id']
+            ]
+        );
+        $result ? http_response_code(200) : http_response_code(500);
+        echo json_encode($result);
+    }
+
     public function sendReminderEmailsAction()
     {
         $reminderMailer = new ReminderMailer();

@@ -483,21 +483,6 @@ class GmailClientHelper
         return strlen($possibleDesignName) > 50;
     }
 
-    public function labelUnmatchedEmails()
-    {
-        $currentUnmatchedLabel = 'unmatched: ' . (WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime'])->format('M Y');
-        $labelsData = $this->readLabels();
-        $relevantLabelId = array_search($currentUnmatchedLabel, $labelsData);
-        if (!$relevantLabelId) {
-            $relevantLabelId = $this->createUnmatchedLabel()->getId();
-        }
-
-        $relevantThreadIds = $this->getLocalSavedProcessedUnmatchedThreadsIds();
-        foreach ($relevantThreadIds as $threadId) {
-            $this->addLabel($relevantLabelId, $threadId);
-        }
-    }
-
     public function readLabels()
     {
         $user = 'me';
