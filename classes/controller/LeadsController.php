@@ -5,6 +5,8 @@ namespace Controller;
 use Readers\LeadsReader;
 use Writers\LeadsWriter;
 
+use function GuzzleHttp\json_encode;
+
 class LeadsController extends Controller
 {
     public function readAction($id = '')
@@ -22,6 +24,7 @@ class LeadsController extends Controller
         $leadsWriter = new LeadsWriter();
 
         if (!$post) {
+            echo json_encode(false);
             return false;
         }
         echo json_encode($leadsWriter->Write((int)$post->pageNum, $post->content));
