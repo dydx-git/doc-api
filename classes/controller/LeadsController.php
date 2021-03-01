@@ -20,6 +20,10 @@ class LeadsController extends Controller
         $post = json_decode(file_get_contents('php://input'));
 
         $leadsWriter = new LeadsWriter();
+
+        if (!$post) {
+            return false;
+        }
         echo json_encode($leadsWriter->Write((int)$post->pageNum, $post->content));
     }
 }
