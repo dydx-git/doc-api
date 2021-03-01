@@ -44,13 +44,15 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
             die();
         } else if ($_SERVER['REQUEST_URI'] === '/email/collectMonthlyMessages') {
             $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
+            die();
         } else if ($_SERVER['REQUEST_URI'] === '/email/verifyDesignEntries') {
             $emailController->verifyDesignEntriesAction() ? http_response_code(202) : http_response_code(206);
+            die();
         }
     }
 }
 
-header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN'] ?? 'None');
+header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
 header('Access-Control-Allow-Credentials: true');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Authorization');
