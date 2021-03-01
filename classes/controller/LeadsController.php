@@ -5,8 +5,6 @@ namespace Controller;
 use Readers\LeadsReader;
 use Writers\LeadsWriter;
 
-use function GuzzleHttp\json_encode;
-
 class LeadsController extends Controller
 {
     public function readAction($id = '')
