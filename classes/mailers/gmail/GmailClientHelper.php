@@ -306,24 +306,17 @@ class GmailClientHelper
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelectedColumnsWithinThisMonth(
-            [
-                'design.id(id)',
-                'design.name(design(name))',
-                'date',
-                'clientid'
-            ]
-        );
-
-        $designsGroupedByClientIds = [];
-        $clientIdsByEmail = [];
-
-        foreach ($designsThisMonth as $data) {
-            $designsGroupedByClientIds[$data['clientid']][] = $data;
-        }
+        $designsThisMonth = $reader->readSelectedColumnsWithinThisMonth([
+            'design.id(id)',
+            'design.name(design(name))',
+            'date',
+            'clientid'
+        ]);
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
+
+        $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
 
         $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreads();
 
@@ -344,18 +337,6 @@ class GmailClientHelper
                     continue;
                 }
                 $messageReceivedDate = new DateTime($detail['date']);
-                if (!array_key_exists($detail['email'], $clientIdsByEmail)) {
-                    $clientId = $this->isEmailProcessingNeeded($detail['email'], $clientEmails, true);
-                    if ($clientId) {
-                        $clientIdsByEmail[$detail['email']] = $clientId;
-                    }
-                } else {
-                    $clientId = $clientIdsByEmail[$detail['email']];
-                }
-                if (!in_array($clientId, array_keys($designsGroupedByClientIds))) {
-                    break;
-                }
-                $fuzzy = new SimpleFuzzySearch($designsGroupedByClientIds[$clientId], ['name']);
                 foreach ($detail['designName'] as $possibleDesignName) {
                     $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
 
