@@ -100,13 +100,14 @@ class EmailController extends Controller
                 'design.name(designname)',
                 'doc_match(emailname)',
                 'client.name(clientname)',
-                'price',
+                'design.price(price)',
                 'design.date(designdate)',
                 'gmail_msgs.date(emaildate)'
             ],
             [
                 'gmail_threads.companyid' => $companyNameToCompanyId[$companyName],
-                'is_processed' => 1
+                'is_processed' => 1,
+                'GROUP' => ['designname', 'emailname']
             ]
         );
 
@@ -139,7 +140,7 @@ class EmailController extends Controller
         $result = $this->database->update(
             'gmail_threads',
             [
-                'is_processed' => 0
+                'email_match' => null
             ],
             [
                 'id' => $post['id']
