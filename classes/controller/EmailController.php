@@ -31,7 +31,9 @@ class EmailController extends Controller
     {
         $result = $this->database->select('company', 'id');
         $now = new DateTime();
+        $now = $now->format("Y-m-d H:i:s");
         $aWeekAgo = new DateTime('-1 week');
+        $aWeekAgo = $aWeekAgo->format('Y-m-d H:i:s');
         $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
         foreach ($result as $companyId) {
             $company = new Company((int)$companyId);
@@ -41,8 +43,8 @@ class EmailController extends Controller
 
             $messagesBeforeFifthOfMonth = $this->database->count('gmail_msgs', [
                 'date[<>]' => [
-                    $aWeekAgo->format('Y-m-d H:i:s'),
-                    $now->format("Y-m-d H:i:s"),
+                    $aWeekAgo,
+                    $now
                 ]
             ]);
 
@@ -50,8 +52,10 @@ class EmailController extends Controller
             // from all companies in a week
             if ($messagesBeforeFifthOfMonth > 100) {
                 $relevantThreads = $threadsHelper->readAllInAWeek();
+                echo json_encode("reading email messages from $aWeekAgo to $now");
             } else {
                 $relevantThreads = $threadsHelper->readAllInAMonth();
+                echo json_encode("reading email messages for the month");
             }
 
             foreach ($relevantThreads as $threadId) {
