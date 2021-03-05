@@ -42,7 +42,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
         if ($_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
             $emailController->sendReminderEmailsAction() ? http_response_code(202) : http_response_code(206);
             die();
-        } else if ($_SERVER['REQUEST_URI'] === '/email/collectMonthlyMessages') {
+        } else if ($_SERVER['REQUEST_URI'] === '/email/collectGmailMessages') {
             $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
             die();
         } else if ($_SERVER['REQUEST_URI'] === '/email/verifyDesignEntries') {
