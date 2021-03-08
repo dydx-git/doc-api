@@ -92,6 +92,7 @@ class EmailController extends Controller
             'itec' => 1,
             'thread' => 3
         ];
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
         $result = $this->database->select(
             'gmail_threads',
             [
@@ -111,6 +112,10 @@ class EmailController extends Controller
             [
                 'gmail_threads.companyid' => $companyNameToCompanyId[$companyName],
                 'is_processed' => 1,
+                'design.date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d 00:00:01'),
+                    $dateRange['endTime']->format('Y-m-d 23:59:s')
+                ],
                 'GROUP' => ['designname', 'emailname']
             ]
         );

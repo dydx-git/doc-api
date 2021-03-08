@@ -568,8 +568,8 @@ class GmailClientHelper
         $processedEmailsThisMonth = $this->database->select('processed_email', 'id');
         $processedEmailsThisMonth = $this->database->select('processed_email', 'id', [
             'date_processed[<>]' => [
-                $dateRange['baseTime']->format('Y-m-d'),
-                $dateRange['endTime']->format('Y-m-d')
+                $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                $dateRange['endTime']->format('Y-m-d H:i:s')
             ]
         ]);
         return array_diff($currentEmailIds, $processedEmailsThisMonth);
