@@ -151,12 +151,13 @@ class StatisticsController extends Controller
         // in one request to the front end. These are public methods
         // so they can be called individually as well
         echo json_encode([
+            'new' => $this->newClientsAction(),
             'departing' => $this->departingClientsAction(),
             'slow' => $this->slowerClientsAction(),
             'top' => [
                 'label' => array_column($this->topFiveClientsAction(), 'name'),
                 'data' => array_column($this->topFiveClientsAction(), 'value'),
-            ],
+            ]
         ]);
     }
 
