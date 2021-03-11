@@ -97,6 +97,9 @@ class GmailClientHelper
     public function getMessageDetails(string $id, array $allClientEmails = [], bool $includeEmailBody = false)
     {
         $msg = $this->getMessage($id);
+        if (!$msg) {
+            return false;
+        }
         $headers = $msg->getPayload()->getHeaders();
         $currentSender = strtolower($this->getCurrentSender($headers)['email']);
         if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
@@ -151,7 +154,7 @@ class GmailClientHelper
 
         $clientsReader = new ClientsReader();
         $clientEmail = $clientsReader->parseMultipleEmails($emailToCheck);
-        $clientEmail = count($clientEmail) == 1 ? [$clientEmail] : $clientEmail;
+        $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
         foreach ($clientEmail as $email) {
             $emailIdsFromClient = $this->listMessages(
                 'me',

@@ -72,6 +72,7 @@ class GmailThreadsHelper extends GmailClientHelper
 
     public function markPayPalPayment()
     {
+        // this method is not used and does not work
         $invoicesReader = new InvoicesReader();
         $unpaidClients = $invoicesReader->Read($this->company, true);
         $acceptableSubjects = [
