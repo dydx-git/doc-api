@@ -17,14 +17,9 @@ class InvoiceGenerator
         ]);
     }
 
-    public function getFullSpecificMonthInfoOfAClient(int $clientid, string $yearMonth = null)
+    public function getFullSpecificMonthInfoOfAClient(int $clientid, DateTime $yearMonth = null)
     {
-        if (!$yearMonth) {
-            $previousMonth = new DateTime('-1 month');
-            $yearMonth = $previousMonth;
-        } else {
-            $yearMonth = DateTime::createFromFormat('Y-m', $yearMonth);
-        }
+        $timePeriod = $yearMonth ?? new DateTime('-1 month');
 
         $designs = $this->database->select(
             'design',
@@ -38,7 +33,7 @@ class InvoiceGenerator
                     EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth
                     AND design.clientid = :clientid',
                 [
-                    ':previousMonth' => $yearMonth->format('Ym'),
+                    ':previousMonth' => $timePeriod->format('Ym'),
                     ':clientid' => $clientid,
                 ]
             )

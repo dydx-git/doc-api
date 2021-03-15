@@ -4,7 +4,7 @@ use enums\Company;
 use enums\InvoicePDFOutputMode;
 use Generators\InvoicePdfGenerator;
 use Mailer\Mailer;
-use Medoo\Medoo;
+use models\Invoice;
 use Readers\ClientsReader;
 use Readers\InvoicesReader;
 
@@ -35,8 +35,10 @@ class InvoiceMailer extends Mailer
 
     private function updateInvoiceEmaied($invoiceId)
     {
+        $now = new DateTime();
         $result = $this->database->update('invoice', [
-            'emailed' => 1
+            'emailed' => 1,
+            'last_emailed' => $now->format('Y-m-d H:i:s')
         ], [
             'id' => $invoiceId
         ])->rowCount() !== 0 ? true : false;
@@ -44,17 +46,9 @@ class InvoiceMailer extends Mailer
         return $result;
     }
 
-    public function prepareEmailBody(array $data): string
+    public function prepareEmailBody(array $data, DateTime $yearMonth = null): string
     {
-        $infoVariables = [
-            'EnterNameHere' => current(explode(' ', $data['clientinfo']['clientname'])),
-            'EnterInvoicePeriodHere' => $this->previousMonth->format('F, Y'),
-            'EnterLinkHere' => $data['companyinfo']['website'] . 'pay-now.html',
-            'EnterCompanyNameHere' => $data['companyinfo']['companyname'],
-            'EnterCompanyAddressHere' => $data['companyinfo']['companyaddress'],
-            'EnterCompanyWebsiteHere' => $data['companyinfo']['website'],
-            'EnterCompanyEmailHere' => $data['companyinfo']['companyemail'],
-        ];
+        $infoVariables = Invoice::getEmailTemplateInfoVariables($data, $yearMonth);
 
         $emailContent = file_get_contents(__DIR__ . '/../../templates/client/invoice-email/' . $data['clientinfo']['paym'] . '/email.html');
 
@@ -65,12 +59,12 @@ class InvoiceMailer extends Mailer
         return $emailContent;
     }
 
-    public function send(int $client, string $outputMode = 'S') : bool
+    public function send(int $client, string $outputMode = 'S', DateTime $yearMonth = null): bool
     {
         $outputMode = new InvoicePDFOutputMode($outputMode);
 
         $generator = new InvoicePdfGenerator();
-        [$content, $clientData, $invoiceId] = $generator->generate($client, $outputMode);
+        [$content, $clientData, $invoiceId] = $generator->generate($client, $outputMode, $yearMonth);
 
         if (!$content) {
             return false;
@@ -80,7 +74,7 @@ class InvoiceMailer extends Mailer
 
         $parsedClientEmail = $clientsReader->parseMultipleEmails($clientData['clientinfo']['clientemail']);
 
-        $emailContent = $this->prepareEmailBody($clientData);
+        $emailContent = $this->prepareEmailBody($clientData, $yearMonth);
 
         $company = new Company((int)$clientData['companyinfo']['id']);
         $gmail = new GmailAuthenticator($company);
@@ -88,12 +82,13 @@ class InvoiceMailer extends Mailer
 
         $isEmailSentAlready = $this->isEmailSentAlready($client);
 
+        $timePeriod = $yearMonth ?? $this->previousMonth;
         $send = $gmail->sendEmail(
             [
                 'name' => $clientData['clientinfo']['clientname'],
                 'email' => $parsedClientEmail
             ],
-            ($isEmailSentAlready ? 'Revised ' : '') . "Invoice #$invoiceId for the month of " . $this->previousMonth->format('F Y'),
+            ($isEmailSentAlready ? 'Revised ' : '') . "Invoice #$invoiceId for the month of " . $timePeriod->format('F Y'),
             $emailContent,
             ['name' => "Invoice #$invoiceId.pdf", 'content' => $content]
         );

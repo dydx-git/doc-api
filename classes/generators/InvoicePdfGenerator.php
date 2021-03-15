@@ -26,7 +26,7 @@ class InvoicePdfGenerator
         $this->twig->addExtension(new \Twig\Extension\DebugExtension());
     }
 
-    public function generate(int $clientid, InvoicePDFOutputMode $outputMode, string $yearMonth = null)
+    public function generate(int $clientid, InvoicePDFOutputMode $outputMode, DateTime $yearMonth = null)
     {
         $generator = new InvoiceGenerator();
         $reader = new InvoicesReader();

@@ -61,9 +61,9 @@
  ✔ devise a method to toggle active/inactive mailers @done (19-10-14 19:02)
  ✘ allow attaching of payment slip to pay button in collections @cancelled(20-03-06 01:49)
  ✔ fix mailing @done (20-01-13 21:58)
- ☐ allow payment reminder mails
+ ✔ allow payment reminder mails @done(21-03-15 22:19)
  ✔ upload invoice to server @done(20-03-18 01:50)
- ☐ allow sending invoices directly
+ ✔ allow sending invoices directly @done(21-03-15 22:19)
  ✔ use TinyMCE for sales leads @done(20-03-18 01:50)
  ✔ allow user accounts @done(20-01-02 12:47)
  @low ☐ allow more liberal control over reminder emails
@@ -93,4 +93,5 @@
  ✔ Fix most new clients tab (Main stats) @done(20-10-26 22:31)
  ✔ fix to show all sales rep in design count (Main stats) @done(20-10-26 22:31)
  ✔ fix fullback and left chest counter @done(20-11-29 11:24)
- ☐ send thank you email to clients when marked paid
+ ✔ send thank you email to clients when marked paid @done(21-03-15 22:19)
+ ☐ refactor InvoiceMailer and ReminderInvoiceMailer to DRY

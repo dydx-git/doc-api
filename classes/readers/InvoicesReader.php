@@ -25,7 +25,9 @@ class InvoicesReader extends Reader
             'invoice.status(status)',
             'invoice.date(date)',
             'client.email(email)',
-            'invoice.thanked(thanked)'
+            'clientid',
+            'invoice.thanked(thanked)',
+            'last_emailed_weeks_ago' => Medoo::raw('IFNULL(invoice.last_emailed, 0)')
         ];
         $tablesToJoin = [
             '[>]client' => ['clientid' => 'id'],
@@ -43,8 +45,8 @@ class InvoicesReader extends Reader
         $rawWhereQuery = 'WHERE EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth';
 
         if ($pendingOnly) {
-            $rawWhereParameters[':pending'] = InvoiceStatus::PENDING()->getValue();
-            $rawWhereQuery .= ' AND invoice.status = :pending';
+            $rawWhereParameters[':paid'] = InvoiceStatus::PAID()->getValue();
+            $rawWhereQuery .= ' AND invoice.status IS NOT :paid';
         }
 
         if ($company) {
@@ -58,7 +60,13 @@ class InvoicesReader extends Reader
             $columnsToSelect,
             is_null($company) ?
                 [
-                    'status' => $pendingOnly ? InvoiceStatus::PENDING()->getValue() : [0, 1, -1],
+                    'status' => $pendingOnly ?
+                        InvoiceStatus::PENDING()->getValue() :
+                        [
+                            InvoiceStatus::PENDING()->getValue(),
+                            InvoiceStatus::PAID()->getValue(),
+                            InvoiceStatus::LATE()->getValue()
+                        ],
                     'ORDER' => ['id' => 'DESC']
                 ] :
                 Medoo::raw(
@@ -66,6 +74,18 @@ class InvoicesReader extends Reader
                     $rawWhereParameters
                 )
         );
+
+        $now = new DateTime();
+        foreach ($invoices as $key => $value) {
+            $lastEmailed = $value['last_emailed_weeks_ago'];
+            if ($lastEmailed == 0) {
+                $weeksAgo = 0;
+            } else {
+                $lastEmailed = new DateTime($lastEmailed);
+                $weeksAgo = intval($lastEmailed->diff($now)->days / 7);
+            }
+            $invoices[$key]['last_emailed_weeks_ago'] = $weeksAgo;
+        }
 
         return $this->bindStatusInfo($invoices);
     }

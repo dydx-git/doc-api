@@ -116,7 +116,8 @@ class EmailController extends Controller
                     $dateRange['baseTime']->format('Y-m-d 00:00:01'),
                     $dateRange['endTime']->format('Y-m-d 23:59:s')
                 ],
-                'GROUP' => ['designname', 'emailname']
+                'GROUP' => ['designname', 'emailname'],
+                'ORDER' => ['design.date' => 'DESC']
             ]
         );
 

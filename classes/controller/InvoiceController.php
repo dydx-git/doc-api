@@ -2,8 +2,10 @@
 
 namespace Controller;
 
+use DateTime;
 use enums\Company;
 use InvoiceMailer;
+use InvoiceReminderMailer;
 use Mailer\ThankYouMailer;
 use Readers\InvoicesReader;
 
@@ -22,7 +24,7 @@ class InvoiceController extends Controller
         if (!array_key_exists($id, $companyToEnums)) {
             echo json_encode($invoicesReader->Read(null, $id !== 'all'));
 
-            return;
+            return true;
         }
 
         $companyEnum = $companyToEnums[$id];
@@ -40,7 +42,7 @@ class InvoiceController extends Controller
                 WHEN `status` = 1 THEN -1
                 WHEN `status` = -1 THEN 0
             END' .
-            ' WHERE `id` = :id',
+                ' WHERE `id` = :id',
             [
                 ':id' => $post['id']
             ]
@@ -77,5 +79,20 @@ class InvoiceController extends Controller
 
         $invoiceMailer = new InvoiceMailer();
         $invoiceMailer->send($post['id'], $post['mode']);
+    }
+
+    public function sendPaymentReminderAction()
+    {
+        ob_start();
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        if (!$post) {
+            echo 'nothing posted';
+            http_response_code(500);
+            return false;
+        }
+        $invoiceMailer = new InvoiceReminderMailer();
+        $yearMonth = DateTime::createFromFormat('Y-m-d', $post['date']);
+        $invoiceMailer->send($post['id'], $yearMonth);
     }
 }
