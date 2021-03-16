@@ -17,7 +17,7 @@ class InvoicesWriter extends Writer
             return false;
         }
 
-        $revenueData = $this->calculateRevenueLastMonthPerClient();
+        $revenueData = $this->calculateRevenuePerClient();
         $invoicingData = $this->addDateAndServiceCharges($revenueData);
 
         if (!$invoiceReader->invoiceExists()) {
@@ -30,23 +30,23 @@ class InvoicesWriter extends Writer
         }
     }
 
-    public function WriteOrUpdateSingleInvoice(int $clientid): bool
+    public function WriteOrUpdateSingleInvoice(int $clientid, DateTime $yearMonth = null): bool
     {
         $invoiceReader = new InvoicesReader();
-        if (!$invoiceReader->invoiceExists()) {
+        if (!$invoiceReader->invoiceExists(null, $yearMonth)) {
             return false;
         }
 
-        $clientRevenueData = $this->calculateRevenueLastMonthPerClient($clientid);
+        $clientRevenueData = $this->calculateRevenuePerClient($clientid, $yearMonth);
 
         if (!$clientRevenueData) {
             return false;
         }
 
-        $invoicingData = $this->addDateAndServiceCharges($clientRevenueData);
+        $invoicingData = $this->addDateAndServiceCharges($clientRevenueData, $yearMonth);
 
         $invoiceReader = new InvoicesReader();
-        $invoiceId = $invoiceReader->invoiceExists($clientid);
+        $invoiceId = $invoiceReader->invoiceExists($clientid, $yearMonth);
 
         if (!$invoiceId) {
             $result = $this->database->insert(
@@ -66,7 +66,7 @@ class InvoicesWriter extends Writer
         return true;
     }
 
-    private function calculateRevenueLastMonthPerClient(int $clientid = null)
+    private function calculateRevenuePerClient(int $clientid = null, DateTime $yearMonth = null)
     {
         return $this->database->select(
             'design',
@@ -83,14 +83,14 @@ class InvoicesWriter extends Writer
                     EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth' .
                     Invoice::getRawQueryAddition($clientid) .
                     ' GROUP BY `clientid`',
-                Invoice::getRawParameters($clientid)
+                Invoice::getRawParameters($clientid, $yearMonth)
             )
         );
     }
 
-    private function addDateAndServiceCharges(array $revenueData)
+    private function addDateAndServiceCharges(array $revenueData, DateTime $yearMonth = null)
     {
-        $previousMonth = new DateTime('-1 month');
+        $timePeriod = $yearMonth ?? new DateTime('-1 month');
 
         $paymCharges = $this->database->select(
             'paym',
@@ -104,7 +104,7 @@ class InvoicesWriter extends Writer
         foreach ($revenueData as $data) {
             $transactionCharge = $paymCharges[$data['paym']];
             $amount = $data['amount'];
-            $data['date'] = $previousMonth->format('Y-m-02');
+            $data['date'] = $timePeriod->format('Y-m-02');
             $data['awss'] = round($amount + ($amount * $transactionCharge / 100), 2);
             unset($data['paym']);
             $invoicingData[] = $data;

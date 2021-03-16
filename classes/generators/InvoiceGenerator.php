@@ -49,7 +49,7 @@ class InvoiceGenerator
         // writing/updating to database the new/revised invoice data
         $invoicesWriter = new InvoicesWriter();
 
-        if ($invoicesWriter->WriteOrUpdateSingleInvoice($clientid)) {
+        if ($invoicesWriter->WriteOrUpdateSingleInvoice($clientid, $yearMonth)) {
             return $invoicingInfo;
         } else {
             return false;

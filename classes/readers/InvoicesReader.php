@@ -111,7 +111,7 @@ class InvoicesReader extends Reader
         return array_column($data, 'clientid');
     }
 
-    public function invoiceExists(int $clientid = null)
+    public function invoiceExists(int $clientid = null, DateTime $yearMonth = null)
     {
         $result = $this->database->select(
             'invoice',
@@ -122,7 +122,7 @@ class InvoicesReader extends Reader
                 'WHERE
                     EXTRACT(YEAR_MONTH FROM `date`) = :previousMonth' .
                     Invoice::getRawQueryAddition($clientid),
-                Invoice::getRawParameters($clientid)
+                Invoice::getRawParameters($clientid, $yearMonth)
             )
         );
 

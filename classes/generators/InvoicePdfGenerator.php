@@ -49,7 +49,7 @@ class InvoicePdfGenerator
             return false;
         }
 
-        $invoiceId = $reader->invoiceExists($clientid);
+        $invoiceId = $reader->invoiceExists($clientid, $yearMonth);
 
         $company = (int)$data['companyinfo']['id'];
         $company = $companies[$company];
