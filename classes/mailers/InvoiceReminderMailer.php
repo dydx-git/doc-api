@@ -60,7 +60,7 @@ class InvoiceReminderMailer extends Mailer
         $timePeriod = $yearMonth ?? $this->previousMonth;
         $diff = $now->diff($timePeriod);
         $monthsSince = round($diff->y * 12 + $diff->m + $diff->d / 30);
-        $subjectLine = $monthsSince > 1
+        $subjectLine = $monthsSince > 2
             ? "YOU HAVE AN INVOICE PENDING FOR $monthsSince MONTHS. PLEASE PAY ASAP."
             : "Reminder: Invoice #$invoiceId for the month of " . $timePeriod->format('F Y');
 
