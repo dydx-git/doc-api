@@ -9,8 +9,9 @@ use Medoo\Medoo;
 abstract class Mailer
 {
     protected Medoo $database;
+    protected DateTime $timePeriod;
 
-    public function __construct()
+    public function __construct(DateTime $yearMonth = null)
     {
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
@@ -18,9 +19,10 @@ abstract class Mailer
         ]);
 
         $this->previousMonth = new DateTime('-1 month');
+        $this->timePeriod = $yearMonth ?? new DateTime('-1 month');
     }
 
-    abstract public function send(int $id) : bool;
+    abstract public function send(int $id): bool;
 
-    abstract public function prepareEmailBody(array $data) : string;
+    abstract public function prepareEmailBody(array $data): string;
 }

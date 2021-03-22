@@ -27,7 +27,10 @@ class InvoicesReader extends Reader
             'client.email(email)',
             'clientid',
             'invoice.thanked(thanked)',
-            'last_emailed_weeks_ago' => Medoo::raw('IFNULL(invoice.last_emailed, 0)')
+            // selecting any previous date would work because
+            // we'd want to allow sending reminder emails to
+            // anyone after a week
+            'last_emailed_weeks_ago' => Medoo::raw("IFNULL(invoice.last_emailed, '2021-01-31')")
         ];
         $tablesToJoin = [
             '[>]client' => ['clientid' => 'id'],

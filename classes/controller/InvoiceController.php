@@ -4,8 +4,8 @@ namespace Controller;
 
 use DateTime;
 use enums\Company;
-use InvoiceMailer;
-use InvoiceReminderMailer;
+use InvoiceSender;
+use InvoiceReminder;
 use Mailer\ThankYouMailer;
 use Readers\InvoicesReader;
 
@@ -62,8 +62,8 @@ class InvoiceController extends Controller
 
     public function sendAllInvoicesPDFAction()
     {
-        $invoiceMailer = new InvoiceMailer();
-        $invoiceMailer->sendAll();
+        $InvoiceSender = new InvoiceSender();
+        $InvoiceSender->sendAll();
     }
 
     public function sendInvoicePDFAction()
@@ -77,8 +77,8 @@ class InvoiceController extends Controller
             return false;
         }
 
-        $invoiceMailer = new InvoiceMailer();
-        $invoiceMailer->send($post['id'], $post['mode']);
+        $InvoiceSender = new InvoiceSender();
+        $InvoiceSender->send($post['id'], $post['mode']);
     }
 
     public function sendPaymentReminderAction()
@@ -91,8 +91,8 @@ class InvoiceController extends Controller
             http_response_code(500);
             return false;
         }
-        $invoiceMailer = new InvoiceReminderMailer();
         $yearMonth = DateTime::createFromFormat('Y-m-d', $post['date']);
-        $invoiceMailer->send($post['id'], $yearMonth);
+        $InvoiceSender = new InvoiceReminder($yearMonth);
+        $InvoiceSender->send($post['id']);
     }
 }

@@ -153,7 +153,7 @@ class ReminderMailer extends Mailer
         foreach ($clientsToMail as $client) {
             $clientsToMailByCompany[$client['companyid']][] = $client;
         }
-        
+
         foreach ($clientsToMailByCompany as $companyid => $clients) {
             $gmail = null;
             try {
@@ -167,17 +167,16 @@ class ReminderMailer extends Mailer
                         $this->updateLastEmailed($client['id']);
                         continue;
                     }
-    
+
                     $company = $companies[$client['companyid']];
-    
+
                     $emailContent = $this->prepareEmailBody([
-                        'clientname' => $client['name'], 
-                        'companyname' => $company['name'], 
+                        'clientname' => $client['name'],
+                        'companyname' => $company['name'],
                         'companyaddress' => $company['address']
                     ]);
-    
-                    $clientsReader = new ClientsReader();
-                    $clientEmail = $clientsReader->parseMultipleEmails($client['email']);
+
+                    $clientEmail = ClientsReader::parseMultipleEmails($client['email']);
                     $send = $gmail->sendEmail(
                         [
                             'email' => $clientEmail,
@@ -186,11 +185,11 @@ class ReminderMailer extends Mailer
                         'Any new orders?',
                         $emailContent
                     );
-    
+
                     if (reset($send->labelIds) === 'SENT') {
                         $this->updateLastEmailed($client['id']);
                         echo "email sent to " . $client['name'] . " from " . $company['name'];
-                    }   
+                    }
                 }
             } catch (Exception $e) {
                 echo 'Error: ' . $e->getMessage();

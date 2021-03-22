@@ -152,8 +152,7 @@ class GmailClientHelper
         $endTime = new DateTime('+1 day');
         $endTime = $endTime->modify('-1 week')->format('Y/n/j');
 
-        $clientsReader = new ClientsReader();
-        $clientEmail = $clientsReader->parseMultipleEmails($emailToCheck);
+        $clientEmail = ClientsReader::parseMultipleEmails($emailToCheck);
         $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
         foreach ($clientEmail as $email) {
             $emailIdsFromClient = $this->listMessages(
@@ -252,7 +251,6 @@ class GmailClientHelper
         $companies = $companiesReader->Read();
         $company = $companies[$this->company->getValue()];
         $message = $this->createMessage($company, $to, $subject, $messageText, $attachment);
-
         try {
             $message = $this->service->users_messages->send('me', $message);
             return $message;

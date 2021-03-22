@@ -51,7 +51,7 @@ class InvoicePdfGenerator
 
         $invoiceId = $reader->invoiceExists($clientid, $yearMonth);
 
-        $company = (int)$data['companyinfo']['id'];
+        $company = (int)$data['companyinfo']['companyid'];
         $company = $companies[$company];
         $amount = array_sum(array_column($data['designinfo'], 'price'));
         $htmlContent = $this->twig->render("client/invoice/$company.html", [

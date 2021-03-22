@@ -35,13 +35,13 @@ class Invoice
     {
         $timePeriod = $yearMonth ?? new DateTime('-1 month');
         return [
-            'EnterNameHere' => current(explode(' ', $data['clientinfo']['clientname'])),
+            'EnterNameHere' => current(explode(' ', $data['clientname'])),
             'EnterInvoicePeriodHere' => $timePeriod->format('F, Y'),
-            'EnterLinkHere' => $data['companyinfo']['website'] . 'pay-now.html',
-            'EnterCompanyNameHere' => $data['companyinfo']['companyname'],
-            'EnterCompanyAddressHere' => $data['companyinfo']['companyaddress'],
-            'EnterCompanyWebsiteHere' => $data['companyinfo']['website'],
-            'EnterCompanyEmailHere' => $data['companyinfo']['companyemail'],
+            'EnterLinkHere' => $data['website'] . 'pay-now.html',
+            'EnterCompanyNameHere' => $data['companyname'],
+            'EnterCompanyAddressHere' => $data['companyaddress'],
+            'EnterCompanyWebsiteHere' => $data['website'],
+            'EnterCompanyEmailHere' => $data['companyemail'],
         ];
     }
 }

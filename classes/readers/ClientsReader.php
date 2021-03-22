@@ -71,13 +71,13 @@ class ClientsReader extends Reader
         $clientEmails = $entityReader->Read('client', 'email');
         $clientEmails = array_column($clientEmails, 'label', 'value');
         foreach ($clientEmails as $key => $value) {
-            $parsedClientEmails[$key] = $this->parseMultipleEmails($value);
+            $parsedClientEmails[$key] = self::parseMultipleEmails($value);
         }
 
         return $parsedClientEmails;
     }
 
-    public function parseMultipleEmails(string $email)
+    public static function parseMultipleEmails(string $email)
     {
         // Here, I'm assuming that we want to send invoices
         // to all contacts. We'll put the emails inside

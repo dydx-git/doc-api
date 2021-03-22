@@ -70,8 +70,7 @@ class ThankYouMailer extends Mailer
 
         $emailContent = $this->prepareEmailBody($data);
 
-        $clientsReader = new ClientsReader();
-        $clientEmail = $clientsReader->parseMultipleEmails($data['clientemail']);
+        $clientEmail = ClientsReader::parseMultipleEmails($data['clientemail']);
 
         $company = new Company((int)$data['companyid']);
         $gmail = new GmailAuthenticator($company);

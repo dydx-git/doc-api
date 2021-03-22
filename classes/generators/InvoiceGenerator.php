@@ -65,7 +65,7 @@ class InvoiceGenerator
             ],
             [
                 'clientinfo' => [
-                    'client.id',
+                    'client.id(clientid)',
                     'client.name(clientname)',
                     'client.address(clientaddress)',
                     'paym',
@@ -73,7 +73,7 @@ class InvoiceGenerator
                     'client.email(clientemail)',
                 ],
                 'companyinfo' => [
-                    'company.id',
+                    'company.id(companyid)',
                     'company.name(companyname)',
                     'company.email(companyemail)',
                     'website',
