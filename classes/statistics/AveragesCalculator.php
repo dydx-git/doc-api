@@ -72,7 +72,7 @@ class AveragesCalculator
     {
         $headDate = new DateTime();
 
-        $base_date = new DateTime('-4 months');
+        $base_date = new DateTime('-3 months');
         $evaluation_period = $base_date->diff($headDate);
 
         $designCount = $this->database->count('design', [
