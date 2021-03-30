@@ -5,12 +5,16 @@ namespace statistics;
 use DatabaseConnector;
 use DateTime;
 use Medoo\Medoo;
+use utilities\WorkTimeCalculator;
 
 // every method here calculates average for some sort of data even
 // though the word *Average* isn't explicitly used in method names
 class AveragesCalculator
 {
     private Medoo $database;
+    private const AVGWORKINGDAYSINAMONTH = 20.907;
+    private const AVGWEEKSINAMONTH = 4.345;
+    private const AVGWORKINGDAYSINAWEEK = self::AVGWORKINGDAYSINAMONTH / self::AVGWEEKSINAMONTH;
 
     public function __construct()
     {
@@ -72,17 +76,17 @@ class AveragesCalculator
     {
         $headDate = new DateTime();
 
-        $base_date = new DateTime('-3 months');
-        $evaluation_period = $base_date->diff($headDate);
+        $baseDate = new DateTime('-3 months');
+        $evaluationDays = WorkTimeCalculator::getWorkingDays($baseDate, $headDate);
 
         $designCount = $this->database->count('design', [
             'date[<>]' => [
-                $base_date->format('Y-m-d'), $headDate->format('Y-m-d'),
+                $baseDate->format('Y-m-d'), $headDate->format('Y-m-d'),
             ],
         ]);
 
         return round(
-            $designCount / ($evaluation_period->days / 7)
+            $designCount / ($evaluationDays / self::AVGWORKINGDAYSINAWEEK)
         );
     }
 
@@ -96,10 +100,12 @@ class AveragesCalculator
             }
 
             $clientAddedDate = new DateTime($value['date_added']);
-            $interval = $clientAddedDate->diff($pastMonth);
-            $numberOfMonths = ($interval->format('%y') * 12) + $interval->format('%m');
-
-            $numberOfMonths = $numberOfMonths == 0 ? 1 : $numberOfMonths;
+            try {
+                $intervalDays = WorkTimeCalculator::getWorkingDays($clientAddedDate, $pastMonth);
+            } catch (\Throwable $th) {
+                continue;
+            }
+            $numberOfMonths = $intervalDays / self::AVGWORKINGDAYSINAMONTH;
 
             $arrayData[$key]['value'] = round($arrayData[$key]['value'] / $numberOfMonths, 2);
 
