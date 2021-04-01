@@ -124,8 +124,14 @@ class EmailController extends Controller
         echo json_encode($result);
     }
 
-    public function labelUnmatchedEmailsAction(int $companyId)
+    public function labelUnmatchedEmailsAction(string $companyId)
     {
+        $companyShorthandToId = [
+            'bww' => 2,
+            'itec' => 1,
+            'thread' => 3
+        ];
+        $companyId = $companyShorthandToId[$companyId];
         $company = new Company((int)$companyId);
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
