@@ -30,13 +30,11 @@ class InvoiceReminder extends InvoiceMailer
             return false;
         }
 
-        $templatePath = __DIR__ . '/../../templates/client/reminder.html';
+        $templatePath = __DIR__ . '/../../templates/client/invoice-email/reminder.html';
         $emailContent = $this->prepareEmailBody(array_merge($clientData, $companyData), $templatePath);
-
         $company = new Company((int)$companyData['companyid']);
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getMessagesHelper();
-
         $send = $gmail->sendEmail(
             [
                 'name' => $clientData['clientname'],
