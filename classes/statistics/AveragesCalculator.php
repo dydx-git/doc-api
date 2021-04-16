@@ -92,7 +92,7 @@ class AveragesCalculator
 
     private function divideByMonthForEachRespectively(array $arrayData): array
     {
-        $pastMonth = new DateTime('-2 month');
+        $pastMonth = new DateTime('first monday of -2 month');
 
         foreach ($arrayData as $key => $value) {
             if ($value['value'] < 10) {
@@ -100,12 +100,11 @@ class AveragesCalculator
             }
 
             $clientAddedDate = new DateTime($value['date_added']);
-            try {
-                $intervalDays = WorkTimeCalculator::getWorkingDays($clientAddedDate, $pastMonth);
-            } catch (\Throwable $th) {
-                continue;
-            }
-            $numberOfMonths = $intervalDays / self::AVGWORKINGDAYSINAMONTH;
+
+            if ($clientAddedDate > $pastMonth) continue;
+            
+            $workingDays = WorkTimeCalculator::getWorkingDays($clientAddedDate, $pastMonth);
+            $numberOfMonths = $workingDays / self::AVGWORKINGDAYSINAMONTH;
 
             $arrayData[$key]['value'] = round($arrayData[$key]['value'] / $numberOfMonths, 2);
 

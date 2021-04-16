@@ -79,22 +79,30 @@ class WorkTimeCalculator
         return $nonWorkingDays;
     }
 
+    private static function getYearsInBetween(DateTime $startDate, DateTime $endDate) {
+        $result = [];
+        for ($currentYear = (int) $startDate->format('Y'); $currentYear <= (int) $endDate->format('Y'); $currentYear++) { 
+            $result[] = $currentYear;
+        }
+        return $result;
+    }
+
     public static function getWorkingDays(DateTime $startDate, DateTime $endDate)
     {
         // do strtotime calculations just once
-        $startDate = $startDate->getTimestamp();
-        $endDate = $endDate->getTimestamp();
-
+        
         if ($startDate > $endDate) {
             throw new Exception("startDate is greater than endDate", 1);
             return false;
         }
-
-        $yearsInBetween = range(gmdate('Y', $startDate), gmdate('Y', strtotime($endDate)));
+        $yearsInBetween = self::getYearsInBetween($startDate, $endDate);
         $holidays = [];
         foreach ($yearsInBetween as $year) {
-            array_merge(self::getFederalHolidaysForYear($year), $holidays);
+            $holidays = array_merge(self::getFederalHolidaysForYear($year), $holidays);
         }
+        
+        $startDate = $startDate->getTimestamp();
+        $endDate = $endDate->getTimestamp();
 
         //The total number of days between the two dates. We compute the no. of seconds and divide it to 60*60*24
         //We add one to inlude both dates in the interval.
