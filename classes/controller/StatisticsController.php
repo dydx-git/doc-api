@@ -4,8 +4,10 @@ namespace Controller;
 
 use DateTime;
 use statistics\AveragesCalculator;
+use statistics\CalculationHelper;
 use statistics\Comparator;
 use statistics\CompilationsGenerator;
+use utilities\WorkTimeCalculator;
 
 class StatisticsController extends Controller
 {
@@ -200,6 +202,13 @@ class StatisticsController extends Controller
         $date = new DateTime("first day of -{$idparent} month");
         $comparator = new Comparator();
         echo json_encode($comparator->getVendorSpecificSummary($id, $date));
+    }
+
+    public function workingDaysAction($id = '') {
+        $firstDay = new DateTime("first day of -$id months");
+        $lastDay = new DateTime("last day of -1 months");
+        
+        echo json_encode(WorkTimeCalculator::getWorkingDays($firstDay, $lastDay));
     }
 
     public function topClientsOfEmployeeAction()
