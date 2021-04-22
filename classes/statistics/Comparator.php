@@ -159,12 +159,9 @@ class Comparator
     {
         $designCount = CalculationHelper::sumLeftChestAndFullback($forMonth, $vendorid);
 
-        $numberOfMonths = CalculationHelper::monthsPassedSinceCalculator($forMonth);
-        $designCount = CalculationHelper::divideByMonthsPassed($designCount, $numberOfMonths);
-
         $result = [];
         foreach ($designCount as $key => $value) {
-            $result[$key] = $value['avg'];
+            $result[$key] = $value['count'];
         }
         $result['name'] = reset($designCount)['name'];
 
