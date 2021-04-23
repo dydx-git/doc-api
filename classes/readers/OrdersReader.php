@@ -48,6 +48,22 @@ class OrdersReader extends Reader
         return $this->bindOrRemoveAdditionalInfo($designData, $showAllOrders);
     }
 
+    public function shouldRead(DateTime $lastFetched): bool
+    {
+        $lastUpdated = $this->database->select(
+            'logs',
+            'last_updated',
+            [
+                'table_name' => 'design',
+                'ORDER' => ['id' => 'DESC'],
+                'LIMIT' => 1
+            ]
+        );
+        $lastUpdated = new DateTime(reset($lastUpdated));
+
+        return $lastUpdated > $lastFetched;
+    }
+
     public function readSelectedColumnsWithinThisMonth(array $columnsToInclude, $monthFromNow = '-1')
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);

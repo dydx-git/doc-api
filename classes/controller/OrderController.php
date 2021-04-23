@@ -16,12 +16,26 @@ class OrderController extends Controller
     {
         $ordersReader = new OrdersReader();
 
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        if (!$post || !$post['date']) {
+            $lastFetched = new DateTime('-1 week');
+        } else {
+            $lastFetched = new DateTime($post['date']);
+        }
+        
+        if (!$ordersReader->shouldRead($lastFetched)) {
+            http_response_code(204);
+            return false;
+        }
+
         $result = ('all' == $id)
             ? $ordersReader->Read(true)
             : $ordersReader->Read(false);
 
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
+        return true;
     }
 
     public function createAction()
