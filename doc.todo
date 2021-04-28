@@ -95,3 +95,5 @@
  ✔ fix fullback and left chest counter @done(20-11-29 11:24)
  ✔ send thank you email to clients when marked paid @done(21-03-15 22:19)
  ✔ refactor InvoiceSender and ReminderInvoiceSender to DRY @done(21-03-17 23:22)
+ ✔ read revision data into orders read @done(21-04-29 01:08)
+ ✔ add status to pending revision @done(21-04-29 01:09)
