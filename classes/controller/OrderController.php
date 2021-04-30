@@ -23,7 +23,7 @@ class OrderController extends Controller
         } else {
             $lastFetched = new DateTime($post['date']);
         }
-        
+
         if (!$ordersReader->shouldRead($lastFetched)) {
             http_response_code(204);
             return false;
@@ -138,12 +138,21 @@ class OrderController extends Controller
         echo json_encode($result);
     }
 
-    public function toggleStatusAction()
+    public function toggleStatusAction(string $id = '')
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
+        if ($id == 'revision') {
+            $tableName = 'revision';
+            $columnName = 'designid';
+            $additionalClause = " ORDER BY id DESC LIMIT 1";
+        } else {
+            $tableName = 'design';
+            $columnName = 'id';
+            $additionalClause = "";
+        }
         $result = $this->database->query(
-            'UPDATE `design` SET `status` = IF(`status` = 1, 0, 1) WHERE `id` = :id',
+            "UPDATE `$tableName` SET `status` = IF(`status` = 1, 0, 1) WHERE `$columnName` = :id" . $additionalClause,
             [
                 ':id' => $post['id']
             ]

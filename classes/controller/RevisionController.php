@@ -12,9 +12,11 @@ class RevisionController extends Controller
 
         $result = $this->database->insert('revision', [
             'description' => $post['desc'],
-            'date' => (new DateTime())->format('Y-m-d'),
+            'date' => (new DateTime())->format('Y-m-d H:i:s'),
             'designid' => $post['designid']
         ])->rowCount() !== 0 ? true : false;
+
+        $result = $result and $this->markDesignCompleted($post['designid']);
 
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
@@ -46,5 +48,15 @@ class RevisionController extends Controller
         ], [
             'id' => $post['id']
         ]);
+    }
+
+    private function markDesignCompleted($designId)
+    {
+        return $this->database->query(
+            "UPDATE `design` SET `status` = 1 WHERE `id` = :id",
+            [
+                ':id' => $designId
+            ]
+        )->rowCount() !== 0 ? true : false;
     }
 }

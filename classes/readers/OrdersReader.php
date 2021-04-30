@@ -85,23 +85,35 @@ class OrdersReader extends Reader
     {
         $designsRanker = new SerialRanker();
 
-        $revisions = $this->database->select(
+        $revisionCount = $this->database->select(
             'revision',
             [
+                'id' => Medoo::raw("MAX(id)"),
                 'count' => Medoo::raw("COUNT(id)"),
+                'designid'
+            ],
+            [
+                'designid' => array_column($designs, 'designid'),
+                'GROUP' => 'designid',
+                'ORDER' => ['id' => 'DESC']
+            ]
+        );
+        $revisionCountByDesignId = array_column($revisionCount, 'count', 'designid');
+        $latestRevisionIds = array_column($revisionCount, 'id');
+
+        $revisionStatus = $this->database->select(
+            'revision',
+            [
                 'status',
                 'designid'
             ],
             [
-                'GROUP' => 'designid'
+                'id' => $latestRevisionIds,
+                'GROUP' => 'designid',
+                'ORDER' => ['id' => 'DESC']
             ]
         );
-
-        $revisionsByDesignId = [];
-        foreach ($revisions as $revision) {
-            $revisionsByDesignId[$revision['designid']]['count'] = $revision['count'];
-            $revisionsByDesignId[$revision['designid']]['status'] = $revision['status'];
-        }
+        $revisionStatusByDesignId = array_column($revisionStatus, 'status', 'designid');
 
         foreach ($designs as $design) {
             if ($showAllOrders) {
@@ -114,9 +126,9 @@ class OrdersReader extends Reader
 
 
             $revisionStatus = null;
-            if (array_key_exists($design['designid'], $revisionsByDesignId)) {
-                $design['revisionCount'] = $revisionsByDesignId[$design['designid']]['count'];
-                $revisionStatus = $revisionsByDesignId[$design['designid']]['status'];
+            if (array_key_exists($design['designid'], $revisionCountByDesignId)) {
+                $design['revisionCount'] = $revisionCountByDesignId[$design['designid']];
+                $revisionStatus = $revisionStatusByDesignId[$design['designid']];
             } else {
                 $design['revisionCount'] = 0;
             }
@@ -138,8 +150,11 @@ class OrdersReader extends Reader
                     $diff = $designDate->diff($this->now);
                     $hoursPassed = $diff->h + ($diff->days * 24);
 
-                    if (is_null($revisionStatus) || $revisionStatus == OrderStatus::DONE()) {
+                    if (is_null($revisionStatus)) {
                         $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
+                        if ($design['rush'] == OrderStatus::RUSH()) {
+                            $design['statusInfo'] = 'Rush';
+                        }
                     } else {
                         $design['statusInfo'] = 'Revision';
                     }
@@ -147,11 +162,7 @@ class OrdersReader extends Reader
                     break;
             }
 
-            if ($design['rush'] == OrderStatus::RUSH()) {
-                $design['statusInfo'] = 'Rush';
-            }
-
-            $design['serial'] = $designsRanker->Rank($design['status'], $design['serial']);
+            $design['serial'] = $designsRanker->Rank($combinedStatus, $design['serial']);
 
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
 
