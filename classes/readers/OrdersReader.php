@@ -56,7 +56,7 @@ class OrdersReader extends Reader
             'last_updated',
             [
                 'table_name' => 'design',
-                'ORDER' => ['id' => 'DESC'],
+                'ORDER' => ['last_updated' => 'DESC'],
                 'LIMIT' => 1
             ]
         );
