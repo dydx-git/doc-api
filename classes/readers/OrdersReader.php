@@ -3,6 +3,7 @@
 namespace Readers;
 
 use DateTime;
+use DateTimeZone;
 use enums\OrderStatus;
 use Medoo\Medoo;
 use utilities\SerialRanker;
@@ -60,7 +61,8 @@ class OrdersReader extends Reader
                 'LIMIT' => 1
             ]
         );
-        $lastUpdated = new DateTime(reset($lastUpdated));
+        $lastUpdated = new DateTime(reset($lastUpdated), new DateTimeZone('America/New_York'));
+        $lastUpdated->setTimezone(new DateTimeZone('Asia/Karachi'));
 
         return $lastUpdated > $lastFetched;
     }
