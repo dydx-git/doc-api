@@ -18,15 +18,16 @@ class OrderController extends Controller
 
         $post = json_decode(file_get_contents('php://input'), true);
 
-        if (!$post || !$post['date']) {
-            $lastFetched = new DateTime('-1 week');
-        } else {
-            $lastFetched = new DateTime($post['date']);
-        }
-
-        if (!$ordersReader->shouldRead($lastFetched)) {
-            http_response_code(204);
-            return false;
+        if (!$post || !((bool) $post['doUpdate'])) {
+            if (!$post || !$post['date']) {
+                $lastFetched = new DateTime('-1 week');
+            } else {
+                $lastFetched = new DateTime($post['date']);
+            }
+            if (!$ordersReader->shouldRead($lastFetched)) {
+                http_response_code(204);
+                return false;
+            }
         }
 
         $result = ('all' == $id)
