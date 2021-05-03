@@ -18,22 +18,34 @@ class OrderController extends Controller
 
         $post = json_decode(file_get_contents('php://input'), true);
 
-        if (!$post || !((bool) $post['doUpdate'])) {
-            if (!$post || !$post['date']) {
-                $lastFetched = new DateTime('-1 week');
-            } else {
-                $lastFetched = new DateTime($post['date']);
-            }
-            if (!$ordersReader->shouldRead($lastFetched)) {
-                http_response_code(204);
-                return false;
-            }
+        if (!$post) {
+            http_response_code(405);
+            return false;
+        }
+
+        if (array_key_exists('doUpdate', $post) && (bool) $post['doUpdate']) {
+            $result = ('all' == $id)
+                ? $ordersReader->Read(true)
+                : $ordersReader->Read(false);
+            $result ? http_response_code(200) : http_response_code(500);
+            echo json_encode($result);
+            return true;
+        }
+
+        if (array_key_exists('date', $post)) {
+            $lastFetched = new DateTime($post['date']);
+        } else {
+            $lastFetched = new DateTime('-1 week');
+        }
+
+        if (!$ordersReader->shouldRead($lastFetched)) {
+            http_response_code(204);
+            return false;
         }
 
         $result = ('all' == $id)
             ? $ordersReader->Read(true)
             : $ordersReader->Read(false);
-
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
         return true;
