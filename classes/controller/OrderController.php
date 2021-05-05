@@ -226,6 +226,11 @@ class OrderController extends Controller
         return $this->database->query('UPDATE `design` SET `serial` = `id`')->rowCount() !== 0 ? true : false;
     }
 
+    public function toggleReorderAction() 
+    {
+        return $this->database->query('REPLACE INTO `logs` (`id`, `table_name`, `status`) VALUES (2, `design`, IF(`status` = 1, 0, 1))')->rowCount() !== 0 ? true : false;
+    }
+
     public function employeePendingReadAction()
     {
         $auth = new Login();
