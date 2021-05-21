@@ -21,12 +21,12 @@ class LeadsWriter extends Writer
         $now = new DateTime();
 
         $reader = new LeadsReader();
-        $leadsToday = $reader->Read($pageNum, [
-            WorkTimeCalculator::getDayStartTime(),
-            WorkTimeCalculator::getDayEndTime()
+        $leadsRecent = $reader->Read($pageNum, [
+            new DateTime('-2 hours'),
+            new DateTime()
         ]);
 
-        if (count($leadsToday) == 0) {
+        if (count($leadsRecent) == 0) {
             return $this->database->insert(
                 'content',
                 [
@@ -38,8 +38,8 @@ class LeadsWriter extends Writer
             )->rowCount() !== 0 ? true : false;
         }
 
-        $leadsToday = reset($leadsToday);
-        $contentDifference = (strlen($content) - strlen($leadsToday['content'])) / abs(strlen($leadsToday['content']));
+        $leadsRecent = reset($leadsRecent);
+        $contentDifference = (strlen($content) - strlen($leadsRecent['content'])) / abs(strlen($leadsRecent['content']));
 
         if ($contentDifference < -.60) {
             // if more than 60% content is missing from
@@ -51,10 +51,10 @@ class LeadsWriter extends Writer
         return $this->database->update(
             'content',
             [
-                'content' => $content
+                'content' => $content,
             ],
             [
-                'id' => $leadsToday['id']
+                'id' => $leadsRecent['id']
             ]
         )->rowCount() !== 0 ? true : false;
     }
