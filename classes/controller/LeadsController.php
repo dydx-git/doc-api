@@ -25,6 +25,12 @@ class LeadsController extends Controller
             echo json_encode(false);
             return false;
         }
-        echo json_encode($leadsWriter->Write((int)$post->pageNum, $post->content));
+        if (!$leadsWriter->Write((int)$post->pageNum, $post->content)) {
+            http_response_code(500);
+            echo json_encode('something went wrong');
+            return false;
+        }
+        echo json_encode(true);
+        return true;
     }
 }

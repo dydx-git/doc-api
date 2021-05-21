@@ -6,13 +6,18 @@ use auth\Login;
 use DateTime;
 use utilities\WorkTimeCalculator;
 use Readers\LeadsReader;
+use TypeError;
 
 class LeadsWriter extends Writer
 {
     public function Write(int $pageNum = 1, string $content = null): bool
     {
         $authenticator = new Login();
-        $currentEmployeeId = $authenticator->getCurrentEmployeeId();
+        try {
+            $currentEmployeeId = $authenticator->getCurrentEmployeeId();
+        } catch (TypeError $th) {
+            return false;
+        }
         $now = new DateTime();
 
         $reader = new LeadsReader();
