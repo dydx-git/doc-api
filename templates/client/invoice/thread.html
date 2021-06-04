@@ -1,170 +1,167 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="utf-8" />
-    <title>Invoice #{{ result }}</title>
 
-    <style>
-      body {
-        font-family: "Open Sans", sans-serif;
-        line-height: 1.25;
-      }
+<head>
+  <meta charset="utf-8" />
+  <title>Invoice #{{ result }}</title>
 
-      .invoice-box table {
-        width: 100%;
-        line-height: inherit;
-        text-align: left;
-      }
+  <style>
+    body {
+      font-family: "Open Sans", sans-serif;
+      line-height: 1.25;
+    }
 
-      .invoice-box table td {
-        padding: 5px;
-        vertical-align: top;
-      }
+    .invoice-box table {
+      width: 100%;
+      line-height: inherit;
+      text-align: left;
+    }
 
-      .invoice-box table tr td:nth-child(2) {
-        text-align: right;
-      }
+    .invoice-box table td {
+      padding: 5px;
+      vertical-align: top;
+    }
 
+    .invoice-box table tr td:nth-child(2) {
+      text-align: right;
+    }
+
+    .invoice-box table tr.top table td {
+      padding-bottom: 20px;
+    }
+
+    .invoice-box table tr.top table td.title {
+      font-size: 45px;
+      line-height: 45px;
+      color: #333;
+    }
+
+    .invoice-box table tr.information table td {
+      padding-bottom: 40px;
+    }
+
+    .invoice-box table tr.heading td {
+      background: #eee;
+      border-bottom: 1px solid #ddd;
+      font-weight: bold;
+    }
+
+    .invoice-box table tr.details td {
+      padding-bottom: 20px;
+    }
+
+    .invoice-box table tr.item td {
+      border-bottom: 1px solid #eee;
+    }
+
+    .invoice-box table tr.item.last td {
+      border-bottom: none;
+    }
+
+    .invoice-box table tr.total td:nth-child(2) {
+      border-top: 2px solid #eee;
+      font-weight: bold;
+    }
+
+    @media only screen and (max-width: 600px) {
       .invoice-box table tr.top table td {
-        padding-bottom: 20px;
-      }
-
-      .invoice-box table tr.top table td.title {
-        font-size: 45px;
-        line-height: 45px;
-        color: #333;
+        width: 100%;
+        display: block;
+        text-align: center;
       }
 
       .invoice-box table tr.information table td {
-        padding-bottom: 40px;
+        width: 100%;
+        display: block;
+        text-align: center;
       }
+    }
 
-      .invoice-box table tr.heading td {
-        background: #eee;
-        border-bottom: 1px solid #ddd;
-        font-weight: bold;
-      }
+    /** RTL **/
+    .rtl {
+      direction: rtl;
+      font-family: Tahoma, "Helvetica Neue", "Helvetica", Helvetica, Arial,
+        sans-serif;
+    }
 
-      .invoice-box table tr.details td {
-        padding-bottom: 20px;
-      }
+    .rtl table {
+      text-align: right;
+    }
 
-      .invoice-box table tr.item td {
-        border-bottom: 1px solid #eee;
-      }
+    .rtl table tr td:nth-child(2) {
+      text-align: left;
+    }
+  </style>
+</head>
+{% if client.paym != 'ch' %}
+{% set paym = 'Check' %}
+{% if client.paym == 'tc' %}
+{% set paym = 'Not Available' %}
+{% set percent = 2.9 %}
+{% elseif client.paym == 'pp' %}
+{% set paym = 'PayPal' %}
+{% set percent = 2.9 %}
+{% elseif client.paym == 'cc' %}
+{% set paym = 'Card' %}
+{% set percent = 2.39 %}
+{% endif %}
+{% endif %}
 
-      .invoice-box table tr.item.last td {
-        border-bottom: none;
-      }
 
-      .invoice-box table tr.total td:nth-child(2) {
-        border-top: 2px solid #eee;
-        font-weight: bold;
-      }
+<body>
+  <div class="invoice-box">
+    <table cellpadding="0" cellspacing="0">
+      <tr class="top">
+        <td colspan="4">
+          <table>
+            <tr>
+              <td class="title">
+                <img src="./img/thread-logo.png" style="width: 100%; max-width: 300px;" />
+              </td>
 
-      @media only screen and (max-width: 600px) {
-        .invoice-box table tr.top table td {
-          width: 100%;
-          display: block;
-          text-align: center;
-        }
+              <td>
+                Invoice #: {{ result }}<br />
+                Month of: {{now | date("F Y")}}<br />
+                Due date: {{ now | date("m")+1 }}/15/{{ now | date("Y") }}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
 
-        .invoice-box table tr.information table td {
-          width: 100%;
-          display: block;
-          text-align: center;
-        }
-      }
+      <tr class="information">
+        <td colspan="4">
+          <table>
+            <tr>
+              <td>
+                Thread Tapes<br />
+                803 S Florida St. #4<br />
+                Arlington, VA 22204
+                <br>T: (347) 706-3039
+                <br>threadtapes@gmail.com
+              </td>
 
-      /** RTL **/
-      .rtl {
-        direction: rtl;
-        font-family: Tahoma, "Helvetica Neue", "Helvetica", Helvetica, Arial,
-          sans-serif;
-      }
-
-      .rtl table {
-        text-align: right;
-      }
-
-      .rtl table tr td:nth-child(2) {
-        text-align: left;
-      }
-    </style>
-  </head>
-  {% if client.paym != 'ch' %}
-    {% set paym = 'Check' %} 
-    {% if client.paym == 'tc' %} 
-      {% set paym = 'Not Available' %} 
-      {% set percent = 2.9 %} 
-    {% elseif client.paym == 'pp' %}
-      {% set paym = 'PayPal' %} 
-      {% set percent = 2.9 %}
-    {% elseif client.paym == 'cc' %}
-      {% set paym = 'Card' %}
-      {% set percent = 2.39 %} 
-    {% endif %}
-  {% endif %}
-
-  
-  <body>
-    <div class="invoice-box">
-      <table cellpadding="0" cellspacing="0">
-        <tr class="top">
-          <td colspan="4">
-            <table>
-              <tr>
-                <td class="title">
-                  <img
-                    src="./img/thread-logo.png"
-                    style="width: 100%; max-width: 300px;"
-                  />
-                </td>
-
-                <td>
-                  Invoice #: {{ result }}<br />
-                  Month of: {{now | date("F Y")}}<br />
-                  Due date: {{ now | date("m")+1 }}/15/{{ now | date("Y") }}
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-
-        <tr class="information">
-          <td colspan="4">
-            <table>
-              <tr>
-                <td>
-                  Thread Tapes<br />
-                  803 S Florida St. #4<br />
-                  Arlington, VA 22204
-                  <br>T: (347) 706-3039
-                  <br>threadtapes@gmail.com
-                </td>
-
-                <td>
-                  {{ client.clientname }}<br />
-                  {% set address = client.clientaddress|split(',') %}
-                  {{ address[0] }} <br />
-                  {{ address[1:]|join(', ') }}  <br />
-                  {% set email = client.clientemail|split('/') %} 
-                  {% set length = email|length %} 
-                  {% if length >= 2 %} 
-                    {% set length = length-1 %} {{ email[0] }}
-                    <span><br />{{ "and " ~ length ~ ' more email(s)'}}</span>
-                  {% else %}
-                    {{ client.clientemail|length > 30 ? client.clientemail|slice(0,
-              30) ~ '...' : client.clientemail }}
-              {% endif %}
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-      <table
-        style="
+              <td>
+                {{ client.clientname }}<br />
+                {% set address = client.clientaddress|split(',') %}
+                {{ address[0] }} <br />
+                {{ address[1:]|join(', ') }} <br />
+                {% set email = client.clientemail|split('/') %}
+                {% set length = email|length %}
+                {% if length >= 2 %}
+                {% set length = length-1 %} {{ email[0] }}
+                <span><br />{{ "and " ~ length ~ ' more email(s)'}}</span>
+                {% else %}
+                {{ client.clientemail|length > 30 ? client.clientemail|slice(0,
+                30) ~ '...' : client.clientemail }}
+                {% endif %}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+    <table style="
           border: 1px solid #ccc;
           border-collapse: collapse;
           margin: 0;
@@ -172,271 +169,255 @@
           width: 100%;
           table-layout: fixed;
           margin-bottom: 20px;
-        "
-        width="100%"
-      >
-        <thead>
-          <tr
-            style="border: 1px solid #630000; padding: 0.35em;"
-            bgcolor="#f8f8f8"
-          >
-            <th
-              scope="col"
-              style="
+        " width="100%">
+      <thead>
+        <tr style="border: 1px solid #630000; padding: 0.35em;" bgcolor="#f8f8f8">
+          <th scope="col" style="
                 padding: 0.625em;
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
-              "
-              align="center"
-            >
-              Due Date
-            </th>
-            <th
-              scope="col"
-              style="
+              " align="center">
+            Due Date
+          </th>
+          <th scope="col" style="
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
-              "
-              align="center"
-            >
-              Subtotal
-            </th>
-            <th
-              scope="col"
-              style="
+              " align="center">
+            Subtotal
+          </th>
+          <th scope="col" style="
                 padding: 0.625em;
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
-              "
-              align="center"
-            >
-              Transaction Charges ({{ percent }}%)
-            </th>
-            <th
-              scope="col"
-              style="
+              " align="center">
+            Transaction Charges ({{ percent }}%)
+          </th>
+          <th scope="col" style="
                 padding: 0.625em;
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
-              "
-              align="center"
-            >
-              Total
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            style="
+              " align="center">
+            Total
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="
               background-color: #f8f8f8;
               border: 1px solid #ddd;
               padding: 0.35em;
-            "
-            bgcolor="#f8f8f8"
-          >
-            <td data-label="Account" style="text-align: center;" align="center">
-              {{ "now"|date(" F 15 Y") }}
-            </td>
-            <td
-              data-label="Due Date"
-              style="text-align: center;"
-              align="center"
-            >
-              ${{ "%.2f" | format(amount) }}
-            </td>
-            <td data-label="Amount" style="text-align: center;" align="center">
-              ${{ "%.2f" | format(charges) }}
-            </td>
-            <td data-label="Period" style="text-align: center;" align="center">
-              ${{ "%.2f" | format(amount + charges) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <table
-        style="
+            " bgcolor="#f8f8f8">
+          <td data-label="Account" style="text-align: center;" align="center">
+            {{ "now"|date(" F 15 Y") }}
+          </td>
+          <td data-label="Due Date" style="text-align: center;" align="center">
+            ${{ "%.2f" | format(amount) }}
+          </td>
+          <td data-label="Amount" style="text-align: center;" align="center">
+            ${{ "%.2f" | format(charges) }}
+          </td>
+          <td data-label="Period" style="text-align: center;" align="center">
+            ${{ "%.2f" | format(amount + charges) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table style="
           border: 1px solid #ccc;
           border-collapse: collapse;
           margin: 0;
           padding: 0;
           width: 100%;
           table-layout: fixed;
-        "
-        width="100%"
-      >
-        <caption>
-          <span style="font-size: 1.5em; margin: 0.5em 0 0.75em;"
-            >Statement Summary</span
-          >
-          <p style="text-align: justify;">
-            This invoice is billed from the first of {{ now |date("F Y") }} to the last date of the same month.
-                  If you have a credit card on file with us, it'll be charged 10 days after issuing this invoice. Any complaints regarding the invoice will be fully honored at any time.<br><br>
-                  <a href="https://www.threadtapes.com/pay-now.html">If you pay through PayPal or online then please visit this link.</a>
-          </p>
-        </caption>
-        <thead>
-          <tr
-            style="
+        " width="100%">
+      <caption>
+        <span style="font-size: 1.5em; margin: 0.5em 0 0.75em;">Statement Summary</span>
+        <p style="text-align: justify;">
+          This invoice is billed from the first of {{ now |date("F Y") }} to the last date of the same month.
+          If you have a credit card on file with us, it'll be charged 10 days after issuing this invoice. Any complaints
+          regarding the invoice will be fully honored at any time.<br><br>
+          <a href="https://www.threadtapes.com/pay-now.html">If you pay through PayPal or online then please visit this
+            link.</a>
+        </p>
+      </caption>
+      <thead>
+        <tr style="
               background-color: #8b0000;
               border: 1px solid #630000;
               padding: 0.35em;
-            "
-            bgcolor="#f8f8f8"
-          >
-            <th
-              scope="col"
-              style="
+            " bgcolor="#f8f8f8">
+          <th scope="col" style="
                 padding: 0.625em;
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
                 color: white;
-              "
-              align="center"
-            >
-              #
-            </th>
-            <th
-              scope="col"
-              style="
+              " align="center">
+            #
+          </th>
+          <th scope="col" style="
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
                 color: white;
-              "
-              align="justify"
-            >
-              Design Name
-            </th>
-            <th
-              scope="col"
-              style="
+              " align="justify">
+            Design Name
+          </th>
+          <th scope="col" style="
                 padding: 0.625em;
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
                 color: white;
-              "
-              align="center"
-            >
-              Date
-            </th>
-            <th
-              scope="col"
-              style="
+              " align="center">
+            Date
+          </th>
+          <th scope="col" style="
                 padding: 0.625em;
                 text-align: center;
                 font-size: 0.85em;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
                 color: white;
-              "
-              align="center"
-            >
-              Price
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {% if designs.0 is defined %}
-            {% for design in designs %}
-              <tr
-                style="
+              " align="center">
+            Price
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for design in designs %}
+        <tr style="
                   background-color: #f8f8f8;
                   border: 1px solid #ddd;
                   padding: 0.35em;
-                "
-                bgcolor="#f8f8f8"
-              >
-                <td data-label="Account" style="text-align: center;" align="center">
-                  {{ loop.index }}
-                </td>
-                <td
-                  data-label="Due Date"
-                  style="text-align: left;"
-                  align="justify"
-                >
-                  {{ design.designname }}
-                </td>
-                <td data-label="Amount" style="text-align: center;" align="center">
-                  {{ design.date | date('dS F') }}
-                </td>
-                <td data-label="Period" style="text-align: center;" align="center">
-                  ${{ design.price }}
-                </td>
-              </tr>
-            {% endfor %}
-          {% else %}
-            <tr
-                style="
+                " bgcolor="#f8f8f8">
+          <td data-label="Account" style="text-align: center;" align="center">
+            {{ loop.index }}
+          </td>
+          <td data-label="Due Date" style="text-align: left;" align="justify">
+            {{ design.designname }}
+          </td>
+          <td data-label="Amount" style="text-align: center;" align="center">
+            {{ design.date | date('dS F') }}
+          </td>
+          <td data-label="Period" style="text-align: center;" align="center">
+            ${{ design.price }}
+          </td>
+        </tr>
+        {% endfor %}
+        {% if pct_paid_designs.0 is defined %}
+        <br>
+        <tr style="
+              background-color: #8b0000;
+              border: 1px solid #630000;
+              padding: 0.35em;
+            " bgcolor="#f8f8f8">
+          <th scope="col" style="
+                padding: 0.625em;
+                text-align: center;
+                font-size: 0.85em;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: white;
+              " align="center">
+            #
+          </th>
+          <th scope="col" style="
+                text-align: center;
+                font-size: 0.85em;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: white;
+              " align="justify">
+            Design Name
+          </th>
+          <th scope="col" style="
+                padding: 0.625em;
+                text-align: center;
+                font-size: 0.85em;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: white;
+              " align="center">
+            Quantity
+          </th>
+          <th scope="col" style="
+                padding: 0.625em;
+                text-align: center;
+                font-size: 0.85em;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: white;
+              " align="center">
+            Price
+          </th>
+        </tr>
+        {% for design in pct_paid_designs %}
+        <tr style="
                   background-color: #f8f8f8;
                   border: 1px solid #ddd;
                   padding: 0.35em;
-                "
-                bgcolor="#f8f8f8"
-              >
-                <td data-label="Account" style="text-align: center;" align="center">
-                  1
-                </td>
-                <td
-                  data-label="Due Date"
-                  style="text-align: left;"
-                  align="justify"
-                >
-                  {{ designs.designname }}
-                </td>
-                <td data-label="Amount" style="text-align: center;" align="center">
-                  {{ designs.date | date('dS F') }}
-                </td>
-                <td data-label="Period" style="text-align: center;" align="center">
-                  ${{ designs.price }}
-                </td>
-              </tr>
-          {% endif %}
-        </tbody>
-      </table>
-      <table style="margin-left: 410px;">
-        <tbody>
-          <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td style="text-align: right;" align="right">
-              <b>Subtotal:</b>
-            </td>
-            <td>${{ "%.2f" | format(amount) }}</td>
-          </tr>
-          <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td style="text-align: right; white-space: nowrap; overflow: hidden;" align="right">
-              <b>Transaction Charges:</b>
-            </td>
-            <td>${{ "%.2f" | format(charges) }}</td>
-          </tr>
-          <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td style="text-align: right;" align="right">
-              <span style="color: 8b0000;"><b>Total:</b></span>
-            </td>
-            <td>${{ "%.2f" | format(amount + charges) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </body>
+                " bgcolor="#f8f8f8">
+          <td data-label="Account" style="text-align: center;" align="center">
+            {{ loop.index }}
+          </td>
+          <td data-label="Due Date" style="text-align: left;" align="justify">
+            {{ design.designname }}
+          </td>
+          <td data-label="Amount" style="text-align: center;" align="center">
+            {{ design.designname | patchQuantityExtractorFilter }} pieces
+          </td>
+          <td data-label="Period" style="text-align: center;" align="center">
+            -${{ design.amount_paid }}
+          </td>
+        </tr>
+        {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+    <table style="margin-left: 410px;">
+      <tbody>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td style="text-align: right;" align="right">
+            <b>Subtotal:</b>
+          </td>
+          <td>${{ "%.2f" | format(amount - amount_paid_already) }}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td style="text-align: right; white-space: nowrap; overflow: hidden;" align="right">
+            <b>Transaction Charges:</b>
+          </td>
+          <td>${{ "%.2f" | format(charges) }}</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td style="text-align: right;" align="right">
+            <span style="color: 8b0000;"><b>Total:</b></span>
+          </td>
+          <td>${{ "%.2f" | format(amount + charges - amount_paid_already) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+
 </html>

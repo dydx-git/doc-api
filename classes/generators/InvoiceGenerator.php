@@ -27,6 +27,7 @@ class InvoiceGenerator
                 'design.name(designname)',
                 'price',
                 'date',
+                'amount_paid' => Medoo::raw('TRUNCATE(price * pct_paid / 100, 2)')
             ],
             Medoo::raw(
                 'WHERE
@@ -43,8 +44,17 @@ class InvoiceGenerator
             return false;
         }
 
+        $designsWithSomePercentOfAmountPaid = array_values(array_filter(
+            $designs,
+            function ($design) {
+                return ($design['amount_paid'] != 0);
+            }
+        ));
+
         $invoicingInfo = $this->getClientAndCompanyInfo($clientid);
         $invoicingInfo['designinfo'] = $designs;
+
+        $invoicingInfo['designInfoOfPctPaid'] = $designsWithSomePercentOfAmountPaid;
 
         // writing/updating to database the new/revised invoice data
         $invoicesWriter = new InvoicesWriter();

@@ -66,11 +66,10 @@
  ✔ allow sending invoices directly @done(21-03-15 22:19)
  ✔ use TinyMCE for sales leads @done(20-03-18 01:50)
  ✔ allow user accounts @done(20-01-02 12:47)
- @low ☐ allow more liberal control over reminder emails
+ ✘ @low ☐ allow more liberal control over reminder emails @cancelled(21-06-04 01:34)
  ✘ add company name field while adding client @cancelled(20-03-21 06:21)
  ✔ @low ☐ Add 'revised' label to invoices when amount changes @done(20-11-29 11:22)
  ✔ add 'no transaction' option in add_client template @done(20-03-20 19:43)
- @low ☐ build an algorithm for easy sales rep switching for clients
  ✔ ☐ investigate why designs are not added @done(20-04-06 20:48)
  ✔ Make the daily design count live @done(20-03-19 20:19)
  ☐ Make client design averages a weighted average by each month
@@ -97,3 +96,6 @@
  ✔ refactor InvoiceSender and ReminderInvoiceSender to DRY @done(21-03-17 23:22)
  ✔ read revision data into orders read @done(21-04-29 01:08)
  ✔ add status to pending revision @done(21-04-29 01:09)
+ ✘ update revenue to the latest every time 'generate revenue' method is called @cancelled(21-06-04 01:34)
+ ☐ build an algorithm for easy sales rep switching for clients
+ ☐ extract itec's invoice template's inline styles into style tag

@@ -30,6 +30,12 @@ class InvoiceSender extends InvoiceMailer
     {
         [$pdf, $clientData, $companyData, $invoiceId] = $this->getClientInvoiceData($clientId, $outputMode);
 
+        $isDataFetchSuccessful = (bool) array_product([$pdf, $clientData, $companyData, $invoiceId]);
+
+        if (!$isDataFetchSuccessful) {
+            return false;
+        }
+
         $templatePath = __DIR__ . '/../../templates/client/invoice-email/' . $clientData['paym'] . '/email.html';
         $emailContent = $this->prepareEmailBody(array_merge($clientData, $companyData), $templatePath);
 

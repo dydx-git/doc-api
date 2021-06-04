@@ -8,6 +8,7 @@ use enums\InvoicePDFOutputMode;
 use Medoo\Medoo;
 use Readers\InvoicesReader;
 use Twig;
+use Twig\TwigFilter;
 
 class InvoicePdfGenerator
 {
@@ -24,6 +25,13 @@ class InvoicePdfGenerator
         $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
         $this->twig = new Twig\Environment($loader, ['debug' => true]);
         $this->twig->addExtension(new \Twig\Extension\DebugExtension());
+
+        $patchQuantityExtractorFilter = new TwigFilter("patchQuantityExtractorFilter", function (string $text) {
+            $matches = [];
+            if (preg_match('/([\d,]+)\s+(pieces|pcs)/i', $text, $matches)) return $matches[1];
+            return 0;
+        });
+        $this->twig->addFilter($patchQuantityExtractorFilter);
     }
 
     public function generate(int $clientid, InvoicePDFOutputMode $outputMode, DateTime $yearMonth = null)
@@ -54,9 +62,12 @@ class InvoicePdfGenerator
         $company = (int)$data['companyinfo']['companyid'];
         $company = $companies[$company];
         $amount = array_sum(array_column($data['designinfo'], 'price'));
+        $amountPaidAlready = array_sum(array_column($data['designInfoOfPctPaid'], 'amount_paid'));
         $htmlContent = $this->twig->render("client/invoice/$company.html", [
             'client' => $data['clientinfo'],
             'designs' => $data['designinfo'],
+            'pct_paid_designs' => $data['designInfoOfPctPaid'],
+            'amount_paid_already' => $amountPaidAlready,
             'amount' => $amount,
             'charges' => $paymCharges[$data['clientinfo']['paym']] * $amount / 100,
             'result' => $invoiceId,

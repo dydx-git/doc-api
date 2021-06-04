@@ -73,12 +73,16 @@ class InvoiceController extends Controller
 
         if (!$post) {
             echo 'nothing posted';
-            http_response_code(500);
+            http_response_code(400);
             return false;
         }
 
         $InvoiceSender = new InvoiceSender();
-        $InvoiceSender->send($post['id'], $post['mode']);
+        if (!$InvoiceSender->send($post['id'], $post['mode'])) {
+            echo 'data fetch failed. most probably no designs exist';
+            http_response_code(500);
+            return false;
+        }
     }
 
     public function sendPaymentReminderAction()

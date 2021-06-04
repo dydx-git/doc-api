@@ -73,13 +73,14 @@
         <div>{{ client.phone }}</div>
         <div class="email">
           {% set email = client.clientemail|split('/') %} {% set length =
-            email|length %} {% if length >= 2 %} {% set length = length-1 %}
+          email|length %} {% if length >= 2 %} {% set length = length-1 %}
           <a href="mailto:{{ email[0] }}" style="color: #270044; text-decoration: none;">{{ email[0] }}
           </a>
           <span><br />{{ "and " ~ length ~ ' more email(s)'}}</span>
           {% else %}
-          <a href="mailto:{{ client.clientemail }}" style="color: #270044; text-decoration: none;">{{ client.clientemail|length > 30 ? client.clientemail|slice(0,
-              30) ~ '...' : client.clientemail }}
+          <a href="mailto:{{ client.clientemail }}" style="color: #270044; text-decoration: none;">{{
+            client.clientemail|length > 30 ? client.clientemail|slice(0,
+            30) ~ '...' : client.clientemail }}
           </a>
           {% endif %}
         </div>
@@ -132,20 +133,17 @@
             DESIGN NAME
           </th>
           <th class="unit" style="
-                padding: 20px;
-                text-align: right;
+                text-align: center;
                 border-bottom: 1px solid #ffffff;
                 white-space: nowrap;
                 font-weight: normal;
                 background: #dddddd;
-              " align="right">
+              " align="center">
             DATE
           </th>
           <th class="unit" style="
-                padding: 20px;
                 text-align: center;
                 border-bottom: 1px solid #ffffff;
-                white-space: nowrap;
                 font-weight: normal;
                 background: #dddddd;
               " align="center"></th>
@@ -190,15 +188,14 @@
           <td class="unit" style="
                 padding: 10px;
                 border-bottom: 1px solid #ffffff;
-                text-align: right;
+                text-align: center;
                 background: #dddddd;
                 font-size: 1.2em;
                 margin: 0 10px 5px 0;
-              " align="right">
+              " align="center">
             {{ design.date | date('dS F') }}
           </td>
           <td class="unit" style="
-                padding: 10px;
                 border-bottom: 1px solid #ffffff;
                 text-align: center;
                 background: #dddddd;
@@ -262,6 +259,120 @@
           </td>
         </tr>
         {% endif %}
+        {% if pct_paid_designs.0 is defined %}
+        <tr>
+          <td colspan="5" style="
+          text-align: center;
+          padding: 10px 20px;
+          background: #ffffff;
+          font-size: 1.2em;
+          white-space: nowrap;">
+            25% AMOUNT PAID FOR PATCHES:
+          </td>
+        </tr>
+        <br>
+        <tr>
+          <th class="no" style="
+                padding: 20px;
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                font-size: 1.6em;
+                background: #dddddd;
+              " align="center">
+            #
+          </th>
+          <th class="desc" style="
+                padding: 20px;
+                background: #eeeeee;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                text-align: left;
+              " align="left">
+            DESIGN NAME
+          </th>
+          <th class="unit" style="
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                background: #dddddd;
+              " align="center">
+            QUANTITY
+          </th>
+          <th class="unit" style="
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                font-weight: normal;
+                background: #dddddd;
+              " align="center"></th>
+          <th class="total" style="
+                padding: 20px;
+                text-align: center;
+                border-bottom: 1px solid #ffffff;
+                white-space: nowrap;
+                font-weight: normal;
+                background: #eeeeee;
+              " align="center">
+            PRICE
+          </th>
+        </tr>
+        {% for design in pct_paid_designs %}
+        <tr>
+          <td class="no" style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                font-size: 1.2em;
+                background: #dddddd;
+              " align="center">
+            {{ loop.index }}
+          </td>
+          <td class="desc" style="
+                padding: 10px;
+                background: #eeeeee;
+                border-bottom: 1px solid #ffffff;
+                text-align: left;
+              " align="left">
+            <h3 style="
+                  font-size: 1.2em;
+                  font-weight: normal;
+                  margin: 0 10px 5px 0;
+                ">
+              {{ design.designname }}
+            </h3>
+          </td>
+          <td class="unit" style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                background: #dddddd;
+                font-size: 1.2em;
+                margin: 0 10px 5px 0;
+              " align="center">
+            {{ design.designname | patchQuantityExtractorFilter }} pieces
+          </td>
+          <td class="unit" style="
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                background: #dddddd;
+                font-size: 1.2em;
+                margin: 0 10px 5px 0;
+              " align="center"></td>
+          <td class="total" style="
+                padding: 10px;
+                border-bottom: 1px solid #ffffff;
+                text-align: center;
+                background: #eeeeee;
+                font-size: 1.2em;
+              " align="center">
+            -${{ design.amount_paid }}
+          </td>
+        </tr>
+        {% endfor %}
+        {% endif %}
       </tbody>
       <tfoot>
         <tr>
@@ -295,7 +406,7 @@
                 white-space: nowrap;
                 border-top: none;
               " align="right">
-            ${{ "%.2f" | format(amount) }}
+            ${{ "%.2f" | format(amount - amount_paid_already) }}
           </td>
         </tr>
         <tr>
@@ -329,7 +440,7 @@
                 white-space: nowrap;
                 border-top: 1px solid #aaaaaa;
               " align="right">
-            ${{ "%.2f"|format(charges) }}
+            ${{ "%.2f" | format(charges) }}
           </td>
         </tr>
         <tr>
@@ -366,7 +477,7 @@
                 font-size: 1.4em;
                 border-top: 1px solid #270044;
               " align="right">
-            ${{ "%.2f" | format(amount + charges) }}
+            ${{ "%.2f" | format(amount + charges - amount_paid_already) }}
           </td>
         </tr>
       </tfoot>
