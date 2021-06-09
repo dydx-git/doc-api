@@ -127,9 +127,10 @@ class GmailClientHelper
         $emails['designName'][] = $this->speller->check(ucwords($subject));
         $attachments = $this->getAttachments($id, $msg->getPayload()->parts);
         foreach ($attachments as $attachment) {
-            $attachment = ucwords($this->speller->removeExtensions($attachment['filename']));
-            if (!in_array($attachment, $emails['designName'])) {
-                $emails['designName'][] = $attachment;
+            $attachmentsWithoutExt = ucwords($this->speller->removeExtensions($attachment['filename']));
+            if (!in_array($attachmentsWithoutExt, $emails['designName'])) {
+                $emails['designName'][] = $attachmentsWithoutExt;
+                $emails['attachments'][] = $attachment['filename'];
             }
         }
 
@@ -183,9 +184,10 @@ class GmailClientHelper
     {
         $subject = strtolower($subject);
         $subject = preg_replace("/Re\:|re\:|RE\:|Fwd\:|fwd\:|fw\:|FWD\:/i", '', $subject);
-        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', 'lc', 'fb', 'embroidery'];
+        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', '(resized)', '( )', 'edit', '(rev.)', 'hat', 'cap', 'lc', 'fb', 'embroidery', 'rev.', 'logo_sew'];
         $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', trim($subject));
         $subject = preg_replace('!\s+!', ' ', $subject);
+        $subject = str_replace("( )", "", $subject);
         return $subject;
     }
 
@@ -259,9 +261,11 @@ class GmailClientHelper
         }
     }
 
-    public function getLocalSavedMessageIdsGroupedByThreads(bool $unprocessedOnly = true)
+    public function getLocalSavedMessageIdsGroupedByThreadsWithinARange(array $dateRange = [], bool $unprocessedOnly = true)
     {
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
         $result = $this->database->select(
             'gmail_msgs',
             [
@@ -307,19 +311,19 @@ class GmailClientHelper
     public function verifyDesignEntry()
     {
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelectedColumnsWithinThisMonth([
+        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany([
             'design.id(id)',
             'design.name(design(name))',
             'date',
             'clientid'
-        ]);
+        ], ['baseTime' => new DateTime('-1 year'), 'endTime' => new DateTime('+1 year')], $this->company);
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
 
-        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreads();
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-1 year'), 'endTime' => new DateTime('+1 year')]);
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
@@ -440,10 +444,9 @@ class GmailClientHelper
                         $designDate = new DateTime($result[0]['date']);
                         $diff = $designDate->diff($messageReceivedDate)->d;
 
-                        if ($diff > 2) {
+                        if ($diff > 3) {
                             continue;
                         }
-
                         $this->addToProcessedThreads($threadId, $possibleDesignName, $result[0]['id']);
                         $matchFound = true;
                         break 3;
@@ -453,8 +456,8 @@ class GmailClientHelper
             if (!$matchFound) {
                 $this->addToProcessedThreads($threadId, null, null);
             }
+            $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
         }
-        $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
     }
 
     public function getDateTimeFromHexId(string $id): DateTime
@@ -481,7 +484,7 @@ class GmailClientHelper
 
     private function isNameTooLong($possibleDesignName)
     {
-        return strlen($possibleDesignName) > 50;
+        return strlen($possibleDesignName) > 50 || substr_count($possibleDesignName, ' ') > 3;
     }
 
     public function readLabels()

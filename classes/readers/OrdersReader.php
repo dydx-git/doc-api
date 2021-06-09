@@ -4,6 +4,7 @@ namespace Readers;
 
 use DateTime;
 use DateTimeZone;
+use enums\Company;
 use enums\OrderStatus;
 use Medoo\Medoo;
 use utilities\SerialRanker;
@@ -81,6 +82,27 @@ class OrdersReader extends Reader
                     $dateRange['baseTime']->format('Y-m-d H:i:s'),
                     $dateRange['endTime']->format('Y-m-d H:i:s')
                 ]
+            ]
+        );
+    }
+
+    public function readSelectedColumnsWithinARangeOfASpecificCompany(array $columnsToInclude, array $dateRange = [], Company $company)
+    {
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id']
+            ],
+            $columnsToInclude,
+            [
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ],
+                'companyid' => $company->getValue()
             ]
         );
     }
