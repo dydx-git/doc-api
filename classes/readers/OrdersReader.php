@@ -36,6 +36,7 @@ class OrdersReader extends Reader
                 'serial',
                 'design.name(design(name))',
                 'price',
+                'pct_paid(pctpaid)',
                 'status',
                 'date',
                 'rush',
@@ -67,10 +68,11 @@ class OrdersReader extends Reader
         return $lastUpdated > $lastFetched;
     }
 
-    public function readSelectedColumnsWithinThisMonth(array $columnsToInclude, $monthFromNow = '-1')
+    public function readSelectedColumnsWithinARange(array $columnsToInclude, array $dateRange = [])
     {
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
-
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
         return $this->database->select(
             'design',
             $columnsToInclude,

@@ -95,7 +95,8 @@ class OrderController extends Controller
                 'vendorid' => $post['vendorid'],
                 'date' => $date,
                 'price' => $post['price'],
-                'rush' => $post['rush']
+                'rush' => $post['rush'],
+                'pct_paid' => $post['pctAmountPaid']
             ],
             [
                 'id' => $post['id']
@@ -226,7 +227,7 @@ class OrderController extends Controller
         return $this->database->query('UPDATE `design` SET `serial` = `id`')->rowCount() !== 0 ? true : false;
     }
 
-    public function toggleReorderAction() 
+    public function toggleReorderAction()
     {
         return $this->database->query('REPLACE INTO `logs` (`id`, `table_name`, `status`) VALUES (2, `design`, IF(`status` = 1, 0, 1))')->rowCount() !== 0 ? true : false;
     }
