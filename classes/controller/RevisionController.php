@@ -43,10 +43,21 @@ class RevisionController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
+        if (!trim($post['desc'])) {
+            return $this->delete($post['id']);
+        }
+
         $this->database->update('revision', [
             'description' => $post['desc']
         ], [
             'id' => $post['id']
+        ]);
+    }
+
+    private function delete(int $id)
+    {
+        $this->database->delete('revision', [
+            'id' => $id
         ]);
     }
 
