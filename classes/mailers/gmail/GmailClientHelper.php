@@ -1,6 +1,7 @@
 <?php
 
 use enums\Company;
+use GuzzleHttp\Exception\RequestException;
 use wataridori\SFS\SimpleFuzzySearch;
 use Medoo\Medoo;
 use Readers\ClientsReader;
@@ -96,7 +97,11 @@ class GmailClientHelper
 
     public function getMessageDetails(string $id, array $allClientEmails = [], bool $includeEmailBody = false)
     {
-        $msg = $this->getMessage($id);
+        try {
+            $msg = $this->getMessage($id);
+        } catch (RequestException $th) {
+            return false;
+        }
         if (!$msg) {
             return false;
         }
@@ -310,18 +315,10 @@ class GmailClientHelper
 
     public function verifyDesignEntry()
     {
-        $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany([
-            'design.id(id)',
-            'design.name(design(name))',
-            'date',
-            'clientid'
-        ], ['baseTime' => new DateTime('-1 year'), 'endTime' => new DateTime('+1 year')], $this->company);
+        $fuzzy = $this->initializeSearch();
 
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
-
-        $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
 
         $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-1 year'), 'endTime' => new DateTime('+1 year')]);
 
@@ -331,6 +328,7 @@ class GmailClientHelper
         }
 
         $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
+        $successCounter = 0;
 
         // continue signifies an unsuccessful partial search
         // break signifies a match
@@ -350,105 +348,22 @@ class GmailClientHelper
                         continue;
                     }
 
-                    if ($this->isNameTooLong($possibleDesignName)) {
-                        // if the query is too long or has lots
-                        // of words then there's a possibility that it'll 
-                        // attract many false positives. Hence, we leave
-                        // the searching to the "breaking recursive" modules
-                        $results = [];
-                    } else {
-                        $results = $fuzzy->search($possibleDesignName);
-                    }
-                    // breaking recursive modules:
-                    $i = -1;
-                    while (!$results) {
-                        if ($i < -3) {
-                            break;
-                        }
-                        $modifiedDesignName = explode(' ', $possibleDesignName, $i);
-                        $i--;
-                        if (count($modifiedDesignName) < 1) {
-                            break;
-                        }
-                        $modifiedDesignName = trim(implode(' ', $modifiedDesignName));
-                        if (!$modifiedDesignName) {
-                            continue;
-                        }
-                        if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
-                            break;
-                        }
-                        if (strlen($modifiedDesignName) > 30) {
-                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                            continue;
-                        }
-                        $results = $fuzzy->search($modifiedDesignName);
-                        if (!$results) {
-                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                            continue;
-                        }
-                        if (count($results) > 5) {
-                            $results = [];
-                            break;
-                        }
-                    }
-
-                    $j = 2;
-                    while (!$results) {
-                        if ($j > 5) {
-                            break;
-                        }
-                        $modifiedDesignName = explode(' ', $possibleDesignName, $j);
-                        $j++;
-                        $modifiedDesignName = end($modifiedDesignName);
-                        if (!$modifiedDesignName) {
-                            continue;
-                        }
-                        if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
-                            break;
-                        }
-                        if (strlen($modifiedDesignName) > 30) {
-                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                            continue;
-                        }
-                        $results = $fuzzy->search($modifiedDesignName);
-                        if (!$results) {
-                            $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                            continue;
-                        }
-                        if (count($results) > 5) {
-                            $results = [];
-                            break;
-                        }
-                    }
+                    [$results, $unsuccessfulSearchTerms] = $this->recursiveBreakSearch($fuzzy, $possibleDesignName, $unsuccessfulSearchTerms);
 
                     if (!$results) {
-                        $unsuccessfulSearchTerms[] = $possibleDesignName;
-
                         continue;
                     }
 
                     foreach ($results as $result) {
-                        $clientEmail = $clientEmails[$result[0]['clientid']];
-                        $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
-
-                        if (in_array($clientEmail[0] . $possibleDesignName . $result[0]['name'], $unsuccessfulSearchTerms)) {
+                        if (!$this->isClientSame($clientEmails, $result, $detail['email'], $possibleDesignName, $unsuccessfulSearchTerms)) {
                             continue;
                         }
-
-                        if (!in_array($detail['email'], $clientEmail)) {
-                            $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
-
-                            continue;
-                        }
-
-                        $designDate = new DateTime($result[0]['date']);
-                        $diff = $designDate->diff($messageReceivedDate)->d;
-
-                        if ($diff > 3) {
+                        if (!$this->isEmailDesignDateClose(new DateTime($result[0]['date']), $messageReceivedDate)) {
                             continue;
                         }
                         $this->addToProcessedThreads($threadId, $possibleDesignName, $result[0]['id']);
                         $matchFound = true;
+                        $successCounter++;
                         break 3;
                     }
                 }
@@ -458,6 +373,118 @@ class GmailClientHelper
             }
             $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
         }
+        return $successCounter;
+    }
+
+    private function initializeSearch($dateRange = [])
+    {
+        $reader = new OrdersReader();
+        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany([
+            'design.id(id)',
+            'design.name(design(name))',
+            'date',
+            'clientid'
+        ], $dateRange, $this->company);
+
+        $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
+        return $fuzzy;
+    }
+
+    private function isEmailDesignDateClose(DateTime $designDate, DateTime $emailDate, int $daysOld = 3)
+    {
+        $diff = $designDate->diff($emailDate)->d;
+
+        return $diff <= $daysOld;
+    }
+
+    private function isClientSame(array $clientEmails, array $result, string $addressInEmail, string $possibleDesignName, array $unsuccessfulSearchTerms)
+    {
+        $clientEmail = $clientEmails[$result[0]['clientid']];
+        $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
+
+        if (in_array($clientEmail[0] . $possibleDesignName . $result[0]['name'], $unsuccessfulSearchTerms)) {
+            return false;
+        }
+
+        if (!in_array($addressInEmail, $clientEmail)) {
+            $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
+            return false;
+        }
+        return true;
+    }
+
+    private function recursiveBreakSearch(SimpleFuzzySearch $fuzzy, string $subject, array $unsuccessfulSearchTerms)
+    {
+        $results = [];
+        if (!$this->isNameTooLong($subject)) {
+            $results = $fuzzy->search($subject);
+        }
+        $i = -1;
+        while (!$results) {
+            if ($i < -3) {
+                break;
+            }
+            $modifiedDesignName = explode(' ', $subject, $i);
+            $i--;
+            if (count($modifiedDesignName) < 1) {
+                break;
+            }
+            $modifiedDesignName = trim(implode(' ', $modifiedDesignName));
+            if (!$modifiedDesignName) {
+                continue;
+            }
+            if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
+                break;
+            }
+            if (strlen($modifiedDesignName) > 30) {
+                $unsuccessfulSearchTerms[] = $modifiedDesignName;
+                continue;
+            }
+            $results = $fuzzy->search($modifiedDesignName);
+            if (!$results) {
+                $unsuccessfulSearchTerms[] = $modifiedDesignName;
+                continue;
+            }
+            if (count($results) > 5) {
+                $results = [];
+                break;
+            }
+        }
+
+        $j = 2;
+        while (!$results) {
+            if ($j > 5) {
+                break;
+            }
+            $modifiedDesignName = explode(' ', $subject, $j);
+            $j++;
+            $modifiedDesignName = end($modifiedDesignName);
+            if (!$modifiedDesignName) {
+                continue;
+            }
+            if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
+                break;
+            }
+            if (strlen($modifiedDesignName) > 30) {
+                $unsuccessfulSearchTerms[] = $modifiedDesignName;
+                continue;
+            }
+            $results = $fuzzy->search($modifiedDesignName);
+            if (!$results) {
+                $unsuccessfulSearchTerms[] = $modifiedDesignName;
+                continue;
+            }
+            if (count($results) > 5) {
+                $results = [];
+                break;
+            }
+        }
+
+        if (!$results) {
+            $unsuccessfulSearchTerms[] = $subject;
+        }
+
+        return [$results, $unsuccessfulSearchTerms];
     }
 
     public function getDateTimeFromHexId(string $id): DateTime
@@ -484,7 +511,7 @@ class GmailClientHelper
 
     private function isNameTooLong($possibleDesignName)
     {
-        return strlen($possibleDesignName) > 50 || substr_count($possibleDesignName, ' ') > 3;
+        return strlen($possibleDesignName) > 50 || strlen(preg_replace('/\S/', '', $possibleDesignName)) > 3;
     }
 
     public function readLabels()
@@ -624,6 +651,7 @@ class GmailClientHelper
             // echo 'Message with ID: '.$message->getId().' retrieved.';
         } catch (Exception $e) {
             echo 'An error occurred: ' . $e->getMessage();
+            return false;
         }
     }
 
