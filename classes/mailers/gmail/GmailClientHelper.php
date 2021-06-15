@@ -107,7 +107,7 @@ class GmailClientHelper
         }
         $headers = $msg->getPayload()->getHeaders();
         $currentSender = strtolower($this->getCurrentSender($headers)['email']);
-        if ($allClientEmails && !$this->isEmailProcessingNeeded($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
+        if ($allClientEmails && !$this->isEmailFromKnownClient($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
             return false;
         }
         if ($includeEmailBody) {
@@ -130,6 +130,7 @@ class GmailClientHelper
         // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
         $emails['designName'][] = $this->speller->check(ucwords($subject));
+        $emails['attachments'] = [];
         $attachments = $this->getAttachments($id, $msg->getPayload()->parts);
         foreach ($attachments as $attachment) {
             $attachmentsWithoutExt = ucwords($this->speller->removeExtensions($attachment['filename']));
@@ -313,6 +314,23 @@ class GmailClientHelper
         ])->rowCount() !== 0 ? true : false;
     }
 
+    public function suggestCompletedDesigns()
+    {
+        $fuzzy = $this->initializeSearch();
+
+        $clientsReader = new ClientsReader();
+        $clientEmails = $clientsReader->getAllEmails();
+
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange();
+
+        if (!$relevantThreadIds) {
+            echo json_encode('no threads found');
+            return false;
+        }
+
+        $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
+    }
+
     public function verifyDesignEntry()
     {
         $fuzzy = $this->initializeSearch();
@@ -320,7 +338,7 @@ class GmailClientHelper
         $clientsReader = new ClientsReader();
         $clientEmails = $clientsReader->getAllEmails();
 
-        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-1 year'), 'endTime' => new DateTime('+1 year')]);
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange();
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
@@ -487,6 +505,11 @@ class GmailClientHelper
         return [$results, $unsuccessfulSearchTerms];
     }
 
+    private function isDesignComplete(array $attachments): bool
+    {
+        return false;
+    }
+
     public function getDateTimeFromHexId(string $id): DateTime
     {
         $milliseconds = hexdec(substr($id, 0, -5));
@@ -574,7 +597,7 @@ class GmailClientHelper
         return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
     }
 
-    public function isEmailProcessingNeeded($currentSender, $clientEmails, $searchForId = false)
+    protected function isEmailFromKnownClient($currentSender, $clientEmails, $searchForId = false)
     {
         if (!$currentSender) {
             return false;
