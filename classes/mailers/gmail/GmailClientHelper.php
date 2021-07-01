@@ -54,47 +54,41 @@ class GmailClientHelper
         return $this->getMultipleMessagesDetails($messageIds);
     }
 
-    public function readAllInAMonth(string $monthFromNow = '-1')
+    public function readAllWithinARange(array $dateRange = [])
     {
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
         // listIds is a child method but vscode can't find
         // it for some reason
-        $messageIdsThreads = $this->listIds(
+        $inboxIdsThreads = $this->listIds(
             'me',
             "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
         );
-
-        return $messageIdsThreads;
-    }
-
-    public function readAllInAWeek()
-    {
-        $headTime = new DateTime('+1 day');
-        $baseTime = new DateTime('-1 week');
-
-        // listIds is a child method but vscode can't find
-        // it for some reason
-        $messageIdsThreads = $this->listIds(
+        $sentIdsThreads = $this->listIds(
             'me',
-            "is:inbox after:{$baseTime->format('Y/n/j')} AND before:{$headTime->format('Y/n/j')}"
+            "is:sent after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
         );
 
-        return $messageIdsThreads;
+        return array_merge($inboxIdsThreads, $sentIdsThreads);
     }
 
     public function getMultipleMessagesDetails(array $messageIds, array $clientEmails = [], bool $convertToHtml = false, bool $removeEntities = false)
     {
         $clientsReader = new ClientsReader();
-        $allClientEmails = $clientEmails ?? $clientsReader->getAllEmails();
 
         $emails = [];
         foreach ($messageIds as $id) {
-            $emails[] = $this->getMessageDetails($id, $allClientEmails, $convertToHtml, $removeEntities);
+            $emails[] = $this->getMessageDetails($id, $clientEmails, $convertToHtml, $removeEntities);
         }
 
         return $emails;
     }
 
+    // this method operates in two modes (I know that's bad). One mode is to only
+    // allow emails from known clients to be processed and that only happens when
+    // @param $allClientEmails is defined otherwise it operates to only allow
+    // emails from current authenticated user to be processed
     public function getMessageDetails(string $id, array $allClientEmails = [], bool $includeEmailBody = false)
     {
         try {
@@ -106,6 +100,9 @@ class GmailClientHelper
             return false;
         }
         $headers = $msg->getPayload()->getHeaders();
+        if (!$allClientEmails && !$this->isEmailFromMe($headers)) {
+            return false;
+        }
         $currentSender = strtolower($this->getCurrentSender($headers)['email']);
         if ($allClientEmails && !$this->isEmailFromKnownClient($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
             return false;
@@ -133,10 +130,10 @@ class GmailClientHelper
         $emails['attachments'] = [];
         $attachments = $this->getAttachments($id, $msg->getPayload()->parts);
         foreach ($attachments as $attachment) {
+            $emails['attachments'][] = $attachment['filename'];
             $attachmentsWithoutExt = ucwords($this->speller->removeExtensions($attachment['filename']));
             if (!in_array($attachmentsWithoutExt, $emails['designName'])) {
                 $emails['designName'][] = $attachmentsWithoutExt;
-                $emails['attachments'][] = $attachment['filename'];
             }
         }
 
@@ -329,6 +326,49 @@ class GmailClientHelper
         }
 
         $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
+
+        foreach ($relevantThreadIds as $threadId => $messageIds) {
+            $messagesDetail = $this->getMultipleMessagesDetails($messageIds);
+
+            foreach ($messagesDetail as $detail) {
+                if (!$detail) {
+                    continue;
+                }
+                $messageReceivedDate = new DateTime($detail['date']);
+                if (!$this->isDesignComplete($detail['attachments'])) {
+                    continue;
+                }
+                foreach ($detail['designName'] as $possibleDesignName) {
+                    $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
+
+                    if ($this->isNameInvalid($possibleDesignName, $unsuccessfulSearchTerms)) {
+                        $unsuccessfulSearchTerms[] = $possibleDesignName;
+                        continue;
+                    }
+
+                    [$results, $unsuccessfulSearchTerms] = $this->recursiveBreakSearch($fuzzy, $possibleDesignName, $unsuccessfulSearchTerms);
+
+                    if (!$results) {
+                        continue;
+                    }
+
+                    foreach ($results as $result) {
+                        var_dump($result[0]['name'] . '</br>');
+                        break 3;
+                        // if (!$this->isClientSame($clientEmails, $result, $detail['email'], $possibleDesignName, $unsuccessfulSearchTerms)) {
+                        //     continue;
+                        // }
+                        // if (!$this->isEmailDesignDateClose(new DateTime($result[0]['date']), $messageReceivedDate)) {
+                        //     continue;
+                        // }
+                        // // $this->addToProcessedThreads($threadId, $possibleDesignName, $result[0]['id']);
+                        // // $matchFound = true;
+                        // break 3;
+                    }
+                }
+            }
+            // $this->addToProcessedThreads($threadId, null, null);
+        }
     }
 
     public function verifyDesignEntry()
@@ -505,9 +545,123 @@ class GmailClientHelper
         return [$results, $unsuccessfulSearchTerms];
     }
 
-    private function isDesignComplete(array $attachments): bool
+    private function isDesignComplete(array $attachments, int $numberOfAttachmentsNeeded = 4): bool
     {
-        return false;
+        if (count($attachments) < $numberOfAttachmentsNeeded) {
+            return false;
+        }
+        if (count($attachments) > 10) {
+            if (!$this->getPossibleAttachmentNames($attachments, $numberOfAttachmentsNeeded)) {
+                return false;
+            }
+        }
+        $extensionsProcessed = [];
+        $digitizingScore = 0;
+        $vectorScore = 0;
+        foreach ($attachments as $attachment) {
+            $extension = strtolower($this->speller->getExtensions($attachment));
+            if (!in_array($extension, $extensionsProcessed)) {
+                switch ($extension) {
+                    case '.dst':
+                        $digitizingScore += 0.2;
+                        break;
+                    case '.emb':
+                        $digitizingScore += 0.3;
+                        break;
+                    case '.pes':
+                        $digitizingScore += 0.1;
+                        break;
+                    case '.ai':
+                        $vectorScore += 0.1;
+                        break;
+                    case '.cdr':
+                        $vectorScore += 0.2;
+                        break;
+                    case '.svg':
+                        $vectorScore += 0.3;
+                        break;
+                }
+                $extensionsProcessed[] = $extension;
+            }
+        }
+        if ($digitizingScore > $vectorScore) {
+            return $this->areMostDigitizingFilesPresent($extensionsProcessed);
+        } else if ($digitizingScore == $vectorScore) {
+            return $this->areMostDigitizingFilesPresent($extensionsProcessed) || $this->areMostVectorFilesPresent($extensionsProcessed);;
+        } else {
+            return $this->areMostVectorFilesPresent($extensionsProcessed);
+        }
+    }
+
+    private function areMostDigitizingFilesPresent(array $extensions): bool
+    {
+        $completionProbability = 0;
+        foreach ($extensions as $extension) {
+            switch ($extension) {
+                case '.dst':
+                    $completionProbability += 0.3;
+                    break;
+                case '.emb':
+                    $completionProbability += 0.4;
+                    break;
+                case '.pdf':
+                    $completionProbability += 0.2;
+                    break;
+                case '.jpg':
+                    $completionProbability += 0.1;
+                    break;
+            }
+        }
+        return $completionProbability >= 0.8;
+    }
+    private function areMostVectorFilesPresent(array $extensions): bool
+    {
+        $completionProbability = 0;
+        foreach ($extensions as $extension) {
+            switch ($extension) {
+                case '.svg':
+                    $completionProbability += 0.25;
+                    break;
+                case '.ai':
+                    $completionProbability += 0.2;
+                    break;
+                case '.cdr':
+                    $completionProbability += 0.3;
+                    break;
+                case '.pdf':
+                    $completionProbability += 0.15;
+                    break;
+                case '.jpg':
+                    $completionProbability += 0.1;
+                    break;
+            }
+        }
+        return $completionProbability >= 0.75;
+    }
+
+    private function getPossibleAttachmentNames(array $attachments, int $numberOfAttachmentsNeeded): array
+    {
+        foreach ($attachments as $attachment) {
+            $attachment = $this->speller->removeExtensions($attachment);
+            $pieces = explode(' ', $attachment);
+            $baseName = ' ';
+            foreach ($pieces as $piece) {
+                if (strlen($piece) < 4) {
+                    $baseName = $piece . $baseName;
+                    continue;
+                }
+                $piece = $baseName . $piece;
+                $baseName = ' ';
+                break;
+            }
+            $baseDesignNames[] = trim($piece);
+        }
+        $filesBelongingToASingleJobCount = array_count_values($baseDesignNames);
+        $result = array_filter($filesBelongingToASingleJobCount, function ($n) use ($numberOfAttachmentsNeeded) {
+            return $n >= $numberOfAttachmentsNeeded;
+        });
+
+        return $result;
     }
 
     public function getDateTimeFromHexId(string $id): DateTime
@@ -643,6 +797,14 @@ class GmailClientHelper
         return $nameAndEmailAddress;
     }
 
+    private function isEmailFromMe($header): bool
+    {
+        $currentSender = $this->getHeader($header, 'From');
+        $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
+
+        return $nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail;
+    }
+
     private function extractEmailAddressAndNameFromHeader(string $headerEmail = null)
     {
         $data = ['name' => null, 'email' => null];
@@ -729,7 +891,7 @@ class GmailClientHelper
                 // $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
                 $attachments[] = [
                     'filename' => $part->filename,
-                    'mimeType' => $part->mimeType,
+                    // 'mimeType' => $part->mimeType,
                     // 'data' => strtr($attachment->data, '-_', '+/'),
                 ];
             } elseif (!empty($part->parts)) {

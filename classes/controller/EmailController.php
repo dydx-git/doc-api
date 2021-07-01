@@ -51,10 +51,12 @@ class EmailController extends Controller
             // assuming that we receive atleast 100 emails in total
             // from all companies in a week
             if ($messagesBeforeFifthOfMonth > 100) {
-                $relevantThreads = $threadsHelper->readAllInAWeek();
+                $endTime = new DateTime('+1 day');
+                $baseTime = new DateTime('-1 week');
+                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => $baseTime, 'endTime' => $endTime]);
                 echo json_encode("reading email messages from $aWeekAgo to $now");
             } else {
-                $relevantThreads = $threadsHelper->readAllInAMonth();
+                $relevantThreads = $threadsHelper->readAllWithinARange();
                 echo json_encode("reading email messages for the month");
             }
 

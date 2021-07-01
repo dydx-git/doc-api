@@ -66,13 +66,13 @@ class InvoiceController extends Controller
         $InvoiceSender->sendAll();
     }
 
-    public function sendInvoicePDFAction($id = '')
+    public function sendInvoicePDFAction()
     {
         ob_start();
         $post = json_decode(file_get_contents('php://input'), true);
         // decrement by 1 for compensating UI select box
         // limitation in setting 0 as a value
-        $id = ($id ?: -1) - 1;
+        // $id = ($id ?: -1) - 1;
 
         if (!$post) {
             echo 'nothing posted';
@@ -80,9 +80,9 @@ class InvoiceController extends Controller
             return false;
         }
 
-        $date = new DateTime("first day of -{$id} month");
+        $date = new DateTime($post['date']);
         $InvoiceSender = new InvoiceSender($date);
-        if (!$InvoiceSender->send($post['id'], $post['mode'])) {
+        if (!$InvoiceSender->send($post['client'], $post['mode'])) {
             echo 'data fetch failed. most probably no designs exist';
             http_response_code(500);
             return false;

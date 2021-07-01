@@ -14,7 +14,7 @@ class SpellChecker
         $this->params = 'mkt=en-us&mode=proof';
         $this->key = $ini['bingSpellCheckKey'];
         $this->headers = "Content-type: application/x-www-form-urlencoded\r\n" .
-        "Ocp-Apim-Subscription-Key: $this->key\r\n";
+            "Ocp-Apim-Subscription-Key: $this->key\r\n";
     }
 
     public function check(string $text)
@@ -59,8 +59,18 @@ class SpellChecker
         return $corrections;
     }
 
-    public function removeExtensions(string $text)
+    public function removeExtensions(string $text): string
     {
         return preg_replace('/\\.[^.\\s]{3,4}$/', '', $text);
+    }
+
+    public function getExtensions(string $text): string
+    {
+        $match = [];
+        $result = preg_match('/\\.[^.\\s]{3,4}$/', $text, $match);
+        if (!$result) {
+            return '';
+        }
+        return $match[0];
     }
 }
