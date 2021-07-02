@@ -30,7 +30,7 @@ class InvoiceSender extends InvoiceMailer
     {
         [$pdf, $clientData, $companyData, $invoiceId] = $this->getClientInvoiceData($clientId, $outputMode);
 
-        $isDataFetchSuccessful = (bool) array_product([$pdf, $clientData, $companyData, $invoiceId]);
+        $isDataFetchSuccessful = $pdf && $clientData && $companyData && $invoiceId;
 
         if (!$isDataFetchSuccessful) {
             return false;
