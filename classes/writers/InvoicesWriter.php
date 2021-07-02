@@ -33,9 +33,17 @@ class InvoicesWriter extends Writer
     public function WriteOrUpdateSingleInvoice(int $clientid, DateTime $yearMonth = null): bool
     {
         $invoiceReader = new InvoicesReader();
-        // if (!$invoiceReader->invoiceExists(null, $yearMonth)) {
-        //     return false;
-        // }
+        // do NOT generate invoice if revenue hasn't been 
+        // generated yet for previous month
+        if (!$invoiceReader->invoiceExists(null, $yearMonth)) {
+            $now = new DateTime();
+            // only allow invoice gen without revenue gen if
+            // request is for current month only
+            if ($yearMonth->format('Y-m') == $now->format('Y-m')) {
+                return true;
+            }
+            return false;
+        }
 
         $clientRevenueData = $this->calculateRevenuePerClient($clientid, $yearMonth);
 
