@@ -77,7 +77,7 @@ class InvoicePdfGenerator
         unset($data['designinfo']);
 
         $mpdf = new \Mpdf\Mpdf();
-        $mpdf->showImageErrors = true;
+        // $mpdf->showImageErrors = true;
         $mpdf->WriteHTML($htmlContent);
 
         header('Access-Control-Expose-Headers:Content-Disposition');
