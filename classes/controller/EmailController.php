@@ -87,6 +87,7 @@ class EmailController extends Controller
             $gmail = new GmailAuthenticator($company);
             $gmail = $gmail->getMessagesHelper();
             $gmail->verifyDesignEntry();
+            $gmail->suggestCompletedDesigns();
         }
     }
 
