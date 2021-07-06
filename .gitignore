@@ -6,3 +6,4 @@
 /credentials.ini
 /.phan/
 /var/
+/test.php
