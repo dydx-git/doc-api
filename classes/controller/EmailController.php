@@ -36,7 +36,7 @@ class EmailController extends Controller
         $aWeekAgo = $aWeekAgo->format('Y-m-d H:i:s');
         $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
         foreach ($result as $companyId) {
-            $company = new Company((int)$companyId);
+            $company = new Company((int)1);
             $gmail = new GmailAuthenticator($company);
             $threadsHelper = $gmail->getThreadsHelper();
             $messagesHelper = $gmail->getMessagesHelper();
@@ -53,21 +53,24 @@ class EmailController extends Controller
             if ($messagesBeforeFifthOfMonth > 100) {
                 $endTime = new DateTime('+1 day');
                 $baseTime = new DateTime('-1 week');
-                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => $baseTime, 'endTime' => $endTime]);
+                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => new DateTime('-7 day'), 'endTime' => new DateTime('+1 day')]);
                 echo json_encode("reading email messages from $aWeekAgo to $now");
             } else {
-                $relevantThreads = $threadsHelper->readAllWithinARange();
+                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => new DateTime('-7 day'), 'endTime' => new DateTime('+1 day')]);
                 echo json_encode("reading email messages for the month");
             }
 
             foreach ($relevantThreads as $threadId) {
-                $threadsHelper->save($threadId);
+                $isThreadSaved = $threadsHelper->save($threadId);
+                if (!$isThreadSaved) {
+                    continue;
+                }
                 foreach ($threadsHelper->getThread($threadId) as $message) {
                     $messageId = $message->getId();
                     $date = $messagesHelper->getDateTimeFromHexId($messageId);
-                    if ($date->format('Y-m') != $monthStartDate) {
-                        continue;
-                    }
+                    // if ($date->format('Y-m') != $monthStartDate) {
+                    //     continue;
+                    // }
                     // the colons in key names are important
                     $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId, ':date' => $date->format('Y-m-d H:i:s')]);
                 }

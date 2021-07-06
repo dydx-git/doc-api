@@ -1,6 +1,7 @@
 <?php
 
 use enums\Company;
+use enums\OrderStatus;
 use GuzzleHttp\Exception\RequestException;
 use wataridori\SFS\SimpleFuzzySearch;
 use Medoo\Medoo;
@@ -191,7 +192,7 @@ class GmailClientHelper
         $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', trim($subject));
         $subject = preg_replace('!\s+!', ' ', $subject);
         $subject = str_replace("( )", "", $subject);
-        return $subject;
+        return trim($subject);
     }
 
     private function createMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
@@ -313,12 +314,15 @@ class GmailClientHelper
 
     public function suggestCompletedDesigns()
     {
-        $fuzzy = $this->initializeSearch();
+        $dateRange = ['baseTime' => new DateTime('-20 days'), 'endTime' => new DateTime('+1 day')];
+        $fuzzy = $this->initializeSearch($dateRange, [
+            'design.id(id)',
+            'design.name(design(name))',
+            'status'
+        ]);
+        $designsStatus = array_column($fuzzy->arrayData, 'status', 'id');
 
-        $clientsReader = new ClientsReader();
-        $clientEmails = $clientsReader->getAllEmails();
-
-        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange();
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange($dateRange);
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
@@ -326,7 +330,7 @@ class GmailClientHelper
         }
 
         $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
-
+        $verifiedCompletedDesignIds = [];
         foreach ($relevantThreadIds as $threadId => $messageIds) {
             $messagesDetail = $this->getMultipleMessagesDetails($messageIds);
 
@@ -335,6 +339,9 @@ class GmailClientHelper
                     continue;
                 }
                 $messageReceivedDate = new DateTime($detail['date']);
+                if ($messageReceivedDate->format('Y-m') == "2021-07") {
+                    $a = 23;
+                }
                 if (!$this->isDesignComplete($detail['attachments'])) {
                     continue;
                 }
@@ -353,22 +360,18 @@ class GmailClientHelper
                     }
 
                     foreach ($results as $result) {
-                        var_dump($result[0]['name'] . '</br>');
-                        break 3;
-                        // if (!$this->isClientSame($clientEmails, $result, $detail['email'], $possibleDesignName, $unsuccessfulSearchTerms)) {
-                        //     continue;
-                        // }
-                        // if (!$this->isEmailDesignDateClose(new DateTime($result[0]['date']), $messageReceivedDate)) {
-                        //     continue;
-                        // }
-                        // // $this->addToProcessedThreads($threadId, $possibleDesignName, $result[0]['id']);
-                        // // $matchFound = true;
-                        // break 3;
+                        $designId = $result[0]['id'];
+                        echo $designsStatus[$designId];
+                        echo "</br>";
+                        if (!in_array($designId, $verifiedCompletedDesignIds) && $designsStatus[$designId] != OrderStatus::DONE()->getValue()) {
+                            $verifiedCompletedDesignIds[] = $designId;
+                        }
                     }
                 }
             }
             // $this->addToProcessedThreads($threadId, null, null);
         }
+        var_dump($verifiedCompletedDesignIds);
     }
 
     public function verifyDesignEntry()
@@ -434,15 +437,18 @@ class GmailClientHelper
         return $successCounter;
     }
 
-    private function initializeSearch($dateRange = [])
+    private function initializeSearch($dateRange = [], array $columns = [])
     {
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany([
-            'design.id(id)',
-            'design.name(design(name))',
-            'date',
-            'clientid'
-        ], $dateRange, $this->company);
+        if (!$columns) {
+            $columns = [
+                'design.id(id)',
+                'design.name(design(name))',
+                'date',
+                'clientid'
+            ];
+        }
+        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany($columns, $dateRange, $this->company);
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         return $fuzzy;
@@ -567,6 +573,13 @@ class GmailClientHelper
                         break;
                     case '.emb':
                         $digitizingScore += 0.3;
+                        break;
+                    case '.pdf':
+                        $digitizingScore += 0.2;
+                        $vectorScore += 0.2;
+                        break;
+                    case '.bmp':
+                        $digitizingScore += 0.1;
                         break;
                     case '.pes':
                         $digitizingScore += 0.1;
