@@ -10,6 +10,7 @@ use Readers\CompaniesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
 use utilities\WorkTimeCalculator;
+use Writers\OrdersWriter;
 
 class GmailClientHelper
 {
@@ -320,9 +321,9 @@ class GmailClientHelper
             'design.name(design(name))',
             'status'
         ]);
-        $designsStatus = array_column($fuzzy->arrayData, 'status', 'id');
+        $designsStatus = array_column($fuzzy->getSearchData(), 'status', 'id');
 
-        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange($dateRange);
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-2 days'), 'endTime' => new DateTime('+1 day')]);
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
@@ -337,10 +338,6 @@ class GmailClientHelper
             foreach ($messagesDetail as $detail) {
                 if (!$detail) {
                     continue;
-                }
-                $messageReceivedDate = new DateTime($detail['date']);
-                if ($messageReceivedDate->format('Y-m') == "2021-07") {
-                    $a = 23;
                 }
                 if (!$this->isDesignComplete($detail['attachments'])) {
                     continue;
@@ -361,17 +358,19 @@ class GmailClientHelper
 
                     foreach ($results as $result) {
                         $designId = $result[0]['id'];
-                        echo $designsStatus[$designId];
-                        echo "</br>";
+                        if ($designsStatus[$designId] == 0) {
+                            echo $designsStatus[$designId];
+                            echo " ";
+                        }
                         if (!in_array($designId, $verifiedCompletedDesignIds) && $designsStatus[$designId] != OrderStatus::DONE()->getValue()) {
                             $verifiedCompletedDesignIds[] = $designId;
                         }
                     }
                 }
             }
-            // $this->addToProcessedThreads($threadId, null, null);
         }
-        var_dump($verifiedCompletedDesignIds);
+        $ordersWriter = new OrdersWriter();
+        $ordersWriter->Write($verifiedCompletedDesignIds);
     }
 
     public function verifyDesignEntry()
@@ -450,7 +449,7 @@ class GmailClientHelper
         }
         $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany($columns, $dateRange, $this->company);
 
-        $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
+        $fuzzy = new CustomFuzzySearch($designsThisMonth, ['name']);
         return $fuzzy;
     }
 
