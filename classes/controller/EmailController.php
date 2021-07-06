@@ -36,12 +36,12 @@ class EmailController extends Controller
         $aWeekAgo = $aWeekAgo->format('Y-m-d H:i:s');
         $monthStartDate = WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime']->format('Y-m');
         foreach ($result as $companyId) {
-            $company = new Company((int)1);
+            $company = new Company((int)$companyId);
             $gmail = new GmailAuthenticator($company);
             $threadsHelper = $gmail->getThreadsHelper();
             $messagesHelper = $gmail->getMessagesHelper();
 
-            $messagesBeforeFifthOfMonth = $this->database->count('gmail_msgs', [
+            $messagesSinceLastWeek = $this->database->count('gmail_msgs', [
                 'date[<>]' => [
                     $aWeekAgo,
                     $now
@@ -50,14 +50,14 @@ class EmailController extends Controller
 
             // assuming that we receive atleast 100 emails in total
             // from all companies in a week
-            if ($messagesBeforeFifthOfMonth > 100) {
+            if ($messagesSinceLastWeek > 100) {
                 $endTime = new DateTime('+1 day');
                 $baseTime = new DateTime('-1 week');
-                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => new DateTime('-7 day'), 'endTime' => new DateTime('+1 day')]);
-                echo json_encode("reading email messages from $aWeekAgo to $now");
+                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => $baseTime, 'endTime' => $endTime]);
+                echo json_encode("reading email messages from $aWeekAgo to $now </br>");
             } else {
-                $relevantThreads = $threadsHelper->readAllWithinARange(['baseTime' => new DateTime('-7 day'), 'endTime' => new DateTime('+1 day')]);
-                echo json_encode("reading email messages for the month");
+                $relevantThreads = $threadsHelper->readAllWithinARange();
+                echo json_encode("reading email messages for the month </br>");
             }
 
             foreach ($relevantThreads as $threadId) {
@@ -68,9 +68,9 @@ class EmailController extends Controller
                 foreach ($threadsHelper->getThread($threadId) as $message) {
                     $messageId = $message->getId();
                     $date = $messagesHelper->getDateTimeFromHexId($messageId);
-                    // if ($date->format('Y-m') != $monthStartDate) {
-                    //     continue;
-                    // }
+                    if ($date->format('Y-m') != $monthStartDate) {
+                        continue;
+                    }
                     // the colons in key names are important
                     $messagesHelper->save([':id' => $messageId, ':threadid' => $threadId, ':date' => $date->format('Y-m-d H:i:s')]);
                 }
