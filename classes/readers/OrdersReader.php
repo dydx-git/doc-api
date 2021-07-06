@@ -39,6 +39,7 @@ class OrdersReader extends Reader
                 'price',
                 'pct_paid(pctpaid)',
                 'status',
+                'ssc',
                 'date',
                 'rush',
                 'clientid',
