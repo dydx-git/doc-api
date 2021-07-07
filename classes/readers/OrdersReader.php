@@ -202,6 +202,9 @@ class OrdersReader extends Reader
                     } else {
                         $design['statusInfo'] = 'Revision';
                     }
+                    if ($design['ssc'] == OrderStatus::DONE()) {
+                        $design['statusInfo'] .= ' suggestions';
+                    }
 
                     break;
             }
