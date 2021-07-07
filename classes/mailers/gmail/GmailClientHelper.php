@@ -323,7 +323,7 @@ class GmailClientHelper
         ]);
         $designsStatus = array_column($fuzzy->getSearchData(), 'status', 'id');
 
-        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-2 days'), 'endTime' => new DateTime('+1 day')]);
+        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-2 days'), 'endTime' => new DateTime('+1 day')], false);
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
