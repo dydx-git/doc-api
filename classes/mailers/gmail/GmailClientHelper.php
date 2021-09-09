@@ -189,7 +189,7 @@ class GmailClientHelper
     {
         $subject = strtolower($subject);
         $subject = preg_replace("/Re\:|re\:|RE\:|Fwd\:|fwd\:|fw\:|FWD\:/i", '', $subject);
-        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', '(resized)', '( )', 'edit', '(rev.)', 'hat', 'cap', 'lc', 'fb', 'embroidery', 'rev.', 'logo_sew'];
+        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', '(resized)', '( )', 'edit', '(fullback)', '(rev.)', 'hat', 'cap', 'lc', 'fb', 'embroidery', 'rev.', 'logo_sew'];
         $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', trim($subject));
         $subject = preg_replace('!\s+!', ' ', $subject);
         $subject = str_replace("( )", "", $subject);
