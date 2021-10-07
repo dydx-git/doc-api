@@ -71,7 +71,7 @@ class OrderController extends Controller
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
     }
 
-    public function createAction(array $post = [])
+    public function createAction($post)
     {
         if (!is_array($post) || count($post) == 0) {
             $post = json_decode(file_get_contents('php://input'), true);
