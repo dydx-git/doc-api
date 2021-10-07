@@ -227,24 +227,38 @@ class GmailClientHelper
 
         $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
         $rawMessageString .= "MIME-Version: 1.0\r\n";
-
-        if ($attachment) {
-            $fileName = $attachment['name'];
-            $mimeType = 'application/octet-stream';
-            $rawMessageString .= 'Content-type: Multipart/Mixed; boundary="' . $boundary . '"' . "\r\n";
-            $rawMessageString .= "\r\n--{$boundary}\r\n";
-            $rawMessageString .= 'Content-Type: ' . $mimeType . '; name="' . $fileName . '";' . "\r\n";
-            $rawMessageString .= 'Content-ID: <' . $senderEmail . '>' . "\r\n";
-            $rawMessageString .= 'Content-Description: ' . $fileName . ';' . "\r\n";
-            $rawMessageString .= 'Content-Disposition: attachment; filename="' . $fileName . '";\r\n';
-            $rawMessageString .= 'Content-Transfer-Encoding: base64' . "\r\n\r\n";
-            $rawMessageString .= $attachment['content'] . "\r\n";
-            $rawMessageString .= "--{$boundary}\r\n";
-        }
-
+        $rawMessageString .= 'Content-type: Multipart/Mixed; boundary="' . $boundary . '"' . "\r\n";
+        $rawMessageString .= "\r\n--{$boundary}\r\n";
         $rawMessageString .= "Content-Type: text/html; charset=utf-8\r\n";
         $rawMessageString .= 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n";
         $rawMessageString .= "{$messageText}\r\n";
+        $rawMessageString .= "--{$boundary}\r\n";
+
+        if ($attachment) {
+            // checks if array is multidimensional
+            if (count($attachment) === count($attachment, COUNT_RECURSIVE)) {
+                $attachment = [$attachment];
+            }
+            foreach ($attachment as $file) {
+                $fileName = $file['name'];
+                $mimeType = $file['type'] ?? "application/octet-stream";
+                $rawMessageString .= "\r\n--{$boundary}\r\n";
+                $rawMessageString .= 'Content-Type: ' . $mimeType . '; name="' . $fileName . '";' . "\r\n";
+                $rawMessageString .= 'Content-ID: <' . $senderEmail . '>' . "\r\n";
+                $rawMessageString .= 'Content-Description: ' . $fileName . ';' . "\r\n";
+                $rawMessageString .= 'Content-Disposition: attachment; filename="' . $fileName . '";\r\n';
+                $rawMessageString .= 'Content-Transfer-Encoding: base64' . "\r\n\r\n";
+                if (isset($file['size'])) {
+                    $file['content'] = str_replace(' ', '+', $file['content']);
+                    $i = explode(',', $file['content']);
+                    $fileData = array_pop($i);
+                    $rawMessageString .= base64_decode($fileData) . "\r\n";
+                } else {
+                    $rawMessageString .= $file['content'] . "\r\n";
+                }
+                $rawMessageString .= "--{$boundary}\r\n";
+            }
+        }
 
         $rawMessage = strtr(base64_encode($rawMessageString), ['+' => '-', '/' => '_']);
 
@@ -258,6 +272,7 @@ class GmailClientHelper
         $companies = $companiesReader->Read();
         $company = $companies[$this->company->getValue()];
         $message = $this->createMessage($company, $to, $subject, $messageText, $attachment);
+
         try {
             $message = $this->service->users_messages->send('me', $message);
             return $message;

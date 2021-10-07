@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<p>Hello {{ clientname }},</p>
+<p>Please use the attached files for your order "{{ ordername }}".</p>
+{% if note is not null %} <p><i>Note:</i> {{ note }}</p> {% endif %}
+<p>Thanks,
+    <br>Production Mgmt,
+    <br>{{ company.name }}
+    <br>Address: {{ company.address }}
+</p>
+
+<small><p><i>Thank you for your order. The attachment(s) shown in this e-mail are intended for the person(s)mention on the e-mail. <br> If for some reason you have been receiving e-mail that is not intended for you, please be so kind to delete this page and do not share any information. <br> If graphics are attach in this e-mail have in mind that not always is going to be 100% from original size, but it will always show measurements on top of each design. <br> Review the artwork carefully, making sure to check for typographical errors, wrong phone numbers, addresses, etc. {{ company.name }} will NOT be RESPONSIBLE for mistakes that occur after you have approved and sign the artwork. <br> If the artwork is not acceptable, please notify us in writing of any changes that should be made. Thank you for understanding and for having us in consideration.</i></p></small>

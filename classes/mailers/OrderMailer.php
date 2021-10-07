@@ -1,0 +1,108 @@
+<?php
+
+namespace Mailer;
+
+use enums\Company;
+use enums\OrderSendDirection;
+use enums\OrderSendStatus;
+use GmailAuthenticator;
+use Google_Service_Gmail_Message;
+use Readers\CompaniesReader;
+use Twig;
+
+class OrderMailer extends Mailer
+{
+    public function send(int $direction, array $data = null): bool
+    {
+        if (!$data) {
+            return false;
+        }
+        $direction = new OrderSendDirection($direction);
+        try {
+            if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
+                $vendorData = $this->database->select('vendor', ['email', 'name'], ['id' => $data['vendorid']]);
+                $vendorData = reset($vendorData);
+
+                $company = new Company(0); // forward will always send from alikhan
+                $gmail = new GmailAuthenticator($company);
+                $gmail = $gmail->getMessagesHelper();
+
+                $send = $gmail->sendEmail(
+                    [
+                        'name' => $vendorData['name'],
+                        'email' => $vendorData['email']
+                    ],
+                    $this->getSubjectLine($data['name'], $direction, $data['emailSubjectAddendum']),
+                    $data['emailBody'],
+                    $data['attachments']
+                );
+            } else {
+                $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
+                $clientData = reset($clientData);
+
+                $company = new Company((int)$clientData['companyid']);
+                $gmail = new GmailAuthenticator($company);
+                $gmail = $gmail->getMessagesHelper();
+
+                $send = $gmail->sendEmail(
+                    [
+                        'name' => $clientData['name'],
+                        'email' => $clientData['email']
+                    ],
+                    $this->getSubjectLine($data['name'], $direction),
+                    $data['emailBody'],
+                    $data['attachments']
+                );
+            }
+        } catch (\Throwable $th) {
+            $directionColumn = $direction->getValue() === OrderSendDirection::FORWARD()->getValue() ? "fwd_sent" : "bwd_sent";
+            $this->database->update('design', [$directionColumn => OrderSendStatus::NOTSENT()->getValue()], ['id' => $data['designId']]);
+            return false;
+        }
+
+        return $this->handleEmailSendStatus($send, $data['designId'], $direction);
+    }
+
+    public function prepareEmailBody(array $data): string
+    {
+        $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
+        $twig = new Twig\Environment($loader, ['debug' => true]);
+        $twig->addExtension(new \Twig\Extension\DebugExtension());
+
+        $clientData = $this->database->select('client', ['name', 'companyid'], ['id' => $data['clientid']]);
+
+        $companiesReader = new CompaniesReader();
+        $companiesbyId = $companiesReader->Read();
+        $company = $companiesbyId[$clientData['companyid']];
+
+        $htmlContent = $twig->render("client/order.html", [
+            'clientname' => $clientData['name'],
+            'ordername' => $data['name'],
+            'note' => $data['note'] ?? null,
+            'company' => $company
+        ]);
+
+        return $htmlContent;
+    }
+
+    private function getSubjectLine(string $orderName, OrderSendDirection $direction, string $addendum = ''): string
+    {
+        return $direction === OrderSendDirection::BACKWARD() ? "Completed - Order Name: $orderName" : "New design: $orderName" . ($addendum !== '' ? " | " : "") . $addendum;
+    }
+
+    private function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
+    {
+        if (reset($send->labelIds) === 'SENT') {
+            if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
+                $updatingColumn = 'fwd_sent';
+            } else {
+                $updatingColumn = 'bwd_sent';
+            }
+            $this->database->update('design', [$updatingColumn => OrderSendStatus::SENT()->getValue()], ['id' => $id]);
+            http_response_code(200);
+            return true;
+        }
+        http_response_code(500);
+        return false;
+    }
+}

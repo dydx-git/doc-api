@@ -5,7 +5,9 @@ namespace Controller;
 use auth\Login;
 use CaseFixer;
 use DateTime;
+use enums\OrderSendDirection;
 use enums\OrderStatus;
+use Mailer\OrderMailer;
 use Medoo\Medoo;
 use Readers\OrdersReader;
 use utilities\SerialRanker;
@@ -51,9 +53,29 @@ class OrderController extends Controller
         return true;
     }
 
-    public function createAction()
+    public function createAndEmailAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
+        if (!$post) {
+            http_response_code(405);
+            return false;
+        }
+        $mailer = new OrderMailer();
+        
+        if (ob_get_level() == 0) {
+            ob_start();
+        }
+        $post['designId'] = $this->createAction($post);
+        ob_end_flush();
+        
+        return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
+    }
+
+    public function createAction(array $post = [])
+    {
+        if (!is_array($post) || count($post) == 0) {
+            $post = json_decode(file_get_contents('php://input'), true);
+        }
 
         if (!isset($post['name'], $post['clientid'], $post['vendorid'], $post['rush'], $post['price'])) {
             http_response_code(400);
@@ -73,12 +95,16 @@ class OrderController extends Controller
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
                 'rush' => $post['rush'],
                 'price' => $post['price'],
-                'serial' => (int)$serialToAddAfter
+                'serial' => (int)$serialToAddAfter,
+                'fwd_msgid' => $post['msgId'] ?? null
             ]
         )->rowCount() !== 0 ? true : false;
-
+        
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
+        ob_flush();
+        flush();
+        return $this->database->id();
     }
 
     public function updateAction()

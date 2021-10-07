@@ -50,7 +50,7 @@ class InvoiceSender extends InvoiceMailer
             ],
             $this->getSubjectLine($invoiceId, $clientId),
             $emailContent,
-            ['name' => "Invoice #$invoiceId.pdf", 'content' => $pdf]
+            ['name' => "Invoice #$invoiceId.pdf", 'content' => $pdf, 'type' => 'application/pdf']
         );
 
         return $this->handleEmailSendStatus($send, $invoiceId, $clientId);
