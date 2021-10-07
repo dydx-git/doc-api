@@ -87,7 +87,7 @@ class OrderMailer extends Mailer
 
     private function getSubjectLine(string $orderName, OrderSendDirection $direction, string $addendum = ''): string
     {
-        return $direction === OrderSendDirection::BACKWARD() ? "Completed - Order Name: $orderName" : "New design: $orderName" . ($addendum !== '' ? " | " : "") . $addendum;
+        return $direction === OrderSendDirection::BACKWARD() ? "Completed - Order Name: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
     private function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
