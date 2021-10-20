@@ -10,6 +10,7 @@ use enums\OrderStatus;
 use Mailer\OrderMailer;
 use Medoo\Medoo;
 use Readers\OrdersReader;
+use UploadHandler;
 use utilities\SerialRanker;
 
 class OrderController extends Controller
@@ -61,14 +62,44 @@ class OrderController extends Controller
             return false;
         }
         $mailer = new OrderMailer();
-        
+
         if (ob_get_level() == 0) {
             ob_start();
         }
         $post['designId'] = $this->createAction($post);
         ob_end_flush();
-        
+
+        $uploadDirectory = __DIR__ . "/../../data" . DIRECTORY_SEPARATOR . $post['uuid'];
+        $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
+        $relevantFiles = array_intersect($filesUploadedToServer, $post['attachmentNames']);
+        foreach ($relevantFiles as $index => $fileName) {
+            $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
+            $post['attachments'][$index]['name'] = $fileName;
+            $post['attachments'][$index]['size'] = filesize($filePath);
+            $post['attachments'][$index]['type'] = mime_content_type($filePath);
+            $post['attachments'][$index]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
+        }
+
+        $post["emailBody"] = $post["emailBody"] ?? "";
+
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
+    }
+
+    public function uploadAction()
+    {
+        $uploader = new UploadHandler();
+        $uploader->sizeLimit = 26214400; // 25MB
+        $result = false;
+        $method = $_SERVER["REQUEST_METHOD"];
+        if ($method == "POST") {
+            $result = $uploader->handleUpload(__DIR__ . "/../../.tmp");
+            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1) {
+                $result = $uploader->combineChunks(__DIR__ . "/../../.tmp");
+            }
+
+            $result["uploadName"] = $uploader->getUploadName();
+        }
+        echo json_encode($result);
     }
 
     public function createAction($post)
@@ -76,7 +107,7 @@ class OrderController extends Controller
         if (!is_array($post) || count($post) == 0) {
             $post = json_decode(file_get_contents('php://input'), true);
         }
-
+        
         if (!isset($post['name'], $post['clientid'], $post['vendorid'], $post['rush'], $post['price'])) {
             http_response_code(400);
             echo json_encode("some required parameters are missing.\r\nRequest not completed");
@@ -99,7 +130,7 @@ class OrderController extends Controller
                 'fwd_msgid' => $post['msgId'] ?? null
             ]
         )->rowCount() !== 0 ? true : false;
-        
+
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
         ob_flush();

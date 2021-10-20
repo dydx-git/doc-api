@@ -55,7 +55,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
 header('Access-Control-Allow-Credentials: true');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
-header('Access-Control-Allow-Headers: Authorization');
+header('Access-Control-Allow-Headers: Authorization, Content-Range');
 header('Content-Type: text/plain');
 
 $post = json_decode(file_get_contents('php://input'), true);
@@ -115,7 +115,7 @@ if (
     session_start();
 }
 
-if (!isset($_SESSION['ipAddress'], $_SESSION['created'])) {
+if (!isset($_SESSION['ipAddress'], $_SESSION['created']) && $_SERVER["REQUEST_METHOD"] !== "OPTIONS") {
     if (!isset($post['username'], $post['password'])) {
         http_response_code(401);
         echo json_encode(-1);
