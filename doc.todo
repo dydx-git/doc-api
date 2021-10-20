@@ -99,3 +99,8 @@
  ✘ update revenue to the latest every time 'generate revenue' method is called @cancelled(21-06-04 01:34)
  ☐ build an algorithm for easy sales rep switching for clients
  ☐ extract itec's invoice template's inline styles into style tag
+ ☐ add support for adding multiple orders when there's common attachment
+ ☐ sort vendors/clients alphabetical+frequency
+ ☐ move the upload form a lil bit earlier in the form
+ ☐ sort client emails by last received from
+ ☐ show current pending design count beside every vendor
