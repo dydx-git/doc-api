@@ -69,7 +69,7 @@ class OrderController extends Controller
         $post['designId'] = $this->createAction($post);
         ob_end_flush();
 
-        $uploadDirectory = __DIR__ . "/../../data" . DIRECTORY_SEPARATOR . $post['uuid'];
+        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $post['uuid'];
         $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
         $relevantFiles = array_intersect($filesUploadedToServer, $post['attachmentNames']);
         foreach ($relevantFiles as $index => $fileName) {
