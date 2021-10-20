@@ -7,3 +7,4 @@
 /.phan/
 /var/
 /test.php
+/.tmp/
