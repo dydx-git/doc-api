@@ -127,7 +127,7 @@ class OrderController extends Controller
                 'rush' => $post['rush'],
                 'price' => $post['price'],
                 'serial' => (int)$serialToAddAfter,
-                'fwd_msgid' => $post['msgId'] ?? null
+                'fwd_threadid' => $post['msgId'] ?? null
             ]
         )->rowCount() !== 0 ? true : false;
 
