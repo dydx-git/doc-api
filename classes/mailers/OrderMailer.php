@@ -36,24 +36,23 @@ class OrderMailer extends Mailer
                     $data['emailBody'],
                     $data['attachments']
                 );
-            } else {
-                $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
-                $clientData = reset($clientData);
+            } 
+            // else {
+                
 
-                $company = new Company((int)$clientData['companyid']);
-                $gmail = new GmailAuthenticator($company);
-                $gmail = $gmail->getMessagesHelper();
+            //     $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
+            //     $clientData = reset($clientData);
 
-                $send = $gmail->sendEmail(
-                    [
-                        'name' => $clientData['name'],
-                        'email' => $clientData['email']
-                    ],
-                    $this->getSubjectLine($data['name'], $direction),
-                    $data['emailBody'],
-                    $data['attachments']
-                );
-            }
+            //     $send = $gmail->sendEmail(
+            //         [
+            //             'name' => $clientData['name'],
+            //             'email' => $clientData['email']
+            //         ],
+            //         $this->getSubjectLine($data['name'], $direction),
+            //         $data['emailBody'],
+            //         $data['attachments']
+            //     );
+            // }
         } catch (\Throwable $th) {
             $directionColumn = $direction->getValue() === OrderSendDirection::FORWARD()->getValue() ? "fwd_sent" : "bwd_sent";
             $this->database->update('design', [$directionColumn => OrderSendStatus::NOTSENT()->getValue()], ['id' => $data['designId']]);
@@ -90,15 +89,20 @@ class OrderMailer extends Mailer
         return $direction === OrderSendDirection::BACKWARD() ? "Completed - Order Name: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
-    private function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
+    public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
     {
         if (reset($send->labelIds) === 'SENT') {
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
-                $updatingColumn = 'fwd_sent';
+                $updatingBoolColumn = 'fwd_sent';
+                $updatingDataColumn = 'fwd_threadid';
             } else {
-                $updatingColumn = 'bwd_sent';
+                $updatingBoolColumn = 'bwd_sent';
+                $updatingDataColumn = 'bwd_threadid';
             }
-            $this->database->update('design', [$updatingColumn => OrderSendStatus::SENT()->getValue()], ['id' => $id]);
+            $this->database->update('design', [
+                $updatingBoolColumn => OrderSendStatus::SENT()->getValue(),
+                $updatingDataColumn => $send->getThreadId(),
+            ], ['id' => $id]);
             http_response_code(200);
             return true;
         }
