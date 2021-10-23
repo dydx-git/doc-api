@@ -132,6 +132,9 @@ class EmailController extends Controller
 
     public function labelUnmatchedEmailsAction(string $companyId)
     {
+        session_write_close();
+        http_response_code(200);
+        
         $companyShorthandToId = [
             'bww' => 2,
             'itec' => 1,
