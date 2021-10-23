@@ -70,35 +70,35 @@ class GmailThreadsHelper extends GmailClientHelper
         return array_column($results, 'id');
     }
 
-    public function markPayPalPayment()
-    {
-        // this method is not used and does not work
-        $invoicesReader = new InvoicesReader();
-        $unpaidClients = $invoicesReader->Read($this->company, true);
-        $acceptableSubjects = [
-            "you've got money" => '/^(\V+) sent you \$[\d,]+(?:\.\d+)?/i',
-            "notification of payme" => '/[._a-zA-Z0-9-]+@[._a-zA-Z0-9-]+/i',
-            "payment received from" => '/[._a-zA-Z0-9-]+@[._a-zA-Z0-9-]+/i'
-        ];
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
-        $relevantMessageIds = $this->listIds(
-            "me",
-            "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')} from:(service@paypal.com)"
-        );
-        foreach ($relevantMessageIds as $id) {
-            $detail = $this->getMessageDetails($id, [], true);
-            $possibleCandidate = reset($detail['designName']);
-            $possibleCandidate = strtolower(substr($possibleCandidate, 0, 21));
+    // public function markPayPalPayment()
+    // {
+    //     // this method is not used and does not work
+    //     $invoicesReader = new InvoicesReader();
+    //     $unpaidClients = $invoicesReader->Read($this->company, true);
+    //     $acceptableSubjects = [
+    //         "you've got money" => '/^(\V+) sent you \$[\d,]+(?:\.\d+)?/i',
+    //         "notification of payme" => '/[._a-zA-Z0-9-]+@[._a-zA-Z0-9-]+/i',
+    //         "payment received from" => '/[._a-zA-Z0-9-]+@[._a-zA-Z0-9-]+/i'
+    //     ];
+    //     $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+    //     $relevantMessageIds = $this->listIds(
+    //         "me",
+    //         "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')} from:(service@paypal.com)"
+    //     );
+    //     foreach ($relevantMessageIds as $id) {
+    //         $detail = $this->getMessageDetails($id, [], true);
+    //         $possibleCandidate = reset($detail['designName']);
+    //         $possibleCandidate = strtolower(substr($possibleCandidate, 0, 21));
 
-            if (!array_key_exists($possibleCandidate, $acceptableSubjects)) {
-                continue;
-            }
-            $pattern = $acceptableSubjects[$possibleCandidate];
-            preg_match_all($pattern, $detail['bodyPlain'], $matches);
+    //         if (!array_key_exists($possibleCandidate, $acceptableSubjects)) {
+    //             continue;
+    //         }
+    //         $pattern = $acceptableSubjects[$possibleCandidate];
+    //         preg_match_all($pattern, $detail['bodyPlain'], $matches);
 
-            var_dump($matches);
-        }
-    }
+    //         var_dump($matches);
+    //     }
+    // }
 
     public function addLabel(string $labelId, string $threadId)
     {
