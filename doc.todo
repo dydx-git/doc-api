@@ -102,3 +102,4 @@
  ☐ add support for adding multiple orders when there's common attachment
  ☐ sort vendors/clients alphabetical+frequency
  ☐ sort client emails by last received from
+ ☐ refactor GmailClientHelper::getMessageDetails() to make more sense
