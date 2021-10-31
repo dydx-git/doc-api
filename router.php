@@ -39,15 +39,21 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
         && $_SERVER['PHP_AUTH_PW'] === $ini['azureReminderPassword']
     ) {
         $emailController = new EmailController();
-        if ($_SERVER['REQUEST_URI'] === '/email/sendReminderEmails') {
-            $emailController->sendReminderEmailsAction() ? http_response_code(202) : http_response_code(206);
-            die();
-        } else if ($_SERVER['REQUEST_URI'] === '/email/collectGmailMessages') {
-            $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
-            die();
-        } else if ($_SERVER['REQUEST_URI'] === '/email/verifyDesignEntries') {
-            $emailController->verifyDesignEntriesAction() ? http_response_code(202) : http_response_code(206);
-            die();
+        switch ($_SERVER['REQUEST_URI']) {
+            case '/email/sendReminderEmails':
+                $emailController->sendReminderEmailsAction() ? http_response_code(202) : http_response_code(206);
+                die();
+
+            case '/email/collectGmailMessages':
+                $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
+                die();
+            
+            case '/email/verifyDesignEntries':
+                $emailController->verifyDesignEntriesAction() ? http_response_code(202) : http_response_code(206);
+                die();
+
+            case '/email/checkCompletedForwardDesigns':
+                $emailController->checkCompletedForwardDesigns() ? http_response_code(202) : http_response_code(206);
         }
     }
 }
