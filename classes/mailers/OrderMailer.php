@@ -36,23 +36,24 @@ class OrderMailer extends Mailer
                     $data['emailBody'],
                     $data['attachments']
                 );
-            } 
-            // else {
-                
+            } else {
+                $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
+                $clientData = reset($clientData);
 
-            //     $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
-            //     $clientData = reset($clientData);
+                $company = new Company((int) $clientData['companyid']);
+                $gmail = new GmailAuthenticator($company);
+                $gmail = $gmail->getMessagesHelper();
 
-            //     $send = $gmail->sendEmail(
-            //         [
-            //             'name' => $clientData['name'],
-            //             'email' => $clientData['email']
-            //         ],
-            //         $this->getSubjectLine($data['name'], $direction),
-            //         $data['emailBody'],
-            //         $data['attachments']
-            //     );
-            // }
+                $send = $gmail->sendEmail(
+                    [
+                        'name' => $clientData['name'],
+                        'email' => $clientData['email']
+                    ],
+                    $this->getSubjectLine($data['name'], $direction),
+                    $this->prepareEmailBody($data),
+                    $data['attachments']
+                );
+            }
         } catch (\Throwable $th) {
             $directionColumn = $direction->getValue() === OrderSendDirection::FORWARD()->getValue() ? "fwd_sent" : "bwd_sent";
             $this->database->update('design', [$directionColumn => OrderSendStatus::NOTSENT()->getValue()], ['id' => $data['designId']]);

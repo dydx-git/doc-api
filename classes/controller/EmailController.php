@@ -29,7 +29,7 @@ class EmailController extends Controller
 
     public function collectGmailMessagesAction()
     {
-        $result = $this->database->select('company', 'id');
+        $result = $this->database->select('company', 'id', ['id[!]' => Company::ALIKHAN()->getValue()]);
         $now = new DateTime();
         $now = $now->format("Y-m-d H:i:s");
         $aWeekAgo = new DateTime('-1 week');
@@ -81,7 +81,7 @@ class EmailController extends Controller
 
     public function verifyDesignEntriesAction()
     {
-        $result = $this->database->select('company', 'id');
+        $result = $this->database->select('company', 'id', ['id[!]' => Company::ALIKHAN()->getValue()]);
         foreach ($result as $companyId) {
             $company = new Company((int)$companyId);
             $gmail = new GmailAuthenticator($company);

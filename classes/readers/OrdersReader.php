@@ -6,7 +6,11 @@ use DateTime;
 use DateTimeZone;
 use enums\Company;
 use enums\OrderStatus;
+use enums\UserEmailProcessMode;
+use GmailAuthenticator;
+use GmailThreadsHelper;
 use Medoo\Medoo;
+use UploadHandler;
 use utilities\SerialRanker;
 use utilities\WorkTimeCalculator;
 
@@ -223,5 +227,22 @@ class OrdersReader extends Reader
         }
 
         return $result;
+    }
+
+    public function getPendingForwardOrderThreadIds()
+    {
+        $pendingOrders = $this->database->select(
+            'design',
+            [
+                'id',
+                'name',
+                'fwd_threadid'
+            ],
+            [
+                'status' => OrderStatus::PENDING()->getValue()
+            ]
+        );
+
+        return array_filter(array_column($pendingOrders, 'fwd_threadid', 'id'));
     }
 }

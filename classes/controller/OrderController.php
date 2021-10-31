@@ -9,6 +9,7 @@ use enums\OrderSendDirection;
 use enums\OrderStatus;
 use Mailer\OrderMailer;
 use Medoo\Medoo;
+use Readers\AttachmentsReader;
 use Readers\OrdersReader;
 use UploadHandler;
 use utilities\SerialRanker;
@@ -69,20 +70,28 @@ class OrderController extends Controller
         $post['designId'] = $this->createAction($post);
         ob_end_flush();
 
-        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $post['uuid'];
-        $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
-        $relevantFiles = array_intersect($filesUploadedToServer, $post['attachmentNames']);
-        foreach ($relevantFiles as $index => $fileName) {
-            $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
-            $post['attachments'][$index]['name'] = $fileName;
-            $post['attachments'][$index]['size'] = filesize($filePath);
-            $post['attachments'][$index]['type'] = mime_content_type($filePath);
-            $post['attachments'][$index]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
-        }
+        $reader = new AttachmentsReader();
+        $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentnames']);
 
         $post["emailBody"] = $post["emailBody"] ?? "";
 
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
+    }
+
+    public function markCompleteAndEmailAction() 
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        if (!$post) {
+            http_response_code(405);
+            return false;
+        }
+        $mailer = new OrderMailer();
+        $reader = new AttachmentsReader();
+
+        $threadId = $this->database->select('design', ['fwd_threadid'], ['id' => $post['id']]);
+        $post['attachments'] = $reader->Read(reset($threadId));
+
+        return $mailer->send(OrderSendDirection::BACKWARD()->getValue(), $post);
     }
 
     public function uploadAction()

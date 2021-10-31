@@ -1,7 +1,9 @@
 <?php
 
 use enums\Company;
+use enums\OrderSendDirection;
 use enums\OrderStatus;
+use enums\UserEmailProcessMode;
 use GuzzleHttp\Exception\RequestException;
 use wataridori\SFS\SimpleFuzzySearch;
 use Medoo\Medoo;
@@ -53,7 +55,7 @@ class GmailClientHelper
 
         $messageIds = array_keys($messageIdsThreads);
 
-        return $this->getMultipleMessagesDetails($messageIds);
+        return $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME());
     }
 
     public function readAllWithinARange(array $dateRange = [])
@@ -75,23 +77,20 @@ class GmailClientHelper
         return array_merge($inboxIdsThreads, $sentIdsThreads);
     }
 
-    public function getMultipleMessagesDetails(array $messageIds, array $clientEmails = [], bool $convertToHtml = false, bool $removeEntities = false)
+    public function getMultipleMessagesDetails(array $messageIds, UserEmailProcessMode $processEmailsFrom, array $clientEmails = [], bool $includeAttachments = false)
     {
         $clientsReader = new ClientsReader();
 
         $emails = [];
         foreach ($messageIds as $id) {
-            $emails[] = $this->getMessageDetails($id, $clientEmails, $convertToHtml, $removeEntities);
+            $emails[] = $this->getMessageDetails($id, $processEmailsFrom, $clientEmails, $includeAttachments);
         }
 
         return $emails;
     }
 
-    // this method operates in two modes (I know that's bad). One mode is to only
-    // allow emails from known clients to be processed and that only happens when
-    // @param $allClientEmails is defined otherwise it operates to only allow
-    // emails from current authenticated user to be processed
-    public function getMessageDetails(string $id, array $allClientEmails = [], bool $includeEmailBody = false)
+    // if @param $allClientEmails is provided then only process for known clients
+    public function getMessageDetails(string $id, UserEmailProcessMode $processEmailsFrom, array $allClientEmails = [], bool $includeAttachments = false)
     {
         try {
             $msg = $this->getMessage($id);
@@ -102,37 +101,40 @@ class GmailClientHelper
             return false;
         }
         $headers = $msg->getPayload()->getHeaders();
-        if (!$allClientEmails && !$this->isEmailFromMe($headers)) {
+
+        if ($processEmailsFrom->getValue() === UserEmailProcessMode::ONLYME()->getValue() && !$this->isEmailFromMe($headers)) {
+            return false;
+        } elseif ($processEmailsFrom->getValue() === UserEmailProcessMode::EXCEPTME()->getValue() && $this->isEmailFromMe($headers)) {
             return false;
         }
+
         $currentSender = strtolower($this->getCurrentSender($headers)['email']);
         if ($allClientEmails && !$this->isEmailFromKnownClient($currentSender, $allClientEmails) && $this->currentAuthenticatedUserEmail !== $currentSender) {
             return false;
         }
-        if ($includeEmailBody) {
-            libxml_use_internal_errors(true);
-            $msgHtml = $this->msg_body($msg);
-            $msgBody = Html2Text::convert($msgHtml);
-            // if ($removeEntities) {
-            //     $entitiesToRemove = $this->ner->recognize($msgBody);
+        // if ($includeEmailBody) {
+        //     libxml_use_internal_errors(true);
+        //     $msgHtml = $this->msg_body($msg);
+        //     $msgBody = Html2Text::convert($msgHtml);
+        //     if ($removeEntities) {
+        //         $entitiesToRemove = $this->ner->recognize($msgBody);
 
-            //     foreach ($entitiesToRemove as $entity) {
-            //         $msgBody = str_ireplace($entity, '', $msgBody);
-            //     }
-            // }
-            // $emails['id'] = $id;
-            $emails['bodyPlain'] = $msgBody;
-            $emails['bodyHtml'] = $msgHtml;
-        }
+        //         foreach ($entitiesToRemove as $entity) {
+        //             $msgBody = str_ireplace($entity, '', $msgBody);
+        //         }
+        //     }
+        //     $emails['id'] = $id;
+        //     $emails['bodyPlain'] = $msgBody;
+        //     $emails['bodyHtml'] = $msgHtml;
+        // }
         $emails['email'] = $currentSender;
         $emails['date'] = $this->getHeader($headers, 'Date');
         // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
         $emails['designName'][] = $this->speller->check(ucwords($subject));
-        $emails['attachments'] = [];
-        $attachments = $this->getAttachments($id, $msg->getPayload()->parts);
+        $attachments = $this->getAttachments($id, $msg->getPayload()->parts, $includeAttachments);
+        $emails['attachments'] = $attachments;
         foreach ($attachments as $attachment) {
-            $emails['attachments'][] = $attachment['filename'];
             $attachmentsWithoutExt = ucwords($this->speller->removeExtensions($attachment['filename']));
             if (!in_array($attachmentsWithoutExt, $emails['designName'])) {
                 $emails['designName'][] = $attachmentsWithoutExt;
@@ -348,13 +350,13 @@ class GmailClientHelper
         $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
         $verifiedCompletedDesignIds = [];
         foreach ($relevantThreadIds as $threadId => $messageIds) {
-            $messagesDetail = $this->getMultipleMessagesDetails($messageIds);
+            $messagesDetail = $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME());
 
             foreach ($messagesDetail as $detail) {
                 if (!$detail) {
                     continue;
                 }
-                if (!$this->isDesignComplete($detail['attachments'])) {
+                if (!$this->isDesignComplete(array_column($detail['attachments'], 'filename'))) {
                     continue;
                 }
                 foreach ($detail['designName'] as $possibleDesignName) {
@@ -408,7 +410,7 @@ class GmailClientHelper
         // continue signifies an unsuccessful partial search
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
-            $messagesDetail = $this->getMultipleMessagesDetails($messageIds, $clientEmails);
+            $messagesDetail = $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EVERYONE(), $clientEmails);
             $matchFound = false;
             foreach ($messagesDetail as $detail) {
                 if (!$detail) {
@@ -449,6 +451,57 @@ class GmailClientHelper
             $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
         }
         return $successCounter;
+    }
+
+    public function savePendingMailAttachments(OrderSendDirection $direction, string $saveDirectory): bool
+    {
+        $reader = new OrdersReader();
+
+        if ($direction->getValue() === OrderSendDirection::FORWARD()) {
+            $companiesReader = new CompaniesReader();
+            $companies = $companiesReader->Read();
+            $company = $companies[0]; // forward will always refer to alikhan
+            if ($company['email'] !== $this->currentAuthenticatedUserEmail) {
+                throw new Exception("Forward direction can only be called through authenticated alikhan");
+                return false;
+            }
+            $threadIds = $reader->getPendingForwardOrderThreadIds();
+            return $this->writeMailAttachmentsToDisk($threadIds, $saveDirectory, UserEmailProcessMode::EXCEPTME());
+        }
+    }
+
+    private function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode): bool
+    {
+        $result = [];
+        foreach ($threadIds as $id => $threadId) {
+            foreach ($this->getThread($threadId) as $message) {
+                $messageId = $message->getId();
+                $msg = $this->getMessageDetails($messageId, $processMode, [], true);
+                if (!$msg || !$this->isDesignComplete(array_column($msg['attachments'], 'filename'))) {
+                    continue;
+                }
+                $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $messageId;
+                if (!file_exists($targetFolder)) {
+                    mkdir($targetFolder, 0777, true);
+                }
+                foreach ($msg['attachments'] as $attachment) {
+                    $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 'w');
+                    $saved = fwrite($target, base64_decode($attachment['data'])) ? true : false;
+                    fclose($target);
+                    $result[] = $saved;
+                }
+            }
+            if ((bool) array_product($result))
+                $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
+        }
+        $result = (bool) array_product($result);
+        if (!$result) {
+            http_response_code(500);
+            echo json_encode($result);
+            return false;
+        }
+        echo json_encode("all email attachments saved successfully");
+        return true;
     }
 
     private function initializeSearch($dateRange = [], array $columns = [])
@@ -565,7 +618,7 @@ class GmailClientHelper
         return [$results, $unsuccessfulSearchTerms];
     }
 
-    private function isDesignComplete(array $attachments, int $numberOfAttachmentsNeeded = 4): bool
+    public function isDesignComplete(array $attachments, int $numberOfAttachmentsNeeded = 4): bool
     {
         if (count($attachments) < $numberOfAttachmentsNeeded) {
             return false;
@@ -910,17 +963,19 @@ class GmailClientHelper
         return [];
     }
 
-    private function getAttachments($messageId, $parts)
+    private function getAttachments($messageId, $parts, bool $includeContent = false)
     {
         $attachments = [];
-        foreach ($parts as $part) {
+        foreach ($parts as $index => $part) {
             if (!empty($part->body->attachmentId)) {
-                // $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
-                $attachments[] = [
-                    'filename' => $part->filename,
-                    // 'mimeType' => $part->mimeType,
-                    // 'data' => strtr($attachment->data, '-_', '+/'),
+                $attachments[$index] = [
+                    'filename' => $part->filename
                 ];
+                if ($includeContent) {
+                    $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
+                    $attachments[$index]['mimeType'] = $part->mimeType;
+                    $attachments[$index]['data'] = strtr($attachment->data, '-_', '+/');
+                }
             } elseif (!empty($part->parts)) {
                 $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts));
             }
