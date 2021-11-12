@@ -5,6 +5,7 @@ namespace Controller;
 use DatabaseConnector;
 use DateTime;
 use enums\Company;
+use enums\OrderSendDirection;
 use GmailAuthenticator;
 use GmailClientHelper;
 use Medoo\Medoo;
@@ -79,6 +80,15 @@ class EmailController extends Controller
         return true;
     }
 
+    public function checkCompletedForwardDesigns()
+    {
+        $company = new Company(0);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        return $gmail->savePendingMailAttachments(OrderSendDirection::FORWARD(), __DIR__ . "/../../.tmp");
+    }
+
     public function verifyDesignEntriesAction()
     {
         $result = $this->database->select('company', 'id', ['id[!]' => Company::ALIKHAN()->getValue()]);
@@ -134,7 +144,7 @@ class EmailController extends Controller
     {
         session_write_close();
         http_response_code(200);
-        
+
         $companyShorthandToId = [
             'bww' => 2,
             'itec' => 1,

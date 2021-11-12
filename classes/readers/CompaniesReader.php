@@ -6,8 +6,9 @@ use enums\Company;
 
 class CompaniesReader extends Reader
 {
-    public function Read(): array
+    public function Read(bool $onlyIncludeFronts = true): array
     {
+        $whereParameters = $onlyIncludeFronts ? ['id[!]' => Company::ALIKHAN()->getValue()] : [];
         $companies = $this->database->select(
             'company',
             [
@@ -17,7 +18,7 @@ class CompaniesReader extends Reader
                 'address',
                 'website'
             ],
-            ['id[!]' => Company::ALIKHAN()->getValue()]
+            $whereParameters
         );
 
         foreach ($companies as $company) {

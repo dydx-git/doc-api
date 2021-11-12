@@ -271,7 +271,7 @@ class GmailClientHelper
     public function sendEmail(array $to, string $subject, string $messageText, $attachment = null)
     {
         $companiesReader = new CompaniesReader();
-        $companies = $companiesReader->Read();
+        $companies = $companiesReader->Read($onlyIncludeFronts = false);
         $company = $companies[$this->company->getValue()];
         $message = $this->createMessage($company, $to, $subject, $messageText, $attachment);
 

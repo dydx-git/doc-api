@@ -71,7 +71,7 @@ class OrderController extends Controller
         ob_end_flush();
 
         $reader = new AttachmentsReader();
-        $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentnames']);
+        $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
 
         $post["emailBody"] = $post["emailBody"] ?? "";
 

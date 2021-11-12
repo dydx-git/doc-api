@@ -45,7 +45,7 @@ class UploadHandler
         if ($name === null) {
             $name = $this->getName();
         }
-        $targetFolder = $this->chunksFolder . DIRECTORY_SEPARATOR . $uuid;
+        $targetFolder = join(DIRECTORY_SEPARATOR, [$this->chunksFolder, $uuid, pathinfo($name, PATHINFO_FILENAME)]);
         $totalParts = (int)$_REQUEST['totalParts'] ?? 1;
 
         $targetPath = join(DIRECTORY_SEPARATOR, array($uploadDirectory, $uuid, $name));
@@ -171,13 +171,14 @@ class UploadHandler
                 return array('error' => "Server error. Chunks directory isn't writable or executable.");
             }
 
-            $targetFolder = $this->chunksFolder . DIRECTORY_SEPARATOR . $uuid;
+            $targetFolder = $this->chunksFolder . DIRECTORY_SEPARATOR . $file['name'] . DIRECTORY_SEPARATOR . $uuid;
+            $targetFolder = join(DIRECTORY_SEPARATOR, [$this->chunksFolder, $uuid, pathinfo($file['name'], PATHINFO_FILENAME)]);
 
             if (!file_exists($targetFolder)) {
                 mkdir($targetFolder, 0777, true);
             }
 
-            $target = $targetFolder . '/' . $partIndex;
+            $target = $targetFolder . DIRECTORY_SEPARATOR . $partIndex;
             $success = move_uploaded_file($_FILES[$this->inputName]['tmp_name'], $target);
 
             return ["success" => $success, "uuid" => $uuid];
