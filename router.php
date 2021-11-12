@@ -54,6 +54,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 
             case '/email/checkCompletedForwardDesigns':
                 $emailController->checkCompletedForwardDesigns() ? http_response_code(202) : http_response_code(206);
+                die();
         }
     }
 }
