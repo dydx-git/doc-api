@@ -459,7 +459,7 @@ class GmailClientHelper
 
         if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
             $companiesReader = new CompaniesReader();
-            $companies = $companiesReader->Read();
+            $companies = $companiesReader->Read($onlyIncludeFronts = false);
             $company = $companies[0]; // forward will always refer to alikhan
             if ($company['email'] !== $this->currentAuthenticatedUserEmail) {
                 throw new Exception("Forward direction can only be called through authenticated alikhan");
