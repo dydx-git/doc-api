@@ -457,7 +457,7 @@ class GmailClientHelper
     {
         $reader = new OrdersReader();
 
-        if ($direction->getValue() === OrderSendDirection::FORWARD()) {
+        if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
             $companiesReader = new CompaniesReader();
             $companies = $companiesReader->Read();
             $company = $companies[0]; // forward will always refer to alikhan
@@ -468,6 +468,7 @@ class GmailClientHelper
             $threadIds = $reader->getPendingForwardOrderThreadIds();
             return $this->writeMailAttachmentsToDisk($threadIds, $saveDirectory, UserEmailProcessMode::EXCEPTME());
         }
+        return false;
     }
 
     private function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode): bool
