@@ -70,6 +70,7 @@ class OrderMailer extends Mailer
         $twig->addExtension(new \Twig\Extension\DebugExtension());
 
         $clientData = $this->database->select('client', ['name', 'companyid'], ['id' => $data['clientid']]);
+        $clientData = reset($clientData);
 
         $companiesReader = new CompaniesReader();
         $companiesbyId = $companiesReader->Read();
@@ -77,7 +78,7 @@ class OrderMailer extends Mailer
 
         $htmlContent = $twig->render("client/order.html", [
             'clientname' => $clientData['name'],
-            'ordername' => $data['name'],
+            'name' => $data['name'],
             'note' => $data['note'] ?? null,
             'company' => $company
         ]);
@@ -85,9 +86,9 @@ class OrderMailer extends Mailer
         return $htmlContent;
     }
 
-    private function getSubjectLine(string $orderName, OrderSendDirection $direction, string $addendum = ''): string
+    public function getSubjectLine(string $orderName, OrderSendDirection $direction, string $addendum = ''): string
     {
-        return $direction === OrderSendDirection::BACKWARD() ? "Completed - Order Name: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
+        return $direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Completed - Order Name: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
     public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool

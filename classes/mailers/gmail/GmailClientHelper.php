@@ -475,13 +475,16 @@ class GmailClientHelper
     {
         $result = [];
         foreach ($threadIds as $id => $threadId) {
-            foreach ($this->getThread($threadId) as $message) {
+            $threads = $this->getThread($threadId);
+            $isSavedToDisk = false;
+            foreach ($threads as $message) {
                 $messageId = $message->getId();
                 $msg = $this->getMessageDetails($messageId, $processMode, [], true);
                 if (!$msg || !$this->isDesignComplete(array_column($msg['attachments'], 'filename'))) {
                     continue;
                 }
-                $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $messageId;
+                $isSavedToDisk = true;
+                $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId;
                 if (!file_exists($targetFolder)) {
                     mkdir($targetFolder, 0777, true);
                 }
@@ -492,17 +495,18 @@ class GmailClientHelper
                     $result[] = $saved;
                 }
             }
-            if ((bool) array_product($result))
+            if ($isSavedToDisk && $result && (bool) array_product($result))
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
         }
-        $result = (bool) array_product($result);
-        if (!$result) {
-            http_response_code(500);
-            echo json_encode($result);
-            return false;
+
+        if ($result && (bool) array_product($result)) {
+            $count = count($result);
+            echo json_encode("all email attachments saved successfully: $count");
+            return true;
         }
-        echo json_encode("all email attachments saved successfully");
-        return true;
+        http_response_code(500);
+        echo json_encode($result);
+        return false;
     }
 
     private function initializeSearch($dateRange = [], array $columns = [])

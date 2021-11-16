@@ -112,6 +112,37 @@ class OrdersReader extends Reader
         );
     }
 
+    public function readOrderById($id)
+    {
+        $result = $this->database->select(
+            "design",
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]company' => ['client.companyid' => 'id'],
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'design.id(designid)',
+                'design.name(design(name))',
+                'ssc',
+                'fwd_threadid',
+                'clientid',
+                'vendorid',
+                'client.name(clientname)',
+                'client.email(email)',
+                'vendor.name(vendorname)',
+                'company.id(companyid)'
+            ],
+            [
+                'design.id' => $id
+            ]
+        );
+        $result = reset($result);
+        $result['email'] = ClientsReader::parseMultipleEmails($result['email']);
+        
+        return $result;
+    }
+
     public function readSelectedColumnsWithinMonthRangeOfSpecificVendor(array $columnsToInclude, $monthFromNow = '-1', int $vendorId)
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
@@ -215,6 +246,7 @@ class OrdersReader extends Reader
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
             if ($design['ssc'] == OrderStatus::DONE() && $design['statusDesc'] != 'completed') {
                 $design['statusDesc'] .= ' suggestions';
+                $design['statusInfo'] = 'Send';
             }
 
             $result[] = $design;

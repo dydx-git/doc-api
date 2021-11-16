@@ -78,7 +78,7 @@ class OrderController extends Controller
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
     }
 
-    public function markCompleteAndEmailAction() 
+    public function markCompleteAndEmailAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
         if (!$post) {
@@ -111,12 +111,36 @@ class OrderController extends Controller
         echo json_encode($result);
     }
 
+    public function getDesignBackwardEmailContentAction(int $id)
+    {
+        if (!$id) {
+            http_response_code(405);
+            return false;
+        }
+        $ordersReader = new OrdersReader();
+        $orderData = $ordersReader->readOrderById($id);
+        if ($orderData['ssc'] != OrderStatus::DONE()->getValue()) {
+            http_response_code(405);
+            return false;
+        }
+
+        $mailer = new OrderMailer();
+        $orderData['emailBody'] = $mailer->prepareEmailBody($orderData);
+        $orderData['emailSubject'] = $mailer->getSubjectLine($orderData['name'], OrderSendDirection::BACKWARD());
+
+        $attachmentsReader = new AttachmentsReader();
+        $orderData['attachments'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name");
+
+        echo json_encode($orderData);
+        return true;
+    }
+
     public function createAction($post)
     {
         if (!is_array($post) || count($post) == 0) {
             $post = json_decode(file_get_contents('php://input'), true);
         }
-        
+
         if (!isset($post['name'], $post['clientid'], $post['vendorid'], $post['rush'], $post['price'])) {
             http_response_code(400);
             echo json_encode("some required parameters are missing.\r\nRequest not completed");
