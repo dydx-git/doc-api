@@ -18,10 +18,10 @@ class AttachmentsReader extends Reader
         $data = [];
         foreach ($relevantFiles as $index => $fileName) {
             $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
-            $data[$index]['name'] = $fileName;
-            $data[$index]['size'] = filesize($filePath);
-            $data[$index]['type'] = mime_content_type($filePath);
-            $data[$index]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
+            $data[$fileName]['name'] = $fileName;
+            $data[$fileName]['size'] = filesize($filePath);
+            $data[$fileName]['type'] = mime_content_type($filePath);
+            $data[$fileName]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
         }
         return $data;
     }

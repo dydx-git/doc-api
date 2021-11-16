@@ -86,10 +86,20 @@ class OrderController extends Controller
             return false;
         }
         $mailer = new OrderMailer();
-        $reader = new AttachmentsReader();
 
-        $threadId = $this->database->select('design', ['fwd_threadid'], ['id' => $post['id']]);
-        $post['attachments'] = $reader->Read(reset($threadId));
+        if (ob_get_level() == 0) {
+            ob_start();
+        }
+        $result = $this->database->update('design', ['status' => OrderStatus::DONE()->getValue()])->rowCount() !== 0 ? true : false;
+
+        $result ? http_response_code(200) : http_response_code(500);
+        echo json_encode($result);
+        ob_end_flush();
+
+        $reader = new AttachmentsReader();
+        $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
+
+        $post["emailBody"] = $post["emailBody"] ?? "Please find your completed design attached.";
 
         return $mailer->send(OrderSendDirection::BACKWARD()->getValue(), $post);
     }
@@ -124,12 +134,13 @@ class OrderController extends Controller
             return false;
         }
 
+        $attachmentsReader = new AttachmentsReader();
+        $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name");
+
         $mailer = new OrderMailer();
         $orderData['emailBody'] = $mailer->prepareEmailBody($orderData);
         $orderData['emailSubject'] = $mailer->getSubjectLine($orderData['name'], OrderSendDirection::BACKWARD());
 
-        $attachmentsReader = new AttachmentsReader();
-        $orderData['attachments'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name");
 
         echo json_encode($orderData);
         return true;
