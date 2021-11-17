@@ -90,7 +90,7 @@ class OrderController extends Controller
         if (ob_get_level() == 0) {
             ob_start();
         }
-        $result = $this->database->update('design', ['status' => OrderStatus::DONE()->getValue()])->rowCount() !== 0 ? true : false;
+        $result = $this->database->update('design', ['status' => OrderStatus::DONE()->getValue()], ['id' => $post['id']])->rowCount() !== 0 ? true : false;
 
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
