@@ -61,8 +61,11 @@ class SerialRanker
                 'LIMIT' => 1
             ]
         );
-        $result = reset($result);
-        return (int)$result['serial'];
+        if ($result) {
+            $result = reset($result);
+            return (int)$result['serial'];
+        }
+        return 1;
     }
 
     public function findHighestPendingDesignSerial()
