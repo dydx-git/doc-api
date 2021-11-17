@@ -15,13 +15,15 @@ class AttachmentsReader extends Reader
         $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
         $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
         $relevantFiles = count($attachmentNames) > 0 ? array_intersect($filesUploadedToServer, $attachmentNames) : $filesUploadedToServer;
+        sort($relevantFiles);
         $data = [];
         foreach ($relevantFiles as $index => $fileName) {
             $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
-            $data[$fileName]['name'] = $fileName;
-            $data[$fileName]['size'] = filesize($filePath);
-            $data[$fileName]['type'] = mime_content_type($filePath);
-            $data[$fileName]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
+            $data[$index]['id'] = "id$index";
+            $data[$index]['name'] = $fileName;
+            $data[$index]['size'] = filesize($filePath);
+            $data[$index]['type'] = mime_content_type($filePath);
+            $data[$index]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
         }
         return $data;
     }

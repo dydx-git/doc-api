@@ -138,7 +138,8 @@ class OrdersReader extends Reader
             ]
         );
         $result = reset($result);
-        $result['email'] = ClientsReader::parseMultipleEmails($result['email']);
+        $clientEmail = ClientsReader::parseMultipleEmails($result['email']);
+        $result['email'] = is_string($clientEmail) ? [$clientEmail] : $clientEmail;
         
         return $result;
     }

@@ -97,7 +97,12 @@ class OrderController extends Controller
         ob_end_flush();
 
         $reader = new AttachmentsReader();
-        $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
+        $attachments = $reader->Read($post['uuid']);
+
+        foreach ($attachments as $key => $value) {
+            $attachments[$key]["name"] = $post["bwdAttachmentNames"]["id$key"];
+        }
+        $post['attachments'] = $attachments;
 
         $post["emailBody"] = $post["emailBody"] ?? "Please find your completed design attached.";
 
@@ -135,7 +140,7 @@ class OrderController extends Controller
         }
 
         $attachmentsReader = new AttachmentsReader();
-        $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name");
+        $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name", "id");
 
         $mailer = new OrderMailer();
         $orderData['emailBody'] = $mailer->prepareEmailBody($orderData);

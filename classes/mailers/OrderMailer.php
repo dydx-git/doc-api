@@ -5,6 +5,7 @@ namespace Mailer;
 use enums\Company;
 use enums\OrderSendDirection;
 use enums\OrderSendStatus;
+use enums\OrderStatus;
 use GmailAuthenticator;
 use Google_Service_Gmail_Message;
 use Readers\CompaniesReader;
@@ -37,8 +38,13 @@ class OrderMailer extends Mailer
                     $data['attachments']
                 );
             } else {
+                $data['clientEmails'] = implode("/", $data['clientEmails']);
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
+
+                if ($data['clientEmails']) {
+                    $clientData['email'] = $data['clientEmails'];
+                }
 
                 $company = new Company((int) $clientData['companyid']);
                 $gmail = new GmailAuthenticator($company);
@@ -50,7 +56,7 @@ class OrderMailer extends Mailer
                         'email' => $clientData['email']
                     ],
                     $this->getSubjectLine($data['name'], $direction),
-                    $this->prepareEmailBody($data),
+                    $data['emailBody'],
                     $data['attachments']
                 );
             }
@@ -60,7 +66,7 @@ class OrderMailer extends Mailer
             return false;
         }
 
-        return $this->handleEmailSendStatus($send, $data['designId'], $direction);
+        return $this->handleEmailSendStatus($send, $data['id'], $direction);
     }
 
     public function prepareEmailBody(array $data): string
@@ -77,7 +83,7 @@ class OrderMailer extends Mailer
         $company = $companiesbyId[$clientData['companyid']];
 
         $htmlContent = $twig->render("client/order.html", [
-            'clientname' => $clientData['name'],
+            'clientname' => explode(" ", $clientData['name'])[0],
             'name' => $data['name'],
             'note' => $data['note'] ?? null,
             'company' => $company
@@ -88,7 +94,7 @@ class OrderMailer extends Mailer
 
     public function getSubjectLine(string $orderName, OrderSendDirection $direction, string $addendum = ''): string
     {
-        return $direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Completed - Order Name: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
+        return $direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Order Completed: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
     public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
@@ -104,6 +110,7 @@ class OrderMailer extends Mailer
             $this->database->update('design', [
                 $updatingBoolColumn => OrderSendStatus::SENT()->getValue(),
                 $updatingDataColumn => $send->getThreadId(),
+                'ssc' => OrderStatus::PENDING()->getValue()
             ], ['id' => $id]);
             http_response_code(200);
             return true;
