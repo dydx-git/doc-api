@@ -67,7 +67,7 @@ class OrderController extends Controller
         if (ob_get_level() == 0) {
             ob_start();
         }
-        $post['designId'] = $this->createAction($post);
+        $post['id'] = $this->createAction($post);
         ob_end_flush();
 
         $reader = new AttachmentsReader();
