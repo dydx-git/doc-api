@@ -38,7 +38,6 @@ class OrderMailer extends Mailer
                     $data['attachments']
                 );
             } else {
-                $data['clientEmails'] = implode("/", $data['clientEmails']);
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
 
