@@ -94,6 +94,8 @@ class OrderController extends Controller
 
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
+        ob_flush();
+        flush();
         ob_end_flush();
 
         $reader = new AttachmentsReader();
