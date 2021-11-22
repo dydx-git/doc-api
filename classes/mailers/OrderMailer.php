@@ -54,7 +54,7 @@ class OrderMailer extends Mailer
                         'name' => $clientData['name'],
                         'email' => $clientData['email']
                     ],
-                    $this->getSubjectLine($data['name'], $direction),
+                    $data["emailSubject"] ?? $this->getSubjectLine($data['name'], $direction),
                     $data['emailBody'],
                     $data['attachments']
                 );
