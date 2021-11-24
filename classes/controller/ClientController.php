@@ -23,6 +23,7 @@ class ClientController extends Controller
             'phone' => null,
             'address' => null,
             'paym' => null,
+            'order_notes' => null,
             'companyid' => null,
             'employeeid' => null
         ];
@@ -63,7 +64,8 @@ class ClientController extends Controller
                 'employeeid' => $post['employeeid'],
                 'companyid' => $post['companyid'],
                 'paym' => $post['paym'],
-                'address' => $post['address']
+                'address' => $post['address'],
+                'order_notes' => $post['orderNotes']
             ],
             [
                 'id' => $post['id']

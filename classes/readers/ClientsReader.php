@@ -33,6 +33,7 @@ class ClientsReader extends Reader
                 'company.id(companyid)',
                 'company.name(companyname)',
                 'client.email(email)',
+                'order_notes(ordernotes)',
                 'phone',
                 'paym',
                 'client.address(address)'
