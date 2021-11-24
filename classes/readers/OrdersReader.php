@@ -129,6 +129,7 @@ class OrdersReader extends Reader
                 'fwd_threadid',
                 'clientid',
                 'vendorid',
+                'client.order_notes(notes)',
                 'client.name(clientname)',
                 'client.email(email)',
                 'vendor.name(vendorname)',
@@ -141,7 +142,7 @@ class OrdersReader extends Reader
         $result = reset($result);
         $clientEmail = ClientsReader::parseMultipleEmails($result['email']);
         $result['email'] = is_string($clientEmail) ? [$clientEmail] : $clientEmail;
-        
+
         return $result;
     }
 

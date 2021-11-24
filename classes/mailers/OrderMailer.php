@@ -23,6 +23,8 @@ class OrderMailer extends Mailer
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
                 $vendorData = $this->database->select('vendor', ['email', 'name'], ['id' => $data['vendorid']]);
                 $vendorData = reset($vendorData);
+                $clientData = $this->database->select('client', ['order_notes(notes)'], ['id' => $data['clientid']]);
+                $clientData = reset($clientData);
 
                 $company = new Company(0); // forward will always send from alikhan
                 $gmail = new GmailAuthenticator($company);
@@ -33,7 +35,7 @@ class OrderMailer extends Mailer
                         'name' => $vendorData['name'],
                         'email' => $vendorData['email']
                     ],
-                    $this->getSubjectLine($data['name'], $direction, $data['emailSubjectAddendum']),
+                    $this->getSubjectLine($data['name'], $direction, $data['emailSubjectAddendum'] . $clientData['notes']),
                     $data['emailBody'],
                     $data['attachments']
                 );
@@ -93,7 +95,7 @@ class OrderMailer extends Mailer
 
     public function getSubjectLine(string $orderName, OrderSendDirection $direction, string $addendum = ''): string
     {
-        return $direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Order Completed: $orderName" : "$orderName" . ($addendum !== '' ? " | " : "") . $addendum;
+        return ($direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Order Completed: $orderName" : "$orderName") . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
     public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
