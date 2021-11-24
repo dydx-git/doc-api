@@ -102,7 +102,11 @@ class OrderController extends Controller
         $attachments = $reader->Read($post['uuid']);
 
         foreach ($attachments as $key => $value) {
-            $attachments[$key]["name"] = $post["bwdAttachmentNames"]["id$key"];
+            if ($post["bwdAttachmentNames"]["id$key"]) {
+                $attachments[$key]["name"] = $post["bwdAttachmentNames"]["id$key"];
+            } else {
+                unset($attachments[$key]);
+            }
         }
         $post['attachments'] = $attachments;
 
