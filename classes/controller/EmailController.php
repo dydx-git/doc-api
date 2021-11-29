@@ -200,7 +200,7 @@ class EmailController extends Controller
             echo json_encode($gmail->readUserEmailInfo());
             return true;
         }
-        echo "<br> An error occured"
+        echo "<br> An error occured";
         return false;
     }
 }
