@@ -191,9 +191,16 @@ class EmailController extends Controller
         return $reminderMailer->send();
     }
 
-    public function authAction()
+    public function authAction(int $id)
     {
-        $company = new Company(3);
-        new GmailAuthenticator($company);
+        $company = new Company($id);
+        $gmail = new GmailAuthenticator($company);
+        if ($gmail) {
+            $gmail = $gmail->getMessagesHelper();
+            echo json_encode($gmail->readUserEmailInfo());
+            return true;
+        }
+        echo "<br> An error occured"
+        return false;
     }
 }
