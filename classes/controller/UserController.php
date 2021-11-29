@@ -41,7 +41,10 @@ class UserController extends Controller
     public function forgotPasswordAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
-
+        if ($post['username'] === 'admin') {
+            echo json_encode("admin password reset not allowed");
+            return false;
+        }
         $this->authenticator->forgot_password($post['username']);
     }
 
@@ -49,7 +52,7 @@ class UserController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        var_dump($this->authenticator->reset_password($post['selector'], $post['token'], $post['password']));
+        return $this->authenticator->reset_password($post['selector'], $post['token'], $post['password']);
     }
 
     public function logoutAction()

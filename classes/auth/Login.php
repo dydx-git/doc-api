@@ -4,6 +4,7 @@ namespace auth;
 
 use DatabaseConnector;
 use enums\Company;
+use GmailAuthenticator;
 use Mail;
 use MailInitializer;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -155,6 +156,7 @@ class Login
             if ($this->auth->canResetPassword($selector, $token)) {
                 $this->auth->resetPassword($selector, $token, $password);
                 echo 'Password has been changed';
+                return true;
             }
         } catch (\Delight\Auth\NotLoggedInException $e) {
             die('Not logged in');
@@ -172,22 +174,24 @@ class Login
 
     private function pass_reset_email($selector, $token)
     {
-        $mail = new PHPMailer();
-        $mailer = new Mail($mail);
+        $company = new Company(0);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
 
-        $mail_initializer = new MailInitializer($mailer);
-        $email = $this->resetRequestEmail;
-        $email = ['name' => $this->auth->getUsername(), 'email' => $email];
-        $mailer = $mail_initializer->Start(Company::THREAD()->getValue());
-
-        $url = 'http://localhost.com:5000/resetPassword?selector=' . \urlencode($selector) . '&token=' . \urlencode($token);
-        $mailer->setContent(
+        $url = "https://doc.threadtapes.com/resetPassword?selector=".$selector."&token=".$token;
+        $send = $gmail->sendEmail(
+            ['name' => $this->auth->getUsername(), 'email' => $this->resetRequestEmail],
             'Password Reset Request',
-            'Hello, you requested a password change event recently on DISIGN-DOC '
-                . ". Click <a href='" . $url . "'>here</a> to reset your password"
+            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>" . quoted_printable_encode($url)
         );
-        if ($mailer->mailTo($email)) {
-            echo 'Password email request successfully sent';
+
+        if (reset($send->labelIds) === 'SENT') {
+            http_response_code(200);
+            echo 'email sent to ' . $this->auth->getUsername();
+            return true;
+        } else {
+            http_response_code(500);
+            return false;
         }
     }
 }
