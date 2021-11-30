@@ -26,16 +26,17 @@ class OrderMailer extends Mailer
                 $clientData = $this->database->select('client', ['order_notes(notes)'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
 
+                $subjectAddendum = trim($data['emailSubjectAddendum']) == '--' ? '' : $data['emailSubjectAddendum'] . $clientData['notes'];
+
                 $company = new Company(0); // forward will always send from alikhan
                 $gmail = new GmailAuthenticator($company);
                 $gmail = $gmail->getMessagesHelper();
-
                 $send = $gmail->sendEmail(
                     [
                         'name' => $vendorData['name'],
                         'email' => $vendorData['email']
                     ],
-                    $this->getSubjectLine($data['name'], $direction, $data['emailSubjectAddendum'] . $clientData['notes']),
+                    $this->getSubjectLine($data['name'], $direction, $subjectAddendum),
                     $data['emailBody'],
                     $data['attachments']
                 );
