@@ -50,7 +50,7 @@ class OrderMailer extends Mailer
 
                 $company = new Company((int) $clientData['companyid']);
                 $gmail = new GmailAuthenticator($company);
-                $gmail = $gmail->getMessagesHelper();
+                $gmail = $gmail->getThreadsHelper();
 
                 $send = $gmail->sendEmail(
                     [
@@ -61,6 +61,9 @@ class OrderMailer extends Mailer
                     $data['emailBody'],
                     $data['attachments']
                 );
+                if (reset($send->labelIds) === 'SENT') {
+                    $gmail->markAsRead($data['uuid']);
+                }
             }
         } catch (\Throwable $th) {
             $directionColumn = $direction->getValue() === OrderSendDirection::FORWARD()->getValue() ? "fwd_sent" : "bwd_sent";
