@@ -58,6 +58,15 @@ class GmailClientHelper
         return $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME());
     }
 
+    public function readByRFCId(string $rfcId)
+    {
+        $inboxIdsThreads = $this->listIds(
+            'me',
+            $rfcId
+        );
+        return $inboxIdsThreads;
+    }
+
     public function readAllWithinARange(array $dateRange = [])
     {
         if (!$dateRange) {
@@ -128,6 +137,7 @@ class GmailClientHelper
         //     $emails['bodyHtml'] = $msgHtml;
         // }
         $emails['email'] = $currentSender;
+        $emails['body'] = $this->msg_body($msg);
         $emails['date'] = $this->getHeader($headers, 'Date');
         // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
@@ -466,12 +476,12 @@ class GmailClientHelper
                 return false;
             }
             $threadIds = $reader->getPendingForwardOrderThreadIds();
-            return $this->writeMailAttachmentsToDisk($threadIds, $saveDirectory, UserEmailProcessMode::EXCEPTME());
+            return $this->writeMailAttachmentsToDisk($threadIds, $saveDirectory, UserEmailProcessMode::EXCEPTME(), $direction);
         }
         return false;
     }
 
-    private function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode): bool
+    public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction): bool
     {
         $result = [];
         foreach ($threadIds as $id => $threadId) {
@@ -480,7 +490,7 @@ class GmailClientHelper
             foreach ($threads as $message) {
                 $messageId = $message->getId();
                 $msg = $this->getMessageDetails($messageId, $processMode, [], true);
-                if (!$msg || !$this->isDesignComplete(array_column($msg['attachments'], 'filename'))) {
+                if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())) {
                     continue;
                 }
                 $isSavedToDisk = true;
@@ -495,7 +505,7 @@ class GmailClientHelper
                     $result[] = $saved;
                 }
             }
-            if ($isSavedToDisk && $result && (bool) array_product($result))
+            if ($isSavedToDisk && $result && (bool) array_product($result) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
         }
 

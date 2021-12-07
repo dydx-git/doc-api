@@ -93,6 +93,15 @@ class ClientsReader extends Reader
         return count($result) == 1 ? reset($result) : $result;
     }
 
+    public function getClientIdByEmail(string $email)
+    {
+        $clientData = $this->database->select('client', ['id'], ['email[~]' => $email, 'name[!~]' => 'Deprecated']);
+        if (!$clientData) {
+            return false;
+        }
+        return reset($clientData)['id'];
+    }
+
     public function getDeprecatedCustomers()
     {
         $result = $this->database->select(

@@ -6,9 +6,10 @@ use DatabaseConnector;
 use DateTime;
 use enums\Company;
 use enums\OrderSendDirection;
+use enums\UserEmailProcessMode;
 use GmailAuthenticator;
-use GmailClientHelper;
 use Medoo\Medoo;
+use Readers\ClientsReader;
 use ReminderMailer;
 use utilities\WorkTimeCalculator;
 
@@ -202,5 +203,44 @@ class EmailController extends Controller
         }
         echo "<br> An error occured";
         return false;
+    }
+
+    public function rfcAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $company = new Company((int)$post['id']);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+        $msgId = $gmail->readByRFCId(urldecode($post['rfcId']));
+
+        if (ob_get_level() == 0) {
+            ob_start();
+        }
+
+        if ($msgId) {
+            $msg = $gmail->getMessageDetails(reset($msgId), UserEmailProcessMode::EXCEPTME());
+
+            $reader = new ClientsReader();
+            $clientId = $reader->getClientIdByEmail($msg['email']);
+            if ($clientId) {
+                $msg['clientid'] = $clientId;
+            }
+            $parsedMsgBody =  explode("thank", $msg['body'], 2);
+            $msg['body'] = reset($parsedMsgBody);
+            $msg['attachments'] = array_column($msg['attachments'], 'filename');
+            $msg['bwd_threadId'] = reset($msgId);
+        }
+
+        echo $msg ? json_encode($msg) : json_encode([]);
+        header('Connection: close');
+        header('Content-Length: ' . ob_get_length());
+        ob_flush();
+        flush();
+        ob_end_flush();
+
+        session_write_close();
+
+        $gmail->writeMailAttachmentsToDisk($msgId, __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
     }
 }

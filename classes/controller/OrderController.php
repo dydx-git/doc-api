@@ -5,8 +5,11 @@ namespace Controller;
 use auth\Login;
 use CaseFixer;
 use DateTime;
+use enums\Company;
 use enums\OrderSendDirection;
 use enums\OrderStatus;
+use enums\UserEmailProcessMode;
+use GmailAuthenticator;
 use Mailer\OrderMailer;
 use Medoo\Medoo;
 use Readers\AttachmentsReader;
@@ -70,7 +73,22 @@ class OrderController extends Controller
         $post['id'] = $this->createAction($post);
         ob_end_flush();
 
+        session_write_close();
+
         $reader = new AttachmentsReader();
+        $attachmentsAfterIORead = $reader->Read($post['uuid'], $post['attachmentNames']);
+        if ($post['isOrderFetchedFromServer'] && count($attachmentsAfterIORead) < count($post['attachmentNames'])) {
+            if ($post['companyid']) {
+                $company = new Company((int)$post['companyid']);
+            } else {
+                $companyId = $this->database->select('client', ['companyid'], ['id' => $post['clientid']])['companyid'];
+                $company = new Company((int)reset($companyId));
+            }
+            $gmail = new GmailAuthenticator($company);
+            $gmail = $gmail->getThreadsHelper();
+            $gmail->writeMailAttachmentsToDisk([$post['uuid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
+        }
+
         $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
 
         $post["emailBody"] = $post["emailBody"] ?? "";
