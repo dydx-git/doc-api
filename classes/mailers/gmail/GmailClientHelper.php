@@ -511,7 +511,9 @@ class GmailClientHelper
 
         if ($result && (bool) array_product($result)) {
             $count = count($result);
-            echo json_encode("all email attachments saved successfully: $count");
+            if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue()) {
+                echo json_encode("all email attachments saved successfully: $count");
+            }
             return true;
         }
         http_response_code(500);
