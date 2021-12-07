@@ -517,7 +517,9 @@ class GmailClientHelper
             return true;
         }
         http_response_code(500);
-        echo json_encode($result);
+        if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue()) {
+            echo json_encode($result);
+        }
         return false;
     }
 
