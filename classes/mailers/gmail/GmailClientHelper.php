@@ -520,7 +520,7 @@ class GmailClientHelper
                 'clientid'
             ];
         }
-        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany($columns, $dateRange, $this->company);
+        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany($columns, $this->company, $dateRange);
 
         $fuzzy = new CustomFuzzySearch($designsThisMonth, ['name']);
         return $fuzzy;

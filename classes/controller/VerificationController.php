@@ -22,7 +22,7 @@ class VerificationController extends Controller
             'design.name(design(name))',
             'date',
             'clientid'
-        ], 0 - $post['monthAgo'], (int) $post['vendorid']);
+        ], (int) $post['vendorid'], 0 - $post['monthAgo']);
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         $i = 0;

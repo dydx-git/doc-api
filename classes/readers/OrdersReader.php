@@ -92,7 +92,7 @@ class OrdersReader extends Reader
         );
     }
 
-    public function readSelectedColumnsWithinARangeOfASpecificCompany(array $columnsToInclude, array $dateRange = [], Company $company)
+    public function readSelectedColumnsWithinARangeOfASpecificCompany(array $columnsToInclude, Company $company, array $dateRange = [])
     {
         if (!$dateRange) {
             $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
@@ -146,7 +146,7 @@ class OrdersReader extends Reader
         return $result;
     }
 
-    public function readSelectedColumnsWithinMonthRangeOfSpecificVendor(array $columnsToInclude, $monthFromNow = '-1', int $vendorId)
+    public function readSelectedColumnsWithinMonthRangeOfSpecificVendor(array $columnsToInclude, int $vendorId, $monthFromNow = '-1')
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
 
