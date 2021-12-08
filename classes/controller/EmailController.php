@@ -214,10 +214,6 @@ class EmailController extends Controller
         $gmail = $gmail->getThreadsHelper();
         $msgId = $gmail->readByRFCId(urldecode($post['rfcId']));
 
-        if (ob_get_level() == 0) {
-            ob_start();
-        }
-
         if ($msgId) {
             $msg = $gmail->getMessageDetails(reset($msgId), UserEmailProcessMode::EXCEPTME());
 
@@ -231,16 +227,16 @@ class EmailController extends Controller
             $msg['attachments'] = array_column($msg['attachments'], 'filename');
             $msg['bwd_threadId'] = reset($msgId);
         }
-
+        http_response_code(200);
         echo $msg ? json_encode($msg) : json_encode([]);
-        header('Connection: close');
-        header('Content-Length: ' . ob_get_length());
-        ob_flush();
-        flush();
-        ob_end_flush();
+    }
 
-        session_write_close();
+    public function downloadEmailAttachmentsAction(int $companyId, string $id)
+    {
+        $company = new Company($companyId);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
 
-        $gmail->writeMailAttachmentsToDisk($msgId, __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
+        $gmail->writeMailAttachmentsToDisk([$id], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
     }
 }
