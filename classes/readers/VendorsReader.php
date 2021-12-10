@@ -1,0 +1,40 @@
+<?php
+
+namespace Readers;
+
+use Medoo\Medoo;
+
+class VendorsReader extends Reader
+{
+    public function Read(bool $includePendingItemsCount = false): array
+    {
+        if ($includePendingItemsCount) {
+            $data = $this->database->select(
+                'design',
+                [
+                    '[><]vendor' => ['vendorid' => 'id']
+                ],
+                [
+                    'onlyPendingCount' => Medoo::raw('COUNT((`design`.`status` = 0 AND `design`.`rush` = 0) or null)'),
+                    'rushCount' => Medoo::raw('COUNT((`design`.`status` = 0 AND `design`.`rush` = 1) or null)'),
+                    'allCount' => Medoo::raw('COUNT(`design`.`id`)'),
+                    'vendor.id(value)',
+                    'vendor.name(label)'
+                ],
+                [
+                    'GROUP' => 'vendor.id'
+                ]
+            );
+            for ($i = 0; $i < count($data); $i++) {
+                $data[$i]['count'] = 0 - ($data[$i]['onlyPendingCount'] + $data[$i]['rushCount'] * 2);
+                $data[$i]['count'] -= $data[$i]['allCount'] > 10 ? 5 : 0;
+                $data[$i]['badge'] = "P: " . $data[$i]['onlyPendingCount'] . ", R: " . $data[$i]['rushCount'];
+            }
+            array_multisort(array_column($data, 'count'), SORT_ASC, $data);
+            return $data;
+        }
+
+        $reader = new EntitiesReader();
+        return $reader->Read('vendor');
+    }
+}
