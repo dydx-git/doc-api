@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8241f6a466a49dde022cf674cfe98e5e",
+    "content-hash": "c5efd1f1c910ce629f4e5e633e209858",
     "packages": [
         {
             "name": "catfan/medoo",
@@ -340,59 +340,6 @@
                 "source": "https://github.com/EFTEC/RouteOne/tree/1.19"
             },
             "time": "2021-02-26T18:47:41+00:00"
-        },
-        {
-            "name": "loilo/fuse",
-            "version": "3.6.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/loilo/Fuse.git",
-                "reference": "ead0f50addaee3d9bbed3aae1f0b8ed22b0f573f"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/loilo/Fuse/zipball/ead0f50addaee3d9bbed3aae1f0b8ed22b0f573f",
-                "reference": "ead0f50addaee3d9bbed3aae1f0b8ed22b0f573f",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^5.6 || ^7.0"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^5.0 || ^6.0 || ^7.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Fuse\\": "src/"
-                },
-                "files": [
-                    "src/Bitap/matched_indices.php",
-                    "src/Bitap/pattern_alphabet.php",
-                    "src/Bitap/regex_search.php",
-                    "src/Bitap/score.php",
-                    "src/Bitap/search.php",
-                    "src/Helpers/deep_value.php",
-                    "src/Helpers/get.php",
-                    "src/Helpers/is_list.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "Apache-2.0"
-            ],
-            "authors": [
-                {
-                    "name": "Florian Reuschel",
-                    "email": "florian@loilo.de"
-                }
-            ],
-            "description": "Fuzzy search for PHP based on Bitap algorithm",
-            "support": {
-                "issues": "https://github.com/loilo/Fuse/issues",
-                "source": "https://github.com/loilo/Fuse/tree/v3.6.1"
-            },
-            "time": "2020-03-10T10:18:12+00:00"
         },
         {
             "name": "lucascavalcante/fuzzy-search",
