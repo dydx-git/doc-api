@@ -8,3 +8,4 @@
 /var/
 /test.php
 /.tmp/
+/.phan/
