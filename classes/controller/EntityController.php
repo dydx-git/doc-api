@@ -11,7 +11,7 @@ class EntityController extends Controller
     {
         if ($id == 'vendor') {
             $vendorsReader = new VendorsReader();
-            $result = $vendorsReader->Read(includePendingItemsCount: true);
+            $result = $vendorsReader->Read(true);
             echo json_encode($result);
             return true;
         }
