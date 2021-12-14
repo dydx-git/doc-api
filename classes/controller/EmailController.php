@@ -218,6 +218,12 @@ class EmailController extends Controller
             $msg = $gmail->getMessageDetails(reset($msgId), UserEmailProcessMode::EXCEPTME());
 
             $reader = new ClientsReader();
+            if (!$msg['email']) {
+                http_response_code(500);
+                echo json_encode(['error' => 'no email found in $msg']);
+                error_log($msg);
+                return false;
+            }
             $clientId = $reader->getClientIdByEmail($msg['email']);
             if ($clientId) {
                 $msg['clientid'] = $clientId;

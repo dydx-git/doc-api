@@ -505,7 +505,7 @@ class GmailClientHelper
                     $result[] = $saved;
                 }
             }
-            if ($isSavedToDisk && $result && (bool) array_product($result) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
+            if ($isSavedToDisk && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
         }
 
