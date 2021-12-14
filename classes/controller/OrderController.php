@@ -326,12 +326,7 @@ class OrderController extends Controller
                 ]
             )->rowCount() !== 0 ? true : false;
         }
-        $result = (bool) array_product($result);
-        if (!$result) {
-            http_response_code(500);
-            echo json_encode($result);
-            return;
-        }
+
         $result = $this->database->select(
             'design',
             [
