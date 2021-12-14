@@ -62,7 +62,8 @@ class GmailClientHelper
     {
         $inboxIdsThreads = $this->listIds(
             'me',
-            $rfcId
+            $rfcId,
+            true
         );
         return $inboxIdsThreads;
     }

@@ -211,17 +211,18 @@ class EmailController extends Controller
 
         $company = new Company((int)$post['id']);
         $gmail = new GmailAuthenticator($company);
-        $gmail = $gmail->getThreadsHelper();
-        $msgId = $gmail->readByRFCId(urldecode($post['rfcId']));
+        $gmail = $gmail->getMessagesHelper();
+        $msgIdByThreadIdPair = $gmail->readByRFCId(urldecode($post['rfcId']));
+        $msgId = reset($msgIdByThreadIdPair);
+        $threadId = array_key_first($msgIdByThreadIdPair);
 
-        if ($msgId) {
+        if ($msgIdByThreadIdPair) {
             $msg = $gmail->getMessageDetails(reset($msgId), UserEmailProcessMode::EXCEPTME());
 
             $reader = new ClientsReader();
-            if (!$msg['email']) {
+            if (!$msg) {
                 http_response_code(500);
-                echo json_encode(['error' => 'no email found in $msg']);
-                error_log($msg);
+                echo json_encode(['error' => 'email is probably from us']);
                 return false;
             }
             $clientId = $reader->getClientIdByEmail($msg['email']);
@@ -231,7 +232,7 @@ class EmailController extends Controller
             $parsedMsgBody =  explode("thank", $msg['body'], 2);
             $msg['body'] = reset($parsedMsgBody);
             $msg['attachments'] = array_column($msg['attachments'], 'filename');
-            $msg['bwd_threadId'] = reset($msgId);
+            $msg['bwd_threadId'] = $threadId;
         }
         http_response_code(200);
         echo $msg ? json_encode($msg) : json_encode([]);

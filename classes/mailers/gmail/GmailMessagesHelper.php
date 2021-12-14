@@ -4,7 +4,7 @@ use Readers\CompaniesReader;
 
 class GmailMessagesHelper extends GmailClientHelper
 {
-    protected function listIds(string $userId, string $query)
+    protected function listIds(string $userId, string $query, bool $includeMsgIdGroupByThreadId = false)
     {
         $pageToken = null;
         $messages = [];
@@ -28,6 +28,14 @@ class GmailMessagesHelper extends GmailClientHelper
                 echo 'An error occurred: ' . $e->getMessage();
             }
         } while ($pageToken);
+
+        if ($includeMsgIdGroupByThreadId) {
+            $result = [];
+            foreach ($messages as $msg) {
+                $result[$msg['threadId']][] = $msg['id'];
+            }
+            return $result;
+        }
 
         return array_column($messages, 'id');
     }
