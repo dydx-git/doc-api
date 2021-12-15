@@ -505,8 +505,10 @@ class GmailClientHelper
                     fclose($target);
                     $result[] = $saved;
                 }
-                $additionalInfoFile = new SplFileObject($targetFolder . DIRECTORY_SEPARATOR . "logs.txt", "w");
-                $additionalInfoFile->fwrite($msg['email']);
+                if ($direction->getValue() == OrderSendDirection::BACKWARD()->getValue()) {
+                    $additionalInfoFile = new SplFileObject($targetFolder . DIRECTORY_SEPARATOR . "logs.txt", "w");
+                    $additionalInfoFile->fwrite($msg['email']);
+                }
             }
             if ($isSavedToDisk && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
