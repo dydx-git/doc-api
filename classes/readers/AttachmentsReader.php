@@ -43,9 +43,13 @@ class AttachmentsReader extends Reader
 
     public function readAdditionalInfo(string $folderName): string
     {
-        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
-        $logsFileObject = new \SplFileObject($uploadDirectory . DIRECTORY_SEPARATOR . "logs.txt", "r");
-        $preferredEmail = $logsFileObject->current();
-        return $preferredEmail;
+        try {
+            $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
+            $logsFileObject = new \SplFileObject($uploadDirectory . DIRECTORY_SEPARATOR . "logs1.txt", "r");
+            $preferredEmail = $logsFileObject->current();
+            return $preferredEmail;
+        } catch (\Throwable $th) {
+            return "";
+        }
     }
 }
