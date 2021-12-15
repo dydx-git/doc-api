@@ -12,17 +12,19 @@ class VendorsReader extends Reader
             $data = $this->database->select(
                 'design',
                 [
-                    '[><]vendor' => ['vendorid' => 'id']
+                    '[><]vendor' => ['vendorid' => 'id'],
+                    '[><]department' => ['vendor.deptid' => 'id'],
                 ],
                 [
                     'onlyPendingCount' => Medoo::raw('COUNT((`design`.`status` = 0 AND `design`.`rush` = 0) or null)'),
                     'rushCount' => Medoo::raw('COUNT((`design`.`status` = 0 AND `design`.`rush` = 1) or null)'),
                     'allCount' => Medoo::raw('COUNT(`design`.`id`)'),
                     'vendor.id(value)',
-                    'vendor.name(label)'
+                    'vendor.name(label)',
+                    'department.name(dept)'
                 ],
                 [
-                    'GROUP' => 'vendor.id'
+                    'GROUP' => ['vendor.id', 'department.name']
                 ]
             );
             for ($i = 0; $i < count($data); $i++) {
