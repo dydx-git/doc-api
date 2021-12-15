@@ -64,7 +64,7 @@ class SpellChecker
         return preg_replace('/\\.[^.\\s]{3,4}$/', '', $text);
     }
 
-    public function getExtensions(string $text): string
+    public function getExtension(string $text): string
     {
         $match = [];
         $result = preg_match('/\\.[^.\\s]{3,4}$/', $text, $match);

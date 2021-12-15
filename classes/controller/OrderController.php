@@ -165,11 +165,11 @@ class OrderController extends Controller
 
         $attachmentsReader = new AttachmentsReader();
         $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name", "id");
+        $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['fwd_threadid'])]), $orderData['email'])));
 
         $mailer = new OrderMailer();
         $orderData['emailBody'] = $mailer->prepareEmailBody($orderData);
         $orderData['emailSubject'] = $mailer->getSubjectLine($orderData['name'], OrderSendDirection::BACKWARD());
-
 
         echo json_encode($orderData);
         return true;

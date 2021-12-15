@@ -2,8 +2,8 @@
 
 namespace Readers;
 
+use SpellChecker;
 use UploadHandler;
-use utilities\WorkTimeCalculator;
 
 class AttachmentsReader extends Reader
 {
@@ -19,11 +19,14 @@ class AttachmentsReader extends Reader
             echo json_encode("Attachments not found");
             return $data;
         }
+        $speller = new SpellChecker();
         try {
             $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
             $relevantFiles = count($attachmentNames) > 0 ? array_intersect($filesUploadedToServer, $attachmentNames) : $filesUploadedToServer;
             sort($relevantFiles);
             foreach ($relevantFiles as $index => $fileName) {
+                if ($speller->getExtension($fileName) == '.txt') continue;
+
                 $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
                 $data[$index]['id'] = "id$index";
                 $data[$index]['name'] = $fileName;
@@ -36,5 +39,13 @@ class AttachmentsReader extends Reader
             echo json_encode("Attachments not found");
         }
         return $data;
+    }
+
+    public function readAdditionalInfo(string $folderName): string
+    {
+        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
+        $logsFileObject = new \SplFileObject($uploadDirectory . DIRECTORY_SEPARATOR . "logs.txt", "r");
+        $preferredEmail = $logsFileObject->current();
+        return $preferredEmail;
     }
 }

@@ -505,6 +505,8 @@ class GmailClientHelper
                     fclose($target);
                     $result[] = $saved;
                 }
+                $additionalInfoFile = new SplFileObject($targetFolder . DIRECTORY_SEPARATOR . "logs.txt", "w");
+                $additionalInfoFile->fwrite($msg['email']);
             }
             if ($isSavedToDisk && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
@@ -652,7 +654,7 @@ class GmailClientHelper
         $digitizingScore = 0;
         $vectorScore = 0;
         foreach ($attachments as $attachment) {
-            $extension = strtolower($this->speller->getExtensions($attachment));
+            $extension = strtolower($this->speller->getExtension($attachment));
             if (!in_array($extension, $extensionsProcessed)) {
                 switch ($extension) {
                     case '.dst':
