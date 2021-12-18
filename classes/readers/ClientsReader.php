@@ -3,6 +3,7 @@
 namespace Readers;
 
 use auth\Login;
+use DateTime;
 use Medoo\Medoo;
 
 class ClientsReader extends Reader
@@ -18,12 +19,19 @@ class ClientsReader extends Reader
             'employeeid' => $employeeId
         ];
         $whereParameter['ORDER'] = ['clientid' => 'DESC'];
+        $whereParameter['GROUP'] = 'clientid';
 
+        $headDate = new DateTime('-1 month');
+        $headDate = $headDate->format('Y-m-d');
+        $baseDate = new DateTime('-4 months');
+        $baseDate = $baseDate->format('Y-m-d');
+        
         $clients = $this->database->select(
             'client',
             [
                 '[>]employee' => ['employeeid' => 'id'],
-                '[>]company' => ['companyid' => 'id']
+                '[>]company' => ['companyid' => 'id'],
+                '[<]invoice' => ['id' => 'clientid']
             ],
             [
                 'client.id(clientid)',
@@ -36,6 +44,7 @@ class ClientsReader extends Reader
                 'order_notes(ordernotes)',
                 'phone',
                 'paym',
+                'invoiceDueCount' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)"),
                 'client.address(address)'
             ],
             $whereParameter
@@ -64,6 +73,27 @@ class ClientsReader extends Reader
         }
 
         return $pricesByClients;
+    }
+
+    public function readMinimal()
+    {
+        $headDate = new DateTime('-1 month');
+        $headDate = $headDate->format('Y-m-d');
+        $baseDate = new DateTime('-4 months');
+        $baseDate = $baseDate->format('Y-m-d');
+
+        return $this->database->select('client',
+        [
+            '[<]invoice' => ['id' => 'clientid']
+        ],
+        [
+            'client.id(value)',
+            "name(label)",
+            'badge' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)"),
+        ],
+        [
+            'GROUP' => 'clientid'
+        ]);
     }
 
     public function getAllEmails(string $email = null)
