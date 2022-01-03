@@ -13,6 +13,7 @@ class RevenueWriter extends Writer
         $revenueByCompany = $this->calculateLastMonthRevenueFromInvoices();
 
         if (!$revenueByCompany) {
+            echo json_encode('no data from invoice sum');
             return false;
         }
 
