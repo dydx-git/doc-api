@@ -43,6 +43,8 @@ class OrderMailer extends Mailer
             } else {
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
+                $bwdThreadId = $this->database->select('design', 'bwd_threadid', ['id' => $data['id']]);
+                $bwdThreadId = reset($bwdThreadId);
 
                 if ($data['clientEmails']) {
                     $clientData['email'] = $data['clientEmails'];
@@ -59,17 +61,17 @@ class OrderMailer extends Mailer
                         'name' => $clientData['name'],
                         'email' => $clientData['email']
                     ],
-                    $data['uuid'] ?
+                    $bwdThreadId ?
                         [
                             'content' => $subjectLine,
-                            'threadId' => $data['uuid']
+                            'threadId' => $bwdThreadId
                         ] : $subjectLine,
                     $data['emailBody'],
                     $data['attachments']
                 );
 
                 if (reset($send->labelIds) === 'SENT') {
-                    $gmail->markThreadAsRead($data['uuid']);
+                    $gmail->markThreadAsRead($bwdThreadId);
                 }
             }
         } catch (\Throwable $th) {
@@ -111,7 +113,6 @@ class OrderMailer extends Mailer
 
     public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
     {
-        // debug why bwd_thread_id is empty
         if (reset($send->labelIds) === 'SENT') {
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
                 $updatingBoolColumn = 'fwd_sent';
