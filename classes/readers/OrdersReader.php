@@ -247,7 +247,7 @@ class OrdersReader extends Reader
             $design['serial'] = $designsRanker->Rank($combinedStatus, $design['serial']);
 
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
-            if ($design['ssc'] == OrderStatus::DONE() && $design['statusDesc'] != 'completed' && $design['statusInfo'] != 'Revision') {
+            if ($design['ssc'] == OrderStatus::DONE() && $design['statusDesc'] != 'completed') {
                 $design['statusDesc'] .= ' suggestions';
                 $design['statusInfo'] = 'Send';
             }
