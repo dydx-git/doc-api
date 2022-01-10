@@ -446,8 +446,8 @@ class GmailClientHelper
         $clientEmails = $clientsReader->getAllEmails();
 
         $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange();
-        $verifiedThreadIdsGroupedByDesignId = $this->getVerifiedDesignsGroupedByThreadId();
-        $verifiedThreadIds = array_keys($verifiedThreadIdsGroupedByDesignId);
+        $verifiedDesignsGroupedByThreadId = $this->getVerifiedDesignsGroupedByThreadId();
+        $verifiedThreadIds = array_keys($verifiedDesignsGroupedByThreadId);
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
@@ -461,7 +461,7 @@ class GmailClientHelper
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
             if (in_array($threadId, $verifiedThreadIds)) {
-                $design = $verifiedThreadIdsGroupedByDesignId[$threadId];
+                $design = $verifiedDesignsGroupedByThreadId[$threadId];
                 $this->addToProcessedThreads($threadId, $design['name'], $design['id']);
                 $matchFound = true;
                 $successCounter++;
@@ -551,7 +551,6 @@ class GmailClientHelper
                     fclose($target);
                     $result[] = $saved;
                 }
-
                 if ($direction->getValue() == OrderSendDirection::BACKWARD()->getValue()) {
                     $additionalInfoFile = new SplFileObject($targetFolder . DIRECTORY_SEPARATOR . "logs.txt", "w");
                     $additionalInfoFile->fwrite($msg['email']);
