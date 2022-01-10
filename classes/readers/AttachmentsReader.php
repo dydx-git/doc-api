@@ -7,7 +7,7 @@ use UploadHandler;
 
 class AttachmentsReader extends Reader
 {
-    public function Read(string $folderName = null, array $attachmentNames = []): array
+    public function Read(string $folderName = null, array $attachmentNames = [], bool $thumbnailsOnly = false): array
     {
         if (!$folderName) {
             return [];
@@ -22,6 +22,15 @@ class AttachmentsReader extends Reader
         $speller = new SpellChecker();
         try {
             $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
+            if ($thumbnailsOnly) {
+                $filesUploadedToServer = array_filter($filesUploadedToServer, function ($attachmentName) {
+                    return strpos($attachmentName, "_thumb_") !== false;
+                });
+            } else {
+                $filesUploadedToServer = array_filter($filesUploadedToServer, function ($attachmentName) {
+                    return strpos($attachmentName, "_thumb_") === false;
+                });
+            }
             $relevantFiles = count($attachmentNames) > 0 ? array_intersect($filesUploadedToServer, $attachmentNames) : $filesUploadedToServer;
             sort($relevantFiles);
             foreach ($relevantFiles as $index => $fileName) {

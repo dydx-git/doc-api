@@ -21,13 +21,19 @@ class VendorsReader extends Reader
                     'allCount' => Medoo::raw('COUNT(`design`.`id`)'),
                     'vendor.id(value)',
                     'vendor.name(label)',
-                    'department.name(dept)'
+                    'department.name(dept)',
+                    'vendor.max_capacity(capacity)'
                 ],
                 [
                     'GROUP' => ['vendor.id', 'department.name']
                 ]
             );
             for ($i = 0; $i < count($data); $i++) {
+                if ($data[$i]['onlyPendingCount'] + $data[$i]['rushCount'] >= $data[$i]['capacity']) {
+                    $data[$i]['count'] = 0;
+                    $data[$i]['badge'] = "🚫";
+                    continue;
+                }
                 $data[$i]['count'] = 0 - ($data[$i]['onlyPendingCount'] + $data[$i]['rushCount'] * 2);
                 $data[$i]['count'] -= $data[$i]['allCount'] > 10 ? 5 : 0;
                 $data[$i]['badge'] = "P: " . $data[$i]['onlyPendingCount'] . ", R: " . $data[$i]['rushCount'];

@@ -52,17 +52,24 @@ class OrderMailer extends Mailer
                 $gmail = new GmailAuthenticator($company);
                 $gmail = $gmail->getThreadsHelper();
 
+                $subjectLine = $data["emailSubject"] ?? $this->getSubjectLine($data['name'], $direction);
+
                 $send = $gmail->sendEmail(
                     [
                         'name' => $clientData['name'],
                         'email' => $clientData['email']
                     ],
-                    $data["emailSubject"] ?? $this->getSubjectLine($data['name'], $direction),
+                    $data['uuid'] ?
+                        [
+                            'content' => $subjectLine,
+                            'threadId' => $data['uuid']
+                        ] : $subjectLine,
                     $data['emailBody'],
                     $data['attachments']
                 );
+
                 if (reset($send->labelIds) === 'SENT') {
-                    $gmail->markAsRead($data['uuid']);
+                    $gmail->markThreadAsRead($data['uuid']);
                 }
             }
         } catch (\Throwable $th) {
@@ -104,6 +111,7 @@ class OrderMailer extends Mailer
 
     public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
     {
+        // debug why bwd_thread_id is empty
         if (reset($send->labelIds) === 'SENT') {
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
                 $updatingBoolColumn = 'fwd_sent';

@@ -106,11 +106,4 @@ class GmailThreadsHelper extends GmailClientHelper
         $request->setAddLabelIds([$labelId]);
         return $this->service->users_threads->modify('me', $threadId, $request);
     }
-
-    public function markAsRead(string $threadId)
-    {
-        $request = new Google_Service_Gmail_ModifyThreadRequest();
-        $request->setRemoveLabelIds(array("UNREAD"));
-        return $this->service->users_threads->modify('me', $threadId, $request);
-    }
 }

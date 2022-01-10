@@ -76,6 +76,7 @@ class OrderController extends Controller
         session_write_close();
 
         $reader = new AttachmentsReader();
+        $post['attachmentNames'] = array_unique($post['attachmentNames']);
         $attachmentsAfterIORead = $reader->Read($post['uuid'], $post['attachmentNames']);
         if ($post['isOrderFetchedFromServer'] && count($attachmentsAfterIORead) < count($post['attachmentNames'])) {
             if ($post['companyid']) {
@@ -92,6 +93,12 @@ class OrderController extends Controller
         $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
 
         $post["emailBody"] = $post["emailBody"] ?? "";
+
+        if ($post['isOrderFetchedFromServer']) {
+            $this->database->update('design', [
+                'bwd_threadid' => $post['uuid']
+            ], ['id' => $post['id']]);
+        }
 
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
     }
@@ -131,6 +138,38 @@ class OrderController extends Controller
         $post["emailBody"] = $post["emailBody"] ?? "Please find your completed design attached.";
 
         return $mailer->send(OrderSendDirection::BACKWARD()->getValue(), $post);
+    }
+
+    public function forceSuggestAction($id)
+    {
+        session_write_close();
+
+        $company = new Company(0);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        $threadId = $this->database->select('design', [
+            'fwd_threadid'
+        ], ['id' => $id]);
+        // here backward doesn't make sense but we need to bypass complete design check
+        $result = $gmail->writeMailAttachmentsToDisk([$id => reset($threadId)['fwd_threadid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
+        if ($result) {
+            $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
+            echo json_encode("attachments saved");
+            return true;
+        }
+        echo json_encode("");
+        return false;
+    }
+
+    public function getAttachmentPreviewAction($uuid)
+    {
+        $reader = new AttachmentsReader();
+
+        $attachments = $reader->Read($uuid, [], true);
+        echo json_encode($attachments);
+
+        return true;
     }
 
     public function uploadAction()

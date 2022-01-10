@@ -11,6 +11,7 @@ use GmailAuthenticator;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use ReminderMailer;
+use SplFileInfo;
 use utilities\WorkTimeCalculator;
 
 class EmailController extends Controller
@@ -88,6 +89,25 @@ class EmailController extends Controller
         $gmail = $gmail->getThreadsHelper();
 
         return $gmail->savePendingMailAttachments(OrderSendDirection::FORWARD(), __DIR__ . "/../../.tmp");
+    }
+
+    public function checkCompletedForwardDesignsAction()
+    {
+        session_write_close();
+
+        $company = new Company(0);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        $tempUploadDirectory = new SplFileInfo(__DIR__ . "/../../.tmp");
+        $lastModifiedTime = new DateTime(date('Y-m-d H:i:s', $tempUploadDirectory->getMTime()));
+        $now = new DateTime();
+        $minuteDiff = abs($now->getTimestamp() - $lastModifiedTime->getTimestamp()) / 60;
+        if ($minuteDiff < 5) {
+            return false;
+        }
+        $gmail->savePendingMailAttachments(OrderSendDirection::FORWARD(), __DIR__ . "/../../.tmp");
+        return true;
     }
 
     public function verifyDesignEntriesAction()
@@ -230,7 +250,7 @@ class EmailController extends Controller
                 $msg['clientid'] = $clientId;
             }
             $parsedMsgBody =  explode("thank", $msg['body'], 2);
-            $msg['body'] = reset($parsedMsgBody);
+            $msg['body'] = preg_replace("/<img[^>]+\>/i", "", reset($parsedMsgBody));
             $msg['attachments'] = array_column($msg['attachments'], 'filename');
             $msg['bwd_threadId'] = $threadId;
         }
@@ -244,6 +264,10 @@ class EmailController extends Controller
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
 
-        $gmail->writeMailAttachmentsToDisk([$id], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
+        if ($gmail->writeMailAttachmentsToDisk([$id], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD())) {
+            echo json_encode(true);
+            return true;
+        }
+        echo json_encode("");
     }
 }

@@ -212,6 +212,7 @@ class GmailClientHelper
     private function createMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
     {
         $message = new Google_Service_Gmail_Message();
+        $threadId = null;
 
         $boundary = uniqid(rand(), true);
 
@@ -238,6 +239,10 @@ class GmailClientHelper
             $rawMessageString .= "To: {$recipientName} <{$recipientEmail}>\r\n";
         }
 
+        if (is_array($subject)) {
+            $threadId = $subject['threadId'];
+            $subject = $subject['content'];
+        }
         $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
         $rawMessageString .= "MIME-Version: 1.0\r\n";
         $rawMessageString .= 'Content-type: Multipart/Mixed; boundary="' . $boundary . '"' . "\r\n";
@@ -276,10 +281,13 @@ class GmailClientHelper
         $rawMessage = strtr(base64_encode($rawMessageString), ['+' => '-', '/' => '_']);
 
         $message->setRaw($rawMessage);
+        if ($threadId) {
+            $message->setThreadId($threadId);
+        }
         return $message;
     }
 
-    public function sendEmail(array $to, string $subject, string $messageText, $attachment = null)
+    public function sendEmail(array $to, $subject, string $messageText, $attachment = null)
     {
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read($onlyIncludeFronts = false);
@@ -292,6 +300,28 @@ class GmailClientHelper
         } catch (Exception $e) {
             error_log('An error occurred: ' . $e->getMessage());
         }
+    }
+
+    public function getVerifiedDesignsGroupedByThreadId(array $dateRange = [])
+    {
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
+        return $this->database->select(
+            'design',
+            [
+                'design.bwd_threadid' => [
+                    'design.name(name)',
+                    'design.id(id)'
+                ]
+            ],
+            [
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ]
+            ]
+        );
     }
 
     public function getLocalSavedMessageIdsGroupedByThreadsWithinARange(array $dateRange = [], bool $unprocessedOnly = true)
@@ -339,6 +369,13 @@ class GmailClientHelper
         return $this->database->update('gmail_threads', $dataFields, [
             'id' => $threadId
         ])->rowCount() !== 0 ? true : false;
+    }
+
+    public function markThreadAsRead(string $threadId)
+    {
+        $request = new Google_Service_Gmail_ModifyThreadRequest();
+        $request->setRemoveLabelIds(array("UNREAD"));
+        return $this->service->users_threads->modify('me', $threadId, $request);
     }
 
     public function suggestCompletedDesigns()
@@ -409,6 +446,8 @@ class GmailClientHelper
         $clientEmails = $clientsReader->getAllEmails();
 
         $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange();
+        $verifiedThreadIdsGroupedByDesignId = $this->getVerifiedDesignsGroupedByThreadId();
+        $verifiedThreadIds = array_keys($verifiedThreadIdsGroupedByDesignId);
 
         if (!$relevantThreadIds) {
             echo json_encode('no threads found');
@@ -421,6 +460,13 @@ class GmailClientHelper
         // continue signifies an unsuccessful partial search
         // break signifies a match
         foreach ($relevantThreadIds as $threadId => $messageIds) {
+            if (in_array($threadId, $verifiedThreadIds)) {
+                $design = $verifiedThreadIdsGroupedByDesignId[$threadId];
+                $this->addToProcessedThreads($threadId, $design['name'], $design['id']);
+                $matchFound = true;
+                $successCounter++;
+                continue;
+            }
             $messagesDetail = $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EVERYONE(), $clientEmails);
             $matchFound = false;
             foreach ($messagesDetail as $detail) {
@@ -501,27 +547,31 @@ class GmailClientHelper
                 }
                 foreach ($msg['attachments'] as $attachment) {
                     $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 'w');
-                    $saved = fwrite($target, base64_decode($attachment['data'])) ? true : false;
+                    $saved = $attachment['data'] ? (fwrite($target, base64_decode($attachment['data'])) ? true : false) : false;
                     fclose($target);
                     $result[] = $saved;
                 }
+
                 if ($direction->getValue() == OrderSendDirection::BACKWARD()->getValue()) {
                     $additionalInfoFile = new SplFileObject($targetFolder . DIRECTORY_SEPARATOR . "logs.txt", "w");
                     $additionalInfoFile->fwrite($msg['email']);
+                    $thumbnailGenerator = new ThumbnailGenerator();
+                    foreach ($msg['attachments'] as $attachment) {
+                        $thumbnailGenerator->generate($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 100, 100, $targetFolder . DIRECTORY_SEPARATOR . "_thumb_" . $attachment["filename"]);
+                    }
                 }
             }
             if ($isSavedToDisk && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
         }
 
-        if ($result && (bool) array_product($result)) {
+        if ($result) {
             $count = count($result);
             if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue()) {
-                echo json_encode("all email attachments saved successfully: $count");
+                echo json_encode("email attachments saved successfully: $count");
             }
             return true;
         }
-        http_response_code(500);
         if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue()) {
             echo json_encode($result);
         }

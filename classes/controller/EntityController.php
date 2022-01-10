@@ -13,7 +13,7 @@ class EntityController extends Controller
         if (!$includeDetails) {
             $entitiesReader = new EntitiesReader();
             $result = $entitiesReader->Read($name);
-    
+
             echo json_encode($result);
             return true;
         }
@@ -27,9 +27,18 @@ class EntityController extends Controller
             case 'client':
                 $clientsReader = new ClientsReader();
                 $result = $clientsReader->readMinimal();
+
+                foreach ($result as $key => $value) {
+                    if ($value['badge'] >= 2) {
+                        $result[$key]['badge'] = '🚫';
+                    } else {
+                        unset($result[$key]['badge']);
+                    }
+                }
+
                 echo json_encode($result);
                 break;
-            
+
             default:
                 # code...
                 break;
