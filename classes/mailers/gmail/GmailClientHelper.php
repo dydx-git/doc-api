@@ -290,7 +290,7 @@ class GmailClientHelper
     public function sendEmail(array $to, $subject, string $messageText, $attachment = null)
     {
         $companiesReader = new CompaniesReader();
-        $companies = $companiesReader->Read($onlyIncludeFronts = false);
+        $companies = $companiesReader->Read(false);
         $company = $companies[$this->company->getValue()];
         $message = $this->createMessage($company, $to, $subject, $messageText, $attachment);
 
@@ -528,7 +528,7 @@ class GmailClientHelper
         return false;
     }
 
-    public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction): bool
+    public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction, bool $bypassDesignCompleteCheck = false): bool
     {
         $result = [];
         foreach ($threadIds as $id => $threadId) {
@@ -537,7 +537,7 @@ class GmailClientHelper
             foreach ($threads as $message) {
                 $messageId = $message->getId();
                 $msg = $this->getMessageDetails($messageId, $processMode, [], true);
-                if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())) {
+                if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue() && !$bypassDesignCompleteCheck)) {
                     continue;
                 }
                 $isSavedToDisk = true;

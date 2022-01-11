@@ -154,8 +154,8 @@ class OrderController extends Controller
         $threadId = $this->database->select('design', [
             'fwd_threadid'
         ], ['id' => $id]);
-        // here backward doesn't make sense but we need to bypass complete design check
-        $result = $gmail->writeMailAttachmentsToDisk([$id => reset($threadId)['fwd_threadid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
+
+        $result = $gmail->writeMailAttachmentsToDisk([$id => reset($threadId)['fwd_threadid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::FORWARD(), true);
         if ($result) {
             $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
             echo json_encode("attachments saved");
