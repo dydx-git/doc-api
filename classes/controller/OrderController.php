@@ -16,6 +16,7 @@ use Readers\AttachmentsReader;
 use Readers\OrdersReader;
 use UploadHandler;
 use utilities\SerialRanker;
+use Writers\OrdersWriter;
 
 class OrderController extends Controller
 {
@@ -115,9 +116,11 @@ class OrderController extends Controller
         if (ob_get_level() == 0) {
             ob_start();
         }
-        $result = $this->database->update('design', ['status' => OrderStatus::DONE()->getValue()], ['id' => $post['id']])->rowCount() !== 0 ? true : false;
+        $writer = new OrdersWriter();
+        $revisionController = new RevisionController();
 
-        $result ? http_response_code(200) : http_response_code(500);
+        $result = $revisionController->markRevisionCompleteAction($post['id']) && $writer->markDesignComplete($post['id']);
+
         echo json_encode($result);
         ob_flush();
         flush();
@@ -343,6 +346,19 @@ class OrderController extends Controller
 
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
+    }
+
+    public function markDesignCompleteAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+
+        $writer = new OrdersWriter();
+
+        $revisionController = new RevisionController();
+        $revisionController->markRevisionCompleteAction($post['id']);
+        $writer = new OrdersWriter();
+        $writer->markDesignComplete($post['id']);
+        $writer->resetDesignSuggestionBit($post['id']);
     }
 
     public function reorderAction()

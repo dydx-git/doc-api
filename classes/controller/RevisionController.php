@@ -3,6 +3,7 @@
 namespace Controller;
 
 use DateTime;
+use Writers\OrdersWriter;
 
 class RevisionController extends Controller
 {
@@ -16,7 +17,10 @@ class RevisionController extends Controller
             'designid' => $post['designid']
         ])->rowCount() !== 0 ? true : false;
 
-        $result = $result and $this->markDesignCompleted($post['designid']);
+
+        $writer = new OrdersWriter();
+        $result and $writer->markDesignComplete($post['designid']);
+        $result and $writer->resetDesignSuggestionBit($post['designid']);
 
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
@@ -61,10 +65,10 @@ class RevisionController extends Controller
         ]);
     }
 
-    private function markDesignCompleted($designId)
+    public function markRevisionCompleteAction($designId)
     {
         return $this->database->query(
-            "UPDATE `design` SET `status` = 1 WHERE `id` = :id",
+            "UPDATE `revision` SET `status` = 1 WHERE `designid` = :id ORDER BY id DESC LIMIT 1",
             [
                 ':id' => $designId
             ]

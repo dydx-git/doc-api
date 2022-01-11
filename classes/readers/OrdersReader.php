@@ -232,7 +232,7 @@ class OrdersReader extends Reader
                     $diff = $designDate->diff($this->now);
                     $hoursPassed = $diff->h + ($diff->days * 24);
 
-                    if (is_null($revisionStatus)) {
+                    if (is_null($revisionStatus) || $revisionStatus == OrderStatus::DONE()->getValue()) {
                         $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
                         if ($design['rush'] == OrderStatus::RUSH()) {
                             $design['statusInfo'] = 'Rush';
@@ -247,7 +247,8 @@ class OrdersReader extends Reader
             $design['serial'] = $designsRanker->Rank($combinedStatus, $design['serial']);
 
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
-            if ($design['ssc'] == OrderStatus::DONE() && $design['statusDesc'] != 'completed' && $design['statusInfo'] != 'Revision') {
+
+            if ($design['ssc'] == OrderStatus::DONE() && $design['statusDesc'] != 'completed') {
                 $design['statusDesc'] .= ' suggestions';
                 $design['statusInfo'] = 'Send';
             }
