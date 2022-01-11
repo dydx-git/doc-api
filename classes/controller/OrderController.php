@@ -119,9 +119,10 @@ class OrderController extends Controller
         $writer = new OrdersWriter();
         $revisionController = new RevisionController();
 
-        $result = $revisionController->markRevisionCompleteAction($post['id']) && $writer->markDesignComplete($post['id']);
+        $writer->markDesignComplete($post['id']);
+        $revisionController->markRevisionCompleteAction($post['id']);
 
-        echo json_encode($result);
+        echo json_encode("true");
         ob_flush();
         flush();
         ob_end_flush();
