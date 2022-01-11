@@ -43,8 +43,8 @@ class OrderMailer extends Mailer
             } else {
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
-                $bwdThreadId = $this->database->select('design', 'bwd_threadid', ['id' => $data['id']]);
-                $bwdThreadId = reset($bwdThreadId);
+                $threadIds = $this->database->select('design', ['bwd_threadid', 'fwd_threadid'], ['id' => $data['id']]);
+                $threadIds = reset($threadIds);
 
                 if ($data['clientEmails']) {
                     $clientData['email'] = $data['clientEmails'];
@@ -61,17 +61,21 @@ class OrderMailer extends Mailer
                         'name' => $clientData['name'],
                         'email' => $clientData['email']
                     ],
-                    $bwdThreadId ?
+                    $threadIds['bwd_threadid'] ?
                         [
                             'content' => $subjectLine,
-                            'threadId' => $bwdThreadId
+                            'threadId' => $threadIds['bwd_threadid']
                         ] : $subjectLine,
                     $data['emailBody'],
                     $data['attachments']
                 );
 
                 if (reset($send->labelIds) === 'SENT') {
-                    $gmail->markThreadAsRead($bwdThreadId);
+                    // mark as read forward design email only
+                    $company = new Company(0);
+                    $gmail = new GmailAuthenticator($company);
+                    $gmail = $gmail->getThreadsHelper();
+                    $gmail->markThreadAsRead($threadIds['fwd_threadid']);
                 }
             }
         } catch (\Throwable $th) {
