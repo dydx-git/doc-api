@@ -127,6 +127,7 @@ class OrdersReader extends Reader
                 'design.name(design(name))',
                 'ssc',
                 'fwd_threadid',
+                'bwd_threadid',
                 'clientid',
                 'vendorid',
                 'client.order_notes(notes)',

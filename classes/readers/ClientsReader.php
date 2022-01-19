@@ -62,7 +62,7 @@ class ClientsReader extends Reader
         $result = $this->database->select('invoice', [
             'invoiceDueCount' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)")
         ], [
-            'id' => $clientid
+            'clientid' => $clientid
         ]);
         return reset($result)['invoiceDueCount'] > 2;
     }

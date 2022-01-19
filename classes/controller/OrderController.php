@@ -13,6 +13,7 @@ use GmailAuthenticator;
 use Mailer\OrderMailer;
 use Medoo\Medoo;
 use Readers\AttachmentsReader;
+use Readers\ClientsReader;
 use Readers\OrdersReader;
 use UploadHandler;
 use utilities\SerialRanker;
@@ -208,11 +209,14 @@ class OrderController extends Controller
 
         $attachmentsReader = new AttachmentsReader();
         $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name", "id");
-        $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['fwd_threadid'])]), $orderData['email'])));
+        $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['bwd_threadid'])]), $orderData['email'])));
 
         $mailer = new OrderMailer();
         $orderData['emailBody'] = $mailer->prepareEmailBody($orderData);
         $orderData['emailSubject'] = $mailer->getSubjectLine($orderData['name'], OrderSendDirection::BACKWARD());
+
+        $clientsReader = new ClientsReader();
+        $orderData['isClientDefaulter'] = $clientsReader->isClientDefaulter($orderData['clientid']);
 
         echo json_encode($orderData);
         return true;
