@@ -19,19 +19,19 @@ class ClientsReader extends Reader
             'employeeid' => $employeeId
         ];
         $whereParameter['ORDER'] = ['clientid' => 'DESC'];
-        $whereParameter['GROUP'] = 'clientid';
+        $whereParameter['GROUP'] = 'client.id';
 
         $headDate = new DateTime('-1 month');
         $headDate = $headDate->format('Y-m-d');
         $baseDate = new DateTime('-4 months');
         $baseDate = $baseDate->format('Y-m-d');
-        
+
         $clients = $this->database->select(
             'client',
             [
                 '[>]employee' => ['employeeid' => 'id'],
                 '[>]company' => ['companyid' => 'id'],
-                '[<]invoice' => ['id' => 'clientid']
+                '[>]invoice' => ['id' => 'clientid']
             ],
             [
                 'client.id(clientid)',
@@ -51,6 +51,20 @@ class ClientsReader extends Reader
         );
 
         return $clients;
+    }
+
+    public function isClientDefaulter(int $clientid)
+    {
+        $headDate = new DateTime('-1 month');
+        $headDate = $headDate->format('Y-m-d');
+        $baseDate = new DateTime('-4 months');
+        $baseDate = $baseDate->format('Y-m-d');
+        $result = $this->database->select('invoice', [
+            'invoiceDueCount' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)")
+        ], [
+            'id' => $clientid
+        ]);
+        return reset($result)['invoiceDueCount'] > 2;
     }
 
     // this method finds the price mode for each client
@@ -82,18 +96,20 @@ class ClientsReader extends Reader
         $baseDate = new DateTime('-4 months');
         $baseDate = $baseDate->format('Y-m-d');
 
-        return $this->database->select('client',
-        [
-            '[<]invoice' => ['id' => 'clientid']
-        ],
-        [
-            'client.id(value)',
-            "name(label)",
-            'badge' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)"),
-        ],
-        [
-            'GROUP' => 'clientid'
-        ]);
+        return $this->database->select(
+            'client',
+            [
+                '[>]invoice' => ['id' => 'clientid']
+            ],
+            [
+                'client.id(value)',
+                "name(label)",
+                'badge' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)"),
+            ],
+            [
+                'GROUP' => 'client.id'
+            ]
+        );
     }
 
     public function getAllEmails(string $email = null)
