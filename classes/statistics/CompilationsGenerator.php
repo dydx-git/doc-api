@@ -96,6 +96,7 @@ class CompilationsGenerator
                 'GROUP' => Medoo::raw(
                     'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
                 ),
+                'ORDER' => 'date'
             ]);
 
         $designCountByEmployee = $this->getMonthlyDesignCountByEmployee(
