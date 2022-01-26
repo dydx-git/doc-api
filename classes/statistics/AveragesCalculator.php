@@ -72,6 +72,35 @@ class AveragesCalculator
         return $this->divideByMonthForEachRespectively($clientDesignsCount);
     }
 
+    public function getClientRevenue(): array
+    {
+        $baseDate = new DateTime('-8 month');
+        $headDate = new DateTime('-2 month');
+
+        $clientRevenueAmount = $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ],
+            [
+                'clientid' => [
+                    'client.id',
+                    'client.name',
+                    'client.date_added',
+                    'employee.name(salesrep)',
+                    'value' => Medoo::raw('SUM(`design`.`price`)'),
+                ],
+            ],
+            [
+                'design.date[<>]' => [$baseDate->format('Y-m-d'), $headDate->format('Y-m-d')],
+                'GROUP' => 'clientid',
+            ]
+        );
+
+        return $this->divideByMonthForEachRespectively($clientRevenueAmount);
+    }
+
     public function getDesignsWeekly(): float
     {
         $headDate = new DateTime();
@@ -102,7 +131,7 @@ class AveragesCalculator
             $clientAddedDate = new DateTime($value['date_added']);
 
             if ($clientAddedDate > $pastMonth) continue;
-            
+
             $workingDays = WorkTimeCalculator::getWorkingDays($clientAddedDate, $pastMonth);
             $numberOfMonths = $workingDays / self::AVGWORKINGDAYSINAMONTH;
 

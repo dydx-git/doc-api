@@ -76,10 +76,13 @@ class CompilationsGenerator
         );
     }
 
-    public function getSalesContribution()
+    // returns sales contribution in design count/revenue amount 
+    public function getSalesContribution(bool $inRevenueAmount = false)
     {
         $fullYear = new DateTime('first day of -13 months');
         $now = new DateTime('+1 day');
+
+        $contributionParameter = $inRevenueAmount ? Medoo::raw('COUNT(`design`.`id`)') : Medoo::raw('SUM(`design`.`price`)');
 
         $employeeDesignCountEachMonth =
             $this->database->select('design', [
@@ -89,7 +92,7 @@ class CompilationsGenerator
                 'employee.id',
                 'employee.name',
                 'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
-                'count' => Medoo::raw('COUNT(`design`.`id`)'),
+                'count' => $contributionParameter
             ], [
                 'employee.name[!]' => 'Un-assigned/Non-pursuing',
                 'date[<>]' => [$fullYear->format('Y-m-d'), $now->format('Y-m-d')],
@@ -128,6 +131,31 @@ class CompilationsGenerator
                     'client.name(name)',
                     'employee.name(salesrep)',
                     'value' => Medoo::raw('COUNT(`design`.`id`)'),
+                ],
+            ],
+            [
+                'date[<>]' => [$dateRange['baseTime']->format('Y-m-d H:i:s'), $dateRange['endTime']->format('Y-m-d H:i:s')],
+                'GROUP' => 'clientid'
+            ]
+        );
+    }
+
+    public function getClientRevenueLastMonth()
+    {
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ],
+            [
+                'client.id' => [
+                    'client.id(id)',
+                    'client.name(name)',
+                    'employee.name(salesrep)',
+                    'value' => Medoo::raw('SUM(`design`.`price`)'),
                 ],
             ],
             [

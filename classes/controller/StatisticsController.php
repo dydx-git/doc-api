@@ -12,7 +12,7 @@ use utilities\WorkTimeCalculator;
 class StatisticsController extends Controller
 {
     private $clientMonthlyAverages;
-    private $clientLastMonthDesigns;
+    private $clientLastMonthData;
 
     public function avgWeeklyJobsAction()
     {
@@ -32,15 +32,19 @@ class StatisticsController extends Controller
         echo json_encode($comparator->getLastTwoWeeksDesigns());
     }
 
-    public function slowerClientsAction()
+    public function slowerClientsAction($mode = 'count')
     {
-        $this->setClientMonthlyAverages();
-        $this->setClientsLastMonthDesigns();
+        $this->setClientMonthlyAverages($mode);
+        $this->setClientsLastMonthData($mode);
 
-        $stayingClients = array_intersect_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages);
+        $stayingClients = array_intersect_key($this->clientLastMonthData, $this->clientMonthlyAverages);
 
         foreach ($stayingClients as $key => $value) {
             $diff = $this->clientMonthlyAverages[$key]['value'] - $value['value'];
+            if ((float)$this->clientMonthlyAverages[$key]['value'] == 0) {
+                unset($stayingClients[$key]);
+                continue;
+            }
             $percentSlower = ($diff / $this->clientMonthlyAverages[$key]['value']) * 100;
             if ($percentSlower >= 40) {
                 $stayingClients[$key]['value'] = round($percentSlower);
@@ -52,13 +56,13 @@ class StatisticsController extends Controller
         return array_values($stayingClients);
     }
 
-    public function departingClientsAction(int $id = 25)
+    public function departingClientsAction($mode = 'count', int $id = 25)
     {
-        $this->setClientMonthlyAverages();
-        $this->setClientsLastMonthDesigns();
+        $this->setClientMonthlyAverages($mode);
+        $this->setClientsLastMonthData($mode);
         $departingClients = array_diff_key(
             $this->clientMonthlyAverages,
-            $this->clientLastMonthDesigns
+            $this->clientLastMonthData
         );
 
         foreach ($departingClients as $client) {
@@ -76,12 +80,12 @@ class StatisticsController extends Controller
         return array_slice($result, 0, $id);
     }
 
-    public function newClientsAction()
+    public function newClientsAction($mode = 'count')
     {
-        $this->setClientMonthlyAverages();
-        $this->setClientsLastMonthDesigns();
+        $this->setClientMonthlyAverages($mode);
+        $this->setClientsLastMonthData($mode);
 
-        return array_values(array_diff_key($this->clientLastMonthDesigns, $this->clientMonthlyAverages));
+        return array_values(array_diff_key($this->clientLastMonthData, $this->clientMonthlyAverages));
     }
 
     public function getTotalDesignsReceivedTodayAction()
@@ -144,7 +148,7 @@ class StatisticsController extends Controller
         return $generator->getMonthlyPendingAmount();
     }
 
-    public function readAction()
+    public function readAction($mode = 'count')
     {
         // calling these four functions in a sequence
         // as they depend on the same data. So, instead of
@@ -153,12 +157,12 @@ class StatisticsController extends Controller
         // in one request to the front end. These are public methods
         // so they can be called individually as well
         echo json_encode([
-            'new' => $this->newClientsAction(),
-            'departing' => $this->departingClientsAction(),
-            'slow' => $this->slowerClientsAction(),
+            'new' => $this->newClientsAction($mode),
+            'departing' => $this->departingClientsAction($mode),
+            'slow' => $this->slowerClientsAction($mode),
             'top' => [
-                'label' => array_column($this->topFiveClientsAction(), 'name'),
-                'data' => array_column($this->topFiveClientsAction(), 'value'),
+                'label' => array_column($this->topFiveClientsAction($mode), 'name'),
+                'data' => array_column($this->topFiveClientsAction($mode), 'value'),
             ]
         ]);
     }
@@ -169,21 +173,21 @@ class StatisticsController extends Controller
         echo json_encode($comparator->getMostNewClientsByEmployeeLastMonth());
     }
 
-    public function topFiveClientsAction()
+    public function topFiveClientsAction($mode = 'count')
     {
-        $this->setClientsLastMonthDesigns();
+        $this->setClientsLastMonthData($mode);
 
-        usort($this->clientLastMonthDesigns, function ($a, $b) {
+        usort($this->clientLastMonthData, function ($a, $b) {
             return $b['value'] <=> $a['value'];
         });
 
-        return array_slice($this->clientLastMonthDesigns, 0, 5);
+        return array_slice($this->clientLastMonthData, 0, 5);
     }
 
-    public function salesContributionByEmployeeAction()
+    public function salesContributionByEmployeeAction($mode = 'count')
     {
         $generator = new CompilationsGenerator();
-        echo json_encode($generator->getSalesContribution());
+        echo json_encode($generator->getSalesContribution($mode == 'count' ? true : false));
     }
 
     public function vendorAverageAction()
@@ -204,10 +208,11 @@ class StatisticsController extends Controller
         echo json_encode($comparator->getVendorSpecificSummary($id, $date));
     }
 
-    public function workingDaysAction($id = '') {
+    public function workingDaysAction($id = '')
+    {
         $firstDay = new DateTime("first day of -$id months");
         $lastDay = new DateTime("last day of -1 months");
-        
+
         echo json_encode(WorkTimeCalculator::getWorkingDays($firstDay, $lastDay));
     }
 
@@ -243,21 +248,21 @@ class StatisticsController extends Controller
         echo json_encode($result);
     }
 
-    private function setClientsLastMonthDesigns()
+    private function setClientsLastMonthData($mode = 'count')
     {
-        if ($this->clientLastMonthDesigns) {
+        if ($this->clientLastMonthData) {
             return;
         }
         $generator = new CompilationsGenerator();
-        $this->clientLastMonthDesigns = $generator->getClientDesignsLastMonth();
+        $this->clientLastMonthData = $mode == 'count' ? $generator->getClientDesignsLastMonth() : $generator->getClientRevenueLastMonth();
     }
 
-    private function setClientMonthlyAverages()
+    private function setClientMonthlyAverages($mode = 'count')
     {
         if ($this->clientMonthlyAverages) {
             return;
         }
         $avgCalculator = new AveragesCalculator();
-        $this->clientMonthlyAverages = $avgCalculator->getClientDesigns();
+        $this->clientMonthlyAverages =  $mode == 'count' ? $avgCalculator->getClientDesigns() : $avgCalculator->getClientRevenue();
     }
 }
