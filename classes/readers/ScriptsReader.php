@@ -7,27 +7,17 @@ use Medoo\Medoo;
 
 class ScriptsReader extends Reader
 {
-    public function Read(): array
+    public function Read(int $id = null): array
     {
-        return $this->database->select('script', ['title', 'content']);
-    }
+        if ($id == null) {
+            return $this->database->select('script', [
+                'id',
+                'title',
+                'content' => Medoo::raw("SUBSTRING(content, 1, 169)")
+            ]);
+        }
 
-    public function readMasterContent(): array
-    {
-        return $this->database->select('script', 
-        [
-            '[>]employee' => ['employeeid' => 'id']
-        ], 
-        ['title', 'content'], 
-        [
-            'employee.username' => 'admin'
-        ]);
-    }
-
-    public function readUserContent(): array
-    {
-        $auth = new Login();
-
-        return $this->database->select('script', ['title', 'content'], ['employeeid' => $auth->getCurrentEmployeeId()]);
+        $result = $this->database->select('script', ['title', 'content'], ['id' => $id]);
+        return reset($result);
     }
 }
