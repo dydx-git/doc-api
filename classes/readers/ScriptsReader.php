@@ -13,11 +13,12 @@ class ScriptsReader extends Reader
             return $this->database->select('script', [
                 'id',
                 'title',
-                'content' => Medoo::raw("SUBSTRING(content, 1, 169)")
+                'content' => Medoo::raw("SUBSTRING(content, 1, 180)"),
+                'date'
             ]);
         }
 
-        $result = $this->database->select('script', ['title', 'content'], ['id' => $id]);
+        $result = $this->database->select('script', ['title', 'content', 'date'], ['id' => $id]);
         return reset($result);
     }
 }
