@@ -15,8 +15,9 @@ class ReminderMailer extends Mailer
 
         $clientsLeaving = $statsController->departingClientsAction();
         $slowerNow = $statsController->slowerClientsAction();
+        $oneTime = $statsController->oneTimeClientsAction();
 
-        $clientsToMail = array_merge(array_column($clientsLeaving, 'id'), array_column($slowerNow, 'id'));
+        $clientsToMail = array_merge(array_column($clientsLeaving, 'id'), array_column($slowerNow, 'id'), array_column($oneTime, 'id'));
 
         return $clientsToMail;
     }
@@ -93,7 +94,7 @@ class ReminderMailer extends Mailer
             $this->database->insert('follow_up', [
                 'id' => $value,
                 'email' => is_array($clientEmail) ? implode('/', $clientEmail) : $clientEmail,
-                'frequency' => 1,
+                'frequency' => 4,
                 'last_emailed' => null,
             ]);
         }
