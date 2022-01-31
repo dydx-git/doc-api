@@ -165,6 +165,30 @@ class CompilationsGenerator
         );
     }
 
+    public function getOneTimeClients()
+    {
+        $fullYear = new DateTime('first day of -13 months');
+        $now = new DateTime('first day of -1 month');
+
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id']
+            ],
+            [
+                'client.id',
+                'client.name(name)',
+                'employee.name(salesrep)'
+            ],
+            [
+                'date_added[<>]' => [$fullYear->format('Y-m-d'), $now->format('Y-m-d')],
+                'GROUP' => "clientid",
+                "HAVING" => Medoo::raw("COUNT(design.id) < 2")
+            ]
+        );
+    }
+
     public function getMonthlyDesignCountByEmployee(array $arrayData)
     {
         $allReps = array_unique(array_column($arrayData, 'name'));

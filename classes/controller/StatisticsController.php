@@ -142,6 +142,12 @@ class StatisticsController extends Controller
         return $generator->getTotalMonthlyRevenue();
     }
 
+    public function oneTimeClientsAction()
+    {
+        $generator = new CompilationsGenerator();
+        return $generator->getOneTimeClients();
+    }
+
     public function monthlyPendingAmountAction()
     {
         $generator = new CompilationsGenerator();
@@ -160,6 +166,7 @@ class StatisticsController extends Controller
             'new' => $this->newClientsAction($mode),
             'departing' => $this->departingClientsAction($mode),
             'slow' => $this->slowerClientsAction($mode),
+            'oneTime' => $this->oneTimeClientsAction(),
             'top' => [
                 'label' => array_column($this->topFiveClientsAction($mode), 'name'),
                 'data' => array_column($this->topFiveClientsAction($mode), 'value'),
