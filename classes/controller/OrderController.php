@@ -206,6 +206,10 @@ class OrderController extends Controller
             http_response_code(405);
             return false;
         }
+        if (!$orderData['bwd_threadid']) {
+            http_response_code(404);
+            return false;
+        }
 
         $attachmentsReader = new AttachmentsReader();
         $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name", "id");
