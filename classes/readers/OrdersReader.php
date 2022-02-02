@@ -45,6 +45,7 @@ class OrdersReader extends Reader
                 'status',
                 'ssc',
                 'fwd_sent(fwdsent)',
+                'bwd_threadid',
                 'date',
                 'rush',
                 'clientid',
@@ -249,7 +250,7 @@ class OrdersReader extends Reader
 
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
 
-            if ($design['ssc'] == OrderStatus::DONE() && $design['statusDesc'] != 'completed') {
+            if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
                 $design['statusDesc'] .= ' suggestions';
                 $design['statusInfo'] = 'Send';
             }
