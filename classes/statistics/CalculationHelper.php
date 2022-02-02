@@ -125,4 +125,10 @@ class CalculationHelper
 
         return $result;
     }
+
+    public static function readingTimeCalculator(string $text): int
+    {
+        $words = count(preg_split('/\s+/',  trim($text)));
+        return ceil($words / 225);
+    }
 }
