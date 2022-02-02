@@ -11,6 +11,8 @@ use Readers\ClientsReader;
 use Readers\CompaniesReader;
 use Readers\OrdersReader;
 use Soundasleep\Html2Text;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Address;
 use utilities\WorkTimeCalculator;
 use Writers\OrdersWriter;
 
@@ -287,12 +289,76 @@ class GmailClientHelper
         return $message;
     }
 
+    private function createMimeMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
+    {
+        $mimeMailer = new Email();
+        $message = new Google_Service_Gmail_Message();
+        $threadId = null;
+
+        $senderEmail = $sender['email'];
+        $senderName = $sender['name'];
+
+        if ($senderEmail !== $this->currentAuthenticatedUserEmail) {
+            echo 'user sending email is not the same as the one signed in';
+            return false;
+        }
+
+        $mimeMailer->addFrom(new Address($senderEmail, $senderName));
+
+        $recipientEmail = $to['email'];
+        $recipientName = $to['name'];
+
+        if (is_array($recipientEmail)) {
+            $mimeMailer->addTo(new Address($recipientEmail[0], $recipientName));
+            array_shift($recipientEmail);
+            foreach ($recipientEmail as $email) {
+                $mimeMailer->addCc(new Address($email, $recipientName));
+            }
+        } else {
+            $mimeMailer->addTo(new Address($recipientEmail, $recipientName));
+        }
+
+        if (is_array($subject)) {
+            $threadId = $subject['threadId'];
+            $subject = $subject['content'];
+        }
+
+        $mimeMailer->subject($subject);
+        $mimeMailer->html($messageText);
+
+        if ($attachment) {
+            // checks if array is multidimensional
+            if (count($attachment) === count($attachment, COUNT_RECURSIVE)) $attachment = [$attachment];
+            foreach ($attachment as $file) {
+                $fileName = $file['name'];
+                $mimeType = $file['type'] ?? "application/octet-stream";
+                if (isset($file['size'])) {
+                    $file['content'] = str_replace(' ', '+', $file['content']);
+                    $i = explode(',', $file['content']);
+                    $fileData = array_pop($i);
+                    $mimeMailer->attach(base64_decode($fileData), $fileName, $mimeType);
+                } else {
+                    $mimeMailer->attach($file['content'], $fileName, $mimeType);
+                }
+            }
+        }
+
+        $rawMessage = strtr(base64_encode($mimeMailer->toString()), ['+' => '-', '/' => '_']);
+
+        $message->setRaw($rawMessage);
+        if ($threadId) {
+            $message->setThreadId($threadId);
+        }
+
+        return $message;
+    }
+
     public function sendEmail(array $to, $subject, string $messageText, $attachment = null)
     {
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read(false);
         $company = $companies[$this->company->getValue()];
-        $message = $this->createMessage($company, $to, $subject, $messageText, $attachment);
+        $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment);
 
         try {
             $message = $this->service->users_messages->send('me', $message);
