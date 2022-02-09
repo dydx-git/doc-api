@@ -18,9 +18,8 @@ class OrdersReader extends Reader
 {
     public function Read(bool $showAllOrders = false): array
     {
-        $pastFortyDays = new DateTime('-40 days');
         $whereParameters = [
-            'date[>]' => $pastFortyDays->format('Y-m-d H:i:s'),
+            'date[<>]' => [(new DateTime('-40 days'))->format('Y-m-d H:i:s'), (new DateTime('+10 days'))->format('Y-m-d H:i:s')],
             'ORDER' => ['design.serial' => 'DESC']
         ];
 
@@ -129,6 +128,7 @@ class OrdersReader extends Reader
                 'ssc',
                 'fwd_threadid',
                 'bwd_threadid',
+                'emergencymode',
                 'clientid',
                 'vendorid',
                 'client.order_notes(notes)',
