@@ -598,7 +598,7 @@ class GmailClientHelper
     {
         $result = [];
         foreach ($threadIds as $id => $threadId) {
-            $threads = $downloadAllMessagesInThread ? $this->getThread($id) : [$threadId];
+            $threads = $downloadAllMessagesInThread ? $this->getThread($threadId) : [$threadId];
             $isSavedToDisk = false;
             foreach ($threads as $message) {
                 $messageId = gettype($message) == "string" ? $message : $message->getId();
