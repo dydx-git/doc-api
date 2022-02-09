@@ -253,6 +253,7 @@ class EmailController extends Controller
             $msg['body'] = preg_replace("/<img[^>]+\>/i", "", reset($parsedMsgBody));
             $msg['attachments'] = array_column($msg['attachments'], 'filename');
             $msg['bwd_threadId'] = $threadId;
+            $msg['bwd_msgId'] = reset($msgId);
         }
         http_response_code(200);
         echo $msg ? json_encode($msg) : json_encode([]);
@@ -264,7 +265,7 @@ class EmailController extends Controller
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
 
-        if ($gmail->writeMailAttachmentsToDisk([$id], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD())) {
+        if ($gmail->writeMailAttachmentsToDisk([$id], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD(), false, false)) {
             echo json_encode(true);
             return true;
         }

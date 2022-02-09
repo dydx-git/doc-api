@@ -594,14 +594,14 @@ class GmailClientHelper
         return false;
     }
 
-    public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction, bool $bypassDesignCompleteCheck = false): bool
+    public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction, bool $bypassDesignCompleteCheck = false, bool $downloadAllMessagesInThread = true): bool
     {
         $result = [];
         foreach ($threadIds as $id => $threadId) {
-            $threads = $this->getThread($threadId);
+            $threads = $downloadAllMessagesInThread ? $this->getThread($id) : [$threadId];
             $isSavedToDisk = false;
             foreach ($threads as $message) {
-                $messageId = $message->getId();
+                $messageId = gettype($message) == "string" ? $message : $message->getId();
                 $msg = $this->getMessageDetails($messageId, $processMode, [], true);
                 if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue() && !$bypassDesignCompleteCheck)) {
                     continue;

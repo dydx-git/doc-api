@@ -89,7 +89,7 @@ class OrderController extends Controller
             }
             $gmail = new GmailAuthenticator($company);
             $gmail = $gmail->getThreadsHelper();
-            $gmail->writeMailAttachmentsToDisk([$post['uuid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD());
+            $gmail->writeMailAttachmentsToDisk([$post['uuid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD(), false, false);
         }
 
         $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
@@ -98,7 +98,8 @@ class OrderController extends Controller
 
         if ($post['isOrderFetchedFromServer']) {
             $this->database->update('design', [
-                'bwd_threadid' => $post['uuid']
+                'bwd_threadid' => $post['bwd_threadid'],
+                'bwd_msgid' => $post['uuid']
             ], ['id' => $post['id']]);
         }
 
@@ -268,6 +269,12 @@ class OrderController extends Controller
 
         $date = (new DateTime($post['date']))->format('Y-m-d H:i:s');
 
+        $pricePTS = null;
+        if ($post['isPPTPrice'] == true) {
+            $pricePTS = $this->database->select('client', 'pptprice', ['id' => $post['clientid']]);
+            $pricePTS = reset($pricePTS);
+        }
+
         $result = $this->database->update(
             'design',
             [
@@ -275,7 +282,7 @@ class OrderController extends Controller
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
                 'date' => $date,
-                'price' => $post['price'],
+                'price' => $post['isPPTPrice'] && $pricePTS ? $pricePTS * $post['price'] / 1000 : $post['price'],
                 'rush' => $post['rush'],
                 'pct_paid' => $post['pctAmountPaid']
             ],
