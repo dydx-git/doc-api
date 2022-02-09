@@ -4,19 +4,29 @@ namespace Controller;
 
 class UserController extends Controller
 {
-    public function readAction()
+    public function readAction($id = null)
     {
-        $avatar = $this->database->select(
-            'employee',
-            'avatar',
-            [
-                'id' => $this->authenticator->getCurrentEmployeeId()
-            ]
-        );
-        $userData = [
-            'username' => $this->authenticator->get_username(),
-            'avatar' => reset($avatar)
-        ];
+        if ($id == null) {
+            $avatar = $this->database->select(
+                'employee',
+                'avatar',
+                [
+                    'id' => $this->authenticator->getCurrentEmployeeId()
+                ]
+            );
+            $userData = [
+                'username' => $this->authenticator->get_username(),
+                'avatar' => reset($avatar)
+            ];
+        } else {
+            $data = $this->database->select('users', [
+                'username',
+                'password'
+            ], [
+                'id' => $id
+            ]);
+            $userData = reset($data);
+        }
         echo json_encode($userData);
     }
 
