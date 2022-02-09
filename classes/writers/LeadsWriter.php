@@ -48,7 +48,7 @@ class LeadsWriter extends Writer
             return false;
         }
 
-        return $this->database->update(
+        $this->database->update(
             'content',
             [
                 'content' => $content,
@@ -56,6 +56,7 @@ class LeadsWriter extends Writer
             [
                 'id' => $leadsRecent['id']
             ]
-        )->rowCount() !== 0 ? true : false;
+        );
+        return true;
     }
 }
