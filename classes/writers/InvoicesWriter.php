@@ -84,6 +84,7 @@ class InvoicesWriter extends Writer
             [
                 'amount' => Medoo::raw('SUM(`price`)'),
                 'clientid',
+                'istcrequired',
                 'amount_paid' => Medoo::raw('TRUNCATE(SUM(price * pct_paid / 100), 2)'),
                 'paym'
             ],
@@ -115,7 +116,7 @@ class InvoicesWriter extends Writer
             $amountPaidAlready = $data['amount_paid'];
             $adjustedAmount = $data['amount'] - $amountPaidAlready;
             $data['date'] = $timePeriod->format('Y-m-02');
-            $data['awss'] = round($adjustedAmount + ($data['amount'] * $transactionCharge / 100), 2);
+            $data['awss'] = $data['istcrequired'] == 1 ? round($adjustedAmount + ($data['amount'] * $transactionCharge / 100), 2) : $adjustedAmount;
             unset($data['paym']);
             unset($data['amount_paid']);
             $invoicingData[] = $data;

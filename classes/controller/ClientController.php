@@ -25,7 +25,11 @@ class ClientController extends Controller
             'paym' => null,
             'order_notes' => null,
             'companyid' => null,
-            'employeeid' => null
+            'employeeid' => null,
+            'isflatrate' => null,
+            'pptprice' => null,
+            'istcrequired' => null,
+            'emergencymode' => null,
         ];
 
         foreach ($parameters as $key => $value) {
@@ -65,7 +69,11 @@ class ClientController extends Controller
                 'companyid' => $post['companyid'],
                 'paym' => $post['paym'],
                 'address' => $post['address'],
-                'order_notes' => $post['orderNotes']
+                'order_notes' => $post['orderNotes'],
+                'isflatrate' => $post['isflatrate'],
+                'istcrequired' => $post['istcrequired'],
+                'emergencymode' => $post['emergencymode'],
+                'pptprice' => $post['pptprice']
             ],
             [
                 'id' => $post['id']
@@ -85,5 +93,11 @@ class ClientController extends Controller
     {
         $clientsReader = new ClientsReader();
         echo json_encode($clientsReader->getRegularPrice());
+    }
+
+    public function variablePricingAction()
+    {
+        $data = array_column($this->database->select('client', ['pptprice', 'id'], ['isflatrate' => 0]), 'pptprice', 'id');
+        echo json_encode($data);
     }
 }

@@ -53,7 +53,7 @@ class InvoicePdfGenerator
         $data = $generator->getFullSpecificMonthInfoOfAClient($clientid, $yearMonth);
 
         if (!$data) {
-            echo json_encode(false);
+            echo json_encode("no data found");
             return false;
         }
 
@@ -69,7 +69,7 @@ class InvoicePdfGenerator
             'pct_paid_designs' => $data['designInfoOfPctPaid'],
             'amount_paid_already' => $amountPaidAlready,
             'amount' => $amount,
-            'charges' => $paymCharges[$data['clientinfo']['paym']] * $amount / 100,
+            'charges' => $data['clientinfo']['istcrequired'] == 1 ? $paymCharges[$data['clientinfo']['paym']] * $amount / 100 : 0,
             'result' => $invoiceId,
             'now' => $yearMonth ?? new DateTime('-1 month'),
             'should_email' => false,

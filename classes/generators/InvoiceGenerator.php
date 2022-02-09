@@ -80,6 +80,7 @@ class InvoiceGenerator
                     'client.address(clientaddress)',
                     'paym',
                     'phone',
+                    'istcrequired',
                     'client.email(clientemail)',
                 ],
                 'companyinfo' => [
