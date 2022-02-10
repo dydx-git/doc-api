@@ -98,7 +98,7 @@ class OrderController extends Controller
 
         if ($post['isOrderFetchedFromServer']) {
             $this->database->update('design', [
-                'bwd_threadid' => $post['bwd_threadid'],
+                'bwd_threadid' => $post['bwd_threadid'] ?? $post['uuid'],
                 'bwd_msgid' => $post['uuid']
             ], ['id' => $post['id']]);
         }
