@@ -2,7 +2,9 @@
 
 namespace Controller;
 
+use auth\Login;
 use DateTime;
+use Medoo\Medoo;
 use statistics\AveragesCalculator;
 use statistics\CalculationHelper;
 use statistics\Comparator;
@@ -253,6 +255,30 @@ class StatisticsController extends Controller
         $result['data'] = array_column($data, 'count');
 
         echo json_encode($result);
+    }
+
+    public function revenueAmountOfEmployeeAction()
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $date = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $clientRevenueAmount = $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]employee' => ['client.employeeid' => 'id'],
+            ],
+            [
+                'value' => Medoo::raw('SUM(`design`.`price`)')
+            ],
+            [
+                'design.date[<>]' => [$date['baseTime']->format('Y-m-d'), $date['endTime']->format('Y-m-d')],
+                'employee.id' => $employeeId,
+                'GROUP' => 'employee.id'
+            ]
+        );
+        echo json_encode(reset($clientRevenueAmount)['value']);
     }
 
     private function setClientsLastMonthData($mode = 'count')
