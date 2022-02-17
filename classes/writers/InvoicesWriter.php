@@ -119,6 +119,7 @@ class InvoicesWriter extends Writer
             $data['awss'] = $data['istcrequired'] == 1 ? round($adjustedAmount + ($data['amount'] * $transactionCharge / 100), 2) : $adjustedAmount;
             unset($data['paym']);
             unset($data['amount_paid']);
+            unset($data['istcrequired']);
             $invoicingData[] = $data;
         }
 
