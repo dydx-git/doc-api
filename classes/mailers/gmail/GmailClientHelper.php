@@ -1116,7 +1116,7 @@ class GmailClientHelper
                     $attachments[$index]['data'] = strtr($attachment->data, '-_', '+/');
                 }
             } elseif (!empty($part->parts)) {
-                $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts));
+                $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts, $includeContent));
             }
         }
 
