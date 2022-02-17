@@ -11,7 +11,7 @@ class ScriptsWriter extends Writer
     {
         $auth = new Login();
 
-        if (!$title || !$content || $auth->get_username() !== 'admin') {
+        if (!$title || $auth->get_username() !== 'admin') {
             return false;
         }
 
@@ -37,14 +37,15 @@ class ScriptsWriter extends Writer
             'id' => $id
         ];
 
-        return $this->database->update(
+        $this->database->update(
             'script',
             [
                 'title' => $title,
                 'content' => $content
             ],
             $whereParameters
-        )->rowCount() !== 0 ? true : false;
+        );
+        return true;
     }
 
     public function Delete(int $id): bool
