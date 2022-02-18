@@ -23,6 +23,7 @@ class Login
         $this->pdo = $dbConnector->getPdo();
         $this->auth = new \Delight\Auth\Auth($this->pdo);
         $this->resetRequestEmail = null;
+        $this->username = null;
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
             'database_type' => 'mysql',
@@ -102,6 +103,8 @@ class Login
                 ]
             );
 
+            $this->username = $username;
+
             $this->resetRequestEmail = reset($this->resetRequestEmail);
 
             $this->auth->forgotPassword($this->resetRequestEmail, function ($selector, $token) {
@@ -178,16 +181,16 @@ class Login
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
 
-        $url = "https://doc.threadtapes.com/resetPassword?selector=".$selector."&token=".$token;
+        $url = "https://doc.threadtapes.com/resetPassword?selector=" . $selector . "&token=" . $token;
         $send = $gmail->sendEmail(
-            ['name' => $this->auth->getUsername(), 'email' => $this->resetRequestEmail],
+            ['name' => $this->username, 'email' => $this->resetRequestEmail],
             'Password Reset Request',
             "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>" . quoted_printable_encode($url)
         );
 
         if (reset($send->labelIds) === 'SENT') {
             http_response_code(200);
-            echo 'email sent to ' . $this->auth->getUsername();
+            echo 'email sent to ' . $this->username;
             return true;
         } else {
             http_response_code(500);
