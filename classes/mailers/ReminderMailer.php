@@ -2,6 +2,7 @@
 
 use Controller\StatisticsController;
 use enums\Company;
+use enums\OrderStatus;
 use Mailer\Mailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
@@ -61,6 +62,55 @@ class ReminderMailer extends Mailer
         $this->database->delete('follow_up', [
             'id' => $inactiveClients
         ]);
+    }
+
+    public function sendRushOrdersReminder()
+    {
+        $rushOrders = $this->database->select(
+            'design',
+            [
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'fwd_threadid',
+                'vendor.email(email)',
+                'vendor.name(name)'
+            ],
+            [
+                'status' => OrderStatus::PENDING()->getValue(),
+                'rush' => OrderStatus::SUPERRUSH()->getValue()
+            ]
+        );
+
+        $company = new Company(0);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        $now = new DateTime();
+
+        foreach ($rushOrders as $order) {
+            $threadMessages = $gmail->getThread($order['fwd_threadid']);
+            $threadMessages = $threadMessages->getMessages();
+            $lastMessage = end($threadMessages);
+            $lastMsgSentDateTime = $gmail->getDateTimeFromHexId($lastMessage->getId());
+
+            $diffTimestamp = $now->getTimestamp() - $lastMsgSentDateTime->getTimestamp();
+            if ($diffTimestamp < 3600) continue; // only send reminder if an hour has passed
+
+            $gmail->sendEmail(
+                [
+                    'name' => $order['name'],
+                    'email' => $order['email']
+                ],
+                [
+                    'threadId' => $order['fwd_threadid'],
+                    'messageId' => $order['fwd_threadid'],
+                    'content' => "Reminder: Super rush design",
+                ],
+                ""
+            );
+        }
+        return true;
     }
 
     public function updateLastEmailed(int $mailedClientKey)

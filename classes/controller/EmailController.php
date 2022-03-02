@@ -68,7 +68,8 @@ class EmailController extends Controller
                 if (!$isThreadSaved) {
                     continue;
                 }
-                foreach ($threadsHelper->getThread($threadId) as $message) {
+                $threadMessages = $threadsHelper->getThread($threadId);
+                foreach ($threadMessages as $message) {
                     $messageId = $message->getId();
                     $date = $messagesHelper->getDateTimeFromHexId($messageId);
                     if ($date->format('Y-m') != $monthStartDate) {
@@ -89,6 +90,13 @@ class EmailController extends Controller
         $gmail = $gmail->getThreadsHelper();
 
         return $gmail->savePendingMailAttachments(OrderSendDirection::FORWARD(), __DIR__ . "/../../.tmp");
+    }
+
+    public function sendRushOrdersReminder()
+    {
+        $reminderMailer = new ReminderMailer();
+
+        return $reminderMailer->sendRushOrdersReminder();
     }
 
     public function checkCompletedForwardDesignsAction()
