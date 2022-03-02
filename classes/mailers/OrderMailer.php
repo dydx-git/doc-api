@@ -44,7 +44,7 @@ class OrderMailer extends Mailer
             } else {
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
-                $threadIds = $this->database->select('design', ['bwd_threadid', 'fwd_threadid'], ['id' => $data['id']]);
+                $threadIds = $this->database->select('design', ['bwd_threadid', 'bwd_msgid', 'fwd_threadid'], ['id' => $data['id']]);
                 $threadIds = reset($threadIds);
 
                 if ($data['clientEmails']) {
@@ -65,7 +65,8 @@ class OrderMailer extends Mailer
                     $threadIds['bwd_threadid'] ?
                         [
                             'content' => $subjectLine,
-                            'threadId' => $threadIds['bwd_threadid']
+                            'threadId' => $threadIds['bwd_threadid'],
+                            'messageId' => $threadIds['bwd_msgid']
                         ] : $subjectLine,
                     $data['emailBody'],
                     $data['attachments']
@@ -81,7 +82,11 @@ class OrderMailer extends Mailer
             }
         } catch (\Throwable $th) {
             $directionColumn = $direction->getValue() === OrderSendDirection::FORWARD()->getValue() ? "fwd_sent" : "bwd_sent";
-            $this->database->update('design', [$directionColumn => OrderSendStatus::NOTSENT()->getValue()], ['id' => $data['designId']]);
+            $dataForUpdating = [$directionColumn => OrderSendStatus::NOTSENT()->getValue()];
+            if ($direction->getValue() === OrderSendDirection::BACKWARD()->getValue()) {
+                $dataForUpdating['status'] = OrderStatus::PENDING();
+            }
+            $this->database->update('design', $dataForUpdating, ['id' => $data['designId'] ?? $data['id']]);
             return false;
         }
 

@@ -289,11 +289,10 @@ class GmailClientHelper
         return $message;
     }
 
-    private function createMimeMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
+    private function createMimeMessage(array $sender, array $to, string $subject, string $messageText, $attachment = null, string $threadId = null, string $messageId = null)
     {
         $mimeMailer = new Email();
         $message = new Google_Service_Gmail_Message();
-        $threadId = null;
 
         $senderEmail = $sender['email'];
         $senderName = $sender['name'];
@@ -311,19 +310,32 @@ class GmailClientHelper
         if (is_array($recipientEmail)) {
             $mimeMailer->addTo(new Address($recipientEmail[0], $recipientName));
             array_shift($recipientEmail);
-            foreach ($recipientEmail as $email) {
+            foreach ($recipientEmail as $email)
                 $mimeMailer->addCc(new Address($email, $recipientName));
-            }
-        } else {
+        } else
             $mimeMailer->addTo(new Address($recipientEmail, $recipientName));
-        }
-
-        if (is_array($subject)) {
-            $threadId = $subject['threadId'];
-            $subject = $subject['content'];
-        }
 
         $mimeMailer->subject($subject);
+
+        if ($threadId) {
+            $message->setThreadId($threadId);
+            if ($messageId) {
+                $linkedMsgDetails = $this->getMessage($messageId);
+                $references = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Message-ID');
+                $references = explode(" ", $references);
+                $headers = $mimeMailer->getHeaders();
+                $messageId = $headers->addTextHeader('In-Reply-To', end($references));
+                $references = $headers->addTextHeader('References', end($references));
+                $previousEmailSubject = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Subject');
+                if (strpos(strtolower($previousEmailSubject), 're') !== false) {
+                    $mimeMailer->subject($previousEmailSubject);
+                } else {
+                    $mimeMailer->subject('Re: ' . $previousEmailSubject);
+                }
+            }
+        }
+
+
         $mimeMailer->html($messageText);
 
         if ($attachment) {
@@ -346,25 +358,38 @@ class GmailClientHelper
         $rawMessage = strtr(base64_encode($mimeMailer->toString()), ['+' => '-', '/' => '_']);
 
         $message->setRaw($rawMessage);
-        if ($threadId) {
-            $message->setThreadId($threadId);
-        }
 
         return $message;
     }
 
-    public function sendEmail(array $to, $subject, string $messageText, $attachment = null)
+    public function sendEmail(array $to, $subject, string $messageText, $attachment = null): \Google_Service_Gmail_Message
     {
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read(false);
         $company = $companies[$this->company->getValue()];
-        $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment);
+        $threadId = null;
+        $messageId = null;
+        if (is_array($subject)) {
+            $messageId = $subject['messageId'];
+            $threadId = $subject['threadId'];
+            $subject = $subject['content'];
+        }
+        $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
+
+        $draft = new Google_Service_Gmail_Draft();
+        $draft->setMessage($message);
 
         try {
-            $message = $this->service->users_messages->send('me', $message);
+            $draftMessage = $this->service->users_drafts->create('me', $draft);
+            if (reset($draftMessage->getMessage()->labelIds) === "DRAFT") {
+                $message = $this->service->users_drafts->send('me', $draftMessage);
+            } else {
+                $message = $this->service->users_messages->send('me', $message);
+            }
             return $message;
         } catch (Exception $e) {
             error_log('An error occurred: ' . $e->getMessage());
+            return $message;
         }
     }
 
