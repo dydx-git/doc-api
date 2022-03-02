@@ -242,6 +242,7 @@ class OrderController extends Controller
         $designsRanker = new SerialRanker();
         $serialToAddAfter = $designsRanker->findLowestPendingDesignSerial() - $designsRanker->designsWithLowestPendingDesignSerial;
 
+        $rushValue = $post["superRush"] ? $post['rush'] + 1 : $post['rush'];
         $result = $this->database->insert(
             'design',
             [
@@ -249,7 +250,7 @@ class OrderController extends Controller
                 'clientid' => $post['clientid'],
                 'vendorid' => $post['vendorid'],
                 'date' => (new DateTime())->format('Y-m-d H:i:s'),
-                'rush' => $post['rush'],
+                'rush' => (string)$rushValue,
                 'price' => $post['price'],
                 'serial' => (int)$serialToAddAfter,
                 'fwd_threadid' => $post['msgId'] ?? null
@@ -274,7 +275,7 @@ class OrderController extends Controller
             $pricePTS = $this->database->select('client', 'pptprice', ['id' => $post['clientid']]);
             $pricePTS = reset($pricePTS);
         }
-
+        $rushValue = $post["superRush"] ? $post['rush'] + 1 : $post['rush'];
         $result = $this->database->update(
             'design',
             [
@@ -283,13 +284,13 @@ class OrderController extends Controller
                 'vendorid' => $post['vendorid'],
                 'date' => $date,
                 'price' => $post['isPPTPrice'] && $pricePTS ? $pricePTS * $post['price'] / 1000 : $post['price'],
-                'rush' => $post['rush'],
+                'rush' => (string)$rushValue,
                 'pct_paid' => $post['pctAmountPaid']
             ],
             [
                 'id' => $post['id']
             ]
-        )->rowCount() !== 0 ? true : false;
+        );
 
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);

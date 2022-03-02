@@ -238,6 +238,8 @@ class OrdersReader extends Reader
                         $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
                         if ($design['rush'] == OrderStatus::RUSH()) {
                             $design['statusInfo'] = 'Rush';
+                        } else if ($design['rush'] == OrderStatus::SUPERRUSH()) {
+                            $design['statusInfo'] = 'Super Rush';
                         }
                     } else {
                         $design['statusInfo'] = 'Revision';
@@ -251,7 +253,6 @@ class OrdersReader extends Reader
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
 
             if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
-                $design['statusDesc'] .= ' suggestions';
                 $design['statusInfo'] = 'Send';
             }
 
