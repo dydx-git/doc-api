@@ -38,7 +38,7 @@ class AttachmentsReader extends Reader
 
                 $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
                 $data[$index]['id'] = "id$index";
-                $data[$index]['name'] = $fileName;
+                $data[$index]['name'] = $thumbnailsOnly && substr_count($fileName, ".") > 1 ? pathinfo($fileName)['filename'] : $fileName;
                 $data[$index]['size'] = filesize($filePath);
                 $data[$index]['type'] = mime_content_type($filePath);
                 $data[$index]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));

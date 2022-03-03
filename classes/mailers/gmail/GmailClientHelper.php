@@ -647,8 +647,7 @@ class GmailClientHelper
                     $additionalInfoFile->fwrite($msg['email']);
                     $thumbnailGenerator = new ThumbnailGenerator();
                     foreach ($msg['attachments'] as $attachment) {
-                        $pathinfo = pathinfo($attachment['filename']);
-                        $thumbnailGenerator->generate($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 100, 100, $targetFolder . DIRECTORY_SEPARATOR . "_thumb_" . $pathinfo['filename'] . ".jpg");
+                        $thumbnailGenerator->generate($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 100, 100, $targetFolder . DIRECTORY_SEPARATOR . "_thumb_" . $attachment["filename"] . ".jpg");
                     }
                 }
             }
