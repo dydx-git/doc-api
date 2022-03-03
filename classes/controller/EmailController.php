@@ -244,6 +244,8 @@ class EmailController extends Controller
         $msgId = reset($msgIdByThreadIdPair);
         $threadId = array_key_first($msgIdByThreadIdPair);
 
+        $msg = null;
+
         if ($msgIdByThreadIdPair) {
             $msg = $gmail->getMessageDetails(reset($msgId), UserEmailProcessMode::EXCEPTME());
 
@@ -253,6 +255,8 @@ class EmailController extends Controller
                 echo json_encode(['error' => 'email is probably from us']);
                 return false;
             }
+            $msg['bwd_threadId'] = $threadId;
+            $msg['bwd_msgId'] = reset($msgId);
             $clientId = $reader->getClientIdByEmail($msg['email']);
             if ($clientId) {
                 $msg['clientid'] = $clientId;
@@ -260,8 +264,6 @@ class EmailController extends Controller
             $parsedMsgBody =  explode("thank", $msg['body'], 2);
             $msg['body'] = preg_replace("/<img[^>]+\>/i", "", reset($parsedMsgBody));
             $msg['attachments'] = array_column($msg['attachments'], 'filename');
-            $msg['bwd_threadId'] = $threadId;
-            $msg['bwd_msgId'] = reset($msgId);
         }
         http_response_code(200);
         echo $msg ? json_encode($msg) : json_encode([]);
