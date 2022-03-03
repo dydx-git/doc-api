@@ -145,6 +145,11 @@ class ThumbnailGenerator
             $image->thumbnailImage($maxWidth, $maxHeight);
         }
 
-        $image->writeImage($pathinfo['filename'] . ".jpg");
+        $image->writeImage($targetFormatOrFilename);
+    }
+
+    private function replace_extension($filename, $new_extension)
+    {
+        return substr($filename, 0, -strlen(pathinfo($filename, PATHINFO_EXTENSION))) . $new_extension;
     }
 }
