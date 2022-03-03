@@ -36,7 +36,7 @@ class ThumbnailGenerator
      *   will send a jpg to the browser.
      * @return boolean true if the image could be created, false if not
      */
-    public function generate($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename = 'jpg')
+    public function generate($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename)
     {
         try {
             if (class_exists('Imagick'))
@@ -44,13 +44,13 @@ class ThumbnailGenerator
             else
                 $this->generateNative($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename);
         } catch (\Throwable $th) {
-            error_log("Could not preview " . $sourceFilename);
+            error_log("Could not preview " . $sourceFilename . " due to error: " . $th->getMessage());
             return false;
         }
         return true;
     }
 
-    private function generateNative($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename = 'jpg')
+    private function generateNative($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename)
     {
         $size = getimagesize($sourceFilename); // 0 = width, 1 = height, 2 = type
 
@@ -123,12 +123,8 @@ class ThumbnailGenerator
         $image->readimage($sourceFilename);
 
         $pathinfo = pathinfo($targetFormatOrFilename);
-        if (strtolower($pathinfo['extension']) == "psd") {
+        if (strtolower($pathinfo['extension']) == "psd")
             $image->setIteratorIndex(0);
-            // Comment from StackOverflow:
-            // doesn't work for multilayer psd files
-            // but $image->setImageIndex(0) instead of $image->setIteratorIndex(0) does the work
-        }
         $dimensions = $image->getImageGeometry();
         $width = $dimensions['width'];
         $height = $dimensions['height'];
