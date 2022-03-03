@@ -96,12 +96,10 @@ class OrderController extends Controller
 
         $post["emailBody"] = $post["emailBody"] ?? "";
 
-        if ($post['isOrderFetchedFromServer']) {
-            $this->database->update('design', [
-                'bwd_threadid' => $post['bwd_threadid'] ?? $post['uuid'],
-                'bwd_msgid' => $post['uuid']
-            ], ['id' => $post['id']]);
-        }
+        $this->database->update('design', [
+            'bwd_threadid' => $post['bwd_threadid'] ?? $post['uuid'],
+            'bwd_msgid' => $post['uuid']
+        ], ['id' => $post['id']]);
 
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
     }
