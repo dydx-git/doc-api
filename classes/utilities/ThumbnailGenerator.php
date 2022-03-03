@@ -9,7 +9,7 @@ class ThumbnailGenerator
         IMAGETYPE_PNG
     );
 
-    public function imageCreateFromFile(string $filename, string $imageType)
+    private function imageCreateFromFile(string $filename, string $imageType)
     {
 
         switch ($imageType) {
@@ -38,7 +38,20 @@ class ThumbnailGenerator
      */
     public function generate($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename = 'jpg')
     {
+        try {
+            if (class_exists('Imagick'))
+                $this->generateMagick($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename);
+            else
+                $this->generateNative($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename);
+        } catch (\Throwable $th) {
+            error_log("Could not preview " . $sourceFilename);
+            return false;
+        }
+        return true;
+    }
 
+    private function generateNative($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename = 'jpg')
+    {
         $size = getimagesize($sourceFilename); // 0 = width, 1 = height, 2 = type
 
         // check to make sure source image is in allowable format
@@ -102,7 +115,40 @@ class ThumbnailGenerator
             imagecopyresampled($target, $source, 0, 0, 0, 0, $newWidth, $newHeight, $size[0], $size[1]);
             $function($target, $targetFormatOrFilename);
         }
+    }
 
-        return true;
+    private function generateMagick($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename = 'jpg')
+    {
+        $image = new Imagick();
+        $image->readimage($sourceFilename);
+
+        $pathinfo = pathinfo($targetFormatOrFilename);
+        if (strtolower($pathinfo['extension']) == "psd") {
+            $image->setIteratorIndex(0);
+            // Comment from StackOverflow:
+            // doesn't work for multilayer psd files
+            // but $image->setImageIndex(0) instead of $image->setIteratorIndex(0) does the work
+        }
+        $dimensions = $image->getImageGeometry();
+        $width = $dimensions['width'];
+        $height = $dimensions['height'];
+
+        if ($height > $width) {
+            //Portrait
+            if ($height > $maxHeight)
+                $image->thumbnailImage(0, $maxHeight);
+            $dimensions = $image->getImageGeometry();
+            if ($dimensions['width'] > $maxWidth) {
+                $image->thumbnailImage($maxWidth, 0);
+            }
+        } elseif ($height < $width) {
+            //Landscape
+            $image->thumbnailImage($maxWidth, 0);
+        } else {
+            //square
+            $image->thumbnailImage($maxWidth, $maxHeight);
+        }
+
+        $image->writeImage($targetFormatOrFilename);
     }
 }
