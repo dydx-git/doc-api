@@ -117,7 +117,7 @@ class ThumbnailGenerator
         }
     }
 
-    private function generateMagick($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename = 'jpg')
+    private function generateMagick($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename)
     {
         $image = new Imagick();
         $image->readimage($sourceFilename);
@@ -145,6 +145,6 @@ class ThumbnailGenerator
             $image->thumbnailImage($maxWidth, $maxHeight);
         }
 
-        $image->writeImage($targetFormatOrFilename);
+        $image->writeImage($pathinfo['filename'] . ".jpg");
     }
 }
