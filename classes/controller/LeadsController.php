@@ -17,7 +17,7 @@ class LeadsController extends Controller
 
     public function writeAction()
     {
-        $post = json_decode(file_get_contents('php://input'), true);
+        $post = json_decode(file_get_contents('php://input'));
 
         $leadsWriter = new LeadsWriter();
 
