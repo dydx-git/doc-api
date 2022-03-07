@@ -98,7 +98,7 @@ class OrderController extends Controller
 
         $this->database->update('design', [
             'bwd_threadid' => $post['bwd_threadid'] ?? $post['uuid'],
-            'bwd_msgid' => $post['uuid']
+            'bwd_msgid' => $post['uuid'] ? (substr_count($post['uuid'], '-') > 0 ? $post['bwd_threadid'] : $post['uuid']) : $post['bwd_threadid']
         ], ['id' => $post['id']]);
 
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
