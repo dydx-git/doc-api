@@ -4,6 +4,7 @@ date_default_timezone_set('Asia/Karachi');
 
 require __DIR__ . '/vendor/autoload.php';
 
+use auth\Login;
 use Controller\EmailController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
@@ -140,6 +141,13 @@ if (!isset($_SESSION['ipAddress'], $_SESSION['created']) && $_SERVER["REQUEST_ME
     $database->insert('authentication', ['ip_address' => $_SESSION['ipAddress']]);
     http_response_code(200);
     echo json_encode(1);
+    die();
+}
+
+$authenticator = new Login();
+if ((!isset($post['username']) || !isset($post['password']) || $_SERVER['REQUEST_URI'] != "/user/login") && !$authenticator->isUserLoggedIn()) {
+    echo json_encode(false);
+    return false;
     die();
 }
 
