@@ -7,16 +7,24 @@ class UserController extends Controller
     public function readAction($id = null)
     {
         if ($id == null) {
-            $avatar = $this->database->select(
+            $rawData = $this->database->select(
                 'employee',
-                'avatar',
+                [
+                    'avatar',
+                    'accent_color',
+                    'second_color'
+                ],
                 [
                     'id' => $this->authenticator->getCurrentEmployeeId()
                 ]
             );
+            $rawData = reset($rawData);
+
             $userData = [
                 'username' => $this->authenticator->get_username(),
-                'avatar' => reset($avatar)
+                'avatar' => $rawData['avatar'],
+                'accent_color' => $rawData['accent_color'],
+                'second_color' => $rawData['second_color']
             ];
         } else {
             $data = $this->database->select('users', [
@@ -28,6 +36,30 @@ class UserController extends Controller
             $userData = reset($data);
         }
         echo json_encode($userData);
+    }
+
+    public function preferredColorsAction(string $username = null)
+    {
+        if ($username == null) {
+            $userData = $this->database->select(
+                'employee',
+                [
+                    'name' => [
+                        'accent_color',
+                        'second_color'
+                    ]
+                ],
+                [
+                    'accent_color[!]' => null
+                ]
+            );
+            echo json_encode($userData);
+            return true;
+        }
+
+        $userData = $this->database->select('employee', ['accent_color', 'second_color'], ['id' => $this->authenticator->getCurrentEmployeeId()]);
+        echo json_encode(reset($userData));
+        return true;
     }
 
     public function statusAction()
