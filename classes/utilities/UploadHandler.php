@@ -22,7 +22,7 @@ class UploadHandler
     /**
      * Get the original filename
      */
-    protected function getName()
+    public function getName()
     {
         if (isset($_REQUEST['filename']))
             return $_REQUEST['filename'];
@@ -161,6 +161,7 @@ class UploadHandler
         $totalParts = $_POST['totalParts'] ?? 1;
 
         $uuid = $_POST['guid'];
+        if (!$uuid || $uuid == "undefined") $uuid = "";
         if ($totalParts > 1) {
             # chunked upload
 
@@ -172,7 +173,7 @@ class UploadHandler
             }
 
             $targetFolder = $this->chunksFolder . DIRECTORY_SEPARATOR . $file['name'] . DIRECTORY_SEPARATOR . $uuid;
-            $targetFolder = join(DIRECTORY_SEPARATOR, [$this->chunksFolder, $uuid, pathinfo($file['name'], PATHINFO_FILENAME)]);
+            $targetFolder = join(DIRECTORY_SEPARATOR, array_filter([$this->chunksFolder, $uuid, pathinfo($file['name'], PATHINFO_FILENAME)]));
 
             if (!file_exists($targetFolder)) {
                 mkdir($targetFolder, 0777, true);
@@ -184,8 +185,7 @@ class UploadHandler
             return ["success" => $success, "uuid" => $uuid];
         } else {
             # non-chunked upload
-
-            $target = join(DIRECTORY_SEPARATOR, array($uploadDirectory, $uuid, $name));
+            $target = join(DIRECTORY_SEPARATOR, array_filter([$uploadDirectory, $uuid, $name]));
 
             if ($target) {
                 $this->uploadName = basename($target);

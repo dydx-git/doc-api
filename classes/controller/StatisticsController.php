@@ -3,12 +3,15 @@
 namespace Controller;
 
 use auth\Login;
+use CSVToArray;
 use DateTime;
 use Medoo\Medoo;
+use phpCSV;
 use statistics\AveragesCalculator;
 use statistics\CalculationHelper;
 use statistics\Comparator;
 use statistics\CompilationsGenerator;
+use UploadHandler;
 use utilities\WorkTimeCalculator;
 
 class StatisticsController extends Controller
@@ -147,7 +150,7 @@ class StatisticsController extends Controller
     public function oneTimeClientsAction()
     {
         $generator = new CompilationsGenerator();
-        return $generator->getOneTimeClients();
+        echo json_encode($generator->getOneTimeClients());
     }
 
     public function monthlyPendingAmountAction()
@@ -164,14 +167,16 @@ class StatisticsController extends Controller
         // to do calculation/db fetching once and send all the data
         // in one request to the front end. These are public methods
         // so they can be called individually as well
+        $topFiveClients = $this->topFiveClientsAction($mode);
+
         echo json_encode([
             'new' => $this->newClientsAction($mode),
             'departing' => $this->departingClientsAction($mode),
             'slow' => $this->slowerClientsAction($mode),
-            'oneTime' => $this->oneTimeClientsAction(),
             'top' => [
-                'label' => array_column($this->topFiveClientsAction($mode), 'name'),
-                'data' => array_column($this->topFiveClientsAction($mode), 'value'),
+                'label' => array_column($topFiveClients, 'name'),
+                'data' => array_column($topFiveClients, 'value'),
+                'company' => array_column($topFiveClients, 'companyid'),
             ]
         ]);
     }
@@ -278,14 +283,54 @@ class StatisticsController extends Controller
                 'GROUP' => 'employee.id'
             ]
         );
-        echo json_encode(reset($clientRevenueAmount)['value']);
+        if (count($clientRevenueAmount) > 0)
+            echo json_encode(reset($clientRevenueAmount)['value']);
+    }
+
+    public function callsHistoryAggregateAction()
+    {
+        $converter = new CSVToArray(";");
+
+        $now = (new DateTime('-1 month'))->format('Y-m');
+        $employeeId = $this->authenticator->getCurrentEmployeeId();
+
+        try {
+            $converter->setFile(__DIR__ . "/../../.calls/$now/$employeeId.csv");
+            $converter->parse();
+            $rawData = $converter->getArray();
+
+            $result = [
+                "validCallCount" => 0,
+                "invalidCallCount" => 0,
+                "avgCallsPerDay" => 0,
+                "chartData" => []
+            ];
+            $groupedByDay = [];
+            foreach ($rawData as $row) {
+                if (!$row["Date"] || !$row["Duration"]) {
+                    continue;
+                }
+                $day = (new DateTime(str_replace("\"", "", $row['Date'])))->format("D/d");
+                $callType = CalculationHelper::convertTimeStringToSeconds($row["Duration"]) > 5 ? "valid" : "invalid";
+                $groupedByDay[$day][] = $callType;
+            }
+            $callTypeCount = array_map("array_count_values", $groupedByDay);
+            $validCallsData = array_column($callTypeCount, "valid");
+            $result["validCallCount"] = array_sum($validCallsData);
+            $result["invalidCallCount"] = array_sum(array_column($callTypeCount, "invalid"));
+            $result["avgCallsPerDay"] = $result["validCallCount"] / count($groupedByDay);
+            $result["chartData"]["label"] = array_keys($groupedByDay);
+            $result["chartData"]["data"] = $validCallsData;
+
+            echo json_encode($result);
+        } catch (\Throwable $th) {
+            echo json_encode($th->getMessage());
+        }
     }
 
     private function setClientsLastMonthData($mode = 'count')
     {
-        if ($this->clientLastMonthData) {
-            return;
-        }
+        if ($this->clientLastMonthData) return;
         $generator = new CompilationsGenerator();
         $this->clientLastMonthData = $mode == 'count' ? $generator->getClientDesignsLastMonth() : $generator->getClientRevenueLastMonth();
     }

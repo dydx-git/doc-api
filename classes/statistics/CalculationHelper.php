@@ -107,6 +107,15 @@ class CalculationHelper
         return  $result == 0 ? 1 : $result;
     }
 
+    public static function convertTimeStringToSeconds(string $timeString)
+    {
+        $seconds = date("H", strtotime($timeString)) * 60 * 60;
+        $seconds += date("i", strtotime($timeString)) * 60;
+        $seconds += date("s", strtotime($timeString));
+
+        return $seconds;
+    }
+
     public static function divideByMonthsPassed(array $arrayData, int $numberOfMonths = null): array
     {
         if (is_null($numberOfMonths)) {

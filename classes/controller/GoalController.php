@@ -3,8 +3,10 @@
 namespace Controller;
 
 use auth\Login;
+use DateTime;
 use Readers\GoalsReader;
 use statistics\Comparator;
+use UploadHandler;
 
 class GoalController extends Controller
 {
@@ -19,6 +21,7 @@ class GoalController extends Controller
         $comparator = new Comparator();
 
         $goals = $reader->read();
+        $finalResult = null;
 
         foreach ($goalTypeToFunctionMapping as $key => $value) {
             $results[$key] = call_user_func(array($comparator, $value));
@@ -46,15 +49,34 @@ class GoalController extends Controller
                 $finalResult[$result['id']][$key . 'Diff'] = ($employeeGoal == 10000) ? 0 : $result['count'];
                 $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000) ? 0 : $employeeGoal;
                 $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
-                if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name'])) {
+                if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name']))
                     $finalResult[$result['id']]['name'] = $result['name'];
-                }
             }
         }
 
         $finalResult ? http_response_code(200) : http_response_code(500);
-        $finalResult = count($finalResult) == 1 ? reset($finalResult) : $finalResult;
+        $finalResult = $finalResult && count($finalResult) == 1 ? reset($finalResult) : $finalResult;
         echo json_encode($finalResult);
+    }
+
+    public function uploadCsvAction()
+    {
+        $uploader = new UploadHandler();
+        $now = (new DateTime('-1 month'))->format('Y-m');
+
+        $uploader->sizeLimit = 26214400; // 25MB
+        $result = false;
+        $method = $_SERVER["REQUEST_METHOD"];
+
+        if ($method == "POST") {
+            $employeeId = $this->authenticator->getCurrentEmployeeId();
+            $result = $uploader->handleUpload(__DIR__ . "/../../.calls", "$now/$employeeId.csv");
+            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1)
+                $result = $uploader->combineChunks(__DIR__ . "/../../.calls", "$now/$employeeId/$employeeId.csv");
+
+            $result["uploadName"] = $uploader->getUploadName();
+        }
+        echo json_encode($result);
     }
 
     public function createAction()
