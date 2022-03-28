@@ -651,7 +651,7 @@ class GmailClientHelper
                     }
                 }
             }
-            if ($isSavedToDisk && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
+            if ($isSavedToDisk && $threadId && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
         }
 

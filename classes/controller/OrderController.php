@@ -97,7 +97,7 @@ class OrderController extends Controller
         $post["emailBody"] = $post["emailBody"] ?? "";
 
         $this->database->update('design', [
-            'bwd_threadid' => $post['bwd_threadid'] ?? $post['uuid'],
+            'bwd_threadid' => $post['bwd_threadid'] ? $post['bwd_threadid'] : $post['uuid'],
             'bwd_msgid' => $post['uuid'] ? (substr_count($post['uuid'], '-') > 0 ? $post['bwd_threadid'] : $post['uuid']) : $post['bwd_threadid']
         ], ['id' => $post['id']]);
 
@@ -139,7 +139,7 @@ class OrderController extends Controller
         }
         $post['attachments'] = $attachments;
 
-        $post["emailBody"] = $post["emailBody"] ?? "Please find your completed design attached.";
+        $post["emailBody"] = $post["emailBody"] ? $post["emailBody"] : "Please find your completed design attached.";
 
         return $mailer->send(OrderSendDirection::BACKWARD()->getValue(), $post);
     }
@@ -251,7 +251,7 @@ class OrderController extends Controller
                 'rush' => (string)$rushValue,
                 'price' => $post['price'],
                 'serial' => (int)$serialToAddAfter,
-                'fwd_threadid' => $post['msgId'] ?? null
+                'fwd_threadid' => $post['msgId'] ? $post['msgId'] : null
             ]
         )->rowCount() !== 0 ? true : false;
 
