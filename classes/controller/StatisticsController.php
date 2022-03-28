@@ -316,11 +316,13 @@ class StatisticsController extends Controller
             }
             $callTypeCount = array_map("array_count_values", $groupedByDay);
             $validCallsData = array_column($callTypeCount, "valid");
+            $invalidCallsData = array_column($callTypeCount, "invalid");
             $result["validCallCount"] = array_sum($validCallsData);
             $result["invalidCallCount"] = array_sum(array_column($callTypeCount, "invalid"));
             $result["avgCallsPerDay"] = $result["validCallCount"] / count($groupedByDay);
             $result["chartData"]["label"] = array_keys($groupedByDay);
-            $result["chartData"]["data"] = $validCallsData;
+            $result["chartData"]["validData"] = $validCallsData;
+            $result["chartData"]["invalidData"] = $invalidCallsData;
 
             echo json_encode($result);
         } catch (\Throwable $th) {
