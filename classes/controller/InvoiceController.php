@@ -70,9 +70,6 @@ class InvoiceController extends Controller
     {
         ob_start();
         $post = json_decode(file_get_contents('php://input'), true);
-        // decrement by 1 for compensating UI select box
-        // limitation in setting 0 as a value
-        // $id = ($id ?: -1) - 1;
 
         if (!$post) {
             echo 'nothing posted';
