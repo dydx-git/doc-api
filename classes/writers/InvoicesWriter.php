@@ -69,6 +69,8 @@ class InvoicesWriter extends Writer
                     'id' => $invoiceId,
                 ]
             );
+            $writer = new RevenueWriter();
+            $writer->Write();
         }
 
         return true;
