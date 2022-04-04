@@ -78,8 +78,8 @@ class CalculationHelper
             $fullbacks = array_values($fullbacks);
 
             return [
-                'leftchests' => reset($leftChests),
-                'fullbacks' => reset($fullbacks)
+                'leftchests' => reset($leftChests) ? reset($leftChests) : ["name" => "false", "count" => 0],
+                'fullbacks' => reset($fullbacks) ? reset($fullbacks) : ["name" => "false", "count" => 0]
             ];
         }
 
