@@ -18,7 +18,8 @@
     "lucascavalcante/fuzzy-search": "^1.0",
     "wataridori/simple-fuzzy-search": "^0.1.1",
     "symfony/mime": "5.4.3",
-    "egulias/email-validator": "^3.1"
+    "egulias/email-validator": "^3.1",
+    "mike182uk/paypal-ipn-listener": "^9.0"
   },
   "autoload": {
     "classmap": [
