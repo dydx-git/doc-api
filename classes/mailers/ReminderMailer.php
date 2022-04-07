@@ -82,6 +82,10 @@ class ReminderMailer extends Mailer
             ]
         );
 
+        if (!$rushOrders) {
+            return false;
+        }
+
         $company = new Company(0);
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
@@ -89,6 +93,8 @@ class ReminderMailer extends Mailer
         $now = new DateTime();
 
         foreach ($rushOrders as $order) {
+            if (!$order['fwd_threadid']) continue;
+
             $threadMessages = $gmail->getThread($order['fwd_threadid']);
             $threadMessages = $threadMessages->getMessages();
             $lastMessage = end($threadMessages);
@@ -104,10 +110,10 @@ class ReminderMailer extends Mailer
                 ],
                 [
                     'threadId' => $order['fwd_threadid'],
-                    'messageId' => $order['fwd_threadid'],
+                    'messageId' => $lastMessage->getId(),
                     'content' => "Reminder: Super rush design",
                 ],
-                ""
+                "waiting. need this in rush.."
             );
         }
         return true;
