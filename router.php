@@ -6,10 +6,17 @@ require __DIR__ . '/vendor/autoload.php';
 
 use auth\Login;
 use Controller\EmailController;
+use Controller\IPNListenerController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
 
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
+
+if ($_SERVER['REQUEST_URI'] == "/IPNListener/read") {
+    $ipn = new IPNListenerController();
+    $ipn->readAction();
+    die();
+}
 
 if (!isset($_SERVER['HTTP_ORIGIN']) && !isset($_SERVER['HTTP_X_MS_WORKFLOW_ID'])) {
     http_response_code(403);
