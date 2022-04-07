@@ -149,8 +149,13 @@ class StatisticsController extends Controller
 
     public function oneTimeClientsAction()
     {
+        echo json_encode($this->oneTimeClients());
+    }
+
+    public function oneTimeClients()
+    {
         $generator = new CompilationsGenerator();
-        echo json_encode($generator->getOneTimeClients());
+        return $generator->getOneTimeClients();
     }
 
     public function monthlyPendingAmountAction()
