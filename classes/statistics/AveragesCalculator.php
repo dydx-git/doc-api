@@ -45,8 +45,8 @@ class AveragesCalculator
 
     public function getClientDesigns(): array
     {
-        $baseDate = new DateTime('-8 month');
-        $headDate = new DateTime('-2 month');
+        $baseDate = new DateTime('first day of -8 month');
+        $headDate = new DateTime('last day of -2 month');
 
         $clientDesignsCount = $this->database->select(
             'design',
@@ -74,8 +74,8 @@ class AveragesCalculator
 
     public function getClientRevenue(): array
     {
-        $baseDate = new DateTime('-8 month');
-        $headDate = new DateTime('-2 month');
+        $baseDate = new DateTime('first day of -8 month');
+        $headDate = new DateTime('last day of -2 month');
 
         $clientRevenueAmount = $this->database->select(
             'design',
