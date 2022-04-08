@@ -320,17 +320,23 @@ class GmailClientHelper
         if ($threadId) {
             $message->setThreadId($threadId);
             if ($messageId) {
-                $linkedMsgDetails = $this->getMessage($messageId);
-                $references = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Message-ID');
-                $references = explode(" ", $references);
-                $headers = $mimeMailer->getHeaders();
-                $messageId = $headers->addTextHeader('In-Reply-To', end($references));
-                $references = $headers->addTextHeader('References', end($references));
-                $previousEmailSubject = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Subject');
-                if (strpos(strtolower($previousEmailSubject), 're') !== false) {
-                    $mimeMailer->subject($previousEmailSubject);
-                } else {
-                    $mimeMailer->subject('Re: ' . $previousEmailSubject);
+                try {
+                    $linkedMsgDetails = $this->getMessage($messageId);
+                } catch (\Throwable $th) {
+                    $linkedMsgDetails = $this->getMessage($threadId);
+                }
+                if ($linkedMsgDetails) {
+                    $references = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Message-ID');
+                    $references = explode(" ", $references);
+                    $headers = $mimeMailer->getHeaders();
+                    $messageId = $headers->addTextHeader('In-Reply-To', end($references));
+                    $references = $headers->addTextHeader('References', end($references));
+                    $previousEmailSubject = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Subject');
+                    if (strpos(strtolower($previousEmailSubject), 're') !== false) {
+                        $mimeMailer->subject($previousEmailSubject);
+                    } else {
+                        $mimeMailer->subject('Re: ' . $previousEmailSubject);
+                    }
                 }
             }
         }
@@ -1079,7 +1085,7 @@ class GmailClientHelper
             return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
             // echo 'Message with ID: '.$message->getId().' retrieved.';
         } catch (Exception $e) {
-            echo 'An error occurred: ' . $e->getMessage();
+            error_log('An error occurred: ' . $e->getMessage());
             return false;
         }
     }
