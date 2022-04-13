@@ -1,0 +1,169 @@
+<?php
+
+namespace utilities;
+
+use AddressParser;
+use CustomFuzzySearch;
+use DatabaseConnector;
+use DateTime;
+use enums\InvoiceStatus;
+use Medoo\Medoo;
+use Readers\ClientsReader;
+
+class IPNProcessor
+{
+    protected Medoo $database;
+
+    public function __construct()
+    {
+        $this->database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
+    }
+
+    public function process($data)
+    {
+        if (!$data) {
+            return false;
+        }
+
+        $parsedData = [];
+        parse_str($data, $parsedData);
+
+        $paymentStatus = $parsedData["payment_status"];
+        $addressCity = $parsedData["address_city"];
+        $addressState = $parsedData["address_state"];
+        $addressZip = $parsedData["address_zip"];
+        $payerEmail = strtolower($parsedData["payer_email"]);
+        $addressName = "Krystal";
+        $paymentAmount = $parsedData["payment_gross"];
+        $txnId = $parsedData["txn_id"];
+
+        if ($paymentStatus != "Completed") {
+            return false;
+        }
+
+        $headDate = new DateTime('-1 month');
+        $headDate = $headDate->format('Y-m-2 H:i:10');
+        $baseDate = new DateTime('-4 months');
+        $baseDate = $baseDate->format('Y-m-2');
+
+        $invoiceData = $this->database->select(
+            "invoice",
+            [
+                '[>]client' => ['clientid' => 'id']
+            ],
+            [
+                "name" => Medoo::raw("TRIM(client.name)"),
+                "client.address",
+                "client.email",
+                "invoice.awss(amount)",
+                "invoice.id(id)",
+                "invoice.date"
+            ],
+            [
+                "status" => InvoiceStatus::PENDING()->getValue(),
+                "date[<>]" => [$baseDate, $headDate]
+            ]
+        );
+
+        $found = [];
+
+        $fuzzy = new CustomFuzzySearch($invoiceData, ['name']);
+        $nameSearchResults = [];
+        $nameSearchResults = $fuzzy->search($addressName);
+        if (!$nameSearchResults) {
+            $nameSearchResults = $fuzzy->iterativeBreakSearch($addressName)[0];
+        }
+
+        $addressParser = new AddressParser();
+
+        foreach ($invoiceData as $client) {
+            $matchScore = 0;
+            $amountMatch = false;
+
+            $clientEmail = ClientsReader::parseMultipleEmails($client["email"]);
+            if (is_string($clientEmail) ? $clientEmail == $payerEmail : in_array($payerEmail, $clientEmail))
+                $matchScore += 0.4;
+
+            if ((int)$client["amount"] == (int)$paymentAmount) {
+                $matchScore += 0.3;
+                $amountMatch = true;
+            }
+
+            foreach ($nameSearchResults as $candidate) {
+                $candidateEmail = ClientsReader::parseMultipleEmails($candidate[0]["email"]);
+                if (is_string($candidateEmail) ? $candidateEmail == $payerEmail : in_array($payerEmail, $candidateEmail))
+                    $matchScore += 0.05;
+            }
+
+            if ($matchScore > 0.1) {
+                $parsedAddress = $addressParser->parse($client["address"]);
+                if (is_array($parsedAddress)) {
+                    if ($parsedAddress["zipCode"] == $addressZip) $matchScore += 0.3;
+                    else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.075;
+                    else if ($parsedAddress["state"] == $addressState) $matchScore += 0.05;
+                }
+            }
+
+            if ($matchScore < 0.5) {
+                $matchScore = 0;
+                continue;
+            }
+
+            $found[$client['id']]["invoiceDate"] = $client["date"];
+            $found[$client['id']]["matchScore"] = $matchScore;
+            $found[$client['id']]["amountMatch"] = $amountMatch;
+            $found[$client['id']]["invoiceId"] = $client['id'];
+        }
+
+        if (!$found) {
+            return false;
+        }
+
+        $maxMatchScore = max(array_column($found, "matchScore"));
+        $relevantFind = [];
+
+        usort($found, function ($a, $b) {
+            return new DateTime($a['invoiceDate']) <=> new DateTime($b['invoiceDate']);
+        });
+
+        foreach ($found as $invoiceid => $searchResult) {
+            if ($searchResult["matchScore"] == $maxMatchScore && $searchResult["amountMatch"])
+                $relevantFind[$invoiceid] = $searchResult;
+        }
+
+        // so basically get the oldest invoice where amount matches
+        if (count($relevantFind) == 0 || count($relevantFind) > 1) $relevantFind = $this->GetFirstHitWhereAmountMatch($found);
+
+        $invoiceId = reset($found)["invoiceId"];
+
+        if (!$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
+            $this->database->insert(
+                "paypal_ipn",
+                [
+                    'id' => $txnId,
+                    'invoiceid' => $invoiceId,
+                    'amount' => $paymentAmount,
+                    'email' => $payerEmail,
+                    "payload" => $data
+                ]
+            );
+        }
+        $updateResult = $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
+
+        return $updateResult->rowCount() !== 0 ? true : false;
+    }
+
+    private function GetFirstHitWhereAmountMatch($found)
+    {
+        $result = [];
+        foreach ($found as $invoiceid => $searchResult) {
+            if ($searchResult["amountMatch"]) {
+                $result[$invoiceid] = $searchResult;
+                return $result;
+            }
+        }
+    }
+}

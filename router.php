@@ -9,12 +9,13 @@ use Controller\EmailController;
 use Controller\IPNListenerController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
+use utilities\IPNProcessor;
 
 $allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
 
 if ($_SERVER['REQUEST_URI'] == "/IPNListener/read") {
-    $ipn = new IPNListenerController();
-    $ipn->readAction();
+    $ipn = new IPNProcessor();
+    $ipn->process($_POST);
     die();
 }
 

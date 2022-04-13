@@ -512,7 +512,7 @@ class GmailClientHelper
                         continue;
                     }
 
-                    [$results, $unsuccessfulSearchTerms] = $this->recursiveBreakSearch($fuzzy, $possibleDesignName, $unsuccessfulSearchTerms);
+                    [$results, $unsuccessfulSearchTerms] = $fuzzy->iterativeBreakSearch($possibleDesignName, $unsuccessfulSearchTerms);
 
                     if (!$results) {
                         continue;
@@ -579,7 +579,7 @@ class GmailClientHelper
                         continue;
                     }
 
-                    [$results, $unsuccessfulSearchTerms] = $this->recursiveBreakSearch($fuzzy, $possibleDesignName, $unsuccessfulSearchTerms);
+                    [$results, $unsuccessfulSearchTerms] = $fuzzy->iterativeBreakSearch($possibleDesignName, $unsuccessfulSearchTerms);
 
                     if (!$results) {
                         continue;
@@ -712,80 +712,6 @@ class GmailClientHelper
             return false;
         }
         return true;
-    }
-
-    private function recursiveBreakSearch(SimpleFuzzySearch $fuzzy, string $subject, array $unsuccessfulSearchTerms)
-    {
-        $results = [];
-        if (!$this->isNameTooLong($subject)) {
-            $results = $fuzzy->search($subject);
-        }
-        $i = -1;
-        while (!$results) {
-            if ($i < -3) {
-                break;
-            }
-            $modifiedDesignName = explode(' ', $subject, $i);
-            $i--;
-            if (count($modifiedDesignName) < 1) {
-                break;
-            }
-            $modifiedDesignName = trim(implode(' ', $modifiedDesignName));
-            if (!$modifiedDesignName) {
-                continue;
-            }
-            if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
-                break;
-            }
-            if (strlen($modifiedDesignName) > 30) {
-                $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                continue;
-            }
-            $results = $fuzzy->search($modifiedDesignName);
-            if (!$results) {
-                $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                continue;
-            }
-            if (count($results) > 5) {
-                $results = [];
-                break;
-            }
-        }
-
-        $j = 2;
-        while (!$results) {
-            if ($j > 5) {
-                break;
-            }
-            $modifiedDesignName = explode(' ', $subject, $j);
-            $j++;
-            $modifiedDesignName = end($modifiedDesignName);
-            if (!$modifiedDesignName) {
-                continue;
-            }
-            if (in_array($modifiedDesignName, $unsuccessfulSearchTerms)) {
-                break;
-            }
-            if (strlen($modifiedDesignName) > 30) {
-                $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                continue;
-            }
-            $results = $fuzzy->search($modifiedDesignName);
-            if (!$results) {
-                $unsuccessfulSearchTerms[] = $modifiedDesignName;
-                continue;
-            }
-            if (count($results) > 5) {
-                $results = [];
-                break;
-            }
-        }
-
-        if (!$results) {
-            $unsuccessfulSearchTerms[] = $subject;
-        }
-
-        return [$results, $unsuccessfulSearchTerms];
     }
 
     public function isDesignComplete(array $attachments, int $numberOfAttachmentsNeeded = 4): bool
@@ -934,11 +860,6 @@ class GmailClientHelper
             in_array(trim($possibleDesignName), $unsuccessfulSearchTerms);
 
         return $result;
-    }
-
-    private function isNameTooLong($possibleDesignName)
-    {
-        return strlen($possibleDesignName) > 50 || strlen(preg_replace('/\S/', '', $possibleDesignName)) > 3;
     }
 
     public function readLabels()
