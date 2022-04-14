@@ -28,17 +28,14 @@ class IPNProcessor
             return false;
         }
 
-        $parsedData = [];
-        parse_str($data, $parsedData);
-
-        $paymentStatus = $parsedData["payment_status"];
-        $addressCity = $parsedData["address_city"];
-        $addressState = $parsedData["address_state"];
-        $addressZip = $parsedData["address_zip"];
-        $payerEmail = strtolower($parsedData["payer_email"]);
-        $addressName = "Krystal";
-        $paymentAmount = $parsedData["payment_gross"];
-        $txnId = $parsedData["txn_id"];
+        $paymentStatus = $data["payment_status"];
+        $addressCity = $data["address_city"];
+        $addressState = $data["address_state"];
+        $addressZip = $data["address_zip"];
+        $payerEmail = strtolower($data["payer_email"]);
+        $addressName = $data["address_name"];
+        $paymentAmount = $data["payment_gross"];
+        $txnId = $data["txn_id"];
 
         if ($paymentStatus != "Completed") {
             return false;
