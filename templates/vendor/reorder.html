@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<p>Hello {{ vendorname }}, please process designs in the following order:</p>
+<ol>
+    {% for row in rows %}
+    <li>{{ row.designname|trim }}</li>
+    {% endfor %}
+</ol>
+
+</html>

@@ -11,10 +11,12 @@ use enums\OrderStatus;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Mailer\OrderMailer;
+use Mailer\VendorMailer;
 use Medoo\Medoo;
 use Readers\AttachmentsReader;
 use Readers\ClientsReader;
 use Readers\OrdersReader;
+use Readers\VendorsReader;
 use UploadHandler;
 use utilities\SerialRanker;
 use Writers\OrdersWriter;
@@ -376,9 +378,12 @@ class OrderController extends Controller
         $writer->resetDesignSuggestionBit($post['id']);
     }
 
-    public function reorderAction()
+    public function reorderAction(bool $emailVendor = null)
     {
         $post = json_decode(file_get_contents('php://input'), true);
+
+        if (ob_get_level() == 0) ob_start();
+        ob_flush();
 
         $designsRanker = new SerialRanker();
         $serialToPutAbove = $designsRanker->findHighestPendingDesignSerial();
@@ -415,6 +420,17 @@ class OrderController extends Controller
         } else {
             $this->resetDesignOrder() ? http_response_code(205) : http_response_code(500);
         }
+        ob_flush();
+        flush();
+        ob_end_flush();
+
+        session_write_close();
+
+        if (!$emailVendor) return false;
+
+        $mailer = new VendorMailer($post);
+        $mailer->setEmailBodyByVendor();
+        $mailer->sendAll();
     }
 
     private function resetDesignOrder()
