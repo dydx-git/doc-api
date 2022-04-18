@@ -34,7 +34,7 @@ class IPNProcessor
         $addressZip = $data["address_zip"];
         $payerEmail = strtolower($data["payer_email"]);
         $addressName = $data["address_name"];
-        $paymentAmount = $data["payment_gross"];
+        $paymentAmount = $data["payment_gross"] ? $data["payment_gross"] : $data["mc_gross"];
         $txnId = $data["txn_id"];
 
         if ($paymentStatus != "Completed") {
@@ -98,8 +98,8 @@ class IPNProcessor
             if ($matchScore > 0.1) {
                 $parsedAddress = $addressParser->parse($client["address"]);
                 if (is_array($parsedAddress)) {
-                    if ($parsedAddress["zipCode"] == $addressZip) $matchScore += 0.3;
-                    else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.075;
+                    if (strcasecmp(str_replace($parsedAddress["zipCode"], "", " "), str_replace($addressZip, "", " ")) == 0) $matchScore += 0.3;
+                    else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.1;
                     else if ($parsedAddress["state"] == $addressState) $matchScore += 0.05;
                 }
             }
@@ -136,7 +136,7 @@ class IPNProcessor
 
         $invoiceId = reset($found)["invoiceId"];
 
-        if (!$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
+        if ((!$invoiceId && !$this->database->has("paypal_ipn", ["id" => $txnId])) || !$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
             $this->database->insert(
                 "paypal_ipn",
                 [
@@ -147,10 +147,9 @@ class IPNProcessor
                     "payload" => $data
                 ]
             );
+            if ($invoiceId) $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
+            else http_response_code(404);
         }
-        $updateResult = $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
-
-        return $updateResult->rowCount() !== 0 ? true : false;
     }
 
     private function GetFirstHitWhereAmountMatch($found)
