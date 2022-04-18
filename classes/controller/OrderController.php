@@ -378,8 +378,9 @@ class OrderController extends Controller
         $writer->resetDesignSuggestionBit($post['id']);
     }
 
-    public function reorderAction(bool $emailVendor = null)
+    public function reorderAction(string $emailVendor = null)
     {
+        $emailVendor = json_decode($emailVendor);
         $post = json_decode(file_get_contents('php://input'), true);
 
         if (ob_get_level() == 0) ob_start();
