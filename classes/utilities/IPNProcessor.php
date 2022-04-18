@@ -115,7 +115,23 @@ class IPNProcessor
             $found[$client['id']]["invoiceId"] = $client['id'];
         }
 
+        $entryInsertedAlready = $this->database->has("paypal_ipn", ["id" => $txnId]);
+
         if (!$found) {
+            if (!$entryInsertedAlready) {
+                $this->database->insert(
+                    "paypal_ipn",
+                    [
+                        'id' => $txnId,
+                        'invoiceid' => null,
+                        'amount' => $paymentAmount,
+                        'email' => $payerEmail,
+                        "payload" => $data
+                    ]
+                );
+                error_log($txnId . " failed to find any matches");
+                http_response_code(404);
+            }
             return false;
         }
 
