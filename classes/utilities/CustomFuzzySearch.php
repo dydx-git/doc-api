@@ -9,8 +9,10 @@ class CustomFuzzySearch extends SimpleFuzzySearch
         return $this->arrayData;
     }
 
-    public function iterativeBreakSearch(string $subject, array $unsuccessfulSearchTerms = [])
+    public function iterativeBreakSearch(string $subject = null, array $unsuccessfulSearchTerms = [])
     {
+        if (!$subject) return [[], []];
+
         $results = [];
         if (!$this->isNameTooLong($subject)) {
             $results = $this->search($subject);

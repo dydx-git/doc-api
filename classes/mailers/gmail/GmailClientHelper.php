@@ -368,6 +368,12 @@ class GmailClientHelper
         return $message;
     }
 
+    private function isMessageIdGuid(string $id)
+    {
+        if (!$id) return null;
+        return count(explode("-", $id)) - 1 == 4;
+    }
+
     public function sendEmail(array $to, $subject, string $messageText, $attachment = null): \Google_Service_Gmail_Message
     {
         $companiesReader = new CompaniesReader();
@@ -380,6 +386,10 @@ class GmailClientHelper
             $threadId = $subject['threadId'];
             $subject = $subject['content'];
         }
+
+        if ($this->isMessageIdGuid($messageId)) $messageId = null;
+        if ($this->isMessageIdGuid($threadId)) $threadId = null;
+
         $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();
