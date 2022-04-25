@@ -368,7 +368,7 @@ class GmailClientHelper
         return $message;
     }
 
-    private function isMessageIdGuid(string $id)
+    private function isMessageIdGuid(string $id = null)
     {
         if (!$id) return null;
         return count(explode("-", $id)) - 1 == 4;
@@ -389,7 +389,6 @@ class GmailClientHelper
 
         if ($this->isMessageIdGuid($messageId)) $messageId = null;
         if ($this->isMessageIdGuid($threadId)) $threadId = null;
-
         $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();
