@@ -126,7 +126,7 @@ class IPNProcessor
                         'invoiceid' => null,
                         'amount' => $paymentAmount,
                         'email' => $payerEmail,
-                        "payload" => $data
+                        "payload" => json_encode($data)
                     ]
                 );
                 error_log($txnId . " failed to find any matches");
@@ -150,7 +150,7 @@ class IPNProcessor
         // so basically get the oldest invoice where amount matches
         if (count($relevantFind) == 0 || count($relevantFind) > 1) $relevantFind = $this->GetFirstHitWhereAmountMatch($found);
 
-        $invoiceId = reset($found)["invoiceId"];
+        $invoiceId = reset($relevantFind)["invoiceId"];
 
         if ((!$invoiceId && !$this->database->has("paypal_ipn", ["id" => $txnId])) || !$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
             $this->database->insert(
@@ -160,7 +160,7 @@ class IPNProcessor
                     'invoiceid' => $invoiceId,
                     'amount' => $paymentAmount,
                     'email' => $payerEmail,
-                    "payload" => $data
+                    "payload" => json_encode($data)
                 ]
             );
             if ($invoiceId) $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
