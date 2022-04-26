@@ -44,12 +44,10 @@ class OrderMailer extends Mailer
             } else {
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
-                $threadIds = $this->database->select('design', ['bwd_threadid', 'bwd_msgid', 'fwd_threadid'], ['id' => $data['id']]);
+                $threadIds = $this->database->select('design', ['bwd_threadid', 'bwd_msgid', 'fwd_threadid'], ['id' => $data['id'] ?? $data['designid']]);
                 $threadIds = reset($threadIds);
 
-                if ($data['clientEmails']) {
-                    $clientData['email'] = $data['clientEmails'];
-                }
+                if (isset($data['clientEmails'])) $clientData['email'] = $data['clientEmails'];
 
                 $company = new Company((int) $clientData['companyid']);
                 $gmail = new GmailAuthenticator($company);
@@ -62,7 +60,7 @@ class OrderMailer extends Mailer
                         'name' => $clientData['name'],
                         'email' => $clientData['email']
                     ],
-                    $threadIds['bwd_threadid'] ?
+                    $threadIds && $threadIds['bwd_threadid'] ?
                         [
                             'content' => $subjectLine,
                             'threadId' => $threadIds['bwd_threadid'],
@@ -90,7 +88,7 @@ class OrderMailer extends Mailer
             return false;
         }
 
-        return $this->handleEmailSendStatus($send, $data['id'], $direction);
+        return $this->handleEmailSendStatus($send, $data['id'] ?? $data['designid'], $direction);
     }
 
     public function prepareEmailBody(array $data): string

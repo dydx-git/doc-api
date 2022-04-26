@@ -10,6 +10,7 @@ use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Medoo\Medoo;
 use Readers\ClientsReader;
+use Readers\OrdersReader;
 use ReminderMailer;
 use SplFileInfo;
 use utilities\WorkTimeCalculator;
@@ -28,6 +29,20 @@ class EmailController extends Controller
 
     public function readAction($id = '', $idparent = '', $event = '')
     {
+    }
+
+    public function sendRushOrders()
+    {
+        $reader = new OrdersReader();
+        $rushOrders = $reader->readSuperRushOrders();
+
+        if (!$rushOrders) return false;
+
+        $controller = new OrderController();
+        foreach ($rushOrders as $order) {
+            $data = $controller->getDesignBackwardEmailContentAction($order['id']);
+            if ($data && !$data['isClientDefaulter']) $controller->markCompleteAndEmailAction($data);
+        }
     }
 
     public function collectGmailMessagesAction()

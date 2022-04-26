@@ -7,6 +7,7 @@ use Mailer\Mailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
+use Readers\OrdersReader;
 
 class ReminderMailer extends Mailer
 {
@@ -66,21 +67,8 @@ class ReminderMailer extends Mailer
 
     public function sendRushOrdersReminder()
     {
-        $rushOrders = $this->database->select(
-            'design',
-            [
-                '[>]vendor' => ['vendorid' => 'id']
-            ],
-            [
-                'fwd_threadid',
-                'vendor.email(email)',
-                'vendor.name(name)'
-            ],
-            [
-                'status' => OrderStatus::PENDING()->getValue(),
-                'rush' => OrderStatus::SUPERRUSH()->getValue()
-            ]
-        );
+        $reader = new OrdersReader();
+        $rushOrders = $reader->readSuperRushOrders();
 
         if (!$rushOrders) {
             return false;

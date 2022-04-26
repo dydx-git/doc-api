@@ -92,6 +92,26 @@ class OrdersReader extends Reader
         );
     }
 
+    public function readSuperRushOrders()
+    {
+        return $this->database->select(
+            'design',
+            [
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'design.id',
+                'fwd_threadid',
+                'vendor.email(email)',
+                'vendor.name(name)'
+            ],
+            [
+                'status' => OrderStatus::PENDING()->getValue(),
+                'rush' => OrderStatus::SUPERRUSH()->getValue()
+            ]
+        );
+    }
+
     public function readSelectedColumnsWithinARangeOfASpecificCompany(array $columnsToInclude, Company $company, array $dateRange = [])
     {
         if (!$dateRange) {

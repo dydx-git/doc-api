@@ -106,9 +106,9 @@ class OrderController extends Controller
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
     }
 
-    public function markCompleteAndEmailAction()
+    public function markCompleteAndEmailAction(array $post = null)
     {
-        $post = json_decode(file_get_contents('php://input'), true);
+        if (!$post) $post = json_decode(file_get_contents('php://input'), true);
         if (!$post) {
             http_response_code(405);
             return false;
@@ -121,8 +121,9 @@ class OrderController extends Controller
         $writer = new OrdersWriter();
         $revisionController = new RevisionController();
 
-        $writer->markDesignComplete($post['id']);
-        $revisionController->markRevisionCompleteAction($post['id']);
+        $designId = $post['id'] ?? $post['designid'];
+        $writer->markDesignComplete($designId);
+        $revisionController->markRevisionCompleteAction($designId);
 
         echo json_encode("true");
         ob_flush();
@@ -130,11 +131,13 @@ class OrderController extends Controller
         ob_end_flush();
 
         $reader = new AttachmentsReader();
-        $attachments = $reader->Read($post['uuid']);
+        $uuid = $post['uuid'] ?? $post['fwd_threadid'];
+        $attachments = $reader->Read($uuid);
+        $attachmentNames = $post["bwdAttachmentNames"] ?? $post["attachmentNames"];
 
         foreach ($attachments as $key => $value) {
-            if ($post["bwdAttachmentNames"]["id$key"]) {
-                $attachments[$key]["name"] = $post["bwdAttachmentNames"]["id$key"];
+            if ($attachmentNames["id$key"]) {
+                $attachments[$key]["name"] = $attachmentNames["id$key"];
             } else {
                 unset($attachments[$key]);
             }
@@ -224,7 +227,7 @@ class OrderController extends Controller
         $orderData['isClientDefaulter'] = $clientsReader->isClientDefaulter($orderData['clientid']);
 
         echo json_encode($orderData);
-        return true;
+        return $orderData;
     }
 
     public function createAction($post)
