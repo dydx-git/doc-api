@@ -172,12 +172,14 @@ class StatisticsController extends Controller
         // to do calculation/db fetching once and send all the data
         // in one request to the front end. These are public methods
         // so they can be called individually as well
+        $new = $this->newClientsAction($mode);
+        $departing = $this->departingClientsAction($mode);
+        $slow = $this->slowerClientsAction($mode);
         $topFiveClients = $this->topFiveClientsAction($mode);
-
         echo json_encode([
-            'new' => $this->newClientsAction($mode),
-            'departing' => $this->departingClientsAction($mode),
-            'slow' => $this->slowerClientsAction($mode),
+            'new' => $new,
+            'departing' => $departing,
+            'slow' => $slow,
             'top' => [
                 'label' => array_column($topFiveClients, 'name'),
                 'data' => array_column($topFiveClients, 'value'),
