@@ -154,6 +154,7 @@ class IPNProcessor
             $invoiceId = reset($relevantFind)["invoiceId"];
 
             if ((!$invoiceId && !$entryInsertedAlready) || !$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
+                $this->database->delete('paypal_ipn', ['id' => $txnId]);
                 $this->database->insert(
                     "paypal_ipn",
                     [
