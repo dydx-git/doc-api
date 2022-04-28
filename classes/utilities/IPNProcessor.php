@@ -76,95 +76,101 @@ class IPNProcessor
 
         $addressParser = new AddressParser();
 
-        foreach ($invoiceData as $client) {
-            $matchScore = 0;
-            $amountMatch = false;
-
-            $clientEmail = ClientsReader::parseMultipleEmails($client["email"]);
-            if (is_string($clientEmail) ? $clientEmail == $payerEmail : in_array($payerEmail, $clientEmail))
-                $matchScore += 0.4;
-
-            if ((int)$client["amount"] == (int)$paymentAmount) {
-                $matchScore += 0.3;
-                $amountMatch = true;
-            }
-
-            foreach ($nameSearchResults as $candidate) {
-                $candidateEmail = ClientsReader::parseMultipleEmails($candidate[0]["email"]);
-                if (is_string($candidateEmail) ? $candidateEmail == $payerEmail : in_array($payerEmail, $candidateEmail))
-                    $matchScore += 0.05;
-            }
-
-            if ($matchScore > 0.1) {
-                $parsedAddress = $addressParser->parse($client["address"]);
-                if (is_array($parsedAddress)) {
-                    if (strcasecmp(str_replace($parsedAddress["zipCode"], "", " "), str_replace($addressZip, "", " ")) == 0) $matchScore += 0.3;
-                    else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.1;
-                    else if ($parsedAddress["state"] == $addressState) $matchScore += 0.05;
-                }
-            }
-
-            if ($matchScore < 0.5) {
+        try {
+            foreach ($invoiceData as $client) {
                 $matchScore = 0;
-                continue;
+                $amountMatch = false;
+
+                $clientEmail = ClientsReader::parseMultipleEmails($client["email"]);
+                if (is_string($clientEmail) ? $clientEmail == $payerEmail : in_array($payerEmail, $clientEmail))
+                    $matchScore += 0.4;
+
+                if ((int)$client["amount"] == (int)$paymentAmount) {
+                    $matchScore += 0.3;
+                    $amountMatch = true;
+                }
+
+                foreach ($nameSearchResults as $candidate) {
+                    $candidateEmail = ClientsReader::parseMultipleEmails($candidate[0]["email"]);
+                    if (is_string($candidateEmail) ? $candidateEmail == $payerEmail : in_array($payerEmail, $candidateEmail))
+                        $matchScore += 0.05;
+                }
+
+                if ($matchScore > 0.1) {
+                    $parsedAddress = $addressParser->parse($client["address"]);
+                    if (is_array($parsedAddress)) {
+                        if (strcasecmp(str_replace($parsedAddress["zipCode"], "", " "), str_replace($addressZip, "", " ")) == 0) $matchScore += 0.3;
+                        else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.1;
+                        else if ($parsedAddress["state"] == $addressState) $matchScore += 0.05;
+                    }
+                }
+
+                if ($matchScore < 0.5) {
+                    $matchScore = 0;
+                    continue;
+                }
+
+                $found[$client['id']]["invoiceDate"] = $client["date"];
+                $found[$client['id']]["matchScore"] = $matchScore;
+                $found[$client['id']]["amountMatch"] = $amountMatch;
+                $found[$client['id']]["invoiceId"] = $client['id'];
             }
 
-            $found[$client['id']]["invoiceDate"] = $client["date"];
-            $found[$client['id']]["matchScore"] = $matchScore;
-            $found[$client['id']]["amountMatch"] = $amountMatch;
-            $found[$client['id']]["invoiceId"] = $client['id'];
-        }
+            $entryInsertedAlready = $this->database->has("paypal_ipn", ["id" => $txnId]);
 
-        $entryInsertedAlready = $this->database->has("paypal_ipn", ["id" => $txnId]);
+            if (!$found) {
+                if (!$entryInsertedAlready) {
+                    $this->database->insert(
+                        "paypal_ipn",
+                        [
+                            'id' => $txnId,
+                            'invoiceid' => null,
+                            'amount' => $paymentAmount,
+                            'email' => $payerEmail,
+                            "payload" => json_encode($data)
+                        ]
+                    );
+                    error_log($txnId . " failed to find any matches");
+                    http_response_code(404);
+                }
+                return false;
+            }
 
-        if (!$found) {
-            if (!$entryInsertedAlready) {
+            $maxMatchScore = max(array_column($found, "matchScore"));
+            $relevantFind = [];
+
+            usort($found, function ($a, $b) {
+                return new DateTime($a['invoiceDate']) <=> new DateTime($b['invoiceDate']);
+            });
+
+            foreach ($found as $invoiceid => $searchResult) {
+                if ($searchResult["matchScore"] == $maxMatchScore && $searchResult["amountMatch"])
+                    $relevantFind[$invoiceid] = $searchResult;
+            }
+
+            // so basically get the oldest invoice where amount matches
+            if (count($relevantFind) == 0 || count($relevantFind) > 1) $relevantFind = $this->GetFirstHitWhereAmountMatch($found);
+
+            $invoiceId = reset($relevantFind)["invoiceId"];
+
+            if ((!$invoiceId && !$entryInsertedAlready) || !$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
                 $this->database->insert(
                     "paypal_ipn",
                     [
                         'id' => $txnId,
-                        'invoiceid' => null,
+                        'invoiceid' => $invoiceId,
                         'amount' => $paymentAmount,
                         'email' => $payerEmail,
                         "payload" => json_encode($data)
                     ]
                 );
-                error_log($txnId . " failed to find any matches");
-                http_response_code(404);
+                if ($invoiceId) $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
+                else http_response_code(404);
             }
-            return false;
-        }
-
-        $maxMatchScore = max(array_column($found, "matchScore"));
-        $relevantFind = [];
-
-        usort($found, function ($a, $b) {
-            return new DateTime($a['invoiceDate']) <=> new DateTime($b['invoiceDate']);
-        });
-
-        foreach ($found as $invoiceid => $searchResult) {
-            if ($searchResult["matchScore"] == $maxMatchScore && $searchResult["amountMatch"])
-                $relevantFind[$invoiceid] = $searchResult;
-        }
-
-        // so basically get the oldest invoice where amount matches
-        if (count($relevantFind) == 0 || count($relevantFind) > 1) $relevantFind = $this->GetFirstHitWhereAmountMatch($found);
-
-        $invoiceId = reset($relevantFind)["invoiceId"];
-
-        if ((!$invoiceId && !$this->database->has("paypal_ipn", ["id" => $txnId])) || !$this->database->has("paypal_ipn", ["invoiceid" => $invoiceId])) {
-            $this->database->insert(
-                "paypal_ipn",
-                [
-                    'id' => $txnId,
-                    'invoiceid' => $invoiceId,
-                    'amount' => $paymentAmount,
-                    'email' => $payerEmail,
-                    "payload" => json_encode($data)
-                ]
-            );
-            if ($invoiceId) $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
-            else http_response_code(404);
+        } catch (\Throwable $th) {
+            http_response_code(500);
+            error_log($th->getMessage());
+            error_log("An error occured while processing " . $txnId);
         }
     }
 
@@ -177,5 +183,6 @@ class IPNProcessor
                 return $result;
             }
         }
+        return [reset($found)];
     }
 }
