@@ -104,7 +104,8 @@ class VendorMailer extends Mailer
             ],
             [
                 'design.id' => array_column($designs, 'id'),
-                'status[!]' => OrderStatus::DONE()->getValue()
+                'status[!]' => OrderStatus::DONE()->getValue(),
+                'ssc[!]' => OrderStatus::DONE()->getValue()
             ]
         );
 
