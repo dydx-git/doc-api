@@ -85,9 +85,12 @@ class IPNProcessor
                 if (is_string($clientEmail) ? $clientEmail == $payerEmail : in_array($payerEmail, $clientEmail))
                     $matchScore += 0.4;
 
-                if ((int)$client["amount"] == (int)$paymentAmount) {
+                if ($client["amount"] == $paymentAmount) {
                     $matchScore += 0.3;
                     $amountMatch = true;
+                } else if ((int)$client["amount"] == (int)$paymentAmount) {
+                    $matchScore += 0.25;
+                    $amountMatch = false;
                 }
 
                 foreach ($nameSearchResults as $candidate) {
