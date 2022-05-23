@@ -14,6 +14,8 @@ use Twig;
 
 class OrderMailer extends Mailer
 {
+    private int $attempts = 0;
+
     public function send(int $direction, array $data = null): bool
     {
         if (!$data) {
@@ -70,6 +72,10 @@ class OrderMailer extends Mailer
                     $data['attachments']
                 );
 
+                if ($send == null) {
+                    return $this->handleEmailSendStatus($send, $data['id'] ?? $data['designid'], $direction, $data);
+                }
+
                 if (reset($send->labelIds) === 'SENT') {
                     // mark as read forward design email only
                     $company = new Company(0);
@@ -119,8 +125,17 @@ class OrderMailer extends Mailer
         return ($direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Order Completed: $orderName" : "$orderName") . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
-    public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction): bool
+    public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction, array $data = null): bool
     {
+        if ($send == null) {
+            if ($this->attempts > 3) {
+                error_log("Order Id: $id failed even after 3 tries");
+                return false;
+            }
+
+            $this->attempts++;
+            $this->send($direction->getValue(), $data);
+        }
         if (reset($send->labelIds) === 'SENT') {
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
                 $updatingBoolColumn = 'fwd_sent';
