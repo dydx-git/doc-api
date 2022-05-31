@@ -94,7 +94,7 @@ class Comparator
         $whereParameter = [
             'date[<>]' => [
                 $dateRange['baseTime']->format('Y-m-d 00:00:01'),
-                $dateRange['endTime']->format('Y-m-d 00:00:01')
+                $dateRange['endTime']->format('Y-m-d 23:59:59')
             ],
             'GROUP' => 'employeeid'
         ];
@@ -198,6 +198,41 @@ class Comparator
                 'employee.id(id)',
                 'employee.name(name)',
                 'count' => Medoo::raw('IFNULL(COUNT(client.id), 0)')
+            ],
+            $whereParameter
+        );
+    }
+
+    public function getEmployeeNewClients(int $monthThreshold = 5): array
+    {
+        $auth = new Login();
+        $currentUser = $auth->get_username();
+        $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = $currentUser == 'admin' ? null : $employeeId;
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', $monthThreshold);
+
+        $clientsReader = new ClientsReader();
+        $possibleDeprecatedClients = $clientsReader->getDeprecatedCustomers();
+
+        $whereParameter = [
+            'date_added[<>]' => [$dateRange['baseTime']->format('Y-m-d 00:00:01'), $dateRange['endTime']->format('Y-m-d 23:59:00')],
+            'client.id[!]' => $possibleDeprecatedClients,
+            'GROUP' => 'client.id',
+        ];
+
+        if ($employeeId) {
+            $whereParameter['employeeid'] = $employeeId;
+        }
+
+        return $this->database->select(
+            'client',
+            [
+                '[>]employee' => ['employeeid' => 'id'],
+                '[>]invoice' => ['id' => 'clientid']
+            ],
+            [
+                'client.id',
+                'invoice.amount(invoiceAmount)'
             ],
             $whereParameter
         );

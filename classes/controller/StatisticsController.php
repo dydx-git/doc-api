@@ -285,7 +285,7 @@ class StatisticsController extends Controller
                 'value' => Medoo::raw('SUM(`design`.`price`)')
             ],
             [
-                'design.date[<>]' => [$date['baseTime']->format('Y-m-d'), $date['endTime']->format('Y-m-d')],
+                'design.date[<>]' => [$date['baseTime']->format('Y-m-d'), $date['endTime']->format('Y-m-d 23:59:59')],
                 'employee.id' => $employeeId,
                 'GROUP' => 'employee.id'
             ]
