@@ -5,6 +5,7 @@ namespace statistics;
 use DatabaseConnector;
 use DateTime;
 use Medoo\Medoo;
+use Readers\ClientsReader;
 use utilities\WorkTimeCalculator;
 
 class CompilationsGenerator
@@ -76,10 +77,49 @@ class CompilationsGenerator
         );
     }
 
+    public function getFullbackDesigns(DateTime $baseDate, int $vendorid, DateTime $headDate = null)
+    {
+        if (!$headDate) $headDate = new DateTime('first day of this month');
+        $headDate->modify('4 AM');
+
+        $whereConditions = [
+            'date[<>]' => [$baseDate->format('Y-m-d 4:00:00'), $headDate->format('Y-m-d H:i:s')],
+            'vendorid' => $vendorid
+        ];
+
+        $database = new Medoo([
+            'pdo' => DatabaseConnector::getPdo(),
+            'database_type' => 'mysql',
+        ]);
+
+        $reader = new ClientsReader();
+        $clientPrices = $reader->getRegularPrice();
+        $clientIdsWithThisPrice = array_filter($clientPrices, function ($price) {
+            return (int)$price == 15;
+        });
+        $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
+
+        $whereConditions['price[>=]'] = 15;
+        $whereConditions['clientid[!]'] = $clientIdsWithThisPrice;
+        $fullbacks = $database->select(
+            'design',
+            [
+                '[>]vendor' => ['vendorid' => 'id'],
+            ],
+            [
+                'design.id',
+                'design.name'
+            ],
+            $whereConditions
+        );
+
+        return $fullbacks;
+    }
+
     // returns sales contribution in design count/revenue amount 
     public function getSalesContribution(bool $inRevenueAmount = false)
     {
-        $fullYear = new DateTime('first day of -13 months');
+        $fullYear = new DateTime('first day of -24 months');
         $now = new DateTime('+1 day');
 
         $contributionParameter = $inRevenueAmount ? Medoo::raw('COUNT(`design`.`id`)') : Medoo::raw('SUM(`design`.`price`)');
