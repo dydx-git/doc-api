@@ -57,6 +57,31 @@ class ClientsReader extends Reader
         return $clients;
     }
 
+    public function getDefaulterClients(bool $filterNonDefaulter = false)
+    {
+        $headDate = new DateTime('-1 month');
+        $headDate = $headDate->format('Y-m-03');
+        $baseDate = new DateTime('-4 months');
+        $baseDate = $baseDate->format('Y-m-02');
+        $result = $this->database->select(
+            'invoice',
+            [
+                'clientid(id)',
+                'invoiceDueCount' => Medoo::raw("COUNT((`invoice`.`status` = 0 AND `invoice`.`date` BETWEEN '$baseDate' AND '$headDate') or null)")
+            ],
+            [
+                'GROUP' => 'clientid'
+            ]
+        );
+        if (!$filterNonDefaulter) return array_column($result, 'id');
+
+        $defaulterOnly = array_filter($result, function ($n) {
+            return $n['invoiceDueCount'] >= 2;
+        });
+
+        return array_column($defaulterOnly, 'id');
+    }
+
     public function isClientDefaulter(int $clientid)
     {
         $headDate = new DateTime('-1 month');

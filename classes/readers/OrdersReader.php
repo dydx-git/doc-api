@@ -2,6 +2,7 @@
 
 namespace Readers;
 
+use auth\Login;
 use DateTime;
 use DateTimeZone;
 use enums\Company;
@@ -43,6 +44,7 @@ class OrdersReader extends Reader
                 'pct_paid(pctpaid)',
                 'status',
                 'ssc',
+                'approved_by(approvedBy)',
                 'fwd_sent(fwdsent)',
                 'bwd_threadid',
                 'date',
@@ -189,6 +191,57 @@ class OrdersReader extends Reader
     {
         $designsRanker = new SerialRanker();
 
+        $designs = $this->bindStatusInfo($designs);
+
+        foreach ($designs as $design) {
+            if ($showAllOrders) {
+                unset($design['status'], $design['rush'], $design['serial']);
+
+                $result[] = $design;
+
+                continue;
+            }
+
+            $design['serial'] = $designsRanker->Rank($design['combinedStatus'], $design['serial']);
+            unset($design['combinedStatus']);
+
+            if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
+                $statusInfo = 'Send';
+                $approvedBy = $design['approvedBy'];
+                if (is_null($approvedBy)) {
+                    $statusInfo = 'Approval Pending';
+                } else {
+                    switch ($design['approvedBy']) {
+                        case 0:
+                            $statusInfo = 'Revision Needed';
+                            break;
+
+                        default:
+                            break;
+                    }
+                }
+
+                $design['statusInfo'] = $statusInfo;
+            }
+
+            $result[] = $design;
+        }
+
+        if (!$showAllOrders) {
+            usort($result, function ($a, $b) {
+                return $b['serial'] <=> $a['serial'];
+            });
+        }
+
+        return $result;
+    }
+
+    private function bindStatusInfo(array $designs)
+    {
+        $result = [];
+
+        if (!$designs) return $result;
+
         $revisionCount = $this->database->select(
             'revision',
             [
@@ -220,15 +273,6 @@ class OrdersReader extends Reader
         $revisionStatusByDesignId = array_column($revisionStatus, 'status', 'designid');
 
         foreach ($designs as $design) {
-            if ($showAllOrders) {
-                unset($design['status'], $design['rush'], $design['serial']);
-
-                $result[] = $design;
-
-                continue;
-            }
-
-
             $revisionStatus = null;
             if (array_key_exists($design['designid'], $revisionCountByDesignId)) {
                 $design['revisionCount'] = $revisionCountByDesignId[$design['designid']];
@@ -256,10 +300,12 @@ class OrdersReader extends Reader
 
                     if (is_null($revisionStatus) || $revisionStatus == OrderStatus::DONE()->getValue()) {
                         $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
-                        if ($design['rush'] == OrderStatus::RUSH()) {
-                            $design['statusInfo'] = 'Rush';
-                        } else if ($design['rush'] == OrderStatus::SUPERRUSH()) {
-                            $design['statusInfo'] = 'Super Rush';
+                        if (isset($design['rush'])) {
+                            if ($design['rush'] == OrderStatus::RUSH()) {
+                                $design['statusInfo'] = 'Rush';
+                            } else if ($design['rush'] == OrderStatus::SUPERRUSH()) {
+                                $design['statusInfo'] = 'Super Rush';
+                            }
                         }
                     } else {
                         $design['statusInfo'] = 'Revision';
@@ -268,21 +314,50 @@ class OrdersReader extends Reader
                     break;
             }
 
-            $design['serial'] = $designsRanker->Rank($combinedStatus, $design['serial']);
-
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
-
-            if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
-                $design['statusInfo'] = 'Send';
-            }
+            $design['combinedStatus'] = $combinedStatus;
 
             $result[] = $design;
         }
 
-        if (!$showAllOrders) {
-            usort($result, function ($a, $b) {
-                return $b['serial'] <=> $a['serial'];
-            });
+        return $result;
+    }
+
+    public function readPendingDesigns(int $employeeId = null)
+    {
+        $result = [];
+
+        $whereParameters = [
+            'date[<>]' => [(new DateTime('-5 days'))->format('Y-m-d H:i:s'), (new DateTime('+2 days'))->format('Y-m-d H:i:s')],
+            'ORDER' => ['design.id' => 'DESC']
+        ];
+        if ($employeeId) $whereParameters['employeeid'] = $employeeId;
+
+        $designs = $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'design.id(designid)',
+                'design.name(design(name))',
+                'status',
+                'price',
+                'date',
+                'client.name(clientname)',
+                'vendor.name(vendorname)',
+                'approved_by(approvedBy)',
+                'ssc',
+                'bwd_threadId'
+            ],
+            $whereParameters
+        );
+        $designs = $this->bindStatusInfo($designs);
+
+        foreach ($designs as $design) {
+            unset($design['combinedStatus']);
+            if ($design['statusDesc'] == 'pending') $result[] = $design;
         }
 
         return $result;

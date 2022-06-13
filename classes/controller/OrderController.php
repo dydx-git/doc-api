@@ -6,6 +6,7 @@ use auth\Login;
 use CaseFixer;
 use DateTime;
 use enums\Company;
+use enums\OrderApprovalStatus;
 use enums\OrderSendDirection;
 use enums\OrderStatus;
 use enums\UserEmailProcessMode;
@@ -447,31 +448,41 @@ class OrderController extends Controller
         return $this->database->query('REPLACE INTO `logs` (`id`, `table_name`, `status`) VALUES (2, `design`, IF(`status` = 1, 0, 1))')->rowCount() !== 0 ? true : false;
     }
 
+    public function toggleApprovalAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        $orderId = $post['id'];
+        $currentStatus = $post['currentStatus'];
+
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+        $approvedBy = $employeeId;
+
+        switch ($currentStatus) {
+            case 'Approval Pending':
+                break;
+            case 'Approved':
+                $approvedBy = OrderApprovalStatus::DECLINE()->getValue();
+                break;
+            case 'Revision Needed':
+                $approvedBy = OrderApprovalStatus::RESET()->getValue();
+                break;
+
+            default:
+                break;
+        }
+
+        $this->database->update('design', [
+            'approved_by' => $approvedBy
+        ], ['id' => $orderId])->rowCount() > 0 ? http_response_code(200) : http_response_code(500);
+    }
+
     public function employeePendingReadAction()
     {
         $auth = new Login();
-
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $result = $this->database->select(
-            'design',
-            [
-                '[>]client' => ['clientid' => 'id'],
-                '[>]vendor' => ['vendorid' => 'id']
-            ],
-            [
-                'design.name(design(name))',
-                'price',
-                'date',
-                'client.name(clientname)',
-                'vendor.name(vendorname)'
-            ],
-            [
-                'status' => 0,
-                'client.employeeid' => $employeeId,
-                'ORDER' => ['design.id' => 'DESC']
-            ]
-        );
+        $result = (new OrdersReader())->readPendingDesigns(4);
 
         echo json_encode($result);
     }

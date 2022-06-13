@@ -61,13 +61,14 @@ abstract class InvoiceMailer extends Mailer
 
     protected function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $invoiceId, int $clientId): bool
     {
-        if (reset($send->labelIds) === 'SENT') {
+        if (!is_null($send->labelIds) && reset($send->labelIds) === 'SENT') {
             $this->updateInvoiceEmaied($invoiceId);
             http_response_code(200);
             echo 'email sent to ' . $clientId;
             return true;
         } else {
             http_response_code(500);
+            error_log("Failed for client: $clientId");
             return false;
         }
     }

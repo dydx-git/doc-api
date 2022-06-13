@@ -3,20 +3,23 @@
 namespace Readers;
 
 use auth\Login;
+use DateTime;
+use Google\Service\AdExchangeBuyerII\Date;
+use statistics\Comparator;
 use utilities\WorkTimeCalculator;
 
 class GoalsReader extends Reader
 {
-    public function Read(): array
+    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 5): array
     {
         $auth = new Login();
         $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $whereParameter = ('admin' == $currentUser) ? [] : [
+        $whereParameter = ('admin' == $currentUser || $getAllEmployeeGoals) ? [] : [
             'employeeid' => $employeeId
         ];
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth("$monthFromNow", $monthThresholdDate);
         $whereParameter['date[<>]'] = [
             $dateRange['baseTime']->format('Y-m-d 00:00:01'),
             $dateRange['endTime']->format('Y-m-d 23:59:01')
@@ -41,5 +44,81 @@ class GoalsReader extends Reader
         }
 
         return $finalResults;
+    }
+
+    public function isLastMonthGoalComplete()
+    {
+        $goals = $this->Read(false, -1, 25);
+        $goals = reset($goals);
+        $comparator = new Comparator();
+        $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount();
+        $employeeDesignCount = reset($employeeDesignCount)['count'];
+        $employeeNewClients = $comparator->getEmployeeNewClients();
+        $employeeClientCount = array_filter($employeeNewClients, function ($item) use ($goals) {
+            return $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']);
+        });
+
+        return [
+            'isStreak' => $this->isStreakActive($goals),
+            'designCountGoal' => $this->isGoalComplete($goals['designcount'], $employeeDesignCount),
+            'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount))
+        ];
+    }
+
+    public function isStreakActive(array $goals): bool
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $goalsFromLastThreeMonths = $this->database->select(
+            'goal',
+            [
+                'date',
+                'percent_complete'
+            ],
+            [
+                'employeeid' => $employeeId,
+                'date[>]' => (new DateTime('-4 months'))->format('Y-m-05')
+            ]
+        );
+
+        if (count($goalsFromLastThreeMonths) < 3) return false;
+
+        foreach ($goalsFromLastThreeMonths as $goal) {
+            if ($goal['percent_complete'] < $this->getThresholdPercentage(new DateTime($goal['date']))) return false;
+        }
+
+        return true;
+    }
+
+    private function isGoalComplete(int $a, int $b, DateTime $date = null): bool
+    {
+        if ($b == 0) return false;
+
+        $thresholdPercentage = $this->getThresholdPercentage($date);
+        return ($a - $b / $b) * 100 >= $thresholdPercentage;
+    }
+
+    private function getThresholdPercentage(DateTime $date = null): int
+    {
+        if (!$date) {
+            $date = new DateTime('-1 month');
+        }
+
+        $d = $date->format('t');
+        $thresholdPercentage = 90;
+        switch ($d) {
+            case 28:
+                $thresholdPercentage = 83;
+                break;
+            case 29:
+                $thresholdPercentage = 85;
+                break;
+            case 30:
+                $thresholdPercentage = 87;
+                break;
+        }
+
+        return $thresholdPercentage;
     }
 }
