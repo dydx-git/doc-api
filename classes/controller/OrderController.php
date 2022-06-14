@@ -63,6 +63,25 @@ class OrderController extends Controller
         return true;
     }
 
+    public function readApprovalPendingCountAction() : int
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        $reader = new OrdersReader();
+        $auth = new Login();
+        
+        if (array_key_exists('date', $post))
+            $lastFetched = new DateTime($post['date']);
+        else
+            $lastFetched = new DateTime('-1 week');
+
+        if (!$reader->shouldRead($lastFetched)) {
+            http_response_code(204);
+            return false;
+        }
+
+        return count($reader->readPendingDesigns($auth->getCurrentEmployeeId(), true));
+    }
+
     public function createAndEmailAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
@@ -482,7 +501,7 @@ class OrderController extends Controller
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $result = (new OrdersReader())->readPendingDesigns(4);
+        $result = (new OrdersReader())->readPendingDesigns($employeeId);
 
         echo json_encode($result);
     }

@@ -12,10 +12,9 @@ class ClientsReader extends Reader
     {
         $authenticator = new Login();
 
-        $currentUser = $authenticator->get_username();
         $employeeId = $authenticator->getCurrentEmployeeId();
 
-        $whereParameter = ('admin' == $currentUser) ? [] : [
+        $whereParameter = $authenticator->isUserAdmin() ? [] : [
             'employeeid' => $employeeId
         ];
         $whereParameter['ORDER'] = ['clientid' => 'DESC'];

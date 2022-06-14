@@ -13,10 +13,9 @@ class GoalsReader extends Reader
     public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 5): array
     {
         $auth = new Login();
-        $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $whereParameter = ('admin' == $currentUser || $getAllEmployeeGoals) ? [] : [
+        $whereParameter = ($auth->isUserAdmin() || $getAllEmployeeGoals) ? [] : [
             'employeeid' => $employeeId
         ];
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth("$monthFromNow", $monthThresholdDate);

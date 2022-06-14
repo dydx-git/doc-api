@@ -205,25 +205,6 @@ class OrdersReader extends Reader
             $design['serial'] = $designsRanker->Rank($design['combinedStatus'], $design['serial']);
             unset($design['combinedStatus']);
 
-            if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
-                $statusInfo = 'Send';
-                $approvedBy = $design['approvedBy'];
-                if (is_null($approvedBy)) {
-                    $statusInfo = 'Approval Pending';
-                } else {
-                    switch ($design['approvedBy']) {
-                        case 0:
-                            $statusInfo = 'Revision Needed';
-                            break;
-
-                        default:
-                            break;
-                    }
-                }
-
-                $design['statusInfo'] = $statusInfo;
-            }
-
             $result[] = $design;
         }
 
@@ -317,13 +298,33 @@ class OrdersReader extends Reader
             $design['statusDesc'] = (int)$combinedStatus !== 1 ? 'pending' : 'completed';
             $design['combinedStatus'] = $combinedStatus;
 
+            // this might cause overwriting when order is incomplete but a revision is already in order
+            if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
+                $statusInfo = 'Send';
+                $approvedBy = $design['approvedBy'];
+                if (is_null($approvedBy)) {
+                    $statusInfo = 'Approval Pending';
+                } else {
+                    switch ($design['approvedBy']) {
+                        case 0:
+                            $statusInfo = 'Revision Needed';
+                            break;
+
+                        default:
+                            break;
+                    }
+                }
+
+                $design['statusInfo'] = $statusInfo;
+            }
+
             $result[] = $design;
         }
 
         return $result;
     }
 
-    public function readPendingDesigns(int $employeeId = null)
+    public function readPendingDesigns(int $employeeId = null, bool $onlyReadyToSend = false)
     {
         $result = [];
 
@@ -357,7 +358,14 @@ class OrdersReader extends Reader
 
         foreach ($designs as $design) {
             unset($design['combinedStatus']);
-            if ($design['statusDesc'] == 'pending') $result[] = $design;
+            if ($design['statusDesc'] == 'pending') {
+                if ($onlyReadyToSend) {
+                    if (in_array($design['statusInfo'], ['Revision Needed', 'Approval Pending'])) 
+                        $result[] = $design;
+                } else {
+                    $result[] = $design;
+                }
+            }
         }
 
         return $result;
