@@ -119,7 +119,7 @@ class CompilationsGenerator
     // returns sales contribution in design count/revenue amount 
     public function getSalesContribution(bool $inRevenueAmount = false)
     {
-        $fullYear = new DateTime('first day of -24 months');
+        $fullYear = new DateTime('first day of -25 months');
         $now = new DateTime('+1 day');
 
         $contributionParameter = $inRevenueAmount ? Medoo::raw('COUNT(`design`.`id`)') : Medoo::raw('SUM(`design`.`price`)');

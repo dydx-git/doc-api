@@ -41,6 +41,7 @@ class EmailController extends Controller
         $controller = new OrderController();
         foreach ($rushOrders as $order) {
             $data = $controller->getDesignBackwardEmailContentAction($order['id']);
+            error_log("Found super rush order: " . $order['id']);
             if ($data && !$data['isClientDefaulter']) $controller->markCompleteAndEmailAction($data);
         }
     }

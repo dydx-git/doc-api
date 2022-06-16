@@ -10,7 +10,7 @@ use UploadHandler;
 
 class GoalController extends Controller
 {
-    public function readAction()
+    public function readAction(bool $includeAllEmployees = null)
     {
         $reader = new GoalsReader();
 
@@ -20,7 +20,7 @@ class GoalController extends Controller
         ];
         $comparator = new Comparator();
 
-        $goals = $reader->read();
+        $goals = $reader->read($includeAllEmployees ?? false);
         $finalResult = null;
 
         foreach ($goalTypeToFunctionMapping as $key => $value) {
@@ -57,6 +57,34 @@ class GoalController extends Controller
         $finalResult ? http_response_code(200) : http_response_code(500);
         $finalResult = $finalResult && count($finalResult) == 1 ? reset($finalResult) : $finalResult;
         echo json_encode($finalResult);
+        return $finalResult;
+    }
+
+    public function writeAction()
+    {
+        $goals = $this->readAction(true);
+        $lastMonth = new DateTime('-1 month');
+
+        try {
+            foreach ($goals as $employeeid => $goal) {
+                $this->database->update(
+                    'goal',
+                    [
+                        'percent_complete' => $goal["designcountPercentage"]
+                    ],
+                    [
+                        'date' => $lastMonth->format('Y-m-04'),
+                        'employeeid' => $employeeid
+                    ]
+                );
+            }
+        } catch (\Throwable $th) {
+            echo json_encode('false');
+            http_response_code(500);
+            return false;
+        }
+        echo json_encode('false');
+        return true;
     }
 
     public function uploadCsvAction()

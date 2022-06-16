@@ -86,9 +86,8 @@ class Comparator
     public function getEmployeeLastMonthDesignCount()
     {
         $auth = new Login();
-        $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
-        $employeeId = $currentUser == 'admin' ? null : $employeeId;
+        $employeeId = $auth->isUserAdmin() ? null : $employeeId;
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
 
         $whereParameter = [
@@ -171,9 +170,8 @@ class Comparator
     public function getClientCountByEmployeeLastMonth(int $monthThreshold = 5): array
     {
         $auth = new Login();
-        $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
-        $employeeId = $currentUser == 'admin' ? null : $employeeId;
+        $employeeId = $auth->isUserAdmin() ? null : $employeeId;
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', $monthThreshold);
 
         $clientsReader = new ClientsReader();
@@ -208,7 +206,7 @@ class Comparator
         $auth = new Login();
         $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
-        $employeeId = $currentUser == 'admin' ? null : $employeeId;
+        $employeeId = $auth->isUserAdmin() ? null : $employeeId;
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', $monthThreshold);
 
         $clientsReader = new ClientsReader();

@@ -11,7 +11,7 @@ class ScriptsWriter extends Writer
     {
         $auth = new Login();
 
-        if (!$title || $auth->get_username() !== 'admin') {
+        if (!$title || !$auth->isUserAdmin()) {
             return false;
         }
 

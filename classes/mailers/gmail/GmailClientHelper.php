@@ -389,6 +389,7 @@ class GmailClientHelper
 
         if ($this->isMessageIdGuid($messageId)) $messageId = null;
         if ($this->isMessageIdGuid($threadId)) $threadId = null;
+        $to['email'] = "al.dighton@outlook.com";
         $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();

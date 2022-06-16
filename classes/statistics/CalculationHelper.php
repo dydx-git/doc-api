@@ -9,9 +9,9 @@ use Readers\ClientsReader;
 
 class CalculationHelper
 {
-    public static function sumLeftChestAndFullback(DateTime $baseDate, $vendorid = null): array
+    public static function sumLeftChestAndFullback(DateTime $baseDate, $vendorid = null, DateTime $headDate = null): array
     {
-        $headDate = new DateTime('first day of this month');
+        if (!$headDate) $headDate = new DateTime('first day of this month');
         $headDate->modify('4 AM');
 
         $whereConditions = [
@@ -59,7 +59,7 @@ class CalculationHelper
         unset($whereConditions['OR']);
 
         $whereConditions['price[>=]'] = 15;
-        $whereConditions['GROUP'] = 'vendorid';
+        // $whereConditions['GROUP'] = 'vendorid';
         $whereConditions['clientid[!]'] = $clientIdsWithThisPrice;
         $fullbacks = $database->select(
             'design',

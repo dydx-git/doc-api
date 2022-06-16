@@ -3,6 +3,7 @@
 namespace auth;
 
 use DatabaseConnector;
+use Delight\Auth\Role;
 use enums\Company;
 use GmailAuthenticator;
 use Mail;
@@ -143,6 +144,11 @@ class Login
         } catch (\Delight\Auth\NotLoggedInException $e) {
             die('Not logged in');
         }
+    }
+
+    public function isUserAdmin()
+    {
+        return $this->auth->hasRole(Role::ADMIN);
     }
 
     public function get_url_selector_token(string $url)

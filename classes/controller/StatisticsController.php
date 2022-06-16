@@ -290,8 +290,11 @@ class StatisticsController extends Controller
                 'GROUP' => 'employee.id'
             ]
         );
-        if (count($clientRevenueAmount) > 0)
+        if (count($clientRevenueAmount) > 0) {
             echo json_encode(reset($clientRevenueAmount)['value']);
+            return reset($clientRevenueAmount)['value'];
+        }
+        return 0;
     }
 
     public function callsHistoryAggregateAction()

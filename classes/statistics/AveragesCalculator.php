@@ -98,7 +98,7 @@ class AveragesCalculator
         $invalidCallsData = array_column($callTypeCount, "invalid");
         $result["validCallCount"] = array_sum($validCallsData);
         $result["invalidCallCount"] = array_sum(array_column($callTypeCount, "invalid"));
-        $result["avgCallsPerDay"] = $result["validCallCount"] / count($groupedByDay);
+        $result["avgCallsPerDay"] = count($groupedByDay) ? $result["validCallCount"] / count($groupedByDay) : 0;
         $result["totalMinutes"] =  floor($totalDuration / 60);
         $result["chartData"]["label"] = array_keys($groupedByDay);
         $result["chartData"]["validData"] = $validCallsData;

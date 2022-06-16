@@ -2,6 +2,8 @@
 
 namespace Controller;
 
+use auth\Login;
+
 class UserController extends Controller
 {
     public function readAction($id = null)
@@ -18,14 +20,15 @@ class UserController extends Controller
                     'id' => $this->authenticator->getCurrentEmployeeId()
                 ]
             );
-            $rawData = reset($rawData);
 
+            $rawData = reset($rawData);
             $userData = [
                 'username' => $this->authenticator->get_username(),
                 'avatar' => $rawData['avatar'],
                 'accent_color' => $rawData['accent_color'],
                 'second_color' => $rawData['second_color']
             ];
+            $userData['isUserAdmin'] = $this->authenticator->isUserAdmin();
         } else {
             $data = $this->database->select('users', [
                 'username',
@@ -82,8 +85,10 @@ class UserController extends Controller
 
     public function forgotPasswordAction()
     {
+        $auth = new Login();
+
         $post = json_decode(file_get_contents('php://input'), true);
-        if ($post['username'] === 'admin') {
+        if ($auth->isUserAdmin()) {
             echo json_encode("admin password reset not allowed");
             return false;
         }
