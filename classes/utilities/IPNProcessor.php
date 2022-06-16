@@ -96,13 +96,13 @@ class IPNProcessor
                 foreach ($nameSearchResults as $candidate) {
                     $candidateEmail = ClientsReader::parseMultipleEmails($candidate[0]["email"]);
                     if (is_string($candidateEmail) ? $candidateEmail == $payerEmail : in_array($payerEmail, $candidateEmail))
-                        $matchScore += 0.05;
+                        $matchScore += 0.1;
                 }
 
                 if ($matchScore > 0.1) {
                     $parsedAddress = $addressParser->parse($client["address"]);
                     if (is_array($parsedAddress)) {
-                        if (strcasecmp(str_replace($parsedAddress["zipCode"], "", " "), str_replace($addressZip, "", " ")) == 0) $matchScore += 0.3;
+                        if (strcasecmp(str_replace(" ", "", $parsedAddress["zipCode"]), str_replace(" ", "", $addressZip)) == 0) $matchScore += 0.3;
                         else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.1;
                         else if ($parsedAddress["state"] == $addressState) $matchScore += 0.05;
                     }
