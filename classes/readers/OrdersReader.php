@@ -304,10 +304,12 @@ class OrdersReader extends Reader
                 $approvedBy = $design['approvedBy'];
                 if (is_null($approvedBy)) {
                     $statusInfo = 'Approval Pending';
+                    $design['statusDesc'] .= ' send';
                 } else {
                     switch ($design['approvedBy']) {
                         case 0:
                             $statusInfo = 'Revision Needed';
+                            $design['statusDesc'] .= ' send';
                             break;
 
                         default:
@@ -350,7 +352,7 @@ class OrdersReader extends Reader
                 'vendor.name(vendorname)',
                 'approved_by(approvedBy)',
                 'ssc',
-                'bwd_threadId'
+                'bwd_threadid'
             ],
             $whereParameters
         );
@@ -358,9 +360,9 @@ class OrdersReader extends Reader
 
         foreach ($designs as $design) {
             unset($design['combinedStatus']);
-            if ($design['statusDesc'] == 'pending') {
+            if (strpos($design['statusDesc'], 'pending') !== false) {
                 if ($onlyReadyToSend) {
-                    if (in_array($design['statusInfo'], ['Revision Needed', 'Approval Pending'])) 
+                    if (in_array($design['statusInfo'], ['Revision Needed', 'Approval Pending']))
                         $result[] = $design;
                 } else {
                     $result[] = $design;

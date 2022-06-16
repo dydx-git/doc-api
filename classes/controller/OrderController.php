@@ -63,12 +63,12 @@ class OrderController extends Controller
         return true;
     }
 
-    public function readApprovalPendingCountAction() : int
+    public function readApprovalPendingCountAction(): int
     {
         $post = json_decode(file_get_contents('php://input'), true);
         $reader = new OrdersReader();
         $auth = new Login();
-        
+
         if (array_key_exists('date', $post))
             $lastFetched = new DateTime($post['date']);
         else
@@ -79,7 +79,9 @@ class OrderController extends Controller
             return false;
         }
 
-        return count($reader->readPendingDesigns($auth->getCurrentEmployeeId(), true));
+        $pendingDesignsForApproval = $reader->readPendingDesigns($auth->getCurrentEmployeeId(), true);
+        echo count($pendingDesignsForApproval);
+        return count($pendingDesignsForApproval);
     }
 
     public function createAndEmailAction()

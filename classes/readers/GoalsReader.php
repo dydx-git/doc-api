@@ -54,7 +54,7 @@ class GoalsReader extends Reader
         $employeeDesignCount = reset($employeeDesignCount)['count'];
         $employeeNewClients = $comparator->getEmployeeNewClients();
         $employeeClientCount = array_filter($employeeNewClients, function ($item) use ($goals) {
-            return $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']);
+            return (!is_null($goals['invoicethreshold']) && !is_null($item['invoiceAmount'])) ? $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']) : false;
         });
 
         return [
