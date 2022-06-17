@@ -153,7 +153,7 @@ if (!isset($_SESSION['ipAddress'], $_SESSION['created']) && $_SERVER["REQUEST_ME
 }
 
 $authenticator = new Login();
-if ((!isset($post['username']) || !isset($post['password']) || $_SERVER['REQUEST_URI'] != "/user/login") && !$authenticator->isUserLoggedIn()) {
+if ((!isset($post['username']) || !isset($post['password']) || !in_array($_SERVER['REQUEST_URI'], ["/user/login", "/user/forgotPassword"])) && !$authenticator->isUserLoggedIn()) {
     echo json_encode(false);
     return false;
     die();
