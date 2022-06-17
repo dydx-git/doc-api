@@ -3,6 +3,9 @@
 namespace Controller;
 
 use DateTime;
+use enums\Company;
+use GmailAuthenticator;
+use Readers\OrdersReader;
 use Writers\OrdersWriter;
 
 class RevisionController extends Controller
@@ -11,10 +14,23 @@ class RevisionController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getThreadsHelper();
+
+        $orderId = $post['designid'];
+
+        $threadId = $this->database->select('design', 'fwd_threadid', ['id' => $orderId]);
+        $lastMessageId = null;
+        if ($threadId) {
+            $threadMessages = $gmail->getThread($threadId);
+            $lastMessageId = end($threadMessages)->getId();
+        }
+
         $result = $this->database->insert('revision', [
             'description' => $post['desc'],
             'date' => (new DateTime())->format('Y-m-d H:i:s'),
-            'designid' => $post['designid']
+            'designid' => $orderId,
+            'fwd_msgid' => $lastMessageId
         ])->rowCount() !== 0 ? true : false;
 
 

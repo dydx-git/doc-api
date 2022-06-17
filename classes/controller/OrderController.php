@@ -477,6 +477,7 @@ class OrderController extends Controller
 
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
+        $username = $auth->get_username();
         $approvedBy = $employeeId;
 
         switch ($currentStatus) {
@@ -487,6 +488,10 @@ class OrderController extends Controller
                 break;
             case 'Revision Needed':
                 $approvedBy = OrderApprovalStatus::RESET()->getValue();
+                (new RevisionController())->createAction([
+                    'desc' => "Revision suggested by $username",
+                    'designid' => $orderId
+                ]);
                 break;
 
             default:

@@ -217,25 +217,32 @@ class OrdersReader extends Reader
         return $result;
     }
 
+    public function getLatestRevision(array $designIds)
+    {
+        return $this->database->select(
+            'revision',
+            [
+                'designid' => [
+                    'id' => Medoo::raw("MAX(id)"),
+                    'count' => Medoo::raw("COUNT(id)"),
+                    'designid'
+                ]
+            ],
+            [
+                'designid' => $designIds,
+                'GROUP' => 'designid',
+                'ORDER' => ['id' => 'DESC']
+            ]
+        );
+    }
+
     private function bindStatusInfo(array $designs)
     {
         $result = [];
 
         if (!$designs) return $result;
 
-        $revisionCount = $this->database->select(
-            'revision',
-            [
-                'id' => Medoo::raw("MAX(id)"),
-                'count' => Medoo::raw("COUNT(id)"),
-                'designid'
-            ],
-            [
-                'designid' => array_column($designs, 'designid'),
-                'GROUP' => 'designid',
-                'ORDER' => ['id' => 'DESC']
-            ]
-        );
+        $revisionCount = $this->getLatestRevision(array_column($designs, 'designid'));
         $revisionCountByDesignId = array_column($revisionCount, 'count', 'designid');
         $latestRevisionIds = array_column($revisionCount, 'id');
 

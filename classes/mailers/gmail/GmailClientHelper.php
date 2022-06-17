@@ -389,7 +389,6 @@ class GmailClientHelper
 
         if ($this->isMessageIdGuid($messageId)) $messageId = null;
         if ($this->isMessageIdGuid($threadId)) $threadId = null;
-        $to['email'] = "al.dighton@outlook.com";
         $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();
@@ -638,6 +637,17 @@ class GmailClientHelper
     public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction, bool $bypassDesignCompleteCheck = false, bool $downloadAllMessagesInThread = true): bool
     {
         $result = [];
+        $ordersReader = new OrdersReader();
+        $designRevisions = $ordersReader->getLatestRevision(array_keys($threadIds));
+        $pendingLatestRevisionFwdMsgIds = $this->database->select("revision", 
+        [
+            "designid" => "fwd_msgid"
+        ], 
+        [
+            'id' => array_column($designRevisions, "id"), 
+            "status" => OrderStatus::PENDING()->getValue()
+        ]);
+
         foreach ($threadIds as $id => $threadId) {
             $threads = $downloadAllMessagesInThread ? $this->getThread($threadId) : [$threadId];
             $isSavedToDisk = false;
