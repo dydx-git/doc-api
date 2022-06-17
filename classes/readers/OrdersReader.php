@@ -318,7 +318,7 @@ class OrdersReader extends Reader
                 } else {
                     switch ($design['approvedBy']) {
                         case 0:
-                            $statusInfo = 'Revision Needed';
+                            $statusInfo = 'Revision Approval';
                             $design['statusDesc'] .= ' send';
                             break;
 
@@ -372,7 +372,7 @@ class OrdersReader extends Reader
             unset($design['combinedStatus']);
             if (strpos($design['statusDesc'], 'pending') !== false) {
                 if ($onlyReadyToSend) {
-                    if (in_array($design['statusInfo'], ['Revision Needed', 'Approval Pending']))
+                    if (in_array($design['statusInfo'], ['Revision Approval', 'Approval Pending']))
                         $result[] = $design;
                 } else {
                     $result[] = $design;

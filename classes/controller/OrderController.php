@@ -475,6 +475,11 @@ class OrderController extends Controller
         $orderId = $post['id'];
         $currentStatus = $post['currentStatus'];
 
+        if (!$orderId) {
+            http_response_code(400);
+            return false;
+        }
+
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
         $username = $auth->get_username();
@@ -485,13 +490,13 @@ class OrderController extends Controller
                 break;
             case 'Approved':
                 $approvedBy = OrderApprovalStatus::DECLINE()->getValue();
-                break;
-            case 'Revision Needed':
-                $approvedBy = OrderApprovalStatus::RESET()->getValue();
                 (new RevisionController())->createAction([
                     'desc' => "Revision suggested by $username",
                     'designid' => $orderId
                 ]);
+                break;
+            case 'Revision Approval':
+                $approvedBy = OrderApprovalStatus::RESET()->getValue();
                 break;
 
             default:
