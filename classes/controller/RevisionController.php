@@ -10,7 +10,7 @@ use Writers\OrdersWriter;
 
 class RevisionController extends Controller
 {
-    public function createAction(array $post = [])
+    public function createAction(array $post = null)
     {
         if (!$post) $post = json_decode(file_get_contents('php://input'), true);
 
