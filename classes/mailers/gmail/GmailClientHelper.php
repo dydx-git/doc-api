@@ -639,14 +639,19 @@ class GmailClientHelper
         $result = [];
         $ordersReader = new OrdersReader();
         $designRevisions = $ordersReader->getLatestRevision(array_keys($threadIds));
-        $pendingLatestRevisionFwdMsgIds = $this->database->select("revision", 
-        [
-            "designid" => "fwd_msgid"
-        ], 
-        [
-            'id' => array_column($designRevisions, "id"), 
-            "status" => OrderStatus::PENDING()->getValue()
-        ]);
+        $pendingLatestRevisionFwdMsgIds = [];
+        if (count($designRevisions) > 0) {
+            $pendingLatestRevisionFwdMsgIds = $this->database->select(
+                "revision",
+                [
+                    "designid" => "fwd_msgid"
+                ],
+                [
+                    'id' => array_column($designRevisions, "id"),
+                    "status" => OrderStatus::PENDING()->getValue()
+                ]
+            );
+        }
 
         foreach ($threadIds as $id => $threadId) {
             $threads = $downloadAllMessagesInThread ? $this->getThread($threadId) : [$threadId];
