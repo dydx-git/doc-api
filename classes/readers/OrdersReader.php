@@ -245,20 +245,23 @@ class OrdersReader extends Reader
         $revisionCount = $this->getLatestRevision(array_column($designs, 'designid'));
         $revisionCountByDesignId = array_column($revisionCount, 'count', 'designid');
         $latestRevisionIds = array_column($revisionCount, 'id');
+        $revisionStatusByDesignId = [];
 
-        $revisionStatus = $this->database->select(
-            'revision',
-            [
-                'status',
-                'designid'
-            ],
-            [
-                'id' => $latestRevisionIds,
-                'GROUP' => 'designid',
-                'ORDER' => ['id' => 'DESC']
-            ]
-        );
-        $revisionStatusByDesignId = array_column($revisionStatus, 'status', 'designid');
+        if (count($revisionCount) > 0) {
+            $revisionStatus = $this->database->select(
+                'revision',
+                [
+                    'status',
+                    'designid'
+                ],
+                [
+                    'id' => $latestRevisionIds,
+                    'GROUP' => 'designid',
+                    'ORDER' => ['id' => 'DESC']
+                ]
+            );
+            $revisionStatusByDesignId = array_column($revisionStatus, 'status', 'designid');
+        }
 
         foreach ($designs as $design) {
             $revisionStatus = null;
