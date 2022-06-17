@@ -28,8 +28,8 @@ class RevisionController extends Controller
         $lastMessageId = null;
         if ($threadId) {
             $threadId = reset($threadId);
-            $threadMessages = $gmail->getThread($threadId);
-            $lastMessageId = end($threadMessages->getMessages())->getId();
+            $threadMessages = ($gmail->getThread($threadId))->getMessages();
+            $lastMessageId = end($threadMessages)->getId();
         }
 
         $result = $this->database->insert('revision', [

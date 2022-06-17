@@ -362,7 +362,8 @@ class OrdersReader extends Reader
                 'vendor.name(vendorname)',
                 'approved_by(approvedBy)',
                 'ssc',
-                'bwd_threadid'
+                'bwd_threadid',
+                'fwd_threadid'
             ],
             $whereParameters
         );
@@ -404,18 +405,8 @@ class OrdersReader extends Reader
 
     public function getPendingForwardOrderThreadIds()
     {
-        $pendingOrders = $this->database->select(
-            'design',
-            [
-                'id',
-                'name',
-                'fwd_threadid'
-            ],
-            [
-                'status' => OrderStatus::PENDING()->getValue()
-            ]
-        );
+        $pendingOrders = $this->readPendingDesigns();
 
-        return array_filter(array_column($pendingOrders, 'fwd_threadid', 'id'));
+        return array_filter(array_column($pendingOrders, 'fwd_threadid', 'designid'));
     }
 }

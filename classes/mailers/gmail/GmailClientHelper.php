@@ -644,7 +644,7 @@ class GmailClientHelper
             $pendingLatestRevisionFwdMsgIds = $this->database->select(
                 "revision",
                 [
-                    "designid" => "fwd_msgid"
+                    "designid" => ["fwd_msgid"]
                 ],
                 [
                     'id' => array_column($designRevisions, "id"),
@@ -656,12 +656,19 @@ class GmailClientHelper
         foreach ($threadIds as $id => $threadId) {
             $threads = $downloadAllMessagesInThread ? $this->getThread($threadId) : [$threadId];
             $isSavedToDisk = false;
+            $revisionRequestedTime = null;
+            if (array_key_exists($id, $pendingLatestRevisionFwdMsgIds)) {
+                $revisionOnFwdMsgId = reset($pendingLatestRevisionFwdMsgIds[$id]);
+                $revisionRequestedTime = $this->getDateTimeFromHexId($revisionOnFwdMsgId);
+            }
+
             foreach ($threads as $message) {
                 $messageId = gettype($message) == "string" ? $message : $message->getId();
                 $msg = $this->getMessageDetails($messageId, $processMode, [], true);
                 if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue() && !$bypassDesignCompleteCheck)) {
                     continue;
                 }
+                if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue() && (new DateTime($msg['date'])) < $revisionRequestedTime) continue;
                 $isSavedToDisk = true;
                 $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId;
                 if (!file_exists($targetFolder)) {
