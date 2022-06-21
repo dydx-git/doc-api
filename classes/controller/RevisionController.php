@@ -26,7 +26,7 @@ class RevisionController extends Controller
 
         $threadId = $this->database->select('design', 'fwd_threadid', ['id' => $orderId]);
         $lastMessageId = null;
-        if ($threadId) {
+        if (array_filter($threadId)) {
             $threadId = reset($threadId);
             $threadMessages = ($gmail->getThread($threadId))->getMessages();
             $lastMessageId = end($threadMessages)->getId();
