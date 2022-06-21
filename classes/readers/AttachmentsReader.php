@@ -7,6 +7,22 @@ use UploadHandler;
 
 class AttachmentsReader extends Reader
 {
+    public function ReadForward(string $folderName, array $attachmentNames = []): array 
+    {
+        $data = [];
+        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
+        $subDirs = glob($uploadDirectory . '/*' , GLOB_ONLYDIR);
+        if (!$subDirs) $subDirs = [$folderName];
+
+        foreach ($subDirs as $dir) {
+            $pathArray = explode("/", $dir);
+            $uuid = end($pathArray);
+            $data[$uuid] = $this->Read($folderName . DIRECTORY_SEPARATOR . $uuid, $attachmentNames);
+        }
+
+        return $data;
+    }
+
     public function Read(string $folderName = null, array $attachmentNames = [], bool $thumbnailsOnly = false): array
     {
         if (!$folderName) {
@@ -20,6 +36,11 @@ class AttachmentsReader extends Reader
             return $data;
         }
         $speller = new SpellChecker();
+
+        $uuid = "id";
+        $folderPathArray = explode(DIRECTORY_SEPARATOR, $folderName);
+        if (count($folderPathArray) > 1) $uuid = end($folderPathArray);
+
         try {
             $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
             if ($thumbnailsOnly) {
@@ -37,7 +58,7 @@ class AttachmentsReader extends Reader
                 if ($speller->getExtension($fileName) == '.txt') continue;
 
                 $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
-                $data[$index]['id'] = "id$index";
+                $data[$index]['id'] = "$uuid~$index";
                 $data[$index]['name'] = $thumbnailsOnly && substr_count($fileName, ".") > 1 ? pathinfo($fileName)['filename'] : $fileName;
                 $data[$index]['size'] = filesize($filePath);
                 $data[$index]['type'] = mime_content_type($filePath);

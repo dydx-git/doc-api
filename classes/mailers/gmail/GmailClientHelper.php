@@ -638,6 +638,7 @@ class GmailClientHelper
     {
         $result = [];
         $ordersReader = new OrdersReader();
+        $isForward = $direction->getValue() == OrderSendDirection::FORWARD()->getValue();
         $designRevisions = $ordersReader->getLatestRevision(array_keys($threadIds));
         $pendingLatestRevisionFwdMsgIds = [];
         if (count($designRevisions) > 0) {
@@ -665,12 +666,12 @@ class GmailClientHelper
             foreach ($threads as $message) {
                 $messageId = gettype($message) == "string" ? $message : $message->getId();
                 $msg = $this->getMessageDetails($messageId, $processMode, [], true);
-                if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $direction->getValue() == OrderSendDirection::FORWARD()->getValue() && !$bypassDesignCompleteCheck)) {
+                if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $isForward && !$bypassDesignCompleteCheck)) {
                     continue;
                 }
-                if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue() && (new DateTime($msg['date'])) < $revisionRequestedTime) continue;
+                if ($isForward && (new DateTime($msg['date'])) < $revisionRequestedTime) continue;
                 $isSavedToDisk = true;
-                $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId;
+                $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId . ($isForward ? DIRECTORY_SEPARATOR . $messageId : "");
                 if (!file_exists($targetFolder)) {
                     mkdir($targetFolder, 0777, true);
                 }
@@ -689,18 +690,18 @@ class GmailClientHelper
                     }
                 }
             }
-            if ($isSavedToDisk && $threadId && $direction->getValue() == OrderSendDirection::FORWARD()->getValue())
+            if ($isSavedToDisk && $threadId && $isForward)
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
         }
 
         if ($result) {
             $count = count($result);
-            if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue()) {
+            if ($isForward) {
                 echo json_encode("email attachments saved successfully: $count");
             }
             return true;
         }
-        if ($direction->getValue() == OrderSendDirection::FORWARD()->getValue()) {
+        if ($isForward) {
             echo json_encode($result);
         }
         return false;

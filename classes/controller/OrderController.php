@@ -154,17 +154,18 @@ class OrderController extends Controller
 
         $reader = new AttachmentsReader();
         $uuid = $post['uuid'] ?? $post['fwd_threadid'];
-        $attachments = $reader->Read($uuid);
+        $attachments = $reader->ReadForward($uuid);
         $attachmentNames = $post["bwdAttachmentNames"] ?? $post["attachmentNames"];
+        $post['attachments'] = [];
 
         foreach ($attachments as $key => $value) {
-            if ($attachmentNames["id$key"]) {
-                $attachments[$key]["name"] = $attachmentNames["id$key"];
-            } else {
-                unset($attachments[$key]);
+            foreach ($value as $idx => $attachment) {
+                if (isset($attachmentNames[$key][$attachment['id']])) {
+                    $attachment["name"] = $attachmentNames[$key][$attachment['id']];
+                    $post['attachments'][] = $attachment;
+                }
             }
         }
-        $post['attachments'] = $attachments;
 
         $post["emailBody"] = $post["emailBody"] ? $post["emailBody"] : "Please find your completed design attached.";
 
@@ -238,7 +239,9 @@ class OrderController extends Controller
         }
 
         $attachmentsReader = new AttachmentsReader();
-        $orderData['attachmentNames'] = array_column($attachmentsReader->Read($orderData['fwd_threadid']), "name", "id");
+        $attachments = $attachmentsReader->ReadForward($orderData['fwd_threadid']);
+        foreach ($attachments as $uuid => $attachment)
+            $orderData['attachmentNames'][$uuid] = array_column($attachment, "name", "id");
         $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['bwd_threadid'])]), $orderData['email'])));
 
         $mailer = new OrderMailer();
