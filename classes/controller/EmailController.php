@@ -119,10 +119,6 @@ class EmailController extends Controller
     {
         session_write_close();
 
-        $company = new Company(0);
-        $gmail = new GmailAuthenticator($company);
-        $gmail = $gmail->getThreadsHelper();
-
         $tempUploadDirectory = new SplFileInfo(__DIR__ . "/../../.tmp");
         $lastModifiedTime = new DateTime(date('Y-m-d H:i:s', $tempUploadDirectory->getMTime()));
         $now = new DateTime();
@@ -130,7 +126,8 @@ class EmailController extends Controller
         if ($minuteDiff < 5) {
             return false;
         }
-        $gmail->savePendingMailAttachments(OrderSendDirection::FORWARD(), __DIR__ . "/../../.tmp");
+        $this->checkCompletedForwardDesigns();
+        
         return true;
     }
 
