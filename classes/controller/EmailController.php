@@ -34,7 +34,7 @@ class EmailController extends Controller
     public function sendRushOrders()
     {
         $reader = new OrdersReader();
-        $rushOrders = $reader->readSuperRushOrders();
+        $rushOrders = $reader->readSuperRushOrders(true);
 
         if (!$rushOrders) return false;
 
@@ -127,7 +127,7 @@ class EmailController extends Controller
             return false;
         }
         $this->checkCompletedForwardDesigns();
-        
+
         return true;
     }
 

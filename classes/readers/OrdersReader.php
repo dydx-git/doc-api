@@ -6,6 +6,7 @@ use auth\Login;
 use DateTime;
 use DateTimeZone;
 use enums\Company;
+use enums\OrderApprovalStatus;
 use enums\OrderStatus;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
@@ -94,9 +95,17 @@ class OrdersReader extends Reader
         );
     }
 
-    public function readSuperRushOrders()
+    public function readSuperRushOrders($onlyApproved = false)
     {
-        return $this->database->select(
+        $whereParameters = [
+            'status' => OrderStatus::PENDING()->getValue(),
+            'rush' => OrderStatus::SUPERRUSH()->getValue()
+        ];
+        if ($onlyApproved) {
+            $whereParameters['approved_by[!]'] = OrderApprovalStatus::RESET()->getValue();
+            $whereParameters['approved_by[!]'] = OrderApprovalStatus::DECLINE()->getValue();
+        }
+        return $this->database->debug()->select(
             'design',
             [
                 '[>]vendor' => ['vendorid' => 'id']
@@ -107,10 +116,7 @@ class OrdersReader extends Reader
                 'vendor.email(email)',
                 'vendor.name(name)'
             ],
-            [
-                'status' => OrderStatus::PENDING()->getValue(),
-                'rush' => OrderStatus::SUPERRUSH()->getValue()
-            ]
+            $whereParameters
         );
     }
 
