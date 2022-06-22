@@ -4,6 +4,7 @@ namespace Controller;
 
 use DateTime;
 use enums\Company;
+use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Readers\OrdersReader;
 use Writers\OrdersWriter;
@@ -28,8 +29,17 @@ class RevisionController extends Controller
         $lastMessageId = null;
         if (array_filter($threadId)) {
             $threadId = reset($threadId);
-            $threadMessages = ($gmail->getThread($threadId))->getMessages();
-            $lastMessageId = end($threadMessages)->getId();
+            $threadMessages = $gmail->getThread($threadId)->getMessages();
+            $threadMessages = array_reverse($threadMessages);
+            foreach ($threadMessages as $message) {
+                $messageId = $message->getId();
+                $msg = $gmail->getMessageDetails($messageId, UserEmailProcessMode::EXCEPTME(), [], true);
+                if ($msg && $gmail->isDesignComplete(array_column($msg['attachments'], 'filename'))) {
+                    $lastMessageId = $messageId;
+                    break;
+                }
+            }
+            $lastMessageId = $lastMessageId ?? end($threadMessages)->getId();
         }
 
         $result = $this->database->insert('revision', [
