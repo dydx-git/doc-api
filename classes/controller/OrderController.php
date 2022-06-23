@@ -251,6 +251,11 @@ class OrderController extends Controller
         $clientsReader = new ClientsReader();
         $orderData['isClientDefaulter'] = $clientsReader->isClientDefaulter($orderData['clientid']);
 
+        $revFwdMsgId = $ordersReader->getLatestPendingRevisionFwdMsgIds([$id]);
+        $revisionOnFwdMsgId = array_key_exists($id, $revFwdMsgId) ? reset($revFwdMsgId[$id]) : null;
+        
+        $orderData['revFwdMsgId'] = $revisionOnFwdMsgId;
+
         echo json_encode($orderData);
         return $orderData;
     }

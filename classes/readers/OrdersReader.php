@@ -223,6 +223,26 @@ class OrdersReader extends Reader
         return $result;
     }
 
+    public function getLatestPendingRevisionFwdMsgIds(array $designIds)
+    {
+        $designRevisions = $this->getLatestRevision($designIds);
+        $result = [];
+        if (count($designRevisions) > 0) {
+            $result = $this->database->select(
+                "revision",
+                [
+                    "designid" => ["fwd_msgid"]
+                ],
+                [
+                    'id' => array_column($designRevisions, "id"),
+                    "status" => OrderStatus::PENDING()->getValue()
+                ]
+            );
+        }
+
+        return $result;
+    }
+
     public function getLatestRevision(array $designIds)
     {
         return $this->database->select(
