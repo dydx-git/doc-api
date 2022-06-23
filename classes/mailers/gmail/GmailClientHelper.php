@@ -637,22 +637,11 @@ class GmailClientHelper
     public function writeMailAttachmentsToDisk(array $threadIds, string $uploadDirectory, UserEmailProcessMode $processMode, OrderSendDirection $direction, bool $bypassDesignCompleteCheck = false, bool $downloadAllMessagesInThread = true): bool
     {
         $result = [];
-        $ordersReader = new OrdersReader();
+
         $isForward = $direction->getValue() == OrderSendDirection::FORWARD()->getValue();
-        $designRevisions = $ordersReader->getLatestRevision(array_keys($threadIds));
-        $pendingLatestRevisionFwdMsgIds = [];
-        if (count($designRevisions) > 0) {
-            $pendingLatestRevisionFwdMsgIds = $this->database->select(
-                "revision",
-                [
-                    "designid" => ["fwd_msgid"]
-                ],
-                [
-                    'id' => array_column($designRevisions, "id"),
-                    "status" => OrderStatus::PENDING()->getValue()
-                ]
-            );
-        }
+
+        $ordersReader = new OrdersReader();
+        $pendingLatestRevisionFwdMsgIds = $ordersReader->getLatestPendingRevisionFwdMsgIds(array_keys($threadIds));
 
         foreach ($threadIds as $id => $threadId) {
             $threads = $downloadAllMessagesInThread ? $this->getThread($threadId) : [$threadId];
@@ -660,7 +649,7 @@ class GmailClientHelper
             $revisionRequestedTime = null;
             if (array_key_exists($id, $pendingLatestRevisionFwdMsgIds)) {
                 $revisionOnFwdMsgId = reset($pendingLatestRevisionFwdMsgIds[$id]);
-                $revisionRequestedTime = $this->getDateTimeFromHexId($revisionOnFwdMsgId);
+                $revisionRequestedTime = $revisionOnFwdMsgId ? $this->getDateTimeFromHexId($revisionOnFwdMsgId) : new DateTime('-10 days');
             }
 
             foreach ($threads as $message) {
@@ -669,7 +658,7 @@ class GmailClientHelper
                 if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $isForward && !$bypassDesignCompleteCheck)) {
                     continue;
                 }
-                if ($isForward && (new DateTime($msg['date'])) < $revisionRequestedTime) continue;
+                if ($isForward && (new DateTime($msg['date'])) < $revisionRequestedTime && !$bypassDesignCompleteCheck) continue;
                 $isSavedToDisk = true;
                 $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId . ($isForward ? DIRECTORY_SEPARATOR . $messageId : "");
                 if (!file_exists($targetFolder)) {
