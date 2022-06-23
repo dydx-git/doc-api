@@ -658,7 +658,7 @@ class GmailClientHelper
                 if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $isForward && !$bypassDesignCompleteCheck)) {
                     continue;
                 }
-                if ($isForward && (new DateTime($msg['date'])) < $revisionRequestedTime && !$bypassDesignCompleteCheck) continue;
+                if ($isForward && !is_null($revisionRequestedTime) && (new DateTime($msg['date'])) < $revisionRequestedTime && !$bypassDesignCompleteCheck) continue;
                 $isSavedToDisk = true;
                 $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId . ($isForward ? DIRECTORY_SEPARATOR . $messageId : "");
                 if (!file_exists($targetFolder)) {
