@@ -14,9 +14,6 @@ class RevisionController extends Controller
     {
         if (!$post) $post = json_decode(file_get_contents('php://input'), true);
 
-        $gmail = new GmailAuthenticator(new Company(0));
-        $gmail = $gmail->getThreadsHelper();
-
         $orderId = $post['designid'];
 
         if (!$orderId) {
@@ -24,12 +21,20 @@ class RevisionController extends Controller
             return false;
         }
 
-        $threadId = $this->database->select('design', 'fwd_threadid', ['id' => $orderId]);
         $lastMessageId = null;
-        if (array_filter($threadId)) {
-            $threadId = reset($threadId);
-            $threadMessages = ($gmail->getThread($threadId))->getMessages();
-            $lastMessageId = end($threadMessages)->getId();
+        try {
+            $gmail = new GmailAuthenticator(new Company(0));
+            $gmail = $gmail->getThreadsHelper();
+
+            $threadId = $this->database->select('design', 'fwd_threadid', ['id' => $orderId]);
+            $lastMessageId = null;
+            if (array_filter($threadId)) {
+                $threadId = reset($threadId);
+                $threadMessages = ($gmail->getThread($threadId))->getMessages();
+                $lastMessageId = end($threadMessages)->getId();
+            }
+        } catch (\Throwable $th) {
+            error_log($th->getMessage());
         }
 
         $result = $this->database->insert('revision', [
