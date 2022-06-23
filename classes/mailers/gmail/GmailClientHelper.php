@@ -665,6 +665,7 @@ class GmailClientHelper
                     mkdir($targetFolder, 0777, true);
                 }
                 foreach ($msg['attachments'] as $attachment) {
+                    if (!$attachment["filename"]) continue;
                     $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 'w');
                     $saved = $attachment['data'] ? (fwrite($target, base64_decode($attachment['data'])) ? true : false) : false;
                     fclose($target);
