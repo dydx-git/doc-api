@@ -66,11 +66,10 @@ class SpellChecker
 
     public function getExtension(string $text): string
     {
-        $match = [];
-        $result = preg_match('/\\.[^.\\s]{3,4}$/', $text, $match);
+        $result = pathinfo($text, PATHINFO_EXTENSION);
         if (!$result) {
             return '';
         }
-        return $match[0];
+        return $result;
     }
 }

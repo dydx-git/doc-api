@@ -754,29 +754,29 @@ class GmailClientHelper
             $extension = strtolower($this->speller->getExtension($attachment));
             if (!in_array($extension, $extensionsProcessed)) {
                 switch ($extension) {
-                    case '.dst':
+                    case 'dst':
                         $digitizingScore += 0.2;
                         break;
-                    case '.emb':
+                    case 'emb':
                         $digitizingScore += 0.3;
                         break;
-                    case '.pdf':
+                    case 'pdf':
                         $digitizingScore += 0.2;
                         $vectorScore += 0.2;
                         break;
-                    case '.bmp':
+                    case 'bmp':
                         $digitizingScore += 0.1;
                         break;
-                    case '.pes':
+                    case 'pes':
                         $digitizingScore += 0.1;
                         break;
-                    case '.ai':
+                    case 'ai':
                         $vectorScore += 0.1;
                         break;
-                    case '.cdr':
+                    case 'cdr':
                         $vectorScore += 0.2;
                         break;
-                    case '.svg':
+                    case 'svg':
                         $vectorScore += 0.3;
                         break;
                 }
@@ -797,16 +797,16 @@ class GmailClientHelper
         $completionProbability = 0;
         foreach ($extensions as $extension) {
             switch ($extension) {
-                case '.dst':
+                case 'dst':
                     $completionProbability += 0.3;
                     break;
-                case '.emb':
+                case 'emb':
                     $completionProbability += 0.4;
                     break;
-                case '.pdf':
+                case 'pdf':
                     $completionProbability += 0.2;
                     break;
-                case '.jpg':
+                case 'jpg':
                     $completionProbability += 0.1;
                     break;
             }
@@ -818,19 +818,19 @@ class GmailClientHelper
         $completionProbability = 0;
         foreach ($extensions as $extension) {
             switch ($extension) {
-                case '.svg':
+                case 'svg':
                     $completionProbability += 0.25;
                     break;
-                case '.ai':
+                case 'ai':
                     $completionProbability += 0.2;
                     break;
-                case '.cdr':
+                case 'cdr':
                     $completionProbability += 0.3;
                     break;
-                case '.pdf':
+                case 'pdf':
                     $completionProbability += 0.15;
                     break;
-                case '.jpg':
+                case 'jpg':
                     $completionProbability += 0.1;
                     break;
             }

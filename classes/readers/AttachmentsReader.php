@@ -7,11 +7,11 @@ use UploadHandler;
 
 class AttachmentsReader extends Reader
 {
-    public function ReadForward(string $folderName, array $attachmentNames = []): array 
+    public function ReadForward(string $folderName, array $attachmentNames = []): array
     {
         $data = [];
         $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
-        $subDirs = glob($uploadDirectory . '/*' , GLOB_ONLYDIR);
+        $subDirs = glob($uploadDirectory . '/*', GLOB_ONLYDIR);
         if (!$subDirs) $subDirs = [$folderName];
 
         foreach ($subDirs as $dir) {
@@ -55,7 +55,7 @@ class AttachmentsReader extends Reader
             $relevantFiles = count($attachmentNames) > 0 ? array_intersect($filesUploadedToServer, $attachmentNames) : $filesUploadedToServer;
             sort($relevantFiles);
             foreach ($relevantFiles as $index => $fileName) {
-                if ($speller->getExtension($fileName) == '.txt') continue;
+                if ($speller->getExtension($fileName) == 'txt') continue;
 
                 $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
                 $data[$index]['id'] = "$uuid~$index";
