@@ -367,7 +367,7 @@ class OrdersReader extends Reader
         $result = [];
 
         $whereParameters = [
-            'date[<>]' => [(new DateTime('-5 days'))->format('Y-m-d H:i:s'), (new DateTime('+2 days'))->format('Y-m-d H:i:s')],
+            'date[<>]' => [(new DateTime('-10 days'))->format('Y-m-d H:i:s'), (new DateTime('+2 days'))->format('Y-m-d H:i:s')],
             'ORDER' => ['design.id' => 'DESC']
         ];
         if ($employeeId) $whereParameters['employeeid'] = $employeeId;
