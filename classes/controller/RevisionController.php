@@ -41,7 +41,7 @@ class RevisionController extends Controller
                         break;
                     }
                 }
-                $lastMessageId = $lastMessageId ?? end($threadMessages)->getId();
+                $lastMessageId = $lastMessageId ?? reset($threadMessages)->getId();
             }
         } catch (\Throwable $th) {
             error_log($th->getMessage());
