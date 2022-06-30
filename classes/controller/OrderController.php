@@ -253,7 +253,7 @@ class OrderController extends Controller
 
         $revFwdMsgId = $ordersReader->getLatestPendingRevisionFwdMsgIds([$id]);
         $revisionOnFwdMsgId = array_key_exists($id, $revFwdMsgId) ? reset($revFwdMsgId[$id]) : null;
-        
+
         $orderData['revFwdMsgId'] = $revisionOnFwdMsgId;
 
         echo json_encode($orderData);
@@ -368,10 +368,59 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
+        if (ob_get_level() == 0) ob_start();
+        ob_flush();
+
+        $designDetails = $this->database->select(
+            'design',
+            [
+                '[>]vendor' => ['vendorid' => 'id']
+            ],
+            [
+                'fwd_threadid',
+                'vendor.email(email)',
+                'vendor.name(name)',
+                'design.name(designname)'
+            ],
+            [
+                'design.id' => $post['id']
+            ]
+        );
+
+        $designDetails = reset($designDetails);
+        $designName = $designDetails['designname'];
+
         $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
 
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
+
+        ob_flush();
+        flush();
+        ob_end_flush();
+
+        session_write_close();
+
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getThreadsHelper();
+        $threadId = $designDetails['fwd_threadid'];
+        $threadMessages = ($gmail->getThread($threadId))->getMessages();
+        $lastMessageId = end($threadMessages)->getId();
+        $subjectLine = "Cancel design: $designName";
+
+        $gmail->sendEmail(
+            [
+                'name' => $designDetails['name'],
+                'email' => $designDetails['email'],
+            ],
+            $threadId ?
+                [
+                    'content' => $subjectLine,
+                    'threadId' => $threadId,
+                    'messageId' => $lastMessageId
+                ] : $subjectLine,
+            "Design cancelled by client.",
+        );
     }
 
     public function toggleStatusAction(string $id = '')
