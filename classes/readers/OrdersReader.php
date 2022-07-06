@@ -105,7 +105,7 @@ class OrdersReader extends Reader
             $whereParameters['approved_by[!]'] = OrderApprovalStatus::RESET()->getValue();
             $whereParameters['approved_by[!]'] = OrderApprovalStatus::DECLINE()->getValue();
         }
-        return $this->database->debug()->select(
+        return $this->database->select(
             'design',
             [
                 '[>]vendor' => ['vendorid' => 'id']
