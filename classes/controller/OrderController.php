@@ -172,6 +172,29 @@ class OrderController extends Controller
         return $mailer->send(OrderSendDirection::BACKWARD()->getValue(), $post);
     }
 
+    public function handleOrderNotesAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        if (!$post || !$post['notes']) {
+            http_response_code(405);
+            return false;
+        }
+
+        $ordersReader = new OrdersReader();
+        $revisionNotes = $ordersReader->getLatestRevisionNotes((int)$post['id']);
+
+        if (!trim($post['notes']) || strlen($post['notes']) < 5) $post['notes'] = null;
+
+        if ($revisionNotes) {
+            $this->database->update('revision', ['notes' => $post['notes']], ['id' => $revisionNotes['id']]);
+        } else {
+            $this->database->update('design', ['notes' => $post['notes']], ['id' => $post['id']]);
+        }
+
+        echo json_encode('true');
+        return true;
+    }
+
     public function forceSuggestAction($id)
     {
         session_write_close();
@@ -243,6 +266,8 @@ class OrderController extends Controller
         foreach ($attachments as $uuid => $attachment)
             $orderData['attachmentNames'][$uuid] = array_column($attachment, "name", "id");
         $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['bwd_threadid'])]), $orderData['email'])));
+
+        $orderData['notes'] = $ordersReader->getLatestNotes($id);
 
         $mailer = new OrderMailer();
         $orderData['emailBody'] = $mailer->prepareEmailBody($orderData);
@@ -550,7 +575,7 @@ class OrderController extends Controller
                 (new RevisionController())->createAction([
                     'desc' => "Revision suggested by $username",
                     'designid' => $orderId
-                ]);
+                ], false);
                 break;
             case 'Revision Approval':
                 $approvedBy = OrderApprovalStatus::RESET()->getValue();

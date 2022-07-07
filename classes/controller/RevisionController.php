@@ -6,12 +6,14 @@ use DateTime;
 use enums\Company;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
+use Readers\AttachmentsReader;
 use Readers\OrdersReader;
+use UploadHandler;
 use Writers\OrdersWriter;
 
 class RevisionController extends Controller
 {
-    public function createAction(array $post = null)
+    public function createAction(array $post = null, bool $sendEmail = true)
     {
         if (!$post) $post = json_decode(file_get_contents('php://input'), true);
 
@@ -22,15 +24,36 @@ class RevisionController extends Controller
             return false;
         }
 
-        $lastMessageId = null;
+        $attachments = [];
+        if ($post['uuid']) {
+            $attachmentsReader = new AttachmentsReader();
+            $attachments = $attachmentsReader->Read($post['uuid']);
+        }
+
         try {
             $gmail = new GmailAuthenticator(new Company(0));
             $gmail = $gmail->getThreadsHelper();
 
-            $threadId = $this->database->select('design', 'fwd_threadid', ['id' => $orderId]);
+            $designInfo = $this->database->select(
+                'design',
+                [
+                    '[>]vendor' => ['vendorid' => 'id']
+                ],
+                [
+                    'design.id',
+                    'design.name(designname)',
+                    'fwd_threadid',
+                    'vendor.email(email)',
+                    'vendor.name(name)'
+                ],
+                ['design.id' => $orderId]
+            );
+            $designInfo = reset($designInfo);
+
             $lastMessageId = null;
-            if (array_filter($threadId)) {
-                $threadId = reset($threadId);
+            $threadId = $designInfo['fwd_threadid'];
+
+            if ($threadId) {
                 $threadMessages = ($gmail->getThread($threadId))->getMessages();
                 $threadMessages = array_reverse($threadMessages);
                 foreach ($threadMessages as $message) {
@@ -42,6 +65,22 @@ class RevisionController extends Controller
                     }
                 }
                 $lastMessageId = $lastMessageId ?? reset($threadMessages)->getId();
+            }
+
+            if ($sendEmail) {
+                $gmail->sendEmail(
+                    [
+                        'name' => $designInfo['name'],
+                        'email' => $designInfo['email']
+                    ],
+                    [
+                        'threadId' => $threadId,
+                        'messageId' => $lastMessageId,
+                        'content' => "Edit: " . $designInfo['designname'],
+                    ],
+                    $post['desc'],
+                    $attachments
+                );
             }
         } catch (\Throwable $th) {
             error_log($th->getMessage());
@@ -60,6 +99,23 @@ class RevisionController extends Controller
         $result and $writer->resetDesignSuggestionBit($post['designid']);
 
         $result ? http_response_code(201) : http_response_code(500);
+        echo json_encode($result);
+    }
+
+    public function uploadAction()
+    {
+        $uploader = new UploadHandler();
+        $uploader->sizeLimit = 26214400; // 25MB
+        $result = false;
+        $method = $_SERVER["REQUEST_METHOD"];
+        if ($method == "POST") {
+            $result = $uploader->handleUpload(__DIR__ . "/../../.tmp");
+            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1) {
+                $result = $uploader->combineChunks(__DIR__ . "/../../.tmp");
+            }
+
+            $result["uploadName"] = $uploader->getUploadName();
+        }
         echo json_encode($result);
     }
 
@@ -84,7 +140,7 @@ class RevisionController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        if (!trim($post['desc'])) {
+        if (!trim($post['desc']) || strlen(str_replace(trim($post['desc']), "", " ")) < 1) {
             return $this->delete($post['id']);
         }
 
