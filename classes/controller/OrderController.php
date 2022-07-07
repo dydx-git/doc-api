@@ -263,8 +263,12 @@ class OrderController extends Controller
 
         $attachmentsReader = new AttachmentsReader();
         $attachments = $attachmentsReader->ReadForward($orderData['fwd_threadid']);
-        foreach ($attachments as $uuid => $attachment)
-            $orderData['attachmentNames'][$uuid] = array_column($attachment, "name", "id");
+
+        foreach ($attachments as $uuid => $attachment) {
+            $attachmentNameById = array_column($attachment, "name", "id");
+            if ($attachmentNameById) $orderData['attachmentNames'][$uuid] = $attachmentNameById;
+        }
+
         $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['bwd_threadid'])]), $orderData['email'])));
 
         $orderData['notes'] = $ordersReader->getLatestNotes($id);
