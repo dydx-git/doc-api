@@ -2,7 +2,9 @@
 <html lang="en">
 <p>Hello {{ clientname }},</p>
 <p>Please use the attached files for your order "{{ name }}".</p>
-{% if note is not null %} <p><i>Note:</i> {{ note }}</p> {% endif %}
+{% if notes is not null %}
+<p><i>Note:</i> {{ notes }}</p>
+{% endif %}
 <p>Thanks,
     <br>Production Mgmt,
     <br>{{ company.name }}

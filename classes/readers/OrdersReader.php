@@ -159,7 +159,6 @@ class OrdersReader extends Reader
                 'emergencymode',
                 'clientid',
                 'vendorid',
-                'client.order_notes(notes)',
                 'client.name(clientname)',
                 'client.email(email)',
                 'vendor.name(vendorname)',
@@ -260,6 +259,31 @@ class OrdersReader extends Reader
                 'ORDER' => ['id' => 'DESC']
             ]
         );
+    }
+
+    public function getLatestNotes(int $designId)
+    {
+        $revisionNotes = $this->getLatestRevisionNotes($designId);
+
+        if ($revisionNotes) return reset($revisionNotes['notes']);
+
+        $notes = $this->database->select('design', 'notes', ['id' => $designId]);
+        $notes = reset($notes);
+
+        return $notes ?? "";
+    }
+
+    public function getLatestRevisionNotes(int $designId)
+    {
+        $revisions = $this->getLatestRevision([$designId]);
+        if (!$revisions) return false;
+
+        $revision = reset($revisions);
+
+        return [
+            'id' => $revision['id'],
+            'notes' => $this->database->select('revision', 'notes', ['id' => $revision['id']])
+        ];
     }
 
     private function bindStatusInfo(array $designs)
@@ -402,6 +426,8 @@ class OrdersReader extends Reader
                     if (in_array($design['statusInfo'], ['Revision Approval', 'Approval Pending']))
                         $result[] = $design;
                 } else {
+                    if ($employeeId) $design['notes'] = $this->getLatestNotes($design['designid']);
+
                     $result[] = $design;
                 }
             }

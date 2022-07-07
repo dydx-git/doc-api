@@ -113,7 +113,7 @@ class OrderMailer extends Mailer
         $htmlContent = $twig->render("client/order.html", [
             'clientname' => explode(" ", $clientData['name'])[0],
             'name' => $data['name'],
-            'note' => $data['note'] ?? null,
+            'notes' => $data['notes'] ? $data['notes'] : null,
             'company' => $company
         ]);
 
