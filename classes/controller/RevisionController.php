@@ -13,9 +13,10 @@ use Writers\OrdersWriter;
 
 class RevisionController extends Controller
 {
-    public function createAction(array $post = null, bool $sendEmail = true)
+    public function createAction(array $post = null, bool $sendEmail = null)
     {
         if (!$post) $post = json_decode(file_get_contents('php://input'), true);
+        if (is_null($sendEmail)) $sendEmail = true;
 
         $orderId = $post['designid'];
 
