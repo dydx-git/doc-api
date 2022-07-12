@@ -93,6 +93,16 @@ class Login
         return $this->auth->getUsername();
     }
 
+    public function getSanitizedEmail(): string
+    {
+        $email = $this->auth->getEmail();
+        $emailAddressParts = explode("@", $email);
+        $employeeEmailId = str_replace(".", "", reset($emailAddressParts));
+        $employeeEmail = join("@", [$employeeEmailId, end($emailAddressParts)]);
+
+        return $employeeEmail;
+    }
+
     public function forgot_password($username)
     {
         try {

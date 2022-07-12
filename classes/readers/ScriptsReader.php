@@ -18,7 +18,31 @@ class ScriptsReader extends Reader
             ]);
         }
 
-        $result = $this->database->select('script', ['title', 'content', 'date'], ['id' => $id]);
-        return reset($result);
+        $scripts = $this->database->select('script', ['title', 'content', 'date'], ['id' => $id]);
+        $script = reset($scripts);
+
+        $auth = new Login();
+        $employeeEmail = $auth->getSanitizedEmail();
+
+        $companyInfo = $this->database->select('company', [
+            'name(companyname)',
+            'address(companyaddress)',
+            'website',
+            'email(companyemail)'
+        ], ['email' => $employeeEmail]);
+        $companyInfo = reset($companyInfo);
+
+        $infoVariables = [
+            'EnterCompanyNameHere' => $companyInfo['companyname'],
+            'EnterCompanyAddressHere' => $companyInfo['companyaddress'],
+            'EnterCompanyWebsiteHere' => $companyInfo['website'],
+            'EnterCompanyEmailHere' => $companyInfo['companyemail'],
+        ];
+
+        foreach ($infoVariables as $infoReplace => $companyInfo) {
+            $script['content'] = str_replace($infoReplace, $companyInfo, $script['content']);
+        }
+
+        return $script;
     }
 }
