@@ -22,6 +22,9 @@ class ScriptsReader extends Reader
         $script = reset($scripts);
 
         $auth = new Login();
+
+        if ($auth->isUserAdmin()) return $script;
+
         $employeeEmail = $auth->getSanitizedEmail();
 
         $companyInfo = $this->database->select('company', [
@@ -32,11 +35,14 @@ class ScriptsReader extends Reader
         ], ['email' => $employeeEmail]);
         $companyInfo = reset($companyInfo);
 
+        $employeeName = $auth->getCurrentEmployeeName();
+
         $infoVariables = [
             'EnterCompanyNameHere' => $companyInfo['companyname'],
             'EnterCompanyAddressHere' => $companyInfo['companyaddress'],
             'EnterCompanyWebsiteHere' => $companyInfo['website'],
             'EnterCompanyEmailHere' => $companyInfo['companyemail'],
+            'EnterEmployeeName' => $employeeName
         ];
 
         foreach ($infoVariables as $infoReplace => $companyInfo) {

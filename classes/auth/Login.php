@@ -71,6 +71,23 @@ class Login
         return $this->auth->isLoggedIn();
     }
 
+    public function getCurrentEmployeeName(): string
+    {
+        $currentUser = $this->auth->getUsername();
+
+        $result = $this->database->select(
+            'employee',
+            'name',
+            [
+                'username' => $currentUser
+            ]
+        );
+
+        if (count($result) == 1) {
+            return $result[0];
+        }
+    }
+
     public function getCurrentEmployeeId(): int
     {
         $currentUser = $this->auth->getUsername();
