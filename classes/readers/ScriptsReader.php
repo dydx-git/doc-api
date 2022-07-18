@@ -9,19 +9,28 @@ class ScriptsReader extends Reader
 {
     public function Read(int $id = null): array
     {
+        $auth = new Login();
+
+        // This custom where code needs to be replaced by authorized accessible scripts
+        $whereParameter = [
+            'ORDER' => 'id',
+            'id[!]' => 16
+        ];
+        $employeeId = $auth->getCurrentEmployeeId();
+        if ($employeeId == 8 || $employeeId == 9 || $auth->isUserAdmin())
+            unset($whereParameter['id[!]']);
+
         if ($id == null) {
             return $this->database->select('script', [
                 'id',
                 'title',
                 'content' => Medoo::raw("SUBSTRING(content, 1, 180)"),
                 'date'
-            ]);
+            ], $whereParameter);
         }
 
         $scripts = $this->database->select('script', ['title', 'content', 'date'], ['id' => $id]);
         $script = reset($scripts);
-
-        $auth = new Login();
 
         if ($auth->isUserAdmin()) return $script;
 
