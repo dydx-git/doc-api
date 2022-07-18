@@ -17,7 +17,7 @@ class ScriptsReader extends Reader
             'id[!]' => 16
         ];
         $employeeId = $auth->getCurrentEmployeeId();
-        if ($employeeId == 8 || $employeeId == 9 || $auth->isUserAdmin())
+        if ($employeeId == 8 || $employeeId == 9 || $auth->get_username() == "jelbert")
             unset($whereParameter['id[!]']);
 
         if ($id == null) {
