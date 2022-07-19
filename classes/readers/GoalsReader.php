@@ -10,7 +10,7 @@ use utilities\WorkTimeCalculator;
 
 class GoalsReader extends Reader
 {
-    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 5): array
+    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 5, bool $approvedOnly = true): array
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
@@ -18,6 +18,9 @@ class GoalsReader extends Reader
         $whereParameter = ($auth->isUserAdmin() || $getAllEmployeeGoals) ? [] : [
             'employeeid' => $employeeId
         ];
+
+        if ($approvedOnly) $whereParameter['approved'] = 1;
+
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth("$monthFromNow", $monthThresholdDate);
         $whereParameter['date[<>]'] = [
             $dateRange['baseTime']->format('Y-m-d 00:00:01'),
@@ -31,6 +34,7 @@ class GoalsReader extends Reader
                 'clientcount',
                 'invoicethreshold',
                 'date',
+                'reward',
                 'employeeid'
             ]
         ], $whereParameter);
@@ -45,9 +49,9 @@ class GoalsReader extends Reader
         return $finalResults;
     }
 
-    public function isLastMonthGoalComplete()
+    public function isLastMonthGoalComplete(int $month = -1)
     {
-        $goals = $this->Read(false, -1, 25);
+        $goals = $this->Read(false, $month, 25);
         $goals = reset($goals);
         $comparator = new Comparator();
         $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount();
@@ -62,6 +66,33 @@ class GoalsReader extends Reader
             'designCountGoal' => $this->isGoalComplete($goals['designcount'], $employeeDesignCount),
             'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount))
         ];
+    }
+
+    public function monthsSinceLastGoalCompleted(): int | false
+    {
+        for ($i = -1; $i > -24; $i--) {
+            $result = $this->isLastMonthGoalComplete($i);
+
+            if ($result['isStreak'] || $result['designCountGoal']) {
+                return $i * -1;
+            }
+            continue;
+        }
+
+        return false;
+    }
+
+    public function readLastCompletedGoal()
+    {
+        $month = $this->monthsSinceLastGoalCompleted();
+        if (!$month) return false;
+
+        $goals = $this->Read(false, $month * -1, 30);
+
+        if ($goals) $goals = reset($goals);
+
+        $goals['monthsSince'] = $month;
+        return $goals;
     }
 
     public function isStreakActive(array $goals): bool

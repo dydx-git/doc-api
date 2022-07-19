@@ -56,8 +56,46 @@ class GoalController extends Controller
 
         $finalResult ? http_response_code(200) : http_response_code(500);
         $finalResult = $finalResult && count($finalResult) == 1 ? reset($finalResult) : $finalResult;
-        echo json_encode($finalResult);
+
+        if (!$finalResult) http_response_code(404);
+        else echo json_encode($finalResult);
+
         return $finalResult;
+    }
+
+    public function createOrUpdateAction()
+    {
+        $reader = new GoalsReader();
+
+        $goalCreationLimitDate = 10;
+
+        if ((new DateTime())->format('d') > $goalCreationLimitDate) {
+            echo json_encode("");
+            http_response_code(406);
+            return false;
+        }
+
+        $goals = $reader->Read(false, -1, 1, false);
+        $goals = reset($goals);
+
+        if ($goals) {
+            $goals['action'] = 'Edit';
+            echo json_encode($goals);
+            return $goals;
+        }
+        $goals = $reader->readLastCompletedGoal();
+        $lastCompletedGoalMonth = $goals['monthsSince'];
+
+        if ($reader->isStreakActive($goals)) {
+            $goals['reward'] += 500;
+        } else if ($lastCompletedGoalMonth == 1) {
+            $goals['reward'] += 200;
+        } else if ($lastCompletedGoalMonth != 2) {
+            $goals['reward'] -= round($goals['reward'] * $lastCompletedGoalMonth / 10); // replace this with a worthy metric
+        }
+        $goals['action'] = 'Create';
+        echo json_encode($goals);
+        return $goals;
     }
 
     public function writeAction()
@@ -112,24 +150,22 @@ class GoalController extends Controller
         $post = json_decode(file_get_contents('php://input'), true);
         $post = array_filter($post);
 
-        $parameters = [
-            'clientcount' => null,
-            'invoicethreshold' => null,
-            'designcount' => null,
-            'employeeid' => null
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $data = [
+            'clientcount' => $post['clientcount'],
+            'invoicethreshold' => 10,
+            'designcount' => $post['designcount'],
+            'employeeid' => $employeeId,
+            'reward' => $post['reward'],
+            'date' => (new DateTime())->format('Y-m-04'),
+            'approved' => 0
         ];
 
-        foreach ($parameters as $key => $value) {
-            if (array_key_exists($key, $post)) {
-                $parameters[$key] = $post[$key];
-            } else {
-                unset($parameters[$key]);
-            }
-        }
-
         $result = $this->database->insert(
-            'design',
-            $parameters
+            'goal',
+            $data
         )->rowCount() !== 0 ? true : false;
 
         $result ? http_response_code(201) : http_response_code(500);
@@ -145,8 +181,7 @@ class GoalController extends Controller
             [
                 'designcount' => $post['designcount'],
                 'clientcount' => $post['clientcount'],
-                'invoicethreshold' => $post['invoicethreshold'],
-                'employeeid' => $post['employeeid']
+                'invoicethreshold' => 10
             ],
             [
                 'id' => $post['id']
