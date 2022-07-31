@@ -30,7 +30,8 @@ class PayrollReader extends Reader
                 'goal' => $this->GoalsIncentive(),
                 'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction()) * 2,
                 'callMinutes' => $reader->getFinalCallMinutes($date)
-            ]
+            ],
+            'saved' => false
         ];
     }
 
@@ -65,7 +66,7 @@ class PayrollReader extends Reader
 
         if (!$includePaidOnly)
             $whereParameters["commission_paid_on"] = null;
-        else $whereParameters['commission_paid_on'] = $date->format('Y-m-02');
+        else $whereParameters['commission_paid_on'] = $date->modify('+1 month')->format('Y-m-02');
 
         $data = $this->database->select(
             'invoice',
@@ -97,8 +98,8 @@ class PayrollReader extends Reader
             }
             if ($client['date'] != $date->format('Y-m-02')) $isSelected = false;
 
-            $data[$key]['isDisabled'] = $isDisabled;
-            $data[$key]['isSelected'] = $isSelected;
+            $data[$key]['isDisabled'] = $includePaidOnly ? false : $isDisabled;
+            $data[$key]['isSelected'] = $includePaidOnly ? true : $isSelected;
             $data[$key]['date'] = (new DateTime($client['date']))->format("M' Y");
         }
 
@@ -117,7 +118,8 @@ class PayrollReader extends Reader
             [
                 'leaves',
                 'incentives(totalIncentives)',
-                'commission'
+                'commission',
+                'call_minutes(callMinutes)'
             ],
             [
                 'employeeId' => $employeeId,
@@ -126,10 +128,10 @@ class PayrollReader extends Reader
         );
 
         if (!$data || !reset($data)) return false;
-
-        $data['InvoiceRevenue'] = $this->InvoiceRevenue($date, true);
+        $data = reset($data);
+        $data['invoiceRevenue'] = $this->InvoiceRevenue($date, true);
         $data['basicPay'] = $this->BasicPay();
-        $data['callMinutes'] = $reader->getFinalCallMinutes($date);
+        $data['saved'] = true;
 
         return $data;
     }

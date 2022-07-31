@@ -13,6 +13,7 @@ class PayrollWriter extends Writer
         if (!$data) return false;
 
         $date = (new DateTime())->format('Y-m-02');
+        $lastMonth = (new DateTime('-1 month'))->format('Y-m-02');
         try {
             $this->database->update(
                 'invoice',
@@ -29,7 +30,7 @@ class PayrollWriter extends Writer
             $this->database->insert(
                 'payslip',
                 [
-                    'date' => $date,
+                    'date' => $lastMonth,
                     'leaves' => $data['leaves'],
                     'employeeId' => $employeeId,
                     'incentives' => $data['incentives'],
@@ -43,7 +44,7 @@ class PayrollWriter extends Writer
                 [
                     'call_minutes' => $data['callMinutesTarget']
                 ],
-                ['date' => $date, 'employeeid' => $employeeId]
+                ['date' => $lastMonth, 'employeeid' => $employeeId]
             );
 
             return true;

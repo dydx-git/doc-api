@@ -296,12 +296,14 @@ class StatisticsController extends Controller
         return 0;
     }
 
-    public function callsHistoryAggregateAction(int $month = null): bool|array
+    public function callsHistoryAggregateAction(int $month = null, DateTime $date = null)
     {
         $converter = new CSVToArray(";");
 
         $month = $month ?? -1;
         $now = new DateTime("$month month");
+
+        if ($date) $now = $date;
 
         $calculator = new WorkTimeCalculator();
 
@@ -317,7 +319,7 @@ class StatisticsController extends Controller
 
             $calculator = new AveragesCalculator();
             $result = $calculator->getCallsHistory($rawData);
-            $result['filePath'] = $filePathInfo['finalPartial'];
+            $result['filePath'] = $filePathInfo['partial'];
 
             echo json_encode($result);
 

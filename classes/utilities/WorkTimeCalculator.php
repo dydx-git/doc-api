@@ -51,7 +51,7 @@ class WorkTimeCalculator
         return ['baseTime' => $baseTime, 'endTime' => $endTime];
     }
 
-    public function getCsvFilePath(DateTime $dateTime): bool|array
+    public function getCsvFilePath(DateTime $dateTime)
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();

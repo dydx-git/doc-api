@@ -78,7 +78,7 @@ class GoalsReader extends Reader
         ];
     }
 
-    public function monthsSinceLastGoalCompleted(): int | false
+    public function monthsSinceLastGoalCompleted()
     {
         for ($i = -1; $i > -24; $i--) {
             $result = $this->isLastMonthGoalComplete($i);
@@ -131,7 +131,7 @@ class GoalsReader extends Reader
         return true;
     }
 
-    public function getFinalCallMinutes(DateTime $date): bool|float
+    public function getFinalCallMinutes(DateTime $date)
     {
         $calculator = new WorkTimeCalculator();
 
@@ -142,11 +142,9 @@ class GoalsReader extends Reader
         }
 
         $statsController = new StatisticsController();
-        $data = $statsController->callsHistoryAggregateAction($date->format('-m'));
+        $data = $statsController->callsHistoryAggregateAction(null, $date);
 
         if ($data) return $data['totalMinutes'];
-
-        http_response_code(404);
         return 0;
     }
 
