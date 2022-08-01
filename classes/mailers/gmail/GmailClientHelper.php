@@ -212,7 +212,7 @@ class GmailClientHelper
         return trim($subject);
     }
 
-    public function forwardEmail(array $to, string $forwardingMsgId): \Google_Service_Gmail_Message|bool
+    public function forwardEmail(array $to, string $forwardingMsgId)
     {
         $msg = $this->getMessageDetails($forwardingMsgId, UserEmailProcessMode::ONLYME(), [], true);
 
