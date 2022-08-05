@@ -9,20 +9,25 @@ class UserController extends Controller
     public function readAction($id = null)
     {
         if ($id == null) {
+            $employeeId = $this->authenticator->getCurrentEmployeeId();
+
             $rawData = $this->database->select(
                 'employee',
                 [
+                    'name',
                     'avatar',
                     'accent_color',
                     'second_color'
                 ],
                 [
-                    'id' => $this->authenticator->getCurrentEmployeeId()
+                    'id' => $employeeId
                 ]
             );
 
             $rawData = reset($rawData);
             $userData = [
+                'id' => $employeeId,
+                'name' => $rawData['name'],
                 'username' => $this->authenticator->get_username(),
                 'avatar' => $rawData['avatar'],
                 'accent_color' => $rawData['accent_color'],

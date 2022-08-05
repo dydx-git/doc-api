@@ -144,6 +144,7 @@ class GmailClientHelper
         $emails['date'] = $this->getHeader($headers, 'Date');
         // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
+        $emails['subject'] = $this->getHeader($headers, 'Subject');
         $emails['designName'][] = $this->speller->check(ucwords($subject));
         $attachments = $this->getAttachments($id, $msg->getPayload()->parts, $includeAttachments);
         $emails['attachments'] = $attachments;
@@ -211,82 +212,18 @@ class GmailClientHelper
         return trim($subject);
     }
 
-    private function createMessage(array $sender, array $to, $subject, $messageText, $attachment = null)
+    public function forwardEmail(array $to, string $forwardingMsgId): \Google_Service_Gmail_Message|bool
     {
-        $message = new Google_Service_Gmail_Message();
-        $threadId = null;
+        $msg = $this->getMessageDetails($forwardingMsgId, UserEmailProcessMode::ONLYME(), [], true);
 
-        $boundary = uniqid(rand(), true);
-
-        $senderEmail = $sender['email'];
-        $senderName = $sender['name'];
-
-        if ($senderEmail !== $this->currentAuthenticatedUserEmail) {
-            echo 'user sending email is not the same as the one signed in';
+        if (!$msg) {
+            $errMsg = "Forwarding msg id was invalid";
+            echo json_encode($errMsg);
+            error_log($errMsg);
             return false;
         }
 
-        $recipientEmail = $to['email'];
-        $recipientName = $to['name'];
-
-        $rawMessageString = "From: {$senderName} <{$senderEmail}>\r\n";
-
-        if (is_array($recipientEmail)) {
-            $rawMessageString .= "To: {$recipientName} <{$recipientEmail[0]}>\r\n";
-            array_shift($recipientEmail);
-            foreach ($recipientEmail as $email) {
-                $rawMessageString .= "CC: {$recipientName} <{$email}>\r\n";
-            }
-        } else {
-            $rawMessageString .= "To: {$recipientName} <{$recipientEmail}>\r\n";
-        }
-
-        if (is_array($subject)) {
-            $threadId = $subject['threadId'];
-            $subject = $subject['content'];
-        }
-        $rawMessageString .= 'Subject: =?utf-8?B?' . base64_encode($subject) . "?=\r\n";
-        $rawMessageString .= "MIME-Version: 1.0\r\n";
-        $rawMessageString .= 'Content-type: Multipart/Mixed; boundary="' . $boundary . '"' . "\r\n";
-        $rawMessageString .= "\r\n--{$boundary}\r\n";
-        $rawMessageString .= "Content-Type: text/html; charset=utf-8\r\n";
-        $rawMessageString .= 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n";
-        $rawMessageString .= "{$messageText}\r\n";
-        $rawMessageString .= "--{$boundary}\r\n";
-
-        if ($attachment) {
-            // checks if array is multidimensional
-            if (count($attachment) === count($attachment, COUNT_RECURSIVE)) {
-                $attachment = [$attachment];
-            }
-            foreach ($attachment as $file) {
-                $fileName = $file['name'];
-                $mimeType = $file['type'] ?? "application/octet-stream";
-                $rawMessageString .= "\r\n--{$boundary}\r\n";
-                $rawMessageString .= 'Content-Type: ' . $mimeType . '; name="' . $fileName . '";' . "\r\n";
-                $rawMessageString .= 'Content-ID: <' . $senderEmail . '>' . "\r\n";
-                $rawMessageString .= 'Content-Description: ' . $fileName . ';' . "\r\n";
-                $rawMessageString .= 'Content-Disposition: attachment; filename="' . $fileName . '";\r\n';
-                $rawMessageString .= 'Content-Transfer-Encoding: base64' . "\r\n\r\n";
-                if (isset($file['size'])) {
-                    $file['content'] = str_replace(' ', '+', $file['content']);
-                    $i = explode(',', $file['content']);
-                    $fileData = array_pop($i);
-                    $rawMessageString .= base64_decode($fileData) . "\r\n";
-                } else {
-                    $rawMessageString .= $file['content'] . "\r\n";
-                }
-                $rawMessageString .= "--{$boundary}\r\n";
-            }
-        }
-
-        $rawMessage = strtr(base64_encode($rawMessageString), ['+' => '-', '/' => '_']);
-
-        $message->setRaw($rawMessage);
-        if ($threadId) {
-            $message->setThreadId($threadId);
-        }
-        return $message;
+        return $this->sendEmail($to, $msg['subject'], $msg['body'], reset($msg['attachments']));
     }
 
     private function createMimeMessage(array $sender, array $to, string $subject, string $messageText, $attachment = null, string $threadId = null, string $messageId = null)
@@ -348,15 +285,17 @@ class GmailClientHelper
             // checks if array is multidimensional
             if (count($attachment) === count($attachment, COUNT_RECURSIVE)) $attachment = [$attachment];
             foreach ($attachment as $file) {
-                $fileName = $file['name'];
-                $mimeType = $file['type'] ?? "application/octet-stream";
+                $fileName = $file['name'] ?? $file['filename'];
+                $mimeType = $file['type'] ?? $file['mimeType'] ?? "application/octet-stream";
+                $fileData = null;
                 if (isset($file['size'])) {
-                    $file['content'] = str_replace(' ', '+', $file['content']);
-                    $i = explode(',', $file['content']);
+                    $fileData = $file['content'] ?? $file['data'];
+                    $fileData = str_replace(' ', '+', $fileData);
+                    $i = explode(',', $fileData);
                     $fileData = array_pop($i);
                     $mimeMailer->attach(base64_decode($fileData), $fileName, $mimeType);
                 } else {
-                    $mimeMailer->attach($file['content'], $fileName, $mimeType);
+                    $mimeMailer->attach($fileData, $fileName, $mimeType);
                 }
             }
         }
@@ -389,6 +328,8 @@ class GmailClientHelper
 
         if ($this->isMessageIdGuid($messageId)) $messageId = null;
         if ($this->isMessageIdGuid($threadId)) $threadId = null;
+
+        $to['email'] = 'al.dighton@outlook.com';
         $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();
@@ -1088,6 +1029,7 @@ class GmailClientHelper
                 if ($includeContent) {
                     $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
                     $attachments[$index]['mimeType'] = $part->mimeType;
+                    $attachments[$index]['size'] = $attachment->size;
                     $attachments[$index]['data'] = strtr($attachment->data, '-_', '+/');
                 }
             } elseif (!empty($part->parts)) {

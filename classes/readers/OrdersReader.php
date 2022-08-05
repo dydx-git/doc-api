@@ -379,7 +379,7 @@ class OrdersReader extends Reader
 
                 $design['statusInfo'] = $statusInfo;
             }
-
+            $design['statusDesc'] = $design['statusDesc'] . ($design['revisionCount'] > 0 ? ' has revision' : '');
             $result[] = $design;
         }
 

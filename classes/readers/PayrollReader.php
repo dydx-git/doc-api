@@ -1,0 +1,163 @@
+<?php
+
+namespace Readers;
+
+use auth\Login;
+use Controller\StatisticsController;
+use DateTime;
+use enums\InvoiceStatus;
+use utilities\WorkTimeCalculator;
+
+class PayrollReader extends Reader
+{
+    public function Read(int $month = null, int $year = null): array
+    {
+        ob_start();
+
+        if ($year == null || $month == null) $date = (new DateTime())->modify('-1 month');
+        else $date = new DateTime("$year-$month-02");
+
+        $savedPayroll = $this->getSavedPayroll($date);
+
+        if ($savedPayroll) return $savedPayroll;
+
+        return [
+            'basicPay' => $this->BasicPay(),
+            'invoiceRevenue' => $this->InvoiceRevenue($date),
+            'incentives' => [
+                'goal' => $this->GoalsIncentive(),
+                'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction()) * 2
+            ]
+        ];
+    }
+
+    public function BasicPay()
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $result = $this->database->select('employee', 'basic', ['id' => $employeeId]);
+
+        return reset($result);
+    }
+
+    public function InvoiceRevenue(DateTime $date, bool $includePaidOnly = false): array
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $whereParameters = [
+            'employeeid' => $employeeId,
+            "OR" =>
+            [
+                'date' => $date->format('Y-m-02'),
+                "AND" =>
+                [
+                    "date[<>]" => [(new DateTime('-6 month'))->format('Y-m-02'), $date->format('Y-m-02')],
+                    "status" => InvoiceStatus::LATE()->getValue()
+                ]
+            ],
+            'ORDER' => ['date' => 'ASC']
+        ];
+
+        if (!$includePaidOnly)
+            $whereParameters["commission_paid_on"] = null;
+        else $whereParameters['commission_paid_on'] = $date->format('Y-m-02');
+
+        $data = $this->database->select(
+            'invoice',
+            [
+                '[>]client' => ['clientid' => 'id'],
+            ],
+            [
+                'invoice.id(invoiceid)',
+                'client.name(name)',
+                'client.id(clientid)',
+                'date',
+                'amount',
+                'status'
+            ],
+            $whereParameters
+        );
+
+        $clientsReader = new ClientsReader();
+        $defaulterClients = $clientsReader->getDefaulterClients(true);
+
+        foreach ($data as $key => $client) {
+            $isDisabled = false;
+            $isSelected = true;
+
+            if (in_array($client['clientid'], $defaulterClients)) {
+                $isDisabled = true;
+                $isSelected = false;
+                $data[$key]['name'] .= " (Defaulter)";
+            }
+            if ($client['date'] != $date->format('Y-m-02')) $isSelected = false;
+
+            $data[$key]['isDisabled'] = $isDisabled;
+            $data[$key]['isSelected'] = $isSelected;
+            $data[$key]['date'] = (new DateTime($client['date']))->format("M' Y");
+        }
+
+        return $data;
+    }
+
+    private function getSavedPayroll(DateTime $date)
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $data = $this->database->select(
+            'payslip',
+            [
+                'leaves',
+                'incentives(totalIncentives)',
+                'commission'
+            ],
+            [
+                'employeeId' => $employeeId,
+                'date' => $date->format('Y-m-02')
+            ]
+        );
+
+        if (!$data || !reset($data)) return false;
+
+        $data['InvoiceRevenue'] = $this->InvoiceRevenue($date, true);
+        $data['basicPay'] = $this->BasicPay();
+
+        return $data;
+    }
+
+    public function GoalsIncentive()
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $reader = new GoalsReader();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth(-1, 25);
+
+        $goalsAccomplished = $reader->isLastMonthGoalComplete();
+
+        $lastMonthsGoalsIncentive = $this->database->select(
+            'goal',
+            'reward',
+            [
+                'employeeid' => $employeeId,
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d 00:00:01'),
+                    $dateRange['endTime']->format('Y-m-d 23:59:01')
+                ]
+            ]
+        );
+
+        $reward = [
+            'designCountGoal' => 0,
+            'clientCountGoal' => 0
+        ];
+
+        if ($goalsAccomplished['designCountGoal']) $reward['designCountGoal'] = reset($lastMonthsGoalsIncentive);
+        if ($goalsAccomplished['clientCountGoal']) $reward['clientCountGoal'] = 500;
+
+        return $reward;
+    }
+}

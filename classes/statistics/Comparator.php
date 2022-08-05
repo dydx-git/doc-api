@@ -83,12 +83,12 @@ class Comparator
         );
     }
 
-    public function getEmployeeLastMonthDesignCount()
+    public function getEmployeeLastMonthDesignCount(int $month = -1, int $monthThreshold = 5)
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
         $employeeId = $auth->isUserAdmin() ? null : $employeeId;
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($month, $monthThreshold);
 
         $whereParameter = [
             'date[<>]' => [
@@ -167,12 +167,12 @@ class Comparator
         return $result;
     }
 
-    public function getClientCountByEmployeeLastMonth(int $monthThreshold = 5): array
+    public function getClientCountByEmployeeLastMonth(int $month = -1, int $monthThreshold = 5): array
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
         $employeeId = $auth->isUserAdmin() ? null : $employeeId;
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', $monthThreshold);
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($month, $monthThreshold);
 
         $clientsReader = new ClientsReader();
         $possibleDeprecatedClients = $clientsReader->getDeprecatedCustomers();
@@ -201,13 +201,13 @@ class Comparator
         );
     }
 
-    public function getEmployeeNewClients(int $monthThreshold = 5): array
+    public function getEmployeeNewClients(int $month = -1, int $monthThreshold = 5): array
     {
         $auth = new Login();
         $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
         $employeeId = $auth->isUserAdmin() ? null : $employeeId;
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth('-1', $monthThreshold);
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($month, $monthThreshold);
 
         $clientsReader = new ClientsReader();
         $possibleDeprecatedClients = $clientsReader->getDeprecatedCustomers();
@@ -238,7 +238,7 @@ class Comparator
 
     public function getMostNewClientsByEmployeeLastMonth(): array
     {
-        $newClientCountByEmployee = $this->getClientCountByEmployeeLastMonth(25);
+        $newClientCountByEmployee = $this->getClientCountByEmployeeLastMonth(-1, 25);
 
         if (!$newClientCountByEmployee) {
             return [];

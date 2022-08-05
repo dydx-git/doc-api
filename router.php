@@ -6,25 +6,70 @@ require __DIR__ . '/vendor/autoload.php';
 
 use auth\Login;
 use Controller\EmailController;
-use Controller\IPNListenerController;
 use eftec\routeone\RouteOne;
 use Medoo\Medoo;
+use statistics\CalculationHelper;
+use statistics\Comparator;
+use statistics\CompilationsGenerator;
 use utilities\IPNProcessor;
 
-$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com'];
+$allowedOrigins = ['https://doc.threadtapes.com', 'https://www.doc.threadtapes.com', 'http://localhost:5000', 'http://127.0.0.1:5500'];
 
 if ($_SERVER['REQUEST_URI'] == "/IPNListener/read") {
-    $ipn = new IPNProcessor();
-    $ipn->process($_POST);
-    die();
+    // $converter = new CSVToArray();
+    // $converter->setFile(__DIR__ . "/tmp_exports.csv");
+    // $converter->parse();
+    // $rawData = $converter->getArray();
+
+    // function date_compare($a, $b)
+    // {
+    //     $t1 = strtotime($a['the_date']);
+    //     $t2 = strtotime($b['the_date']);
+    //     return $t1 - $t2;
+    // }
+
+    // foreach ($rawData as $key => $value) {
+    //     if (!$value['the_date']) {
+    //         unset($rawData[$key]);
+    //         continue;
+    //     }
+    //     if ($value['type'] == 'Both') {
+    //         $date = $value['the_date'];
+    //         unset($rawData[$key]);
+    //         $digitizingInfo = [
+    //             'the_date' => $date,
+    //             'type' => 'Digitizing',
+    //             'count' => 0
+    //         ];
+    //         $vectorInfo = [
+    //             'the_date' => $date,
+    //             'type' => 'Vector',
+    //             'count' => 0
+    //         ];
+    //         $rawData[] = $digitizingInfo;
+    //         $rawData[] = $vectorInfo;
+    //     }
+    // }
+    // usort($rawData, 'date_compare');
+
+    // array_unshift($rawData, ['date', 'type', 'count']);
+    // $fp = fopen(__DIR__ . '/results.csv', 'wb');
+
+    // foreach ($rawData as $fields) {
+    //     fputcsv($fp, $fields);
+    // }
+
+    // fclose($fp);
+
+    // die();
 }
 
-if (!isset($_SERVER['HTTP_ORIGIN']) && !isset($_SERVER['HTTP_X_MS_WORKFLOW_ID'])) {
-    http_response_code(403);
-    header('Content-Type: text/plain');
-    echo 'Cannot access API directly';
-    die();
-}
+// if (!isset($_SERVER['HTTP_ORIGIN']) && !isset($_SERVER['HTTP_X_MS_WORKFLOW_ID'])) {
+//     http_response_code(403);
+//     header('Content-Type: text/plain');
+//     echo 'Cannot access API directly';
+//     die();
+// }
 
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'], $allowedOrigins)) {
     http_response_code(403);
@@ -91,7 +136,7 @@ if (session_status() == PHP_SESSION_NONE) {
     # default system save path so Debian's cron job doesn't
     # try to clean it up. The web server daemon must have
     # read/write permissions to this directory.
-    session_save_path(__DIR__ . '/../.sessions');
+    // session_save_path(__DIR__ . '/../.sessions');
 
     # Start the session
     session_start();
@@ -126,7 +171,7 @@ if (
     # default system save path so Debian's cron job doesn't
     # try to clean it up. The web server daemon must have
     # read/write permissions to this directory.
-    session_save_path(__DIR__ . '/../.sessions');
+    // session_save_path(__DIR__ . '/../.sessions');
 
     # Start the session
     session_start();

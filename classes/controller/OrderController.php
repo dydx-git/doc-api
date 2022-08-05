@@ -328,6 +328,9 @@ class OrderController extends Controller
 
     public function updateAction()
     {
+        if (ob_get_level() == 0) ob_start();
+        ob_flush();
+
         $post = json_decode(file_get_contents('php://input'), true);
 
         $date = (new DateTime($post['date']))->format('Y-m-d H:i:s');
@@ -338,6 +341,10 @@ class OrderController extends Controller
             $pricePTS = reset($pricePTS);
         }
         $rushValue = $post["superRush"] ? $post['rush'] + 1 : $post['rush'];
+
+        $oldVendorId = $this->database->select('design', 'vendorid', ['id' => $post['id']]);
+        $oldVendorId = reset($oldVendorId);
+
         $result = $this->database->update(
             'design',
             [
@@ -356,6 +363,54 @@ class OrderController extends Controller
 
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
+
+        if (!boolval($post['sendMailToVendor']) || $oldVendorId == $post['vendorid']) return $result;
+
+        ob_flush();
+        flush();
+        ob_end_flush();
+
+        session_write_close();
+
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getMessagesHelper();
+
+        $fwdThreadId = $this->database->select('design', 'fwd_threadid', ['id' => $post['id']]);
+
+        if (!$fwdThreadId) return false;
+
+        $vendorDetails = $this->database->select('vendor', ['id' => ['name', 'email']], ['id' => [$oldVendorId, $post['vendorid']]]);
+
+        $fwdThreadId = reset($fwdThreadId);
+        $threadMessages = ($gmail->getThread($fwdThreadId))->getMessages();
+
+        $firstMessageId = reset($threadMessages)->getId();
+        $lastMessageId = end($threadMessages)->getId();
+
+        $oldVendorDetails = $vendorDetails[$oldVendorId];
+        $newVendorDetails = $vendorDetails[$post['vendorid']];
+
+        $subjectLine = 'CANCEL DESIGN: ' . $post['name'];
+        $gmail->sendEmail(
+            [
+                'name' => $oldVendorDetails['name'],
+                'email' => $oldVendorDetails['email']
+            ],
+            $fwdThreadId ?
+                [
+                    'content' => $subjectLine,
+                    'threadId' => $fwdThreadId,
+                    'messageId' => $lastMessageId
+                ] : $subjectLine,
+            "CANCEL"
+        );
+
+        $send = $gmail->forwardEmail([
+            'name' => $newVendorDetails['name'],
+            'email' => $newVendorDetails['email']
+        ], $firstMessageId);
+
+        if (!$send) error_log("Something went wrong internally while forwarding: " . var_dump($send));
     }
 
     public function findDuplicateAction()

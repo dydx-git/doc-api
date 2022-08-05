@@ -149,13 +149,11 @@ class StatisticsController extends Controller
 
     public function oneTimeClientsAction()
     {
-        echo json_encode($this->oneTimeClients());
-    }
-
-    public function oneTimeClients()
-    {
         $generator = new CompilationsGenerator();
-        return $generator->getOneTimeClients();
+        $data = $generator->getOneTimeClients();
+        echo json_encode($data);
+
+        return $data;
     }
 
     public function monthlyPendingAmountAction()
@@ -305,12 +303,20 @@ class StatisticsController extends Controller
         $employeeId = $this->authenticator->getCurrentEmployeeId();
 
         try {
-            $converter->setFile(__DIR__ . "/../../.calls/$now/$employeeId.csv");
+            $partialFilePath = "/../../.calls/$now/$employeeId.csv";
+            $filePath = __DIR__ . $partialFilePath;
+            if (!file_exists($filePath)) {
+                echo json_encode([]);
+                http_response_code(404);
+                return false;
+            }
+            $converter->setFile($filePath);
             $converter->parse();
             $rawData = $converter->getArray();
 
             $calculator = new AveragesCalculator();
             $result = $calculator->getCallsHistory($rawData);
+            $result['filePath'] = $partialFilePath;
 
             echo json_encode($result);
         } catch (\Throwable $th) {

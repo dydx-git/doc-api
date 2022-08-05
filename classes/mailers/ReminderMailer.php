@@ -17,7 +17,7 @@ class ReminderMailer extends Mailer
 
         $clientsLeaving = $statsController->departingClientsAction();
         $slowerNow = $statsController->slowerClientsAction();
-        $oneTime = $statsController->oneTimeClients();
+        $oneTime = $statsController->oneTimeClientsAction();
 
         $clientsToMail = array_merge(array_column($clientsLeaving, 'id'), array_column($slowerNow, 'id'), array_column($oneTime, 'id'));
 

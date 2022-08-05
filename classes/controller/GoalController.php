@@ -4,13 +4,14 @@ namespace Controller;
 
 use auth\Login;
 use DateTime;
+use MonthlyRevenueChangeCalculator;
 use Readers\GoalsReader;
 use statistics\Comparator;
 use UploadHandler;
 
 class GoalController extends Controller
 {
-    public function readAction(bool $includeAllEmployees = null)
+    public function readAction(bool $includeAllEmployees = null, int $month = null)
     {
         $reader = new GoalsReader();
 
@@ -20,11 +21,16 @@ class GoalController extends Controller
         ];
         $comparator = new Comparator();
 
-        $goals = $reader->read($includeAllEmployees ?? false);
+        $monthlyDayThreshold = 30;
+        $month = $month ?? 0;
+        if ($month == 0) $monthlyDayThreshold = 1;
+        $month *= -1;
+
+        $goals = $reader->Read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, false);
         $finalResult = null;
 
         foreach ($goalTypeToFunctionMapping as $key => $value) {
-            $results[$key] = call_user_func(array($comparator, $value));
+            $results[$key] = call_user_func_array([$comparator, $value], [$month, $monthlyDayThreshold]);
             $zeroGoalAchievedEmployee = array_diff(array_keys($goals), array_column($results[$key], 'id'));
             foreach ($zeroGoalAchievedEmployee as $value) {
                 $results[$key][] = [
@@ -63,11 +69,23 @@ class GoalController extends Controller
         return $finalResult;
     }
 
-    public function createOrUpdateAction()
+    public function markFileAsFinalAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        $filePath = __DIR__ .  $post['filePath'];
+        $pathInfo = pathinfo($filePath);
+        $newFilePath = $pathInfo['dirname'] . DIRECTORY_SEPARATOR . $pathInfo['filename'] . '-final.' . $pathInfo['extension'];
+        if (!copy($filePath, $newFilePath)) {
+            http_response_code(500);
+        }
+    }
+
+    public function createOrUpdateAction(int $month = 0)
     {
         $reader = new GoalsReader();
 
-        $goalCreationLimitDate = 10;
+        $goalCreationLimitDate = 20;
+        $increaseDesignCountBy = 30;
 
         if ((new DateTime())->format('d') > $goalCreationLimitDate) {
             echo json_encode("");
@@ -84,7 +102,16 @@ class GoalController extends Controller
             return $goals;
         }
         $goals = $reader->readLastCompletedGoal();
+
+        if (!$goals) {
+            echo json_encode("");
+            http_response_code(404);
+            return false;
+        }
+
         $lastCompletedGoalMonth = $goals['monthsSince'];
+
+        $increaseDesignCountBy /= $goals['monthsSince'];
 
         if ($reader->isStreakActive($goals)) {
             $goals['reward'] += 500;
@@ -93,6 +120,14 @@ class GoalController extends Controller
         } else if ($lastCompletedGoalMonth != 2) {
             $goals['reward'] -= round($goals['reward'] * $lastCompletedGoalMonth / 10); // replace this with a worthy metric
         }
+
+        $designCountWithoutIncrease = $goals['designcount'];
+
+        $seasonsCalculator = new MonthlyRevenueChangeCalculator();
+        $seasonalChange = $seasonsCalculator->getPercentChange(new DateTime(), new DateTime('-1 month'));
+        if ($seasonalChange < 0) $goals['designcount'] += $increaseDesignCountBy;
+        $goals['designcount'] += round($designCountWithoutIncrease * $seasonalChange / 100);
+        $goals['clientcount']++;
         $goals['action'] = 'Create';
         echo json_encode($goals);
         return $goals;
@@ -100,8 +135,9 @@ class GoalController extends Controller
 
     public function writeAction()
     {
-        $goals = $this->readAction(true);
         $lastMonth = new DateTime('-1 month');
+        $goals = $this->readAction(true, 1);
+        $goals = $goals ?? [];
 
         try {
             foreach ($goals as $employeeid => $goal) {
@@ -121,7 +157,7 @@ class GoalController extends Controller
             http_response_code(500);
             return false;
         }
-        echo json_encode('false');
+        echo json_encode('true');
         return true;
     }
 

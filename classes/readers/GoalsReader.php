@@ -4,13 +4,12 @@ namespace Readers;
 
 use auth\Login;
 use DateTime;
-use Google\Service\AdExchangeBuyerII\Date;
 use statistics\Comparator;
 use utilities\WorkTimeCalculator;
 
 class GoalsReader extends Reader
 {
-    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 5, bool $approvedOnly = true): array
+    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 3, bool $approvedOnly = true): array
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
@@ -56,15 +55,24 @@ class GoalsReader extends Reader
         $comparator = new Comparator();
         $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount();
         $employeeDesignCount = reset($employeeDesignCount)['count'];
-        $employeeNewClients = $comparator->getEmployeeNewClients();
+        $employeeNewClients = $comparator->getEmployeeNewClients($month);
         $employeeClientCount = array_filter($employeeNewClients, function ($item) use ($goals) {
-            return (!is_null($goals['invoicethreshold']) && !is_null($item['invoiceAmount'])) ? $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']) : false;
+            return ($goals && !is_null($goals['invoicethreshold']) && !is_null($item['invoiceAmount'])) ? $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']) : false;
         });
+        if (!$goals) return [
+            'isStreak' => false,
+            'designCountGoal' => false,
+            'clientCountGoal' => false,
+            'designCountGoalCompleted' => 0,
+            'clientCountGoalCompleted' => 0
+        ];
 
         return [
             'isStreak' => $this->isStreakActive($goals),
             'designCountGoal' => $this->isGoalComplete($goals['designcount'], $employeeDesignCount),
-            'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount))
+            'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount)),
+            'designCountGoalCompleted' => $this->getPercentage($goals['designcount'], $employeeDesignCount),
+            'clientCountGoalCompleted' => $this->getPercentage($goals['clientcount'], count($employeeClientCount))
         ];
     }
 
@@ -95,7 +103,7 @@ class GoalsReader extends Reader
         return $goals;
     }
 
-    public function isStreakActive(array $goals): bool
+    public function isStreakActive(): bool
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
@@ -126,7 +134,13 @@ class GoalsReader extends Reader
         if ($b == 0) return false;
 
         $thresholdPercentage = $this->getThresholdPercentage($date);
-        return ($a - $b / $b) * 100 >= $thresholdPercentage;
+        return $this->getPercentage($a, $b) >= $thresholdPercentage;
+    }
+
+    private function getPercentage(int $a, int $b): float
+    {
+        if ($b == 0) return 0;
+        return ($b / $a) * 100;
     }
 
     private function getThresholdPercentage(DateTime $date = null): int
