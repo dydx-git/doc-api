@@ -21,12 +21,15 @@ class PayrollReader extends Reader
 
         if ($savedPayroll) return $savedPayroll;
 
+        $reader = new GoalsReader();
+
         return [
             'basicPay' => $this->BasicPay(),
             'invoiceRevenue' => $this->InvoiceRevenue($date),
             'incentives' => [
                 'goal' => $this->GoalsIncentive(),
-                'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction()) * 2
+                'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction()) * 2,
+                'callMinutes' => $reader->getFinalCallMinutes($date)
             ]
         ];
     }
@@ -107,6 +110,8 @@ class PayrollReader extends Reader
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
 
+        $reader = new GoalsReader();
+
         $data = $this->database->select(
             'payslip',
             [
@@ -124,6 +129,7 @@ class PayrollReader extends Reader
 
         $data['InvoiceRevenue'] = $this->InvoiceRevenue($date, true);
         $data['basicPay'] = $this->BasicPay();
+        $data['callMinutes'] = $reader->getFinalCallMinutes($date);
 
         return $data;
     }

@@ -292,35 +292,41 @@ class StatisticsController extends Controller
             echo json_encode(reset($clientRevenueAmount)['value']);
             return reset($clientRevenueAmount)['value'];
         }
+        echo json_encode(0);
         return 0;
     }
 
-    public function callsHistoryAggregateAction()
+    public function callsHistoryAggregateAction(int $month = null): bool|array
     {
         $converter = new CSVToArray(";");
 
-        $now = (new DateTime('-1 month'))->format('Y-m');
-        $employeeId = $this->authenticator->getCurrentEmployeeId();
+        $month = $month ?? -1;
+        $now = new DateTime("$month month");
+
+        $calculator = new WorkTimeCalculator();
 
         try {
-            $partialFilePath = "/../../.calls/$now/$employeeId.csv";
-            $filePath = __DIR__ . $partialFilePath;
-            if (!file_exists($filePath)) {
-                echo json_encode([]);
+            $filePathInfo = $calculator->getCsvFilePath($now);
+            if (!$filePathInfo) {
                 http_response_code(404);
                 return false;
             }
-            $converter->setFile($filePath);
+            $converter->setFile(__DIR__ . $filePathInfo['partial']);
             $converter->parse();
             $rawData = $converter->getArray();
 
             $calculator = new AveragesCalculator();
             $result = $calculator->getCallsHistory($rawData);
-            $result['filePath'] = $partialFilePath;
+            $result['filePath'] = $filePathInfo['finalPartial'];
 
             echo json_encode($result);
+
+            return $result;
         } catch (\Throwable $th) {
-            echo json_encode($th->getMessage());
+            echo json_encode("");
+            error_log($th->getMessage());
+            http_response_code(500);
+            return false;
         }
     }
 

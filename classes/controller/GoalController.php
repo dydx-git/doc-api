@@ -8,6 +8,7 @@ use MonthlyRevenueChangeCalculator;
 use Readers\GoalsReader;
 use statistics\Comparator;
 use UploadHandler;
+use utilities\WorkTimeCalculator;
 
 class GoalController extends Controller
 {
@@ -195,6 +196,7 @@ class GoalController extends Controller
             'designcount' => $post['designcount'],
             'employeeid' => $employeeId,
             'reward' => $post['reward'],
+            'call_minutes' => $post['callMinutes'],
             'date' => (new DateTime())->format('Y-m-04'),
             'approved' => 0
         ];

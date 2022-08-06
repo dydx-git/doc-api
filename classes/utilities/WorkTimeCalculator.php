@@ -2,8 +2,10 @@
 
 namespace utilities;
 
+use auth\Login;
 use DateTime;
 use Exception;
+use Google\Service\Logging\Resource\Logs;
 
 class WorkTimeCalculator
 {
@@ -49,6 +51,29 @@ class WorkTimeCalculator
         return ['baseTime' => $baseTime, 'endTime' => $endTime];
     }
 
+    public function getCsvFilePath(DateTime $dateTime): bool|array
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+        $date = $dateTime->format('Y-m');
+
+        $partialFilePath = "/../../.calls/$date/$employeeId.csv";
+        $partialFinalFilePath = "/../../.calls/$date/$employeeId-final.csv";
+        $filePath = __DIR__ . $partialFilePath;
+        $finalFilePath = __DIR__ . $partialFinalFilePath;
+
+        if (!file_exists($filePath)) {
+            echo json_encode([]);
+            http_response_code(404);
+            return false;
+        }
+
+        return [
+            'partial' => $partialFilePath,
+            'finalPartial' => file_exists($finalFilePath) ? $partialFinalFilePath : false
+        ];
+    }
+
     //function that calculates the holidays for any given year
     public static function getFederalHolidaysForYear($year)
     {
@@ -79,9 +104,10 @@ class WorkTimeCalculator
         return $nonWorkingDays;
     }
 
-    private static function getYearsInBetween(DateTime $startDate, DateTime $endDate) {
+    private static function getYearsInBetween(DateTime $startDate, DateTime $endDate)
+    {
         $result = [];
-        for ($currentYear = (int) $startDate->format('Y'); $currentYear <= (int) $endDate->format('Y'); $currentYear++) { 
+        for ($currentYear = (int) $startDate->format('Y'); $currentYear <= (int) $endDate->format('Y'); $currentYear++) {
             $result[] = $currentYear;
         }
         return $result;
@@ -90,7 +116,7 @@ class WorkTimeCalculator
     public static function getWorkingDays(DateTime $startDate, DateTime $endDate)
     {
         // do strtotime calculations just once
-        
+
         if ($startDate > $endDate) {
             throw new Exception("startDate is greater than endDate", 1);
             return false;
@@ -100,7 +126,7 @@ class WorkTimeCalculator
         foreach ($yearsInBetween as $year) {
             $holidays = array_merge(self::getFederalHolidaysForYear($year), $holidays);
         }
-        
+
         $startDate = $startDate->getTimestamp();
         $endDate = $endDate->getTimestamp();
 

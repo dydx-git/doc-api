@@ -24,16 +24,26 @@ class PayrollWriter extends Writer
                 ]
             );
             $auth = new Login();
+            $employeeId = $auth->getCurrentEmployeeId();
+
             $this->database->insert(
                 'payslip',
                 [
                     'date' => $date,
                     'leaves' => $data['leaves'],
-                    'employeeId' => $auth->getCurrentEmployeeId(),
+                    'employeeId' => $employeeId,
                     'incentives' => $data['incentives'],
                     'commission' => $data['commission'],
-                    'salary' => $data['salary']
+                    'salary' => $data['salary'],
+                    'call_minutes' => $data['callMinutes']
                 ]
+            );
+            $this->database->update(
+                'goal',
+                [
+                    'call_minutes' => $data['callMinutesTarget']
+                ],
+                ['date' => $date, 'employeeid' => $employeeId]
             );
 
             return true;

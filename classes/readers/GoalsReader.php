@@ -3,6 +3,7 @@
 namespace Readers;
 
 use auth\Login;
+use Controller\StatisticsController;
 use DateTime;
 use statistics\Comparator;
 use utilities\WorkTimeCalculator;
@@ -34,6 +35,7 @@ class GoalsReader extends Reader
                 'invoicethreshold',
                 'date',
                 'reward',
+                'call_minutes',
                 'employeeid'
             ]
         ], $whereParameter);
@@ -50,11 +52,11 @@ class GoalsReader extends Reader
 
     public function isLastMonthGoalComplete(int $month = -1)
     {
-        $goals = $this->Read(false, $month, 25);
+        $goals = $this->Read(false, $month);
         $goals = reset($goals);
         $comparator = new Comparator();
-        $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount();
-        $employeeDesignCount = reset($employeeDesignCount)['count'];
+        $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount($month);
+        $employeeDesignCount = $employeeDesignCount ? reset($employeeDesignCount)['count'] : 0;
         $employeeNewClients = $comparator->getEmployeeNewClients($month);
         $employeeClientCount = array_filter($employeeNewClients, function ($item) use ($goals) {
             return ($goals && !is_null($goals['invoicethreshold']) && !is_null($item['invoiceAmount'])) ? $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']) : false;
@@ -127,6 +129,25 @@ class GoalsReader extends Reader
         }
 
         return true;
+    }
+
+    public function getFinalCallMinutes(DateTime $date): bool|float
+    {
+        $calculator = new WorkTimeCalculator();
+
+        $filePathInfo = $calculator->getCsvFilePath($date);
+        if (!$filePathInfo || !$filePathInfo['finalPartial']) {
+            http_response_code(404);
+            return 0;
+        }
+
+        $statsController = new StatisticsController();
+        $data = $statsController->callsHistoryAggregateAction($date->format('-m'));
+
+        if ($data) return $data['totalMinutes'];
+
+        http_response_code(404);
+        return 0;
     }
 
     private function isGoalComplete(int $a, int $b, DateTime $date = null): bool
