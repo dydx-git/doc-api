@@ -227,10 +227,11 @@ class StatisticsController extends Controller
         echo json_encode($comparator->getVendorSpecificSummary($id, $date));
     }
 
-    public function workingDaysAction($id = '')
+    public function workingDaysAction($id = null)
     {
+        $id ??= 0;
         $firstDay = new DateTime("first day of -$id months");
-        $lastDay = new DateTime("last day of -1 months");
+        $lastDay = new DateTime("last day of -$id months");
 
         echo json_encode(WorkTimeCalculator::getWorkingDays($firstDay, $lastDay));
     }

@@ -28,7 +28,7 @@ class MonthlyRevenueChangeCalculator
     {
         $date1Rev = $this->monthlyRevenueData[$date1->format('m')];
         $date2Rev = $this->monthlyRevenueData[$date2->format('m')];
-        $result = round(($date2Rev - $date1Rev) / $date1Rev, 2);
+        $result = ($date2Rev - $date1Rev) / $date1Rev;
 
         return $result * 100;
     }
