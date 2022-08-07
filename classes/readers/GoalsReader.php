@@ -92,19 +92,6 @@ class GoalsReader extends Reader
         return false;
     }
 
-    public function readLastCompletedGoal()
-    {
-        $month = $this->monthsSinceLastGoalCompleted();
-        if (!$month) return false;
-
-        $goals = $this->Read(false, $month * -1, 30);
-
-        if ($goals) $goals = reset($goals);
-
-        $goals['monthsSince'] = $month;
-        return $goals;
-    }
-
     public function isStreakActive(): bool
     {
         $auth = new Login();

@@ -56,6 +56,7 @@ class GoalController extends Controller
                 $finalResult[$result['id']][$key . 'Diff'] = ($employeeGoal == 10000) ? 0 : $result['count'];
                 $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000) ? 0 : $employeeGoal;
                 $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
+                $finalResult[$result['id']]['reward'] = array_key_exists('reward', $employeeGoalData) ? $employeeGoalData['reward'] : 0;
                 if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name']))
                     $finalResult[$result['id']]['name'] = $result['name'];
             }
@@ -81,12 +82,13 @@ class GoalController extends Controller
         }
     }
 
-    public function createOrUpdateAction(int $month = 0)
+    public function createOrUpdateAction()
     {
         $reader = new GoalsReader();
 
-        $goalCreationLimitDate = 20;
+        $goalCreationLimitDate = 10;
         $increaseDesignCountBy = 30;
+        $increaseClientCountBy = 1;
 
         if ((new DateTime())->format('d') > $goalCreationLimitDate) {
             echo json_encode("");
@@ -102,7 +104,7 @@ class GoalController extends Controller
             echo json_encode($goals);
             return $goals;
         }
-        $goals = $reader->readLastCompletedGoal();
+        $goals = $this->readLastCompletedGoal();
 
         if (!$goals) {
             echo json_encode("");
@@ -119,18 +121,54 @@ class GoalController extends Controller
         } else if ($lastCompletedGoalMonth == 1) {
             $goals['reward'] += 200;
         } else if ($lastCompletedGoalMonth != 2) {
-            $goals['reward'] -= round($goals['reward'] * $lastCompletedGoalMonth / 10); // replace this with a worthy metric
+            $goals['reward'] -= round($goals['reward'] * $lastCompletedGoalMonth / (10*2)); // replace this with a worthy metric
         }
 
-        $designCountWithoutIncrease = $goals['designcount'];
+        $designCountWithoutIncrease = $goals['designcountGoal'];
 
         $seasonsCalculator = new MonthlyRevenueChangeCalculator();
-        $seasonalChange = $seasonsCalculator->getPercentChange(new DateTime(), new DateTime('-1 month'));
-        if ($seasonalChange < 0) $goals['designcount'] += $increaseDesignCountBy;
-        $goals['designcount'] += round($designCountWithoutIncrease * $seasonalChange / 100);
-        $goals['clientcount']++;
+        $seasonalChange = $seasonsCalculator->getPercentChange(new DateTime("-$lastCompletedGoalMonth month"), new DateTime());
+        if ($seasonalChange < 0) $goals['designcountGoal'] += $increaseDesignCountBy;
+        $goals['designcountGoal'] += round($designCountWithoutIncrease * $seasonalChange / 100);
+        
+        $goals = $this->adjustMetricByPreviousPerformance($goals);
+        $goals['clientcountGoal'] += $increaseClientCountBy;
+        
         $goals['action'] = 'Create';
+
+        ob_clean();
+        
         echo json_encode($goals);
+        return $goals;
+    }
+
+    private function adjustMetricByPreviousPerformance(array $goals) 
+    {
+        
+        $reward = $goals['reward'];
+        $designCount = $goals['designcountGoal'];
+        $clientCount = $goals['clientcountGoal'];
+
+        $reward *= $goals['designcountPercentage'] / 100;
+        $designCount *= $goals['designcountPercentage'] / 100;
+        $clientCount *= $goals['clientcountPercentage'] / 100;
+
+        if ($designCount > 50) $goals['reward'] = round($reward);
+        $goals['designcountGoal'] = round($designCount);
+        $goals['clientcountGoal'] = round($clientCount);
+
+        return $goals;
+    }
+
+    private function readLastCompletedGoal()
+    {
+        $reader = new GoalsReader();
+        $month = $reader->monthsSinceLastGoalCompleted();
+        if (!$month) return false;
+
+        $goals = $this->readAction(false, $month, 30);
+
+        $goals['monthsSince'] = $month;
         return $goals;
     }
 
