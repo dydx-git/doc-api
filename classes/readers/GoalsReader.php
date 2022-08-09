@@ -10,7 +10,7 @@ use utilities\WorkTimeCalculator;
 
 class GoalsReader extends Reader
 {
-    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 3, bool $approvedOnly = true): array
+    public function Read(bool $getAllEmployeeGoals = false, int $monthFromNow = -1, $monthThresholdDate = 30, bool $approvedOnly = true): array
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
@@ -52,7 +52,7 @@ class GoalsReader extends Reader
 
     public function isLastMonthGoalComplete(int $month = -1)
     {
-        $goals = $this->Read(false, $month);
+        $goals = $this->Read(false, $month, 30);
         $goals = reset($goals);
         $comparator = new Comparator();
         $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount($month, 30);

@@ -147,11 +147,13 @@ class GoalController extends Controller
         $comparator = new Comparator();
         $designCountResult = $comparator->getEmployeeLastMonthDesignCount(-1, 30);
         $designCountResult = (count($designCountResult) == 1 ? reset($designCountResult) : 0);
-        if ($designCountResult) $designCount = array_key_exists('count', $designCountResult) ? $designCountResult['count'] : 0;
+        $designCount = 0;
+        if ($designCountResult && array_key_exists('count', $designCountResult)) $designCount = $designCountResult['count'];
 
         $clientCountResult = $comparator->getClientCountByEmployeeLastMonth(-1, 30);
         $clientCountResult = (count($clientCountResult) == 1 ? reset($clientCountResult) : 0);
-        if ($clientCountResult) $clientCount = array_key_exists('count', $clientCountResult) ? $clientCountResult['count'] : 0;
+        $clientCount = 0;
+        if ($clientCountResult && array_key_exists('count', $clientCountResult)) $clientCount = $clientCountResult['count'];
         
         $reward = $goals['reward'];
         $designCountGoal = $goals['designcountGoal'];
