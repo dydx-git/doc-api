@@ -25,8 +25,10 @@ class GoalController extends Controller
         $monthlyDayThreshold = 30;
         $month = $month ?? 0;
         $month *= -1;
+        if ($month === 0) $approvedOnly = true;
+        else $approvedOnly = false;
 
-        $goals = $reader->Read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, false);
+        $goals = $reader->Read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, $approvedOnly);
         $finalResult = null;
 
         foreach ($goalTypeToFunctionMapping as $key => $value) {
