@@ -24,7 +24,6 @@ class GoalController extends Controller
 
         $monthlyDayThreshold = 30;
         $month = $month ?? 0;
-        if ($month == 0) $monthlyDayThreshold = 1;
         $month *= -1;
 
         $goals = $reader->Read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, false);
@@ -121,7 +120,7 @@ class GoalController extends Controller
         } else if ($lastCompletedGoalMonth == 1) {
             $goals['reward'] += 200;
         } else if ($lastCompletedGoalMonth != 2) {
-            $goals['reward'] -= round($goals['reward'] * ($lastCompletedGoalMonth-1) / (10*2)); // replace this with a worthy metric
+            $goals['reward'] -= round($goals['reward'] * ($lastCompletedGoalMonth - 1) / (10 * 2)); // replace this with a worthy metric
         }
 
         if ($goals['reward'] <= 0) $goals['reward'] = 200;
@@ -132,18 +131,18 @@ class GoalController extends Controller
         $seasonalChange = $seasonsCalculator->getPercentChange(new DateTime("-$lastCompletedGoalMonth month"), new DateTime());
         if ($seasonalChange < 0) $goals['designcountGoal'] += $increaseDesignCountBy;
         $goals['designcountGoal'] += round($designCountWithoutIncrease * $seasonalChange / 100);
-        
+
         $goals = $this->adjustMetricByPreviousPerformance($goals);
-        
+
         $goals['action'] = 'Create';
 
         ob_clean();
-        
+
         echo json_encode($goals);
         return $goals;
     }
 
-    private function adjustMetricByPreviousPerformance(array $goals) 
+    private function adjustMetricByPreviousPerformance(array $goals)
     {
         $comparator = new Comparator();
         $designCountResult = $comparator->getEmployeeLastMonthDesignCount(-1, 30);
@@ -155,7 +154,7 @@ class GoalController extends Controller
         $clientCountResult = (count($clientCountResult) == 1 ? reset($clientCountResult) : 0);
         $clientCount = 0;
         if ($clientCountResult && array_key_exists('count', $clientCountResult)) $clientCount = $clientCountResult['count'];
-        
+
         $reward = $goals['reward'];
         $designCountGoal = $goals['designcountGoal'];
         $clientCountGoal = $goals['clientcountGoal'];

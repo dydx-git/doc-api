@@ -71,8 +71,8 @@ class GoalsReader extends Reader
         return [
             'designCountGoal' => $this->isGoalComplete($goals['designcount'], $employeeDesignCount),
             'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount)),
-            'designCountGoalCompleted' => $this->getPercentage($goals['designcount'], $employeeDesignCount),
-            'clientCountGoalCompleted' => $this->getPercentage($goals['clientcount'], count($employeeClientCount))
+            'designCountGoalCompleted' => $this->getPercentage($employeeDesignCount, $goals['designcount']),
+            'clientCountGoalCompleted' => $this->getPercentage(count($employeeClientCount), $goals['clientcount'])
         ];
     }
 
@@ -147,7 +147,7 @@ class GoalsReader extends Reader
     private function getPercentage(int $a, int $b): float
     {
         if ($b == 0) return 0;
-        return ($b / $a) * 100;
+        return ($a / $b) * 100;
     }
 
     private function getThresholdPercentage(DateTime $date = null): int
