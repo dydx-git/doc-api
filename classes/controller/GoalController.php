@@ -6,9 +6,9 @@ use auth\Login;
 use DateTime;
 use MonthlyRevenueChangeCalculator;
 use Readers\GoalsReader;
+use statistics\CalculationHelper;
 use statistics\Comparator;
 use UploadHandler;
-use utilities\WorkTimeCalculator;
 
 class GoalController extends Controller
 {
@@ -51,12 +51,12 @@ class GoalController extends Controller
                 } else {
                     $employeeGoal = $employeeGoalData[$key];
                 }
-                $diff = $employeeGoal - $result['count'];
-                $finalResult[$result['id']][$key . 'Percentage'] = $diff <= 0 ? 100 : round($result['count'] * 100 / $employeeGoal, 1);
+                $finalResult[$result['id']][$key . 'Percentage'] = round($result['count'] * 100 / $employeeGoal, 1);
                 $finalResult[$result['id']][$key . 'Diff'] = ($employeeGoal == 10000) ? 0 : $result['count'];
                 $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000) ? 0 : $employeeGoal;
                 $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
                 $finalResult[$result['id']]['reward'] = array_key_exists('reward', $employeeGoalData) ? $employeeGoalData['reward'] : 0;
+                $finalResult[$result['id']]['date'] = array_key_exists('date', $employeeGoalData) ? $employeeGoalData['date'] : 0;
                 if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name']))
                     $finalResult[$result['id']]['name'] = $result['name'];
             }
@@ -88,7 +88,6 @@ class GoalController extends Controller
 
         $goalCreationLimitDate = 10;
         $increaseDesignCountBy = 30;
-        $increaseClientCountBy = 1;
 
         if ((new DateTime())->format('d') > $goalCreationLimitDate) {
             echo json_encode("");
@@ -121,8 +120,10 @@ class GoalController extends Controller
         } else if ($lastCompletedGoalMonth == 1) {
             $goals['reward'] += 200;
         } else if ($lastCompletedGoalMonth != 2) {
-            $goals['reward'] -= round($goals['reward'] * $lastCompletedGoalMonth / (10*2)); // replace this with a worthy metric
+            $goals['reward'] -= round($goals['reward'] * ($lastCompletedGoalMonth-1) / (10*2)); // replace this with a worthy metric
         }
+
+        if ($goals['reward'] <= 0) $goals['reward'] = 200;
 
         $designCountWithoutIncrease = $goals['designcountGoal'];
 
@@ -132,7 +133,6 @@ class GoalController extends Controller
         $goals['designcountGoal'] += round($designCountWithoutIncrease * $seasonalChange / 100);
         
         $goals = $this->adjustMetricByPreviousPerformance($goals);
-        $goals['clientcountGoal'] += $increaseClientCountBy;
         
         $goals['action'] = 'Create';
 
@@ -144,18 +144,31 @@ class GoalController extends Controller
 
     private function adjustMetricByPreviousPerformance(array $goals) 
     {
+        $comparator = new Comparator();
+        $designCountResult = $comparator->getEmployeeLastMonthDesignCount(-1, 30);
+        $designCountResult = (count($designCountResult) == 1 ? reset($designCountResult) : 0);
+        if ($designCountResult) $designCount = array_key_exists('count', $designCountResult) ? $designCountResult['count'] : 0;
+
+        $clientCountResult = $comparator->getClientCountByEmployeeLastMonth(-1, 30);
+        $clientCountResult = (count($clientCountResult) == 1 ? reset($clientCountResult) : 0);
+        if ($clientCountResult) $clientCount = array_key_exists('count', $clientCountResult) ? $clientCountResult['count'] : 0;
         
         $reward = $goals['reward'];
-        $designCount = $goals['designcountGoal'];
-        $clientCount = $goals['clientcountGoal'];
+        $designCountGoal = $goals['designcountGoal'];
+        $clientCountGoal = $goals['clientcountGoal'];
 
-        $reward *= $goals['designcountPercentage'] / 100;
-        $designCount *= $goals['designcountPercentage'] / 100;
-        $clientCount *= $goals['clientcountPercentage'] / 100;
+        // from ln 162-168, I think I'm eliminating $designCountGoal by first dividing then multiplying it. so it's basically the avg already
+        $designCountToGoalRatio = (($designCount + $goals['designcountDiff']) / 2) / $designCountGoal;
+        $clientCountToGoalRatio = (($clientCount + $goals['clientcountDiff']) / 2) / $clientCountGoal;
+        if ($designCountToGoalRatio) {
+            $reward *= $designCountToGoalRatio;
+            $designCountGoal *= $designCountToGoalRatio;
+        }
+        if ($clientCountToGoalRatio) $clientCountGoal *= $clientCountToGoalRatio;
 
-        if ($designCount > 50) $goals['reward'] = round($reward);
-        $goals['designcountGoal'] = round($designCount);
-        $goals['clientcountGoal'] = round($clientCount);
+        if ($designCountGoal > 50) $goals['reward'] = CalculationHelper::roundUpToNearestHundred($reward);
+        $goals['designcountGoal'] = (int)$designCountGoal;
+        $goals['clientcountGoal'] = round($clientCountGoal);
 
         return $goals;
     }
@@ -166,7 +179,7 @@ class GoalController extends Controller
         $month = $reader->monthsSinceLastGoalCompleted();
         if (!$month) return false;
 
-        $goals = $this->readAction(false, $month, 30);
+        $goals = $this->readAction(false, $month);
 
         $goals['monthsSince'] = $month;
         return $goals;
@@ -229,9 +242,9 @@ class GoalController extends Controller
         $employeeId = $auth->getCurrentEmployeeId();
 
         $data = [
-            'clientcount' => $post['clientcount'],
+            'clientcount' => round($post['clientcount']),
             'invoicethreshold' => 10,
-            'designcount' => $post['designcount'],
+            'designcount' => round($post['designcount']),
             'employeeid' => $employeeId,
             'reward' => $post['reward'],
             'call_minutes' => $post['callMinutes'],
@@ -255,9 +268,9 @@ class GoalController extends Controller
         $result = $this->database->update(
             'client',
             [
-                'designcount' => $post['designcount'],
-                'clientcount' => $post['clientcount'],
-                'invoicethreshold' => 10
+                'designcount' => round($post['designcount']),
+                'clientcount' => round($post['clientcount']),
+                'reward' => round($post['reward'])
             ],
             [
                 'id' => $post['id']

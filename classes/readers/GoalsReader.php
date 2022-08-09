@@ -55,7 +55,7 @@ class GoalsReader extends Reader
         $goals = $this->Read(false, $month);
         $goals = reset($goals);
         $comparator = new Comparator();
-        $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount($month);
+        $employeeDesignCount = $comparator->getEmployeeLastMonthDesignCount($month, 30);
         $employeeDesignCount = $employeeDesignCount ? reset($employeeDesignCount)['count'] : 0;
         $employeeNewClients = $comparator->getEmployeeNewClients($month);
         $employeeClientCount = array_filter($employeeNewClients, function ($item) use ($goals) {

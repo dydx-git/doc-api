@@ -107,6 +107,11 @@ class CalculationHelper
         return  $result == 0 ? 1 : $result;
     }
 
+    public static function roundUpToNearestHundred(float $val) 
+    {
+        return ceil($val / 100) * 100;
+    }
+
     public static function convertTimeStringToSeconds(string $timeString)
     {
         $seconds = date("H", strtotime($timeString)) * 60 * 60;
