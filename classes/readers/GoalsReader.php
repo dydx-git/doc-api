@@ -62,7 +62,6 @@ class GoalsReader extends Reader
             return ($goals && !is_null($goals['invoicethreshold']) && !is_null($item['invoiceAmount'])) ? $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']) : false;
         });
         if (!$goals) return [
-            'isStreak' => false,
             'designCountGoal' => false,
             'clientCountGoal' => false,
             'designCountGoalCompleted' => 0,
@@ -70,7 +69,6 @@ class GoalsReader extends Reader
         ];
 
         return [
-            'isStreak' => $this->isStreakActive($goals),
             'designCountGoal' => $this->isGoalComplete($goals['designcount'], $employeeDesignCount),
             'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount)),
             'designCountGoalCompleted' => $this->getPercentage($goals['designcount'], $employeeDesignCount),
@@ -80,10 +78,13 @@ class GoalsReader extends Reader
 
     public function monthsSinceLastGoalCompleted()
     {
+        $isStreak = $this->isStreakActive();
+        if ($isStreak) return -1;
+
         for ($i = -1; $i > -24; $i--) {
             $result = $this->isLastMonthGoalComplete($i);
 
-            if ($result['isStreak'] || $result['designCountGoal']) {
+            if ($result['designCountGoal']) {
                 return $i * -1;
             }
             continue;
@@ -135,12 +136,12 @@ class GoalsReader extends Reader
         return 0;
     }
 
-    private function isGoalComplete(int $a, int $b, DateTime $date = null): bool
+    public function isGoalComplete(int $val, int $goal, DateTime $date = null): bool
     {
-        if ($b == 0) return false;
+        if ($goal == 0) return false;
 
         $thresholdPercentage = $this->getThresholdPercentage($date);
-        return $this->getPercentage($a, $b) >= $thresholdPercentage;
+        return $this->getPercentage($val, $goal) >= $thresholdPercentage;
     }
 
     private function getPercentage(int $a, int $b): float

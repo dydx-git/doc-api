@@ -52,8 +52,9 @@ class GoalController extends Controller
                     $employeeGoal = $employeeGoalData[$key];
                 }
                 $finalResult[$result['id']][$key . 'Percentage'] = round($result['count'] * 100 / $employeeGoal, 1);
-                $finalResult[$result['id']][$key . 'Diff'] = ($employeeGoal == 10000) ? 0 : $result['count'];
-                $finalResult[$result['id']][$key . 'Goal'] = ($employeeGoal == 10000) ? 0 : $employeeGoal;
+                $finalResult[$result['id']][$key . 'Diff'] = $result['count'];
+                $finalResult[$result['id']][$key . 'Goal'] = $employeeGoal;
+                $finalResult[$result['id']]['is' . $key . 'GoalComplete'] = $reader->isGoalComplete($result['count'], $employeeGoal);
                 $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
                 $finalResult[$result['id']]['reward'] = array_key_exists('reward', $employeeGoalData) ? $employeeGoalData['reward'] : 0;
                 $finalResult[$result['id']]['date'] = array_key_exists('date', $employeeGoalData) ? $employeeGoalData['date'] : 0;
@@ -115,7 +116,7 @@ class GoalController extends Controller
 
         $increaseDesignCountBy /= $goals['monthsSince'];
 
-        if ($reader->isStreakActive($goals)) {
+        if ($reader->isStreakActive()) {
             $goals['reward'] += 500;
         } else if ($lastCompletedGoalMonth == 1) {
             $goals['reward'] += 200;
