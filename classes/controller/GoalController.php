@@ -245,6 +245,13 @@ class GoalController extends Controller
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
 
+        $hasGoal = $this->database->has('goal', ['employeeid' => $employeeId, 'date' => (new DateTime())->format('Y-m-04')]);
+
+        if ($hasGoal) {
+            http_response_code(403);
+            return false;
+        }
+
         $data = [
             'clientcount' => round($post['clientcount']),
             'invoicethreshold' => 10,
