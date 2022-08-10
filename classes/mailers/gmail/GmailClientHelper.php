@@ -424,64 +424,21 @@ class GmailClientHelper
         return $this->service->users_threads->modify('me', $threadId, $request);
     }
 
-    public function suggestCompletedDesigns()
+    public function getThreadLastMessageId(string $threadId) 
     {
-        $dateRange = ['baseTime' => new DateTime('-20 days'), 'endTime' => new DateTime('+1 day')];
-        $fuzzy = $this->initializeSearch($dateRange, [
-            'design.id(id)',
-            'design.name(design(name))',
-            'status'
-        ]);
-        $designsStatus = array_column($fuzzy->getSearchData(), 'status', 'id');
+        $result = $this->getMessagesFromThreadId($threadId);
+        return end($result);
+    }
 
-        $relevantThreadIds = $this->getLocalSavedMessageIdsGroupedByThreadsWithinARange(['baseTime' => new DateTime('-2 days'), 'endTime' => new DateTime('+1 day')], false);
+    public function getThreadFirstMessageId(string $threadId) 
+    {
+        $result = $this->getMessagesFromThreadId($threadId);
+        return reset($result);
+    }
 
-        if (!$relevantThreadIds) {
-            echo json_encode('no threads found');
-            return false;
-        }
-
-        $unsuccessfulSearchTerms = ['re: any new orders?', 'any new orders?'];
-        $verifiedCompletedDesignIds = [];
-        foreach ($relevantThreadIds as $threadId => $messageIds) {
-            $messagesDetail = $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME());
-
-            foreach ($messagesDetail as $detail) {
-                if (!$detail) {
-                    continue;
-                }
-                if (!$this->isDesignComplete(array_column($detail['attachments'], 'filename'))) {
-                    continue;
-                }
-                foreach ($detail['designName'] as $possibleDesignName) {
-                    $possibleDesignName = $this->removeJunkEmailTagsAndCommonJobWords($possibleDesignName);
-
-                    if ($this->isNameInvalid($possibleDesignName, $unsuccessfulSearchTerms)) {
-                        $unsuccessfulSearchTerms[] = $possibleDesignName;
-                        continue;
-                    }
-
-                    [$results, $unsuccessfulSearchTerms] = $fuzzy->iterativeBreakSearch($possibleDesignName, $unsuccessfulSearchTerms);
-
-                    if (!$results) {
-                        continue;
-                    }
-
-                    foreach ($results as $result) {
-                        $designId = $result[0]['id'];
-                        if ($designsStatus[$designId] == 0) {
-                            echo $designsStatus[$designId];
-                            echo " ";
-                        }
-                        if (!in_array($designId, $verifiedCompletedDesignIds) && $designsStatus[$designId] != OrderStatus::DONE()->getValue()) {
-                            $verifiedCompletedDesignIds[] = $designId;
-                        }
-                    }
-                }
-            }
-        }
-        $ordersWriter = new OrdersWriter();
-        $ordersWriter->Write($verifiedCompletedDesignIds);
+    private function getMessagesFromThreadId(string $threadId) 
+    {
+        return ($this->getThread($threadId))->getMessages();
     }
 
     public function verifyDesignEntry()
