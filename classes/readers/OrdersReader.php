@@ -95,17 +95,15 @@ class OrdersReader extends Reader
         );
     }
 
-    public function readSuperRushOrders($onlyApproved = false)
+    public function readSuperRushOrders($onlyApprovedOrLate = false) : array
     {
         $whereParameters = [
             'status' => OrderStatus::PENDING()->getValue(),
-            'rush' => OrderStatus::SUPERRUSH()->getValue()
+            'rush' => OrderStatus::SUPERRUSH()->getValue(),
+            'fwd_threadid[!]' => null
         ];
-        if ($onlyApproved) {
-            $whereParameters['approved_by[!]'] = OrderApprovalStatus::RESET()->getValue();
-            $whereParameters['approved_by[!]'] = OrderApprovalStatus::DECLINE()->getValue();
-        }
-        return $this->database->select(
+
+        $data = $this->database->select(
             'design',
             [
                 '[>]vendor' => ['vendorid' => 'id']
@@ -114,10 +112,40 @@ class OrdersReader extends Reader
                 'design.id',
                 'fwd_threadid',
                 'vendor.email(email)',
-                'vendor.name(name)'
+                'vendor.name(name)',
+                'approved_by(approvedBy)'
             ],
             $whereParameters
         );
+
+        if (!$onlyApprovedOrLate) return $data;
+
+        $result = [];
+
+        try {
+            $gmail = new GmailAuthenticator(new Company(0));
+            $gmail = $gmail->getMessagesHelper();
+
+            foreach ($data as $design) {
+                $threadId = $design['fwd_threadid'];
+                $designReceived = $gmail->getDateTimeFromHexId($gmail->getThreadLastMessageId($threadId));
+                $diff = $designReceived->diff(new DateTime());
+                $minsPassed = (($diff->h + ($diff->days * 24)) * 60) + $diff->m;
+
+                if ($minsPassed >= 30) $result[] = $design;
+                else {
+                    $isApproved = $design['approved_by'] != null ||  $design['approved_by'] != 0;
+                    if ($isApproved) $result[] = $design;
+                }
+            }
+
+            return $data;
+        } catch (\Throwable $th) {
+            error_log($th->getMessage());
+            return $data;
+        }
+
+        return $data;
     }
 
     public function readSelectedColumnsWithinARangeOfASpecificCompany(array $columnsToInclude, Company $company, array $dateRange = [])
