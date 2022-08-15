@@ -57,20 +57,28 @@ class OrderMailer extends Mailer
 
                 $subjectLine = $data["emailSubject"] ?? $this->getSubjectLine($data['name'], $direction);
 
-                $send = $gmail->sendEmail(
-                    [
-                        'name' => $clientData['name'],
-                        'email' => $clientData['email']
-                    ],
-                    $threadIds && $threadIds['bwd_threadid'] ?
+                if ($threadIds && $threadIds['bwd_threadid'])
+                    $send = $gmail->replyToEmail(
                         [
-                            'content' => $subjectLine,
-                            'threadId' => $threadIds['bwd_threadid'],
-                            'messageId' => $threadIds['bwd_msgid']
-                        ] : $subjectLine,
-                    $data['emailBody'],
-                    $data['attachments']
-                );
+                            'name' => $clientData['name'],
+                            'email' => $clientData['email']
+                        ],
+                        $subjectLine,
+                        $data['emailBody'],
+                        $threadIds['bwd_threadid'],
+                        $threadIds['bwd_msgid'],
+                        $data['attachments']
+                    );
+                else
+                    $send = $gmail->sendEmail(
+                        [
+                            'name' => $clientData['name'],
+                            'email' => $clientData['email']
+                        ],
+                        $subjectLine,
+                        $data['emailBody'],
+                        $data['attachments']
+                    );
 
                 if ($send == null) {
                     return $this->handleEmailSendStatus($send, $data['id'] ?? $data['designid'], $direction, $data);

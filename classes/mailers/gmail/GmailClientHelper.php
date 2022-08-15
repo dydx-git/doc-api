@@ -223,23 +223,20 @@ class GmailClientHelper
             return false;
         }
 
-        return $this->sendEmail($to, $msg['subject'], $msg['body'], reset($msg['attachments']));
+        return $this->createDraftAndSend($to, $msg['subject'], $msg['body'], reset($msg['attachments']));
     }
 
-    private function createMimeMessage(array $sender, array $to, string $subject, string $messageText, $attachment = null, string $threadId = null, string $messageId = null)
+    private function createMimeMessage(Address $sender, array $to, string $subject, string $messageText, $attachment = null, string $threadId = null, string $messageId = null)
     {
         $mimeMailer = new Email();
         $message = new Google_Service_Gmail_Message();
 
-        $senderEmail = $sender['email'];
-        $senderName = $sender['name'];
-
-        if ($senderEmail !== $this->currentAuthenticatedUserEmail) {
+        if ($sender->getAddress() !== $this->currentAuthenticatedUserEmail) {
             echo 'user sending email is not the same as the one signed in';
             return false;
         }
 
-        $mimeMailer->addFrom(new Address($senderEmail, $senderName));
+        $mimeMailer->addFrom($sender);
 
         $recipientEmail = $to['email'];
         $recipientName = $to['name'];
@@ -260,16 +257,19 @@ class GmailClientHelper
                 try {
                     $linkedMsgDetails = $this->getMessage($messageId);
                 } catch (\Throwable $th) {
-                    $linkedMsgDetails = $this->getMessage($threadId);
+                    error_log($th->getMessage());
+                    $threadMessages = ($this->getThread($threadId))->getMessages();
+                    $linkedMsgDetails = $this->getMessage(reset($threadMessages)->getId());
                 }
                 if ($linkedMsgDetails) {
                     $references = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Message-ID');
+                    $references ??= $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Message-Id');
                     $references = explode(" ", $references);
                     $headers = $mimeMailer->getHeaders();
                     $messageId = $headers->addTextHeader('In-Reply-To', end($references));
                     $references = $headers->addTextHeader('References', end($references));
                     $previousEmailSubject = $this->getHeader($linkedMsgDetails->getPayload()['headers'], 'Subject');
-                    if (strpos(strtolower($previousEmailSubject), 're') !== false) {
+                    if (strpos(strtolower($previousEmailSubject), 're:') !== false) {
                         $mimeMailer->subject($previousEmailSubject);
                     } else {
                         $mimeMailer->subject('Re: ' . $previousEmailSubject);
@@ -277,7 +277,6 @@ class GmailClientHelper
                 }
             }
         }
-
 
         $mimeMailer->html($messageText);
 
@@ -288,8 +287,8 @@ class GmailClientHelper
                 $fileName = $file['name'] ?? $file['filename'];
                 $mimeType = $file['type'] ?? $file['mimeType'] ?? "application/octet-stream";
                 $fileData = null;
+                $fileData = $file['content'] ?? $file['data'];
                 if (isset($file['size'])) {
-                    $fileData = $file['content'] ?? $file['data'];
                     $fileData = str_replace(' ', '+', $fileData);
                     $i = explode(',', $fileData);
                     $fileData = array_pop($i);
@@ -313,23 +312,27 @@ class GmailClientHelper
         return count(explode("-", $id)) - 1 == 4;
     }
 
-    public function sendEmail(array $to, $subject, string $messageText, $attachment = null): \Google_Service_Gmail_Message
+    public function replyToEmail(array $to, string $messageText, string $threadId, string $messageId, $attachment = null)
+    {
+        return $this->createDraftAndSend($to, '', $messageText, $attachment, $threadId, $messageId);
+    }
+
+    public function sendEmail(array $to, string $subject, $messageText, array $attachment = null)
+    {
+        return $this->createDraftAndSend($to, $subject, $messageText, $attachment);
+    }
+
+    private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): \Google_Service_Gmail_Message
     {
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read(false);
         $company = $companies[$this->company->getValue()];
-        $threadId = null;
-        $messageId = null;
-        if (is_array($subject)) {
-            $messageId = $subject['messageId'];
-            $threadId = $subject['threadId'];
-            $subject = $subject['content'];
-        }
+        $sender = new Address($company['email'], $company['name']);
 
         if ($this->isMessageIdGuid($messageId)) $messageId = null;
         if ($this->isMessageIdGuid($threadId)) $threadId = null;
 
-        $message = $this->createMimeMessage($company, $to, $subject, $messageText, $attachment, $threadId, $messageId);
+        $message = $this->createMimeMessage($sender, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();
         $draft->setMessage($message);
@@ -424,19 +427,19 @@ class GmailClientHelper
         return $this->service->users_threads->modify('me', $threadId, $request);
     }
 
-    public function getThreadLastMessageId(string $threadId) 
+    public function getThreadLastMessageId(string $threadId)
     {
         $result = $this->getMessagesFromThreadId($threadId);
         return end($result);
     }
 
-    public function getThreadFirstMessageId(string $threadId) 
+    public function getThreadFirstMessageId(string $threadId)
     {
         $result = $this->getMessagesFromThreadId($threadId);
         return reset($result);
     }
 
-    private function getMessagesFromThreadId(string $threadId) 
+    private function getMessagesFromThreadId(string $threadId)
     {
         return ($this->getThread($threadId))->getMessages();
     }
@@ -556,7 +559,7 @@ class GmailClientHelper
                     continue;
                 }
                 if ($isForward && !is_null($revisionRequestedTime) && (new DateTime($msg['date'])) < $revisionRequestedTime && !$bypassDesignCompleteCheck) continue;
-                $isSavedToDisk = true;
+                if ($msg['attachments']) $isSavedToDisk = true;
                 $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId . ($isForward ? DIRECTORY_SEPARATOR . $messageId : "");
                 if (!file_exists($targetFolder)) {
                     mkdir($targetFolder, 0777, true);

@@ -51,6 +51,7 @@ class ThankYouMailer extends Mailer
                 'invoice.id(invoiceid)',
                 'invoice.status(status)',
                 'invoice.thanked(thankstatus)',
+                'invoice.thread_id(threadId)',
                 'client.name(clientname)',
                 'client.email(clientemail)',
                 'company.name(companyname)',
@@ -76,14 +77,29 @@ class ThankYouMailer extends Mailer
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getMessagesHelper();
 
-        $send = $gmail->sendEmail(
-            [
-                'name' => $data['clientname'],
-                'email' => $clientEmail
-            ],
-            'Thank You For The Payment',
-            $emailContent
-        );
+        $threadId = $data['threadId'];
+        if ($threadId) {
+            $threadMessages = ($gmail->getThread($threadId))->getMessages();
+            $msgId = reset($threadMessages)->getId();
+            $send = $gmail->replyToEmail(
+                [
+                    'name' => $data['clientname'],
+                    'email' => $clientEmail
+                ],
+                $emailContent,
+                $threadId,
+                $msgId
+            );
+        } else {
+            $send = $gmail->sendEmail(
+                [
+                    'name' => $data['clientname'],
+                    'email' => $clientEmail
+                ],
+                'Thank You For The Payment',
+                $emailContent
+            );
+        }
 
         if (reset($send->labelIds) === 'SENT') {
             $this->updateThankYouEmailed($invoiceId);

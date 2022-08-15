@@ -377,6 +377,7 @@ class OrderController extends Controller
         $newVendorDetails = $vendorDetails[$post['vendorid']];
 
         $fwdThreadId = $this->database->select('design', 'fwd_threadid', ['id' => $post['id']]);
+        $fwdThreadId = reset($fwdThreadId);
 
         $this->emailCancelDesign($oldVendorDetails, $fwdThreadId);
 
@@ -384,11 +385,14 @@ class OrderController extends Controller
         $gmail = $gmail->getMessagesHelper();
         $firstMessageId = $gmail->getThreadFirstMessageId($fwdThreadId);
 
-        $fwdThreadId = reset($fwdThreadId);
-        $threadMessages = ($gmail->getThread($fwdThreadId))->getMessages();
+        $send = $gmail->forwardEmail([
+            'name' => $newVendorDetails['name'],
+            'email' => $newVendorDetails['email']
+        ], $firstMessageId);
 
-        $firstMessageId = reset($threadMessages)->getId();
-        $lastMessageId = end($threadMessages)->getId();
+        $orderMailer = new OrderMailer();
+        $orderMailer->handleEmailSendStatus($send, $post['id'], OrderSendDirection::FORWARD());
+    }
 
     private function emailCancelDesign(array $to, string $fwdThreadId)
     {
@@ -486,8 +490,8 @@ class OrderController extends Controller
         $threadId = $designDetails['fwd_threadid'];
 
         $this->emailCancelDesign([
-                'name' => $designDetails['name'],
-                'email' => $designDetails['email'],
+            'name' => $designDetails['name'],
+            'email' => $designDetails['email'],
         ], $threadId);
     }
 
