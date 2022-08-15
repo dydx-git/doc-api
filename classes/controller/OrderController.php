@@ -372,14 +372,17 @@ class OrderController extends Controller
 
         session_write_close();
 
-        $gmail = new GmailAuthenticator(new Company(0));
-        $gmail = $gmail->getMessagesHelper();
+        $vendorDetails = $this->database->select('vendor', ['id' => ['name', 'email']], ['id' => [$oldVendorId, $post['vendorid']]]);
+        $oldVendorDetails = $vendorDetails[$oldVendorId];
+        $newVendorDetails = $vendorDetails[$post['vendorid']];
 
         $fwdThreadId = $this->database->select('design', 'fwd_threadid', ['id' => $post['id']]);
 
-        if (!$fwdThreadId) return false;
+        $this->emailCancelDesign($oldVendorDetails, $fwdThreadId);
 
-        $vendorDetails = $this->database->select('vendor', ['id' => ['name', 'email']], ['id' => [$oldVendorId, $post['vendorid']]]);
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getMessagesHelper();
+        $firstMessageId = $gmail->getThreadFirstMessageId($fwdThreadId);
 
         $fwdThreadId = reset($fwdThreadId);
         $threadMessages = ($gmail->getThread($fwdThreadId))->getMessages();
@@ -387,30 +390,24 @@ class OrderController extends Controller
         $firstMessageId = reset($threadMessages)->getId();
         $lastMessageId = end($threadMessages)->getId();
 
-        $oldVendorDetails = $vendorDetails[$oldVendorId];
-        $newVendorDetails = $vendorDetails[$post['vendorid']];
+    private function emailCancelDesign(array $to, string $fwdThreadId)
+    {
+        if (!$fwdThreadId) return false;
 
-        $subjectLine = 'CANCEL DESIGN: ' . $post['name'];
-        $gmail->sendEmail(
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getMessagesHelper();
+
+        $lastMessageId = $gmail->getThreadLastMessageId($fwdThreadId);
+
+        return $gmail->replyToEmail(
             [
-                'name' => $oldVendorDetails['name'],
-                'email' => $oldVendorDetails['email']
+                'name' => $to['name'],
+                'email' => $to['email']
             ],
-            $fwdThreadId ?
-                [
-                    'content' => $subjectLine,
-                    'threadId' => $fwdThreadId,
-                    'messageId' => $lastMessageId
-                ] : $subjectLine,
-            "CANCEL"
+            'cancel design',
+            $fwdThreadId,
+            $lastMessageId
         );
-
-        $send = $gmail->forwardEmail([
-            'name' => $newVendorDetails['name'],
-            'email' => $newVendorDetails['email']
-        ], $firstMessageId);
-
-        if (!$send) error_log("Something went wrong internally while forwarding: " . var_dump($send));
     }
 
     public function findDuplicateAction()
@@ -472,7 +469,6 @@ class OrderController extends Controller
         );
 
         $designDetails = reset($designDetails);
-        $designName = $designDetails['designname'];
 
         $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
 
@@ -488,23 +484,11 @@ class OrderController extends Controller
         $gmail = new GmailAuthenticator(new Company(0));
         $gmail = $gmail->getThreadsHelper();
         $threadId = $designDetails['fwd_threadid'];
-        $threadMessages = ($gmail->getThread($threadId))->getMessages();
-        $lastMessageId = end($threadMessages)->getId();
-        $subjectLine = "Cancel design: $designName";
 
-        $gmail->sendEmail(
-            [
+        $this->emailCancelDesign([
                 'name' => $designDetails['name'],
                 'email' => $designDetails['email'],
-            ],
-            $threadId ?
-                [
-                    'content' => $subjectLine,
-                    'threadId' => $threadId,
-                    'messageId' => $lastMessageId
-                ] : $subjectLine,
-            "Design cancelled by client.",
-        );
+        ], $threadId);
     }
 
     public function toggleStatusAction(string $id = '')
