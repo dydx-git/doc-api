@@ -25,12 +25,13 @@ abstract class InvoiceMailer extends Mailer
         return $emailContent;
     }
 
-    protected function updateInvoiceEmaied($invoiceId)
+    protected function updateInvoiceEmailed($invoiceId, $threadId)
     {
         $now = new DateTime();
         $result = $this->database->update('invoice', [
             'emailed' => 1,
-            'last_emailed' => $now->format('Y-m-d H:i:s')
+            'last_emailed' => $now->format('Y-m-d H:i:s'),
+            'thread_id' => $threadId
         ], [
             'id' => $invoiceId
         ])->rowCount() !== 0 ? true : false;
@@ -62,7 +63,7 @@ abstract class InvoiceMailer extends Mailer
     protected function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $invoiceId, int $clientId): bool
     {
         if (!is_null($send->labelIds) && reset($send->labelIds) === 'SENT') {
-            $this->updateInvoiceEmaied($invoiceId);
+            $this->updateInvoiceEmailed($invoiceId, $send->getThreadId());
             http_response_code(200);
             echo 'email sent to ' . $clientId;
             return true;
