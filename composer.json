@@ -1,31 +1,28 @@
 {
-  "name": "threadtapes/doc",
-  "description": "OMS for Astryc Pvt. Ltd.",
-  "type": "project",
-  "authors": [
-    {
-      "name": "dydx",
-      "email": "al.dighton@outlook.com"
+    "name": "threadtapes/doc",
+    "description": "OMS for Thread Tapes",
+    "type": "project",
+    "authors": [{
+        "name": "dydx",
+        "email": "al.dighton@outlook.com"
+    }],
+    "require": {
+        "twig/twig": "^3.0",
+        "delight-im/auth": "^8.1",
+        "eftec/routeone": "^1.11",
+        "myclabs/php-enum": "^1.7",
+        "catfan/medoo": "^1.7",
+        "mpdf/mpdf": "^8.0.17",
+        "lucascavalcante/fuzzy-search": "^1.0",
+        "wataridori/simple-fuzzy-search": "^0.1.1",
+        "symfony/mime": "5.4.3",
+        "egulias/email-validator": "^3.1"
+    },
+    "autoload": {
+        "classmap": [
+            "classes/",
+            "classes/auth",
+            "classes/statistics"
+        ]
     }
-  ],
-  "require": {
-    "twig/twig": "^3.0",
-    "delight-im/auth": "^8.1",
-    "eftec/routeone": "^1.11",
-    "myclabs/php-enum": "^1.7",
-    "catfan/medoo": "^1.7",
-    "mpdf/mpdf": "^8.0",
-    "lucascavalcante/fuzzy-search": "^1.0",
-    "wataridori/simple-fuzzy-search": "^0.1.1",
-    "symfony/mime": "5.4.3",
-    "egulias/email-validator": "^3.1",
-    "mike182uk/paypal-ipn-listener": "^9.0"
-  },
-  "autoload": {
-    "classmap": [
-      "classes/",
-      "classes/auth",
-      "classes/statistics"
-    ]
-  }
 }
