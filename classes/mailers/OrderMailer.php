@@ -22,6 +22,7 @@ class OrderMailer extends Mailer
             return false;
         }
         $direction = new OrderSendDirection($direction);
+        $send = null;
         try {
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
                 $vendorData = $this->database->select('vendor', ['email', 'name'], ['id' => $data['vendorid']]);
@@ -63,7 +64,6 @@ class OrderMailer extends Mailer
                             'name' => $clientData['name'],
                             'email' => $clientData['email']
                         ],
-                        $subjectLine,
                         $data['emailBody'],
                         $threadIds['bwd_threadid'],
                         $threadIds['bwd_msgid'],
@@ -99,10 +99,9 @@ class OrderMailer extends Mailer
                 $dataForUpdating['status'] = OrderStatus::PENDING();
             }
             $this->database->update('design', $dataForUpdating, ['id' => $data['designId'] ?? $data['id']]);
-            return false;
         }
 
-        return $this->handleEmailSendStatus($send, $data['id'] ?? $data['designid'], $direction);
+        return $this->handleEmailSendStatus($send, $data['id'] ?? $data['designid'], $direction, $data);
     }
 
     public function prepareEmailBody(array $data): string
@@ -133,7 +132,7 @@ class OrderMailer extends Mailer
         return ($direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Order Completed: $orderName" : "$orderName") . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
-    public function handleEmailSendStatus(Google_Service_Gmail_Message $send, int $id, OrderSendDirection $direction, array $data = null): bool
+    public function handleEmailSendStatus(Google_Service_Gmail_Message $send = null, int $id, OrderSendDirection $direction, array $data = null): bool
     {
         if ($send == null) {
             if ($this->attempts > 3) {
