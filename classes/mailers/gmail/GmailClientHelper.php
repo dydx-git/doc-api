@@ -430,13 +430,13 @@ class GmailClientHelper
     public function getThreadLastMessageId(string $threadId)
     {
         $result = $this->getMessagesFromThreadId($threadId);
-        return end($result);
+        return end($result)->getId();
     }
 
     public function getThreadFirstMessageId(string $threadId)
     {
         $result = $this->getMessagesFromThreadId($threadId);
-        return reset($result);
+        return reset($result)->getId();
     }
 
     private function getMessagesFromThreadId(string $threadId)
