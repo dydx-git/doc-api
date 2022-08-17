@@ -372,45 +372,46 @@ class OrderController extends Controller
 
         session_write_close();
 
-        $gmail = new GmailAuthenticator(new Company(0));
-        $gmail = $gmail->getMessagesHelper();
-
-        $fwdThreadId = $this->database->select('design', 'fwd_threadid', ['id' => $post['id']]);
-
-        if (!$fwdThreadId) return false;
-
         $vendorDetails = $this->database->select('vendor', ['id' => ['name', 'email']], ['id' => [$oldVendorId, $post['vendorid']]]);
-
-        $fwdThreadId = reset($fwdThreadId);
-        $threadMessages = ($gmail->getThread($fwdThreadId))->getMessages();
-
-        $firstMessageId = reset($threadMessages)->getId();
-        $lastMessageId = end($threadMessages)->getId();
-
         $oldVendorDetails = $vendorDetails[$oldVendorId];
         $newVendorDetails = $vendorDetails[$post['vendorid']];
 
-        $subjectLine = 'CANCEL DESIGN: ' . $post['name'];
-        $gmail->sendEmail(
-            [
-                'name' => $oldVendorDetails['name'],
-                'email' => $oldVendorDetails['email']
-            ],
-            $fwdThreadId ?
-                [
-                    'content' => $subjectLine,
-                    'threadId' => $fwdThreadId,
-                    'messageId' => $lastMessageId
-                ] : $subjectLine,
-            "CANCEL"
-        );
+        $fwdThreadId = $this->database->select('design', 'fwd_threadid', ['id' => $post['id']]);
+        $fwdThreadId = reset($fwdThreadId);
+
+        $this->emailCancelDesign($oldVendorDetails, $fwdThreadId);
+
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getMessagesHelper();
+        $firstMessageId = $gmail->getThreadFirstMessageId($fwdThreadId);
 
         $send = $gmail->forwardEmail([
             'name' => $newVendorDetails['name'],
             'email' => $newVendorDetails['email']
         ], $firstMessageId);
 
-        if (!$send) error_log("Something went wrong internally while forwarding: " . var_dump($send));
+        $orderMailer = new OrderMailer();
+        $orderMailer->handleEmailSendStatus($send, $post['id'], OrderSendDirection::FORWARD());
+    }
+
+    private function emailCancelDesign(array $to, string $fwdThreadId)
+    {
+        if (!$fwdThreadId) return false;
+
+        $gmail = new GmailAuthenticator(new Company(0));
+        $gmail = $gmail->getMessagesHelper();
+
+        $lastMessageId = $gmail->getThreadLastMessageId($fwdThreadId);
+
+        return $gmail->replyToEmail(
+            [
+                'name' => $to['name'],
+                'email' => $to['email']
+            ],
+            'cancel design',
+            $fwdThreadId,
+            $lastMessageId
+        );
     }
 
     public function findDuplicateAction()
@@ -472,7 +473,6 @@ class OrderController extends Controller
         );
 
         $designDetails = reset($designDetails);
-        $designName = $designDetails['designname'];
 
         $result = $this->database->delete('design', ['id' => $post['id']])->rowCount() !== 0 ? true : false;
 
@@ -488,23 +488,11 @@ class OrderController extends Controller
         $gmail = new GmailAuthenticator(new Company(0));
         $gmail = $gmail->getThreadsHelper();
         $threadId = $designDetails['fwd_threadid'];
-        $threadMessages = ($gmail->getThread($threadId))->getMessages();
-        $lastMessageId = end($threadMessages)->getId();
-        $subjectLine = "Cancel design: $designName";
 
-        $gmail->sendEmail(
-            [
-                'name' => $designDetails['name'],
-                'email' => $designDetails['email'],
-            ],
-            $threadId ?
-                [
-                    'content' => $subjectLine,
-                    'threadId' => $threadId,
-                    'messageId' => $lastMessageId
-                ] : $subjectLine,
-            "Design cancelled by client.",
-        );
+        $this->emailCancelDesign([
+            'name' => $designDetails['name'],
+            'email' => $designDetails['email'],
+        ], $threadId);
     }
 
     public function toggleStatusAction(string $id = '')

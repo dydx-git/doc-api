@@ -69,17 +69,14 @@ class RevisionController extends Controller
             }
 
             if ($sendEmail) {
-                $gmail->sendEmail(
+                $gmail->replyToEmail(
                     [
                         'name' => $designInfo['name'],
                         'email' => $designInfo['email']
                     ],
-                    [
-                        'threadId' => $threadId,
-                        'messageId' => $lastMessageId,
-                        'content' => "Edit: " . $designInfo['designname'],
-                    ],
                     $post['desc'],
+                    $threadId,
+                    $messageId,
                     $attachments
                 );
             }

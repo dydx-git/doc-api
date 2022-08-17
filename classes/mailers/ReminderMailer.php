@@ -91,18 +91,19 @@ class ReminderMailer extends Mailer
             $diffTimestamp = $now->getTimestamp() - $lastMsgSentDateTime->getTimestamp();
             if ($diffTimestamp < 3600) continue; // only send reminder if an hour has passed
 
-            $gmail->sendEmail(
-                [
-                    'name' => $order['name'],
-                    'email' => $order['email']
-                ],
-                [
-                    'threadId' => $order['fwd_threadid'],
-                    'messageId' => $lastMessage->getId(),
-                    'content' => "Reminder: Super rush design",
-                ],
-                "waiting. need this in rush.."
-            );
+            try {
+                $gmail->replyToEmail(
+                    [
+                        'name' => $order['name'],
+                        'email' => $order['email']
+                    ],
+                    "waiting. need this in rush..",
+                    $order['fwd_threadid'],
+                    $lastMessage->getId()
+                );
+            } catch (\Throwable $th) {
+                error_log($th->getMessage());
+            }
         }
         return true;
     }
