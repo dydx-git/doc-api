@@ -1,274 +1,294 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
-    <meta charset="utf-8" />
-    <title>Invoice #{{ result }}</title>
-    <style>
-        .clearfix:after {
-            content: "";
-            display: table;
-            clear: both;
-        }
-        
-        a {
-            color: #0f1d42;
-            text-decoration: underline;
-        }
-        
-        body {
-            position: relative;
-            width: 21cm;
-            height: 29.7cm;
-            margin: 0 auto;
-            color: #001028;
-            background: #ffffff;
-            font-family: Arial, sans-serif;
-            font-size: 14px;
-            font-family: Arial;
-        }
-        
-        header {
-            padding: 10px 0;
-        }
-        
-        #logo {
-            text-align: center;
-            margin-bottom: 10px;
-        }
-        
-        #logo img {
-            width: 90px;
-        }
-        
-        h1 {
-            border-top: 1px solid #0f1d42;
-            border-bottom: 1px solid #0f1d42;
-            color: #0f1d42;
-            font-size: 2.4em;
-            line-height: 1.4em;
-            font-weight: normal;
-            text-align: center;
-            margin: 0 0 20px 0;
-            background: url(./img/dimension.png);
-        }
-        
-        h2 {
-            border-bottom: 1px solid #c1ced9;
-            color: #0f1d42;
-            font-size: 1.5em;
-            line-height: 1em;
-            text-align: left;
-            font-weight: normal;
-            margin: 0 0 20px 0;
-        }
-        
-        #project {
-            float: left;
-            margin-top: -90px;
-        }
-        
-        #project span {
-            color: #0f1d42;
-            text-align: right;
-            width: 52px;
-            margin-right: 10px;
-            display: inline-block;
-            font-size: 1em;
-        }
-        
-        #company {
-            float: right;
-            text-align: right;
-        }
-        
-        #project div,
-        #company div {
-            white-space: nowrap;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            border-spacing: 0;
-            margin-bottom: 20px;
-        }
-        
-        table tr:nth-child(2n-1) td {
-            background: #f5f5f5;
-        }
-        
-        table th,
-        table td {
-            text-align: center;
-        }
-        
-        table th {
-            padding: 5px 20px;
-            color: #0f1d42;
-            border-bottom: 1px solid #c1ced9;
-            white-space: nowrap;
-            font-weight: normal;
-            text-transform: capitalize;
-        }
-        
-        table .service,
-        table .desc {
-            text-align: left;
-        }
-        
-        table td {
-            padding: 20px;
-            text-align: right;
-        }
-        
-        table td.service,
-        table td.desc {
-            vertical-align: top;
-        }
-        
-        table td.unit,
-        table td.qty,
-        table td.total {
-            font-size: 1.2em;
-            text-align: center;
-        }
-        
-        table td.grand {
-            border-top: 1px solid #0f1d42;
-        }
-        
-        #notices .notice {
-            color: #0f1d42;
-            font-size: 1.2em;
-        }
-        
-        footer {
-            color: #0f1d42;
-            width: 100%;
-            height: 30px;
-            position: absolute;
-            bottom: 0;
-            border-top: 1px solid #c1ced9;
-            padding: 8px 0;
-            text-align: center;
-        }
-    </style>
-</head>
+	<head>
+		<meta charset="utf-8"/>
+		<title>Invoice #{{ result }}</title>
+		<style>
+			.clearfix:after {
+				content: "";
+				display: table;
+				clear: both;
+			}
 
-<body>
-    <header class="clearfix">
-        <div id="logo">
-            <img src="./img/bww-logo.png" />
-        </div>
-        <h1>INVOICE #{{ result }}</h1>
-        <div id="company" class="clearfix">
-            <div>Buffalo Web Work</div>
-            <div>
-                P.O. Box 721,<br /> Stone Mountain, GA 30086
-            </div>
-            <div>(315) 636-4137</div>
-            <div>
-                <a href="mailto:buffalowebwork@gmail.com">buffalowebwork@gmail.com</a>
-            </div>
-        </div>
-        <div id="project">
-            <div>{{ client.clientname }}</div>
-            <div>{{ client.phone }}</div>
-            {% set address = client.clientaddress|split(',') %}
-            <div>{{ address[0] }}</div>
-            <div>{{ address[1:]|join(', ') }}</div>
-            <div>
-                {% set email = client.clientemail|split('/') %} {% set length = email|length %} {% if length >= 2 %} {% set length = length-1 %}
-                <div>{{ email[0] }}</div>
-                <div>{{ "and " ~ length ~ ' more email(s)'}}</div>
-                {% else %}
-                <div>
-                    {{ client.clientemail|length > 30 ? client.clientemail|slice(0, 30) ~ '...' : clientclient.email }}
-                </div>
-                {% endif %}
-            </div>
-        </div>
-    </header>
-    <div style="text-align: center;">
-        <span>Invoice Month: </span> {{ now | date("F Y") }}
-    </div>
-    <div style="text-align: center; margin-bottom: 10px;">
-        <span>Due date: </span> {{ now | date("m")+1 }}/15/{{ now | date("Y") }}
-    </div>
-    <main>
-        <table>
-            <thead>
-                <tr>
-                    <th class="service">#</th>
-                    <th class="desc">ITEM</th>
-                    <th>DATE</th>
-                    <th></th>
-                    <th style="text-align: right;">PRICE</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% if designs.0 is defined %} {% for design in designs %}
-                <tr>
-                    <td class="service">{{ loop.index }}</td>
-                    <td class="desc">
-                        {{ design.designname }}
-                    </td>
-                    <td class="unit">{{ design.date | date('dS F') }}</td>
-                    <td class="total"></td>
-                    <td class="total">${{ design.price }}</td>
-                </tr>
-                {% endfor %} {% endif %} {% if pct_paid_designs.0 is defined %}
-                <br>
-                <tr>
-                    <td colspan="3">
-                        <h2>CREDIT FOR ADVANCED AMOUNT PAID FOR PATCHES:</h2>
-                    </td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr>
-                    <th class="service">#</th>
-                    <th class="desc">ITEM</th>
-                    <th>QUANTITY</th>
-                    <th></th>
-                    <th style="text-align: right;">AMOUNT PAID</th>
-                </tr>
-                {% for design in pct_paid_designs %}
-                <tr>
-                    <td class="service">{{ loop.index }}</td>
-                    <td class="desc">
-                        {{ design.designname }}
-                    </td>
-                    <td class="unit">{{ design.designname | patchQuantityExtractorFilter }} pieces</td>
-                    <td class="total"></td>
-                    <td class="total">-${{ design.amount_paid }}</td>
-                </tr>
-                {% endfor %} {% endif %}
-                <tr>
-                    <td colspan="4">SUBTOTAL</td>
-                    <td class="total">${{ "%.2f" | format(amount - amount_paid_already) }}</td>
-                </tr>
-                <tr>
-                    <td colspan="4">TRANSACTION CHARGES</td>
-                    <td class="total">${{ "%.2f" | format(charges) }}</td>
-                </tr>
-                <tr>
-                    <td colspan="4" class="grand total">GRAND TOTAL</td>
-                    <td class="grand total">${{ "%.2f" | format(amount + charges - amount_paid_already) }}</td>
-                </tr>
-            </tbody>
-        </table>
-        <div id="notices">
-            <div>NOTICE:</div>
-            <div class="notice">
-                A finance charge of 1.5% will be made on unpaid balances after 30 days.
-            </div>
-        </div>
-    </main>
-    <footer style="text-align: center">
-        Invoice was created on a computer and is valid without the signature and seal.
-    </footer>
-</body>
+			a {
+				color: #0f1d42;
+				text-decoration: underline;
+			}
+
+			body {
+				position: relative;
+				width: 21cm;
+				height: 29.7cm;
+				margin: 0 auto;
+				color: #001028;
+				background: #ffffff;
+				font-family: Arial, sans-serif;
+				font-size: 14px;
+				font-family: Arial;
+			}
+
+			header {
+				padding: 10px 0;
+			}
+
+			#logo {
+				text-align: center;
+				margin-bottom: 10px;
+			}
+
+			#logo img {
+				width: 90px;
+			}
+
+			h1 {
+				border-top: 1px solid #0f1d42;
+				border-bottom: 1px solid #0f1d42;
+				color: #0f1d42;
+				font-size: 2.4em;
+				line-height: 1.4em;
+				font-weight: normal;
+				text-align: center;
+				margin: 0 0 20px;
+				background: url('./img/dimension.png');
+			}
+
+			h2 {
+				border-bottom: 1px solid #c1ced9;
+				color: #0f1d42;
+				font-size: 1.5em;
+				line-height: 1em;
+				text-align: left;
+				font-weight: normal;
+				margin: 0 0 20px;
+			}
+
+			#project {
+				float: left;
+				margin-top: -90px;
+			}
+
+			#project span {
+				color: #0f1d42;
+				text-align: right;
+				width: 52px;
+				margin-right: 10px;
+				display: inline-block;
+				font-size: 1em;
+			}
+
+			#company {
+				float: right;
+				text-align: right;
+			}
+
+			#project div,
+			#company div {
+				white-space: nowrap;
+			}
+
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				border-spacing: 0;
+				margin-bottom: 20px;
+			}
+
+			table tr:nth-child(2n-1) td {
+				background: #f5f5f5;
+			}
+
+			table th,
+			table td {
+				text-align: center;
+			}
+
+			table th {
+				padding: 5px 20px;
+				color: #0f1d42;
+				border-bottom: 1px solid #c1ced9;
+				white-space: nowrap;
+				font-weight: normal;
+				text-transform: capitalize;
+			}
+
+			table .service,
+			table .desc {
+				text-align: left;
+			}
+
+			table td {
+				padding: 20px;
+				text-align: right;
+			}
+
+			table td.service,
+			table td.desc {
+				vertical-align: top;
+			}
+
+			table td.unit,
+			table td.qty,
+			table td.total {
+				font-size: 1.2em;
+				text-align: center;
+			}
+
+			table td.grand {
+				border-top: 1px solid #0f1d42;
+			}
+
+			#notices .notice {
+				color: #0f1d42;
+				font-size: 1.2em;
+			}
+
+			footer {
+				color: #0f1d42;
+				width: 100%;
+				height: 30px;
+				position: absolute;
+				bottom: 0;
+				border-top: 1px solid #c1ced9;
+				padding: 8px 0;
+				text-align: center;
+			}
+		</style>
+	</head>
+
+	<body>
+		<header class="clearfix">
+			{% set email = client.clientemail|split('/') %}
+			{% set useCustomLogo = false %}
+			{% for address in email %}
+				{% if '@alsco.com' in address %}
+					{% set useCustomLogo = true %}
+				{% endif %}
+			{% endfor %}
+			<div id="logo">
+				<img src="{{ useCustomLogo ? "./img/assa-logo.png" : "./img/bww-logo.png" }}"/>
+			</div>
+			<h1>INVOICE #{{ result }}</h1>
+			<div id="company" class="clearfix">
+				<div>
+					{{ useCustomLogo ? "Assa Services" : "Buffalo Web Work" }}</div>
+				<div>
+					P.O. Box 721,<br/>
+					Stone Mountain, GA 30086
+				</div>
+				<div>(315) 636-4137</div>
+				<div>
+					<a href="mailto:buffalowebwork@gmail.com">buffalowebwork@gmail.com</a>
+				</div>
+			</div>
+			<div id="project">
+				<div>{{ client.clientname }}</div>
+				<div>{{ client.phone }}</div>
+				{% set address = client.clientaddress|split(',') %}
+				<div>{{ address[0] }}</div>
+				<div>{{ address[1:]|join(', ') }}</div>
+				<div>
+					{% set length = email|length %}
+					{% if length >= 2 %}
+						{% set length = length-1 %}
+						<div>{{ email[0] }}</div>
+						<div>{{ "and " ~ length ~ ' more email(s)'}}</div>
+					{% else %}
+						<div>
+							{{ client.clientemail|length > 30 ? client.clientemail|slice(0, 30) ~ '...' : clientclient.email }}
+						</div>
+					{% endif %}
+				</div>
+			</div>
+		</header>
+		<div style="text-align: center;">
+			<span>Invoice Month:
+			</span>
+			{{ now | date("F Y") }}
+		</div>
+		<div style="text-align: center; margin-bottom: 10px;">
+			<span>Due date:
+			</span>
+			{{ now | date("m")+1 }}/15/{{ now | date("Y") }}
+		</div>
+		<main>
+			<table>
+				<thead>
+					<tr>
+						<th class="service">#</th>
+						<th class="desc">ITEM</th>
+						<th>DATE</th>
+						<th></th>
+						<th style="text-align: right;">PRICE</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% if designs.0 is defined %}
+						{% for design in designs %}
+							<tr>
+								<td class="service">{{ loop.index }}</td>
+								<td class="desc">
+									{{ design.designname }}
+								</td>
+								<td class="unit">{{ design.date | date('dS F') }}</td>
+								<td class="total"></td>
+								<td class="total">${{ design.price }}</td>
+							</tr>
+						{% endfor %}
+					{% endif %}
+					{% if pct_paid_designs.0 is defined %}
+						<br>
+						<tr>
+							<td colspan="3">
+								<h2>CREDIT FOR ADVANCED AMOUNT PAID FOR PATCHES:</h2>
+							</td>
+							<td></td>
+							<td></td>
+						</tr>
+						<tr>
+							<th class="service">#</th>
+							<th class="desc">ITEM</th>
+							<th>QUANTITY</th>
+							<th></th>
+							<th style="text-align: right;">AMOUNT PAID</th>
+						</tr>
+						{% for design in pct_paid_designs %}
+							<tr>
+								<td class="service">{{ loop.index }}</td>
+								<td class="desc">
+									{{ design.designname }}
+								</td>
+								<td class="unit">{{ design.designname | patchQuantityExtractorFilter }}
+									pieces</td>
+								<td class="total"></td>
+								<td class="total">-${{ design.amount_paid }}</td>
+							</tr>
+						{% endfor %}
+					{% endif %}
+					<tr>
+						<td colspan="4">SUBTOTAL</td>
+						<td class="total">${{ "%.2f" | format(amount - amount_paid_already) }}</td>
+					</tr>
+					<tr>
+						<td colspan="4">TRANSACTION CHARGES</td>
+						<td class="total">${{ "%.2f" | format(charges) }}</td>
+					</tr>
+					<tr>
+						<td colspan="4" class="grand total">GRAND TOTAL</td>
+						<td class="grand total">${{ "%.2f" | format(amount + charges - amount_paid_already) }}</td>
+					</tr>
+				</tbody>
+			</table>
+			<div id="notices">
+				<div>NOTICE:</div>
+				<div class="notice">
+					A finance charge of 1.5% will be made on unpaid balances after 30 days.
+				</div>
+			</div>
+		</main>
+		<footer style="text-align: center">
+			Invoice was created on a computer and is valid without the signature and seal.
+		</footer>
+	</body>
 
 </html>
