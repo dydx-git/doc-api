@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use DateTime;
 use Readers\ClientsReader;
 
 class ClientController extends Controller
@@ -81,6 +82,11 @@ class ClientController extends Controller
         )->rowCount() !== 0 ? true : false;
 
         echo json_encode($result);
+    }
+
+    public function updateLastCalledAction(int $id)
+    {
+        return $this->database->update('client', ['last_called' => (new DateTime())->format('Y-m-d H:i:s')], ['id' => $id]);
     }
 
     public function deleteAction()
