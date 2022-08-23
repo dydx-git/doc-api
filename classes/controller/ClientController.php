@@ -86,7 +86,7 @@ class ClientController extends Controller
 
     public function updateLastCalledAction(int $id)
     {
-        return $this->database->update('client', ['last_called' => (new DateTime())->format('Y-m-d H:i:s')], ['id' => $id]);
+        return $this->database->update('follow_up', ['last_called' => (new DateTime())->format('Y-m-d H:i:s')], ['id' => $id]);
     }
 
     public function deleteAction()
