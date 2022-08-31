@@ -1,5 +1,6 @@
 <?php
 
+use enums\UserEmailProcessMode;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
 use Readers\InvoicesReader;
@@ -44,6 +45,41 @@ class GmailThreadsHelper extends GmailClientHelper
 
         $query = 'INSERT IGNORE INTO <gmail_threads> (<id>, <companyid>) VALUES (:id, :companyid)';
         return $this->database->query($query, $dataParameters)->rowCount() !== 0 ? true : false;
+    }
+
+    private function sortByDate(DateTime $a, DateTime $b)
+    {
+        return $a <=> $b;
+    }
+
+    public function getClientLastEmailedDate(string $emails)
+    {
+        $clientEmail = ClientsReader::parseMultipleEmails($emails);
+        $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
+        $lastEmailedDatebyEmail = [];
+        $baseDate = new DateTime('-1 year');
+
+        foreach ($clientEmail as $email) {
+            $threadIds = $this->listIds(
+                'me',
+                "from:({$this->currentAuthenticatedUserEmail}) to:({$email}) after:{$baseDate->format('Y/n/j')}"
+            );
+
+            $msg = null;
+            while ($threadIds && !$msg) {
+                $id = array_shift($threadIds);
+                $msg = $this->getMessageDetails($this->getThreadLastMessageId($id), UserEmailProcessMode::EVERYONE());
+            }
+            if ($msg) {
+                $lastEmailedDatebyEmail[$email] = new DateTime($msg['date']);
+            } else
+                $lastEmailedDatebyEmail[$email] = new DateTime('1970-01-01');
+        }
+
+
+        usort($lastEmailedDatebyEmail, [$this, "sortByDate"]);
+
+        return $lastEmailedDatebyEmail;
     }
 
     public function getLocalSavedProcessedUnmatchedThreadsIds()

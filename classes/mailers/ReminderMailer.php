@@ -108,9 +108,9 @@ class ReminderMailer extends Mailer
         return true;
     }
 
-    public function updateLastEmailed(int $mailedClientKey)
+    public function updateLastEmailed(int $mailedClientKey, $now = null)
     {
-        $now = new DateTime();
+        $now ??= new DateTime();
 
         $this->database->update(
             'follow_up',
@@ -200,17 +200,23 @@ class ReminderMailer extends Mailer
             $clientsToMailByCompany[$client['companyid']][] = $client;
         }
 
+
+
+        $thisWeek = new DateTime('-7 days');
         foreach ($clientsToMailByCompany as $companyid => $clients) {
             $gmail = null;
             try {
                 $company = new Company((int)$companyid);
                 $gmail = new GmailAuthenticator($company);
-                $gmail = $gmail->getMessagesHelper();
+                $gmail = $gmail->getThreadsHelper();
 
                 foreach ($clients as $client) {
-                    if ($gmail->isEmailSentThisWeek($client['email'])) {
+                    $lastEmailedList = $gmail->getClientLastEmailedDate($client['email']);
+                    $lastEmailed = array_pop($lastEmailedList);
+
+                    if ($lastEmailed && $lastEmailed >= $thisWeek) {
                         echo json_encode('email skipped as was already sent this week');
-                        $this->updateLastEmailed($client['id']);
+                        $this->updateLastEmailed($client['id'], $lastEmailed);
                         continue;
                     }
 
