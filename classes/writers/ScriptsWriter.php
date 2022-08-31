@@ -5,60 +5,10 @@ namespace Writers;
 use auth\Login;
 use Medoo\Medoo;
 
-class ScriptsWriter extends Writer
+class ScriptsWriter extends ContentWriter
 {
-    public function Write(string $title = '', string $content = ''): bool
+    public function __construct()
     {
-        $auth = new Login();
-
-        if (!$title || !$auth->isUserAdmin()) {
-            return false;
-        }
-
-        return $this->database->insert(
-            'script',
-            [
-                'employeeid' => $auth->getCurrentEmployeeId(),
-                'title' => $title,
-                'content' => $content
-            ]
-        )->rowCount() !== 0 ? true : false;
-    }
-
-    public function Update(int $id, string $title, string $content): bool
-    {
-        if (!$id || !$title || !$content) {
-            return false;
-        }
-
-        $auth = new Login();
-        $whereParameters = [
-            'employeeid' => $auth->getCurrentEmployeeId(),
-            'id' => $id
-        ];
-
-        $this->database->update(
-            'script',
-            [
-                'title' => $title,
-                'content' => $content
-            ],
-            $whereParameters
-        );
-        return true;
-    }
-
-    public function Delete(int $id): bool
-    {
-        $auth = new Login();
-        $whereParameters = [
-            'employeeid' => $auth->getCurrentEmployeeId(),
-            'id' => $id
-        ];
-
-        return $this->database->delete(
-            'script',
-            $whereParameters
-        )->rowCount() !== 0 ? true : false;
+        parent::__construct("script");
     }
 }

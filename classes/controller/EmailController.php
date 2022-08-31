@@ -10,10 +10,12 @@ use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Medoo\Medoo;
 use Readers\ClientsReader;
+use Readers\EmailTemplatesReader;
 use Readers\OrdersReader;
 use ReminderMailer;
 use SplFileInfo;
 use utilities\WorkTimeCalculator;
+use Writers\EmailTemplatesWriter;
 
 class EmailController extends Controller
 {
@@ -27,8 +29,36 @@ class EmailController extends Controller
         ]);
     }
 
-    public function readAction($id = '', $idparent = '', $event = '')
+    public function readAction($id = null)
     {
+        $templatesReader = new EmailTemplatesReader();
+        $templatesReader->Read($id);
+    }
+
+    public function writeAction()
+    {
+        $post = json_decode(file_get_contents('php://input'));
+
+        if (!$post) {
+            echo json_encode(false);
+            return false;
+        }
+
+        $templatesWriter = new EmailTemplatesWriter();
+        $templatesWriter->Write($post['title'], $post['content']);
+    }
+
+    public function updateAction()
+    {
+        $post = json_decode(file_get_contents('php://input'));
+
+        if (!$post || !$post['id']) {
+            echo json_encode(false);
+            return false;
+        }
+
+        $templatesWriter = new EmailTemplatesWriter();
+        $templatesWriter->Update($post['id'], $post['title'], $post['content']);
     }
 
     public function sendRushOrders()
