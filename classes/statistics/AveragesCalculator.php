@@ -89,7 +89,8 @@ class AveragesCalculator
             }
             $day = (new DateTime(str_replace("\"", "", $row['Date'])))->format("D/d");
             $callDurationInSeconds = CalculationHelper::convertTimeStringToSeconds($row["Duration"]);
-            $callType = $callDurationInSeconds > 5 ? "valid" : "invalid";
+            if ($callDurationInSeconds == 0) continue;
+            $callType = $callDurationInSeconds > 10 ? "valid" : "invalid";
             $totalDuration += $callDurationInSeconds;
             $groupedByDay[$day][] = $callType;
         }
