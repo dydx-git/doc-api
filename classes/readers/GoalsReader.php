@@ -69,8 +69,8 @@ class GoalsReader extends Reader
         ];
 
         return [
-            'designCountGoal' => $this->isGoalComplete($goals['designcount'], $employeeDesignCount),
-            'clientCountGoal' => $this->isGoalComplete($goals['clientcount'], count($employeeClientCount)),
+            'designCountGoal' => $this->isGoalComplete($employeeDesignCount, $goals['designcount']),
+            'clientCountGoal' => $this->isGoalComplete(count($employeeClientCount), $goals['clientcount']),
             'designCountGoalCompleted' => $this->getPercentage($employeeDesignCount, $goals['designcount']),
             'clientCountGoalCompleted' => $this->getPercentage(count($employeeClientCount), $goals['clientcount'])
         ];
