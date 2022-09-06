@@ -268,12 +268,14 @@ class StatisticsController extends Controller
         echo json_encode($result);
     }
 
-    public function revenueAmountOfEmployeeAction()
+    public function revenueAmountOfEmployeeAction(int $month = null, int $dayThreshold = null)
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $date = WorkTimeCalculator::getStartAndEndDateForMonth();
+        $month ??= -1;
+        $dayThreshold ??= 1;
+        $date ??= WorkTimeCalculator::getStartAndEndDateForMonth($month, $dayThreshold);
         $clientRevenueAmount = $this->database->select(
             'design',
             [

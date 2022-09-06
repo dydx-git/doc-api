@@ -28,7 +28,7 @@ class PayrollReader extends Reader
             'invoiceRevenue' => $this->InvoiceRevenue($date),
             'incentives' => [
                 'goal' => $this->GoalsIncentive(),
-                'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction()) * 2,
+                'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction(-1, 30)) * 2,
                 'callMinutes' => $reader->getFinalCallMinutes($date)
             ],
             'saved' => false
