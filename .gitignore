@@ -10,4 +10,5 @@
 /.tmp/
 /.phan/
 /.calls/
+/.emails/
 /.attachments/
