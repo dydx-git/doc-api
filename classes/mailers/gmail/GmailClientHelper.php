@@ -223,7 +223,7 @@ class GmailClientHelper
             return false;
         }
 
-        return $this->createDraftAndSend($to, $msg['subject'], $msg['body'], reset($msg['attachments']));
+        return $this->createDraftAndSend($to, $msg['subject'], $msg['body'], $msg['attachments']);
     }
 
     private function createMimeMessage(Address $sender, array $to, string $subject, string $messageText, $attachment = null, string $threadId = null, string $messageId = null)
