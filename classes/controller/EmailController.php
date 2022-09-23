@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use AttachmentPreviewAction;
 use DatabaseConnector;
 use DateTime;
 use enums\Company;
@@ -14,12 +15,17 @@ use Readers\EmailTemplatesReader;
 use Readers\OrdersReader;
 use ReminderMailer;
 use SplFileInfo;
+use ThumbnailGenerator;
+use UploadAction;
 use utilities\WorkTimeCalculator;
 use Writers\EmailTemplatesWriter;
 
 class EmailController extends Controller
 {
+    use UploadAction, AttachmentPreviewAction;
+
     protected Medoo $database;
+    private $targetFolder = __DIR__ . "/../../.emails";
 
     public function __construct()
     {
@@ -35,9 +41,21 @@ class EmailController extends Controller
         $templatesReader->Read($id);
     }
 
+    public function uploadAction()
+    {
+        $targetFolder = $this->targetFolder;
+        $this->Upload($targetFolder);
+        $thumbnailGenerator = new ThumbnailGenerator();
+        $file = $_FILES['file'];
+        if ($file['name'] && $_POST['guid']) {
+            $targetPath = $targetFolder . DIRECTORY_SEPARATOR . $_POST['guid'] . DIRECTORY_SEPARATOR;
+            $thumbnailGenerator->generate($targetPath . DIRECTORY_SEPARATOR . $file['name'], 100, 100, $targetPath . DIRECTORY_SEPARATOR . "_thumb_" . $file['name'] . ".jpg");
+        }
+    }
+
     public function writeAction()
     {
-        $post = json_decode(file_get_contents('php://input'));
+        $post = json_decode(file_get_contents('php://input'), true);
 
         if (!$post) {
             echo json_encode(false);
@@ -45,12 +63,12 @@ class EmailController extends Controller
         }
 
         $templatesWriter = new EmailTemplatesWriter();
-        $templatesWriter->Write($post['title'], $post['content']);
+        $templatesWriter->Write($post['title'], $post['content'], $post['parentId']);
     }
 
     public function updateAction()
     {
-        $post = json_decode(file_get_contents('php://input'));
+        $post = json_decode(file_get_contents('php://input'), true);
 
         if (!$post || !$post['id']) {
             echo json_encode(false);
@@ -59,6 +77,11 @@ class EmailController extends Controller
 
         $templatesWriter = new EmailTemplatesWriter();
         $templatesWriter->Update($post['id'], $post['title'], $post['content']);
+    }
+
+    public function getAttachmentPreviewAction($uuid) 
+    {
+        $this->PreviewAttachment($uuid, $this->targetFolder);
     }
 
     public function sendRushOrders()

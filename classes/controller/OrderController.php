@@ -2,6 +2,7 @@
 
 namespace Controller;
 
+use AttachmentPreviewAction;
 use auth\Login;
 use CaseFixer;
 use DateTime;
@@ -17,13 +18,14 @@ use Medoo\Medoo;
 use Readers\AttachmentsReader;
 use Readers\ClientsReader;
 use Readers\OrdersReader;
-use Readers\VendorsReader;
-use UploadHandler;
+use UploadAction;
 use utilities\SerialRanker;
 use Writers\OrdersWriter;
 
 class OrderController extends Controller
 {
+    use UploadAction, AttachmentPreviewAction;
+
     public function readAction($id = '', $idparent = '')
     {
         $ordersReader = new OrdersReader();
@@ -219,29 +221,12 @@ class OrderController extends Controller
 
     public function getAttachmentPreviewAction($uuid)
     {
-        $reader = new AttachmentsReader();
-
-        $attachments = $reader->Read($uuid, [], true);
-        echo json_encode($attachments);
-
-        return true;
+        $this->PreviewAttachment($uuid);
     }
 
     public function uploadAction()
     {
-        $uploader = new UploadHandler();
-        $uploader->sizeLimit = 26214400; // 25MB
-        $result = false;
-        $method = $_SERVER["REQUEST_METHOD"];
-        if ($method == "POST") {
-            $result = $uploader->handleUpload(__DIR__ . "/../../.tmp");
-            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1) {
-                $result = $uploader->combineChunks(__DIR__ . "/../../.tmp");
-            }
-
-            $result["uploadName"] = $uploader->getUploadName();
-        }
-        echo json_encode($result);
+        $this->Upload(__DIR__ . "/../../.tmp");
     }
 
     public function getDesignBackwardEmailContentAction(int $id)

@@ -8,6 +8,6 @@ class EmailTemplatesWriter extends ContentWriter
 {
     public function __construct()
     {
-        parent::__construct("script");
+        parent::__construct("email_template");
     }
 }

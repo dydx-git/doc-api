@@ -7,12 +7,13 @@ use enums\Company;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Readers\AttachmentsReader;
-use Readers\OrdersReader;
-use UploadHandler;
+use UploadAction;
 use Writers\OrdersWriter;
 
 class RevisionController extends Controller
 {
+    use UploadAction;
+    
     public function createAction(array $post = null, bool $sendEmail = null)
     {
         if (!$post) $post = json_decode(file_get_contents('php://input'), true);
@@ -102,19 +103,7 @@ class RevisionController extends Controller
 
     public function uploadAction()
     {
-        $uploader = new UploadHandler();
-        $uploader->sizeLimit = 26214400; // 25MB
-        $result = false;
-        $method = $_SERVER["REQUEST_METHOD"];
-        if ($method == "POST") {
-            $result = $uploader->handleUpload(__DIR__ . "/../../.tmp");
-            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1) {
-                $result = $uploader->combineChunks(__DIR__ . "/../../.tmp");
-            }
-
-            $result["uploadName"] = $uploader->getUploadName();
-        }
-        echo json_encode($result);
+        $this->Upload(__DIR__ . "/../../.tmp");
     }
 
     public function readAction($id = '')

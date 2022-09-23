@@ -15,21 +15,23 @@ abstract class ContentWriter extends Writer
         $this->tableName = $tableName;
     }
 
-    public function Write(string $title = '', string $content = ''): bool
+    public function Write(string $title = '', string $content = '', int $parentId = null): bool
     {
         $auth = new Login();
 
         if (!$title || !$auth->isUserAdmin()) {
             return false;
         }
-
+        $insertData = [
+            'employeeid' => $auth->getCurrentEmployeeId(),
+            'title' => $title,
+            'content' => $content
+        ];
+        if (!is_null($parentId)) $insertData['parent_id'] = $parentId;
+        
         return $this->database->insert(
             "$this->tableName",
-            [
-                'employeeid' => $auth->getCurrentEmployeeId(),
-                'title' => $title,
-                'content' => $content
-            ]
+            $insertData  
         )->rowCount() !== 0 ? true : false;
     }
 

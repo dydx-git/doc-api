@@ -7,10 +7,12 @@ use UploadHandler;
 
 class AttachmentsReader extends Reader
 {
+    public string $uploadDirectory = __DIR__ . "/../../.tmp";
+
     public function ReadForward(string $folderName, array $attachmentNames = []): array
     {
         $data = [];
-        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
+        $uploadDirectory = $this->uploadDirectory . DIRECTORY_SEPARATOR . $folderName;
         $subDirs = glob($uploadDirectory . '/*', GLOB_ONLYDIR);
         if (!$subDirs) $subDirs = [$folderName];
 
@@ -29,10 +31,9 @@ class AttachmentsReader extends Reader
             return [];
         }
         $data = [];
-        $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
+        $uploadDirectory = $this->uploadDirectory . DIRECTORY_SEPARATOR . $folderName;
         if (!file_exists($uploadDirectory)) {
             http_response_code(404);
-            echo json_encode("Attachments not found");
             return $data;
         }
         $speller = new SpellChecker();
@@ -74,7 +75,7 @@ class AttachmentsReader extends Reader
     public function readAdditionalInfo(string $folderName): string
     {
         try {
-            $uploadDirectory = __DIR__ . "/../../.tmp" . DIRECTORY_SEPARATOR . $folderName;
+            $uploadDirectory = $this->uploadDirectory . DIRECTORY_SEPARATOR . $folderName;
             $logsFileObject = new \SplFileObject($uploadDirectory . DIRECTORY_SEPARATOR . "logs.txt", "r");
             $preferredEmail = $logsFileObject->current();
             return $preferredEmail;

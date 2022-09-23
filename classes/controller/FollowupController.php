@@ -13,7 +13,7 @@ class FollowupController extends Controller
 
     public function writeAction()
     {
-        $post = json_decode(file_get_contents('php://input'));
+        $post = json_decode(file_get_contents('php://input'), true);
 
         if (!$post) {
             echo json_encode(false);

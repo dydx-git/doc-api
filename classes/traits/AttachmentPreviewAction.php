@@ -1,0 +1,17 @@
+<?php
+
+use Readers\AttachmentsReader;
+
+Trait AttachmentPreviewAction
+{
+    public function PreviewAttachment(string $uuid, string $uploadDirectory = null)
+    {
+        $reader = new AttachmentsReader();
+        if ($uploadDirectory) $reader->uploadDirectory = $uploadDirectory;
+
+        $attachments = $reader->Read($uuid, [], true);
+        echo json_encode($attachments);
+
+        return true;
+    }
+}
