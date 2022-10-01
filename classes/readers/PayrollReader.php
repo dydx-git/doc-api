@@ -4,6 +4,7 @@ namespace Readers;
 
 use auth\Login;
 use Controller\StatisticsController;
+use CurrencyCalculator;
 use DateTime;
 use enums\InvoiceStatus;
 use utilities\WorkTimeCalculator;
@@ -22,8 +23,8 @@ class PayrollReader extends Reader
         if ($savedPayroll) return $savedPayroll;
 
         $reader = new GoalsReader();
-
         return [
+            'usdRate' => $this->getRateByMonth($date),
             'basicPay' => $this->BasicPay(),
             'invoiceRevenue' => $this->InvoiceRevenue($date),
             'incentives' => [
@@ -64,6 +65,8 @@ class PayrollReader extends Reader
             'ORDER' => ['date' => 'ASC']
         ];
 
+        $rate = $this->getRateByMonth($date);
+
         if (!$includePaidOnly)
             $whereParameters["commission_paid_on"] = null;
         else $whereParameters['commission_paid_on'] = $date->modify('+1 month')->format('Y-m-02');
@@ -101,9 +104,21 @@ class PayrollReader extends Reader
             $data[$key]['isDisabled'] = $includePaidOnly ? false : $isDisabled;
             $data[$key]['isSelected'] = $includePaidOnly ? true : $isSelected;
             $data[$key]['date'] = (new DateTime($client['date']))->format("M' Y");
+            $data[$key]['amount'] = $this->calculateSalesRepCommission($client['amount'] * $rate);
         }
 
         return $data;
+    }
+
+    private function getRateByMonth(DateTime $date): float 
+    {
+        $exchangeRateDate = new DateTime($date->format('Y-m-02'));
+        return (new CurrencyCalculator())->getUsdtoPkrRate($exchangeRateDate->modify('+1 month'));
+    }
+
+    private function calculateSalesRepCommission(float $amount) 
+    {
+        return $amount * 0.05;
     }
 
     private function getSavedPayroll(DateTime $date)
@@ -129,6 +144,7 @@ class PayrollReader extends Reader
 
         if (!$data || !reset($data)) return false;
         $data = reset($data);
+        $data['usdRate'] = $this->getRateByMonth($date);
         $data['invoiceRevenue'] = $this->InvoiceRevenue($date, true);
         $data['basicPay'] = $this->BasicPay();
         $data['saved'] = true;

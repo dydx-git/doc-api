@@ -12,7 +12,7 @@ class PayrollController extends Controller
         $reader = new PayrollReader();
         $data = $reader->Read();
         ob_end_clean();
-        echo json_encode($data);
+        echo json_encode($data, true);
     }
 
     public function writeAction()
