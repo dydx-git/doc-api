@@ -95,7 +95,7 @@ class OrdersReader extends Reader
         );
     }
 
-    public function readSuperRushOrders($onlyApprovedOrLate = false) : array
+    public function readSuperRushOrders($onlyApprovedOrLate = false): array
     {
         $whereParameters = [
             'status' => OrderStatus::PENDING()->getValue(),
@@ -228,8 +228,20 @@ class OrdersReader extends Reader
 
         foreach ($designs as $design) {
             if ($showAllOrders) {
-                unset($design['status'], $design['rush'], $design['serial']);
-
+                unset(
+                    $design['status'],
+                    $design['rush'],
+                    $design['serial'],
+                    $design['approvedBy'],
+                    $design['bwd_threadid'],
+                    $design['combinedStatus'],
+                    $design['fwdsent'],
+                    $design['pctpaid'],
+                    $design['ssc'],
+                    $design['statusDesc'],
+                    $design['statusInfo'],
+                );
+                $design['revisionCount'] = $design['revisionCount'] > 0 ? "Revised" : "";
                 $result[] = $design;
 
                 continue;
