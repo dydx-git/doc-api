@@ -65,6 +65,7 @@ class InvoicePdfGenerator
         $amountPaidAlready = array_sum(array_column($data['designInfoOfPctPaid'], 'amount_paid'));
         $htmlContent = $this->twig->render("client/invoice/$company.html", [
             'client' => $data['clientinfo'],
+            'company'=> $data['companyinfo'],
             'designs' => $data['designinfo'],
             'pct_paid_designs' => $data['designInfoOfPctPaid'],
             'amount_paid_already' => $amountPaidAlready,

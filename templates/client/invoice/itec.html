@@ -31,15 +31,17 @@
 
         <div id="company" style="float: right; text-align: right; margin-top: -80px;">
             <h2 class="name" style="font-size: 1.4em; font-weight: normal; margin: 0;">
-                iTec Designs
+                {company.companyname}
             </h2>
             <div>PO Box 721</div>
             <div>
-                Stone Mountain<br /> GA 30086
+                {% set companyAddress = company.companyaddress|split(',') %}
+				<div>{{ companyAddress[0] }}</div>
+				<div>{{ companyAddress[1:]|join(', ') }}</div>
             </div>
             <div>(404) 382-0651</div>
             <div>
-                <a href="mailto:itecdesigns0@gmail.com" style="color: #270044; text-decoration: none;">itecdesigns0@gmail.com</a>
+                <a href={company.companyemail} style="color: #270044; text-decoration: none;">{company.companyemail}</a>
             </div>
         </div>
     </header>

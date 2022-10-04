@@ -116,9 +116,14 @@
                     <table>
                         <tr>
                             <td>
-                                Thread Tapes<br /> 803 S Florida St. #4<br /> Arlington, VA 22204
+                               {company.companyname}<br /> 
+                               
+                               {% set companyAddress = company.companyaddress|split(',') %}
+                               <div>{{ companyAddress[0] }}</div>
+                               <div>{{ companyAddress[1:]|join(', ') }}</div>
+
                                 <br>T: (347) 706-3039
-                                <br>threadtapes@gmail.com
+                                <br>{company.companyemail}
                             </td>
 
                             <td>
