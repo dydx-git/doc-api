@@ -116,14 +116,13 @@
                     <table>
                         <tr>
                             <td>
-                               {company.companyname}<br /> 
+                               {{company.companyname}}<br />
+                               T: (347) 706-3039
                                
                                {% set companyAddress = company.companyaddress|split(',') %}
                                <div>{{ companyAddress[0] }}</div>
                                <div>{{ companyAddress[1:]|join(', ') }}</div>
-
-                                <br>T: (347) 706-3039
-                                <br>{company.companyemail}
+                               {{company.companyemail}}
                             </td>
 
                             <td>
