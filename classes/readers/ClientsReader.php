@@ -140,7 +140,19 @@ class ClientsReader extends Reader
         );
     }
 
-    public function getAllEmails(string $email = null)
+    public static function getAllPhoneNumbers() 
+    {
+        $entityReader = new EntitiesReader();
+        $clientPhones = $entityReader->Read('client', 'phone');
+        $clientPhones = array_column($clientPhones, 'label', 'value');
+        foreach ($clientPhones as $key => $value) {
+            $parsedClientPhones[$key] = self::parseMultiplePhones($value);
+        }
+
+        return $parsedClientPhones;
+    }
+
+    public function getAllEmails()
     {
         $entityReader = new EntitiesReader();
         $clientEmails = $entityReader->Read('client', 'email');
@@ -150,6 +162,23 @@ class ClientsReader extends Reader
         }
 
         return $parsedClientEmails;
+    }
+
+    public static function parseMultiplePhones(string $num)
+    {
+        $numbers = explode('/', $num);
+        foreach ($numbers as $key => $value) {
+            // remove all non numeric characters and leading 1
+            $phoneNumbers[$key] = self::formatPhoneNumber($value);
+        }
+
+        $result = array_filter($phoneNumbers);
+        return count($result) == 1 ? reset($result) : $result;
+    }
+
+    public static function formatPhoneNumber(string $value) : string
+    {
+        return preg_replace('/^\+?1|\|1|\D/', '', trim($value));
     }
 
     public static function parseMultipleEmails(string $email)
