@@ -51,29 +51,6 @@ class WorkTimeCalculator
         return ['baseTime' => $baseTime, 'endTime' => $endTime];
     }
 
-    public function getCsvFilePath(DateTime $dateTime)
-    {
-        $auth = new Login();
-        $employeeId = $auth->getCurrentEmployeeId();
-        $date = $dateTime->format('Y-m');
-
-        $partialFilePath = "/../../.calls/$date/$employeeId.csv";
-        $partialFinalFilePath = "/../../.calls/$date/$employeeId-final.csv";
-        $filePath = __DIR__ . $partialFilePath;
-        $finalFilePath = __DIR__ . $partialFinalFilePath;
-
-        if (!file_exists($filePath)) {
-            echo json_encode([]);
-            http_response_code(404);
-            return false;
-        }
-
-        return [
-            'partial' => $partialFilePath,
-            'finalPartial' => file_exists($finalFilePath) ? $partialFinalFilePath : false
-        ];
-    }
-
     //function that calculates the holidays for any given year
     public static function getFederalHolidaysForYear($year)
     {

@@ -121,9 +121,9 @@ class GoalsReader extends Reader
 
     public function getFinalCallMinutes(DateTime $date)
     {
-        $calculator = new WorkTimeCalculator();
+        $reader = new FilesReader("/../../.calls");
 
-        $filePathInfo = $calculator->getCsvFilePath($date);
+        $filePathInfo = $reader->getCsvFilePath($date);
         if (!$filePathInfo || !$filePathInfo['finalPartial']) {
             http_response_code(404);
             return 0;
