@@ -2,14 +2,17 @@
 
 namespace Writers;
 
+use DateTime;
 use enums\Interval;
 use enums\PartsOfDay;
 use enums\Weekday;
 use Exception;
+use PDOException;
+use Readers\ClientsReader;
 
-class FollowupWriter extends Writer 
+class FollowupWriter extends Writer
 {
-    public function Write(): bool 
+    public function Write(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
@@ -32,15 +35,59 @@ class FollowupWriter extends Writer
             'templateid' => $post['templateid'],
             'employeeid' => $this->authenticator->getCurrentEmployeeId()
         ]);
-        $this->database->insert('follow_up', [
-            'id' => $post['clientid'],
-            'email' => $post['email']
-        ]);
+        // insert client if not exists else mark it active
+        try {
+            $this->database->insert('follow_up', [
+                'id' => $post['clientid'],
+                'email' => $post['email'],
+                'is_active' => 1
+            ]);
+        } catch (PDOException $th) {
+            $this->database->update(
+                'follow_up',
+                [
+                    'is_active' => 1
+                ],
+                ['id' => $post['clientid']]
+            );
+        }
+
 
         return true;
     }
 
-    private function GetParsedEnums(array $post) : array|false
+    public function insertClientCallRecord(array $callLogs, int $clientid, array $phoneNumber = null): bool
+    {
+        $phoneNumber ??= ClientsReader::getAllPhoneNumbers()[$clientid];
+
+        foreach ($callLogs as $call) {
+            if (!$call['Date'] || !$call['Item'] || !$call['Duration']) continue;
+
+            foreach ($phoneNumber as $number) {
+                $numberFromCallLog = ClientsReader::formatPhoneNumber(str_replace('"', '', $call["Item"]));
+                if ($number != $numberFromCallLog)
+                    continue;
+                $callDate = new DateTime(str_replace("\"", "", $call['Date']));
+                try {
+                    $this->database->insert(
+                        'call_log',
+                        [
+                            'clientid' => $clientid,
+                            'datetime' => $callDate->format('Y-m-d H:i'),
+                            'duration' => $call['Duration']
+                        ]
+                    );
+                } catch (PDOException $th) {
+                    continue;
+                }
+            }
+        }
+
+        return true;
+    }
+
+
+    private function GetParsedEnums(array $post): array|false
     {
         if (!$post['interval'] || !$post['weekday'] || !$post['partOfDay']) return false;
 
