@@ -7,6 +7,7 @@ use CSVToArray;
 use DateTime;
 use Medoo\Medoo;
 use phpCSV;
+use Readers\FilesReader;
 use statistics\AveragesCalculator;
 use statistics\CalculationHelper;
 use statistics\Comparator;
@@ -308,10 +309,10 @@ class StatisticsController extends Controller
 
         if ($date) $now = $date;
 
-        $calculator = new WorkTimeCalculator();
+        $reader = new FilesReader("/../../.calls");
 
         try {
-            $filePathInfo = $calculator->getCsvFilePath($now);
+            $filePathInfo = $reader->getCsvFilePath($now);
             if (!$filePathInfo) {
                 http_response_code(404);
                 return false;

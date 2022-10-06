@@ -2,6 +2,7 @@
 
 namespace Readers;
 
+use CSVToArray;
 use DateTime;
 use enums\PartsOfDay;
 
@@ -41,6 +42,39 @@ class FollowupReader extends Reader
         return $followUpData;
     }
 
+    public function getAllCallLogs()
+    {
+        $reader = new FilesReader(__DIR__ . "/../../.calls");
+        $callFilesPath = $reader->ReadAllFilesInDirectory("csv");
+        $relevantFiles = $this->getSingleCallLogFileForEachMonth($callFilesPath);
+
+        $converter = new CSVToArray(";");
+        $allCalls = [];
+
+        foreach ($relevantFiles as $filePath) {
+            $converter->setFile($filePath);
+            $converter->parse();
+            $allCalls = array_merge($converter->getArray(), $allCalls);
+        }
+
+        return $allCalls;
+    }
+
+    private function getSingleCallLogFileForEachMonth($files): array
+    {
+        $result = [];
+        sort($files); // sorting to try to get the final call file if present
+        foreach ($files as $file) {
+            $details = pathinfo($file);
+            $fileName = str_replace("-final", '', $details['filename']);
+            $path = $details['dirname'] . DIRECTORY_SEPARATOR . $fileName;
+            if (!array_key_exists($path, $result))
+                $result[$path] = $file;
+        }
+
+        return array_values($result);
+    }
+
     public function read(): array
     {
         $data = $this->database->select(
@@ -58,6 +92,9 @@ class FollowupReader extends Reader
                 'last_emailed',
                 'templateid',
                 'employeeid',
+            ],
+            [
+                'is_active' => 1
             ]
         );
 

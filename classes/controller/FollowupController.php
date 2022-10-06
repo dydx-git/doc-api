@@ -7,35 +7,57 @@ use enums\Interval;
 use enums\Weekday;
 use enums\PartsOfDay;
 use Exception;
+use Readers\ClientsReader;
 use Readers\FollowupReader;
+use Writers\FollowupWriter;
 
 class FollowupController extends Controller
 {
-    
-    public function writeAction() : bool
+
+    public function writeAction(): bool
     {
-        return false;
+        $writer = new FollowupWriter();
+        return $writer->Write();
     }
-    
-    public function readAction() : bool
+
+    public function readAction(): bool
     {
         return false;
     }
 
-    public function sendAction() : bool 
+    public function writeTrackedClientsContactHistoryAction()
+    {
+        $trackedClients = $this->database->select('follow_up', 'id', ['is_active' => 1]);
+
+        $reader = new FollowupReader();
+        $callLogs = $reader->getAllCallLogs();
+
+        $writer = new FollowupWriter();
+        $phoneNumbers = ClientsReader::getAllPhoneNumbers();
+
+        foreach ($trackedClients as $clientid)
+            $writer->insertClientCallRecord(
+                $callLogs,
+                $clientid,
+                !is_array($phoneNumbers[$clientid])
+                    ? [$phoneNumbers[$clientid]]
+                    : $phoneNumbers[$clientid]
+            );
+
+        return true;
+    }
+
+    public function sendAction(): bool
     {
         $reader = new FollowupReader();
         $data = $reader->read();
         return true;
     }
 
-    private function ThrowErrorResponse() : bool
+    private function ThrowErrorResponse(): bool
     {
         http_response_code(405);
         echo json_encode(false);
-        return false;   
+        return false;
     }
-
-
-    
 }
