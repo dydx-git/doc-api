@@ -36,7 +36,7 @@ class FollowupController extends Controller
         $phoneNumbers = ClientsReader::getAllPhoneNumbers();
 
         foreach ($trackedClients as $clientid)
-            $writer->insertClientCallRecord(
+            $writer->InsertClientCallRecord(
                 $callLogs,
                 $clientid,
                 !is_array($phoneNumbers[$clientid])

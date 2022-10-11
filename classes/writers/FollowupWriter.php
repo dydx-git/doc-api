@@ -56,7 +56,23 @@ class FollowupWriter extends Writer
         return true;
     }
 
-    public function insertClientCallRecord(array $callLogs, int $clientid, array $phoneNumber = null): bool
+    public function RemoveClient(int $clientid) 
+    {
+        $this->database->update(
+            'follow_up',
+            [
+                'is_active' => 0
+            ],
+            ['id' => $clientid]
+        );
+    }
+
+    public function RemoveScheduledEmail(int $id)
+    {
+        $this->database->delete('scheduled_email', ['id' => $id]);
+    }
+
+    public function InsertClientCallRecord(array $callLogs, int $clientid, array $phoneNumber = null): bool
     {
         $phoneNumber ??= ClientsReader::getAllPhoneNumbers()[$clientid];
 
@@ -89,11 +105,11 @@ class FollowupWriter extends Writer
 
     private function GetParsedEnums(array $post): array|false
     {
-        if (!$post['interval'] || !$post['weekday'] || !$post['partOfDay']) return false;
+        if (!$post['interval'] || !$post['partOfDay']) return false;
 
         try {
             $interval = new Interval($post['interval']);
-            $weekday = new Weekday($post['weekday']);
+            $weekday = $post['weekday'] ? new Weekday($post['weekday']) : null;
             $partOfDay = new PartsOfDay($post['partOfDay']);
         } catch (Exception) {
             return false;
