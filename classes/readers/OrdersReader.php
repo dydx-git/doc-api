@@ -67,7 +67,7 @@ class OrdersReader extends Reader
             'logs',
             'last_updated',
             [
-                'name' => 'design',
+                'table_name' => 'design',
                 'ORDER' => ['last_updated' => 'DESC'],
                 'LIMIT' => 1
             ]
