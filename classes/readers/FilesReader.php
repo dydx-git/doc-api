@@ -28,8 +28,8 @@ class FilesReader extends Reader
         $employeeId = $auth->getCurrentEmployeeId();
         $date = $dateTime->format('Y-m');
 
-        $partialFilePath = "$this->uploadDirectory/$date/$employeeId.csv";
-        $partialFinalFilePath = "$this->uploadDirectory/$date/$employeeId-final.csv";
+        $partialFilePath = "$this->readDirectory/$date/$employeeId.csv";
+        $partialFinalFilePath = "$this->readDirectory/$date/$employeeId-final.csv";
         $filePath = __DIR__ . $partialFilePath;
         $finalFilePath = __DIR__ . $partialFinalFilePath;
 

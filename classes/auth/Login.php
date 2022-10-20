@@ -214,11 +214,12 @@ class Login
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
 
-        $url = "https://doc.threadtapes.com/resetPassword?selector=" . $selector . "&token=" . $token;
+        $resetData = "?selector=$selector&token=$token";
+        $url = "https://doc.threadtapes.com/resetPassword" . rawurlencode($resetData);
         $send = $gmail->sendEmail(
             ['name' => $this->username, 'email' => $this->resetRequestEmail],
             'Password Reset Request',
-            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>" . quoted_printable_encode($url)
+            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>$url" 
         );
 
         if (reset($send->labelIds) === 'SENT') {
