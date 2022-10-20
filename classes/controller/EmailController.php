@@ -9,9 +9,11 @@ use enums\Company;
 use enums\OrderSendDirection;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
+use Mailer\EmailTemplateMailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\EmailTemplatesReader;
+use Readers\FollowupReader;
 use Readers\OrdersReader;
 use ReminderMailer;
 use SplFileInfo;
@@ -27,18 +29,10 @@ class EmailController extends Controller
     protected Medoo $database;
     private $targetFolder = __DIR__ . "/../../.emails";
 
-    public function __construct()
-    {
-        $this->database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql',
-        ]);
-    }
-
     public function readAction($id = null)
     {
         $templatesReader = new EmailTemplatesReader();
-        $templatesReader->Read($id);
+        echo json_encode($templatesReader->Read($id), JSON_NUMERIC_CHECK);
     }
 
     public function uploadAction()
@@ -79,7 +73,7 @@ class EmailController extends Controller
         $templatesWriter->Update($post['id'], $post['title'], $post['content']);
     }
 
-    public function getAttachmentPreviewAction($uuid) 
+    public function getAttachmentPreviewAction($uuid)
     {
         $this->PreviewAttachment($uuid, $this->targetFolder);
     }
@@ -168,6 +162,12 @@ class EmailController extends Controller
         return $reminderMailer->sendRushOrdersReminder();
     }
 
+    public function sendScheduledEmails()
+    {
+        $mailer = new EmailTemplateMailer();
+        return $mailer->send();
+    }
+
     public function checkCompletedForwardDesignsAction()
     {
         session_write_close();
@@ -184,15 +184,22 @@ class EmailController extends Controller
         return true;
     }
 
-    public function verifyDesignEntriesAction()
+    public function verifyDesignEntriesAction() : bool
     {
-        $result = $this->database->select('company', 'id', ['id[!]' => Company::ALIKHAN()->getValue()]);
-        foreach ($result as $companyId) {
-            $company = new Company((int)$companyId);
-            $gmail = new GmailAuthenticator($company);
-            $gmail = $gmail->getMessagesHelper();
-            $gmail->verifyDesignEntry();
+        try {
+            $result = $this->database->select('company', 'id', ['id[!]' => Company::ALIKHAN()->getValue()]);
+            foreach ($result as $companyId) {
+                $company = new Company((int)$companyId);
+                $gmail = new GmailAuthenticator($company);
+                $gmail = $gmail->getMessagesHelper();
+                $gmail->verifyDesignEntry();
+            }
+        } catch (\Exception $ex) {
+            error_log($ex->getMessage());
+            return false;
         }
+
+        return true;
     }
 
     public function readDesignEmailVerificationReportAction(string $companyName = '')
@@ -326,7 +333,7 @@ class EmailController extends Controller
                 if ($clientId) {
                     $msg['clientid'] = $clientId;
                 }
-                $parsedMsgBody =  explode("thank", $msg['body'], 2);
+                $parsedMsgBody = explode("thank", $msg['body'], 2);
                 $msg['body'] = preg_replace("/<img[^>]+\>/i", "", reset($parsedMsgBody));
                 $msg['attachments'] = array_column($msg['attachments'], 'filename');
                 break;

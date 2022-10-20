@@ -2,11 +2,6 @@
 
 namespace Controller;
 
-use DateTime;
-use enums\Interval;
-use enums\Weekday;
-use enums\PartsOfDay;
-use Exception;
 use Readers\ClientsReader;
 use Readers\FollowupReader;
 use Writers\FollowupWriter;
@@ -14,20 +9,35 @@ use Writers\FollowupWriter;
 class FollowupController extends Controller
 {
 
-    public function writeAction(): bool
+    public function writeAction()
     {
         $writer = new FollowupWriter();
-        return $writer->Write();
+        if (!$writer->Write()) http_response_code(500);
     }
 
-    public function readAction(): bool
+    public function readAction(int $clientid = null)
     {
-        return false;
+        if (!$clientid) {
+            http_response_code(405);
+            return false;
+        }
+        $reader = new FollowupReader();
+        echo json_encode($reader->ReadByClientId($clientid), true);
+    }
+
+    public function readClientContactLogsAction(int $clientid = null)
+    {
+        if (!$clientid) {
+            http_response_code(405);
+            return false;
+        }
+        $data = null;
+        echo json_encode($data, true);
     }
 
     public function writeTrackedClientsContactHistoryAction()
     {
-        $trackedClients = $this->database->select('follow_up', 'id', ['is_active' => 1]);
+        $trackedClients = $this->database->select('follow_up', ['id', 'email'], ['is_active' => 1]);
 
         $reader = new FollowupReader();
         $callLogs = $reader->getAllCallLogs();
@@ -35,14 +45,17 @@ class FollowupController extends Controller
         $writer = new FollowupWriter();
         $phoneNumbers = ClientsReader::getAllPhoneNumbers();
 
-        foreach ($trackedClients as $clientid)
+        foreach ($trackedClients as $client) {
             $writer->InsertClientCallRecord(
                 $callLogs,
-                $clientid,
-                !is_array($phoneNumbers[$clientid])
-                    ? [$phoneNumbers[$clientid]]
-                    : $phoneNumbers[$clientid]
+                $client['id'],
+                !is_array($phoneNumbers[$client['id']])
+                    ? [$phoneNumbers[$client['id']]]
+                    : $phoneNumbers[$client['id']]
             );
+            $writer->InsertClientEmailedRecord($client['id'], $client['email']);
+        }
+
 
         return true;
     }
@@ -61,3 +74,4 @@ class FollowupController extends Controller
         return false;
     }
 }
+    

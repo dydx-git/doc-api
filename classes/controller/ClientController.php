@@ -106,4 +106,10 @@ class ClientController extends Controller
         $data = array_column($this->database->select('client', ['pptprice', 'id'], ['isflatrate' => 0]), 'pptprice', 'id');
         echo json_encode($data);
     }
+
+    public function emailAction(int $id)
+    {
+        $data = $this->database->select('client', 'email', ['id' => $id]);
+        echo json_encode(reset($data));
+    }
 }

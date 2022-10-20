@@ -47,12 +47,7 @@ class GmailThreadsHelper extends GmailClientHelper
         return $this->database->query($query, $dataParameters)->rowCount() !== 0 ? true : false;
     }
 
-    private function sortByDate(DateTime $a, DateTime $b)
-    {
-        return $a <=> $b;
-    }
-
-    public function getClientLastEmailedDate(string $emails)
+    public function getClientLastEmailedDetails(string $emails)
     {
         $clientEmail = ClientsReader::parseMultipleEmails($emails);
         $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
@@ -70,14 +65,18 @@ class GmailThreadsHelper extends GmailClientHelper
                 $id = array_shift($threadIds);
                 $msg = $this->getMessageDetails($this->getThreadLastMessageId($id), UserEmailProcessMode::EVERYONE());
             }
-            if ($msg) {
-                $lastEmailedDatebyEmail[$email] = new DateTime($msg['date']);
-            } else
-                $lastEmailedDatebyEmail[$email] = new DateTime('1970-01-01');
+            if ($msg)
+                $lastEmailedDatebyEmail[$email] = $msg;
         }
 
+        function sortByDate(array $a, array $b)
+        {
+            $a = new DateTime($a['date']);
+            $b = new DateTime($b['date']);
+            return $a <=> $b;
+        }
 
-        usort($lastEmailedDatebyEmail, [$this, "sortByDate"]);
+        usort($lastEmailedDatebyEmail, "sortByDate");
 
         return $lastEmailedDatebyEmail;
     }

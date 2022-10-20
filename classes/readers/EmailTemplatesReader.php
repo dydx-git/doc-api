@@ -26,10 +26,9 @@ class EmailTemplatesReader extends Reader
             
             $attachmentsReader = new AttachmentsReader();
             $attachmentsReader->uploadDirectory = __DIR__ . "/../../.emails";
-            $result['attachedFileNames'] = array_column($attachmentsReader->Read($id, [], false), 'name');
+            $result['attachedFileNames'] = array_column($attachmentsReader->Read($id), 'name');
         }
 
-        echo json_encode($result, JSON_NUMERIC_CHECK);
         return $result;
     }
 

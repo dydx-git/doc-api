@@ -2,10 +2,14 @@
 
 namespace Writers;
 
+use auth\Login;
 use DateTime;
+use enums\Company;
 use enums\Interval;
 use enums\PartsOfDay;
 use enums\Weekday;
+use GmailAuthenticator;
+use Readers\CompaniesReader;
 use Exception;
 use PDOException;
 use Readers\ClientsReader;
@@ -25,15 +29,17 @@ class FollowupWriter extends Writer
 
         [$interval, $weekday, $partOfDay] = $result;
 
+        $authenticator = new Login();
+
         $this->database->insert('scheduled_email', [
             'frequency' => $post['frequency'],
-            'interval' => $interval,
-            'weekday' => $weekday,
-            'part_of_day' => $partOfDay,
+            'time_interval' => $interval->getValue(),
+            'weekday' => $weekday->getValue(),
+            'part_of_day' => $partOfDay->getValue(),
             'email' => $post['email'],
             'clientid' => $post['clientid'],
             'templateid' => $post['templateid'],
-            'employeeid' => $this->authenticator->getCurrentEmployeeId()
+            'employeeid' => $authenticator->getCurrentEmployeeId()
         ]);
         // insert client if not exists else mark it active
         try {
@@ -56,7 +62,7 @@ class FollowupWriter extends Writer
         return true;
     }
 
-    public function RemoveClient(int $clientid) 
+    public function RemoveClient(int $clientid)
     {
         $this->database->update(
             'follow_up',
@@ -98,6 +104,33 @@ class FollowupWriter extends Writer
                 }
             }
         }
+
+        return true;
+    }
+
+    public function InsertClientEmailedRecord(int $clientid, string $email): bool
+    {
+        $companyId = (new CompaniesReader())->getCompanyFromClientId($clientid);
+        $company = new Company($companyId);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        $lastActualEmailed = $gmail->getClientLastEmailedDetails($email);
+
+        foreach ($lastActualEmailed as $emailAddress => $msg)
+            try {
+                $this->database->insert(
+                    'email_log',
+                    [
+                        'clientid' => $clientid,
+                        'email' => $emailAddress,
+                        'datetime' => (new DateTime($msg['date']))->format('Y-m-d H:i'),
+                        'subject' => $msg['subject']
+                    ]
+                );
+            } catch (PDOException $th) {
+                continue;
+            }
 
         return true;
     }

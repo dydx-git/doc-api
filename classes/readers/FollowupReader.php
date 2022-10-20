@@ -75,7 +75,25 @@ class FollowupReader extends Reader
         return array_values($result);
     }
 
-    public function read(): array
+    public function ReadByClientId(int $clientid) : array|false
+    {
+        return $this->database->select(
+            'scheduled_email',
+            [
+                'id',
+                'frequency',
+                'interval',
+                'weekday',
+                'part_of_day',
+                'templateid',
+            ],
+            [
+                'clientid' => $clientid
+            ]
+        );
+    }
+
+    public function Read(): array
     {
         $data = $this->database->select(
             "scheduled_email",
@@ -87,7 +105,7 @@ class FollowupReader extends Reader
                 'interval',
                 'weekday',
                 'part_of_day',
-                'follow_up.email',
+                'scheduled_email.email',
                 'clientid',
                 'last_emailed',
                 'templateid',

@@ -145,6 +145,8 @@ class ClientsReader extends Reader
         $entityReader = new EntitiesReader();
         $clientPhones = $entityReader->Read('client', 'phone');
         $clientPhones = array_column($clientPhones, 'label', 'value');
+
+        $parsedClientPhones = [];
         foreach ($clientPhones as $key => $value) {
             $parsedClientPhones[$key] = self::parseMultiplePhones($value);
         }
@@ -157,6 +159,7 @@ class ClientsReader extends Reader
         $entityReader = new EntitiesReader();
         $clientEmails = $entityReader->Read('client', 'email');
         $clientEmails = array_column($clientEmails, 'label', 'value');
+        $parsedClientEmails = [];
         foreach ($clientEmails as $key => $value) {
             $parsedClientEmails[$key] = self::parseMultipleEmails($value);
         }
@@ -167,6 +170,7 @@ class ClientsReader extends Reader
     public static function parseMultiplePhones(string $num)
     {
         $numbers = explode('/', $num);
+        $phoneNumbers = [];
         foreach ($numbers as $key => $value) {
             // remove all non numeric characters and leading 1
             $phoneNumbers[$key] = self::formatPhoneNumber($value);
@@ -221,6 +225,7 @@ class ClientsReader extends Reader
             ]
         );
 
+        $data = [];
         foreach ($result as $item) {
             $data[] = $item['id1'];
             $data[] = $item['id2'];
