@@ -30,8 +30,6 @@ class EmailTemplateMailer extends Mailer
         $followUpReader = new FollowupReader();
         $scheduledEmails = $followUpReader->Read();
 
-        $followUpReader->
-
         $templatesReader = new EmailTemplatesReader();
         foreach ($scheduledEmails as $scheduled) {
             $template = $templatesReader->Read($scheduled['templateid']);
