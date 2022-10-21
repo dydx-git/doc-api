@@ -26,7 +26,7 @@ class EntityController extends Controller
                 break;
             case 'client':
                 $clientsReader = new ClientsReader();
-                $result = $clientsReader->readMinimal();
+                $result = $clientsReader->readForSelect();
 
                 foreach ($result as $key => $value) {
                     if ($value['badge'] >= 2) {
