@@ -10,22 +10,14 @@ class ClientsReader extends Reader
 {
     public function Read(): array
     {
-        $authenticator = new Login();
-
-        $employeeId = $authenticator->getCurrentEmployeeId();
-
-        $whereParameter = $authenticator->isUserAdmin() ? [] : [
-            'employeeid' => $employeeId
-        ];
-        $whereParameter['ORDER'] = ['clientid' => 'DESC'];
-        $whereParameter['GROUP'] = 'client.id';
+        $whereParameter = $this->GetWhereParameters();
 
         $headDate = new DateTime('-1 month');
         $headDate = $headDate->format('Y-m-d');
         $baseDate = new DateTime('-4 months');
         $baseDate = $baseDate->format('Y-m-d');
 
-        $clients = $this->database->select(
+        return $this->database->select(
             'client',
             [
                 '[>]employee' => ['employeeid' => 'id'],
@@ -52,8 +44,6 @@ class ClientsReader extends Reader
             ],
             $whereParameter
         );
-
-        return $clients;
     }
 
     public function getDefaulterClients(bool $filterNonDefaulter = false)
@@ -81,7 +71,7 @@ class ClientsReader extends Reader
         return array_column($defaulterOnly, 'id');
     }
 
-    public function isClientDefaulter(int $clientid)
+    public function isClientDefaulter(int $clientid): bool
     {
         $headDate = new DateTime('-1 month');
         $headDate = $headDate->format('Y-m-d');
@@ -117,7 +107,7 @@ class ClientsReader extends Reader
         return $pricesByClients;
     }
 
-    public function readMinimal()
+    public function readForSelect(): bool|array
     {
         $headDate = new DateTime('-1 month');
         $headDate = $headDate->format('Y-m-d');
@@ -137,6 +127,22 @@ class ClientsReader extends Reader
             [
                 'GROUP' => 'client.id'
             ]
+        );
+    }
+
+    public function readColumns(array $columns = null): bool|array
+    {
+        $columns ??= [
+            'name'
+        ];
+
+        return $this->database->select(
+            'client',
+            [
+                '[>]invoice' => ['id' => 'clientid']
+            ],
+            $columns,
+            $this->GetWhereParameters()
         );
     }
 
@@ -208,7 +214,7 @@ class ClientsReader extends Reader
         return reset($clientData)['id'];
     }
 
-    public function getDeprecatedCustomers()
+    public function getDeprecatedCustomers(): array
     {
         $result = $this->database->select(
             'client',
@@ -232,5 +238,19 @@ class ClientsReader extends Reader
         }
 
         return $data;
+    }
+
+    public static function GetWhereParameters(): array
+    {
+        $authenticator = new Login();
+
+        $employeeId = $authenticator->getCurrentEmployeeId();
+        $whereParameter = $authenticator->isUserAdmin() ? [] : [
+            'employeeid' => $employeeId
+        ];
+        $whereParameter['ORDER'] = ['clientid' => 'DESC'];
+        $whereParameter['GROUP'] = 'client.id';
+
+        return $whereParameter;
     }
 }

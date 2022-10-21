@@ -13,6 +13,12 @@ class ClientController extends Controller
         echo json_encode($clientsReader->Read());
     }
 
+    public function readMinimalAction($column1, $column2, $column3)
+    {
+        $clientsReader = new ClientsReader();
+        echo json_encode($clientsReader->readColumns([$column1, $column2, $column3]));
+    }
+
     public function createAction()
     {
         $post = json_decode(file_get_contents('php://input'), true);
