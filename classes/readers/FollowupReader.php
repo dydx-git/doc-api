@@ -5,17 +5,18 @@ namespace Readers;
 use CSVToArray;
 use DateTime;
 use enums\PartsOfDay;
+use Medoo\Medoo;
 
 class FollowupReader extends Reader
 {
-    public function readClient(int $clientId): array
+    public function ReadClientSchedules(int $clientId): array
     {
         $scheduledEmailsDetails = $this->database->select(
             'scheduled_email',
             [
                 'id',
                 'frequency',
-                'interval',
+                'time_interval',
                 'weekday',
                 'part_of_day',
                 'clientid',
@@ -42,7 +43,26 @@ class FollowupReader extends Reader
         return $followUpData;
     }
 
-    public function getAllCallLogs()
+    public function ReadClients(): array
+    {
+        $whereParameters = ClientsReader::GetWhereParameters();
+        unset($whereParameters['ORDER']['clientid']);
+        $whereParameters['ORDER']['is_active'] = "DESC";
+        return $this->database->select(
+            'client',
+            [
+                "[>]follow_up" => ["client.id" => "id"]
+            ],
+            [
+                'client.id',
+                'client.name',
+                'is_active' => Medoo::raw('COALESCE(is_active, 0)')
+            ],
+            $whereParameters
+        );
+    }
+
+    public function getAllCallLogs(): array
     {
         $reader = new FilesReader(__DIR__ . "/../../.calls");
         $callFilesPath = $reader->ReadAllFilesInDirectory("csv");
@@ -82,7 +102,7 @@ class FollowupReader extends Reader
             [
                 'id',
                 'frequency',
-                'interval',
+                'time_interval',
                 'weekday',
                 'part_of_day',
                 'templateid',
@@ -102,7 +122,7 @@ class FollowupReader extends Reader
             ],
             [
                 'frequency',
-                'interval',
+                'time_interval',
                 'weekday',
                 'part_of_day',
                 'scheduled_email.email',
@@ -122,7 +142,7 @@ class FollowupReader extends Reader
             $lastEmailed = new DateTime($scheduledEmail['last_emailed']);
             if ($this->isEmailingTooEarly($lastEmailed)) continue;
 
-            $sendTime = $this->calculateNextScheduledTime($scheduledEmail['frequency'], $scheduledEmail['interval'], $scheduledEmail['weekday'], $scheduledEmail['part_of_day'], $lastEmailed);
+            $sendTime = $this->calculateNextScheduledTime($scheduledEmail['frequency'], $scheduledEmail['time_interval'], $scheduledEmail['weekday'], $scheduledEmail['part_of_day'], $lastEmailed);
             $diffDays = $now->diff($sendTime)->days;
             if (abs($diffDays) > 1) continue;
 
@@ -151,7 +171,7 @@ class FollowupReader extends Reader
         return $lastEmailSentDate;
     }
 
-    private function getHours(string $partOfDay)
+    private function getHours(string $partOfDay): int
     {
         $hour = 9;
         switch ($partOfDay) {

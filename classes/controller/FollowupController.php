@@ -15,24 +15,37 @@ class FollowupController extends Controller
         if (!$writer->Write()) http_response_code(500);
     }
 
-    public function readAction(int $clientid = null)
+    public function readAction(int $clientid = null) : array|bool
     {
         if (!$clientid) {
             http_response_code(405);
             return false;
         }
         $reader = new FollowupReader();
-        echo json_encode($reader->ReadByClientId($clientid), true);
+        $data = $reader->ReadByClientId($clientid);
+        echo json_encode($data, true);
+        return $data;
     }
 
-    public function readClientContactLogsAction(int $clientid = null)
+    public function readClientsAction() {
+        $reader = new FollowupReader();
+        echo json_encode($reader->ReadClients(), JSON_NUMERIC_CHECK);
+    }
+
+    public function readClientContactLogsAction(int $clientid = null) : array|bool
     {
         if (!$clientid) {
             http_response_code(405);
             return false;
         }
-        $data = null;
+        $callLogs = $this->database->select('call_log', ['datetime', 'duration'], ['clientid' => $clientid]);
+        $emailLogs = $this->database->select('email_log', ['datetime', 'subject'], ['clientid' => $clientid]);
+
+        $data['callLogs'] = $callLogs;
+        $data['emailLogs'] = $emailLogs;
+
         echo json_encode($data, true);
+        return $data;
     }
 
     public function writeTrackedClientsContactHistoryAction()
@@ -57,13 +70,6 @@ class FollowupController extends Controller
         }
 
 
-        return true;
-    }
-
-    public function sendAction(): bool
-    {
-        $reader = new FollowupReader();
-        $data = $reader->read();
         return true;
     }
 
