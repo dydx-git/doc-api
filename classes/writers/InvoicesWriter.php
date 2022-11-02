@@ -113,6 +113,7 @@ class InvoicesWriter extends Writer
         );
         $paymCharges = array_column($paymCharges, 'tc', 'id');
 
+        $invoicingData = [];
         foreach ($revenueData as $data) {
             $transactionCharge = $paymCharges[$data['paym']];
             $amountPaidAlready = $data['amount_paid'];

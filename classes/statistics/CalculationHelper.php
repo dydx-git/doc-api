@@ -86,7 +86,7 @@ class CalculationHelper
         $leftChestsByIds = array_column($leftChests, 'count', 'name');
         $fullbacksByIds = array_column($fullbacks, 'count', 'name');
         $i = 0;
-
+        $result = [];
         foreach ($leftChestsByIds as $key => $value) {
             $result[$i]['name'] = $key;
             $fullbackCount = array_key_exists($key, $fullbacksByIds) ? $fullbacksByIds[$key] : 0;
@@ -97,28 +97,28 @@ class CalculationHelper
         return $result;
     }
 
-    public static function monthsPassedSinceCalculator(DateTime $baseDate)
+    public static function monthsPassedSinceCalculator(DateTime $baseDate): int
     {
         $headDate = new DateTime('first day of this month');
 
         $interval = $baseDate->diff($headDate);
 
         $result = ($interval->format('%y') * 12) + $interval->format('%m');
-        return  $result == 0 ? 1 : $result;
+        return $result == 0 ? 1 : (int)$result;
     }
 
-    public static function roundUpToNearestHundred(float $val) 
+    public static function roundUpToNearestHundred(float $val): float
     {
         return ceil($val / 100) * 100;
     }
 
-    public static function convertTimeStringToSeconds(string $timeString)
+    public static function convertTimeStringToSeconds(string $timeString): int
     {
         $seconds = date("H", strtotime($timeString)) * 60 * 60;
         $seconds += date("i", strtotime($timeString)) * 60;
         $seconds += date("s", strtotime($timeString));
 
-        return $seconds;
+        return (int)$seconds;
     }
 
     public static function divideByMonthsPassed(array $arrayData, int $numberOfMonths = null): array
@@ -128,6 +128,7 @@ class CalculationHelper
             $numberOfMonths = self::monthsPassedSinceCalculator($baseDate);
         }
 
+        $result = [];
         foreach ($arrayData as $key => $value) {
             $avg = round($value['count'] / $numberOfMonths, 2);
             if ($avg < 3) {

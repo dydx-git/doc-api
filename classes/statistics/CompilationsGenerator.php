@@ -236,6 +236,7 @@ class CompilationsGenerator
         $allReps = array_unique(array_column($arrayData, 'name'));
         $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));
 
+        $formattedData = [];
         foreach ($arrayData as $key => $data) {
             $formattedData[$data['date']][$key]['count'] = $data['count'];
             $formattedData[$data['date']][$key]['name'] = $data['name'];

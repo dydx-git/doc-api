@@ -128,7 +128,8 @@ class RevisionController extends Controller
         $post = json_decode(file_get_contents('php://input'), true);
 
         if (!trim($post['desc']) || strlen(str_replace(trim($post['desc']), "", " ")) < 1) {
-            return $this->delete($post['id']);
+            $this->delete($post['id']);
+            return;
         }
 
         $this->database->update('revision', [

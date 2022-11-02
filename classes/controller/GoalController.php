@@ -34,9 +34,9 @@ class GoalController extends Controller
         foreach ($goalTypeToFunctionMapping as $key => $value) {
             $results[$key] = call_user_func_array([$comparator, $value], [$month, $monthlyDayThreshold]);
             $zeroGoalAchievedEmployee = array_diff(array_keys($goals), array_column($results[$key], 'id'));
-            foreach ($zeroGoalAchievedEmployee as $value) {
+            foreach ($zeroGoalAchievedEmployee as $employee) {
                 $results[$key][] = [
-                    'id' => $value,
+                    'id' => $employee,
                     'name' => null,
                     'count' => 0
                 ];

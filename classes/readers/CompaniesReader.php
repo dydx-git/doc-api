@@ -21,6 +21,7 @@ class CompaniesReader extends Reader
             $whereParameters
         );
 
+        $dataById = [];
         foreach ($companies as $company) {
             $dataById[$company['id']] = $company;
         }
@@ -47,8 +48,8 @@ class CompaniesReader extends Reader
         $result = reset($result);
         return reset($result);
     }
-    
-    public function getCompanyFromClientId(int $id): int
+
+    public function getCompanyFromClientId(int $id): array
     {
         $result = $this->database->select(
             'client',
@@ -66,7 +67,6 @@ class CompaniesReader extends Reader
                 'design.id' => $id
             ]
         );
-        $result = reset($result);
         return reset($result);
     }
 }

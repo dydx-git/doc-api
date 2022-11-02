@@ -74,13 +74,7 @@ class AveragesCalculator
 
     public function getCallsHistory(array $rawData)
     {
-        $result = [
-            "validCallCount" => 0,
-            "invalidCallCount" => 0,
-            "avgCallsPerDay" => 0,
-            "chartData" => [],
-            "totalMinutes" => 0
-        ];
+        $result = [];
         $groupedByDay = [];
         $totalDuration = 0;
         foreach ($rawData as $row) {
