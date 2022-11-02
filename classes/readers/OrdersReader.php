@@ -2,17 +2,12 @@
 
 namespace Readers;
 
-use auth\Login;
 use DateTime;
 use DateTimeZone;
 use enums\Company;
-use enums\OrderApprovalStatus;
 use enums\OrderStatus;
-use enums\UserEmailProcessMode;
 use GmailAuthenticator;
-use GmailThreadsHelper;
 use Medoo\Medoo;
-use UploadHandler;
 use utilities\SerialRanker;
 use utilities\WorkTimeCalculator;
 
@@ -169,6 +164,28 @@ class OrdersReader extends Reader
         );
     }
 
+    public function readSelectedColumnsWithinARangeOfASpecificEntity(array $columnsToInclude, string $entityName, int $id, array $dateRange = []): false|array
+    {
+        if (!$dateRange)
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+
+        return $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                "[>]$entityName" => ["client.$entityName" . "id" => 'id']
+            ],
+            $columnsToInclude,
+            [
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ],
+                "$entityName" . "id" => $id
+            ]
+        );
+    }
+
     public function readOrderById($id)
     {
         $result = $this->database->select(
@@ -203,29 +220,13 @@ class OrdersReader extends Reader
         return $result;
     }
 
-    public function readSelectedColumnsWithinMonthRangeOfSpecificVendor(array $columnsToInclude, int $vendorId, $monthFromNow = '-1')
-    {
-        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($monthFromNow);
-
-        return $this->database->select(
-            'design',
-            $columnsToInclude,
-            [
-                'date[<>]' => [
-                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
-                    $dateRange['endTime']->format('Y-m-d H:i:s')
-                ],
-                'vendorid' => $vendorId
-            ]
-        );
-    }
-
     private function bindOrRemoveAdditionalInfo(array $designs, bool $showAllOrders)
     {
         $designsRanker = new SerialRanker();
 
         $designs = $this->bindStatusInfo($designs);
 
+        $result = [];
         foreach ($designs as $design) {
             if ($showAllOrders) {
                 unset(
@@ -481,5 +482,39 @@ class OrdersReader extends Reader
         $pendingOrders = $this->readPendingDesigns();
 
         return array_filter(array_column($pendingOrders, 'fwd_threadid', 'designid'));
+    }
+
+    public function readPatchOrdersByEmployee(int $employeeId, array $dateRanges = []): array
+    {
+        $result = [];
+        $columnsToInclude = [
+            'design.id',
+            'design.name(designname)',
+            'price',
+            'date',
+            'client.id(clientid)',
+            'client.name(clientname)',
+        ];
+        $designs = $this->readSelectedColumnsWithinARangeOfASpecificEntity(
+            $columnsToInclude,
+            'employee',
+            $employeeId,
+            $dateRanges
+        );
+        if (!$designs) return $result;
+
+        return $this->getPossiblePatchOrders($designs);
+    }
+
+    public function getPossiblePatchOrders(array $designs)
+    {
+        $result = [];
+        foreach ($designs as $design) {
+            $name = mb_strtolower($design['designname']);
+            if ((str_contains($name, 'patch') && !str_contains($name, 'logo')) || str_contains($name, '(pcs'))
+                $result[] = $design;
+        }
+
+        return $result;
     }
 }
