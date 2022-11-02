@@ -5,6 +5,7 @@ namespace utilities;
 use auth\Login;
 use DateTime;
 use Exception;
+use Google\Service\AdMob\Date;
 use Google\Service\Logging\Resource\Logs;
 
 class WorkTimeCalculator
@@ -33,6 +34,14 @@ class WorkTimeCalculator
         }
 
         return $endTime;
+    }
+
+    public static function getPreviousMonth() : DateTime
+    {
+        $now = new DateTime();
+        if ($now->format('d') >= 27)
+            return new DateTime();
+        return new DateTime('-1 month');
     }
 
     public static function getStartAndEndDateForMonth(string $monthFromNow = '-1', $monthThresholdDate = 5)
