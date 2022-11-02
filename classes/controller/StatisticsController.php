@@ -300,7 +300,7 @@ class StatisticsController extends Controller
         return 0;
     }
 
-    public function callsHistoryAggregateAction(int $month = null, DateTime $date = null)
+    public function callsHistoryAggregate(int $month = null, DateTime $date = null)
     {
         $converter = new CSVToArray(";");
 
@@ -314,7 +314,6 @@ class StatisticsController extends Controller
         try {
             $filePathInfo = $reader->getCsvFilePath($now);
             if (!$filePathInfo) {
-                http_response_code(404);
                 return false;
             }
             $converter->setFile(__DIR__ . $filePathInfo['partial']);
@@ -334,6 +333,12 @@ class StatisticsController extends Controller
             http_response_code(500);
             return false;
         }
+    }
+
+    public function callsHistoryAggregateAction(int $month = null, DateTime $date = null)
+    {
+        $calls = $this->callsHistoryAggregate($month, $date);
+        if (!$calls) http_response_code(404);
     }
 
     private function setClientsLastMonthData($mode = 'count')

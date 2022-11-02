@@ -35,7 +35,6 @@ class FilesReader extends Reader
 
         if (!file_exists($filePath)) {
             echo json_encode([]);
-            http_response_code(404);
             return false;
         }
 

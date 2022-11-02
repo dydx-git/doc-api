@@ -23,10 +23,12 @@ class PayrollReader extends Reader
         if ($savedPayroll) return $savedPayroll;
 
         $reader = new GoalsReader();
+        $invoiceRevenue = $this->InvoiceRevenue($date);
+        if (!$invoiceRevenue) http_response_code(404);
         return [
             'usdRate' => $this->getRateByMonth($date),
             'basicPay' => $this->BasicPay(),
-            'invoiceRevenue' => $this->InvoiceRevenue($date),
+            'invoiceRevenue' => $invoiceRevenue,
             'incentives' => [
                 'goal' => $this->GoalsIncentive(),
                 'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction(-1, 30)) * 2,
