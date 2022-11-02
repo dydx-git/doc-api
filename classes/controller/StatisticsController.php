@@ -94,6 +94,28 @@ class StatisticsController extends Controller
         return array_values(array_diff_key($this->clientLastMonthData, $this->clientMonthlyAverages));
     }
 
+    public function newClientByMonthAction(string $monthYear = null): array
+    {
+        $monthYear ??= WorkTimeCalculator::getPreviousMonth()->format('Ym');
+        $result = $this->database->select(
+            'client',
+            'id',
+            Medoo::raw(
+                'WHERE
+                EXTRACT(YEAR_MONTH FROM `date_added`) = :previousMonth
+                AND employeeid = :employeeId',
+                [
+                    ':previousMonth' => $monthYear,
+                    ':employeeId' => $this->authenticator->getCurrentEmployeeId()
+                ]
+            )
+        );
+        if (!$result) $result = [];
+
+        echo json_encode($result, JSON_NUMERIC_CHECK);
+        return $result;
+    }
+
     public function getTotalDesignsReceivedTodayAction()
     {
         $currentTime = new DateTime();
@@ -354,6 +376,6 @@ class StatisticsController extends Controller
             return;
         }
         $avgCalculator = new AveragesCalculator();
-        $this->clientMonthlyAverages =  $mode == 'count' ? $avgCalculator->getClientDesigns() : $avgCalculator->getClientRevenue();
+        $this->clientMonthlyAverages = $mode == 'count' ? $avgCalculator->getClientDesigns() : $avgCalculator->getClientRevenue();
     }
 }
