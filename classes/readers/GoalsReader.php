@@ -124,13 +124,11 @@ class GoalsReader extends Reader
         $reader = new FilesReader("/../../.calls");
 
         $filePathInfo = $reader->getCsvFilePath($date);
-        if (!$filePathInfo || !$filePathInfo['finalPartial']) {
-            http_response_code(404);
+        if (!$filePathInfo || !$filePathInfo['finalPartial'])
             return 0;
-        }
 
         $statsController = new StatisticsController();
-        $data = $statsController->callsHistoryAggregateAction(null, $date);
+        $data = $statsController->callsHistoryAggregate(null, $date);
 
         if ($data) return $data['totalMinutes'];
         return 0;

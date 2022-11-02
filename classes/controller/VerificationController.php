@@ -3,6 +3,7 @@
 namespace Controller;
 
 use Readers\OrdersReader;
+use utilities\WorkTimeCalculator;
 use wataridori\SFS\SimpleFuzzySearch;
 
 class VerificationController extends Controller
@@ -17,12 +18,13 @@ class VerificationController extends Controller
             return false;
         }
         $reader = new OrdersReader();
-        $designsThisMonth = $reader->readSelectedColumnsWithinMonthRangeOfSpecificVendor([
+        $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth(0 - $post['monthAgo']);
+        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificEntity([
             'design.id(id)',
             'design.name(design(name))',
             'date',
             'clientid'
-        ], (int) $post['vendorid'], 0 - $post['monthAgo']);
+        ], 'vendor', (int)$post['vendorid'], $dateRange);
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         $i = 0;

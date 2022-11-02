@@ -6,6 +6,7 @@ use auth\Login;
 use Controller\StatisticsController;
 use CurrencyCalculator;
 use DateTime;
+use enums\Department;
 use enums\InvoiceStatus;
 use utilities\WorkTimeCalculator;
 
@@ -15,8 +16,8 @@ class PayrollReader extends Reader
     {
         ob_start();
 
-        if ($year == null || $month == null) $date = (new DateTime())->modify('-1 month');
-        else $date = new DateTime("$year-$month-02");
+        if ($year == null || $month == null) $date = (new DateTime('first day of this month'))->modify('-1 month');
+        else $date = new DateTime("$year-$month-01");
 
         $savedPayroll = $this->getSavedPayroll($date);
 
@@ -52,22 +53,24 @@ class PayrollReader extends Reader
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
+        $employeeDept = $auth->getCurrentEmployeeDepartment();
 
         $whereParameters = [
             'employeeid' => $employeeId,
             "OR" =>
-            [
-                'date' => $date->format('Y-m-02'),
-                "AND" =>
                 [
-                    "date[<>]" => [(new DateTime('-6 month'))->format('Y-m-02'), $date->format('Y-m-02')],
-                    "status" => InvoiceStatus::LATE()->getValue()
-                ]
-            ],
+                    'date' => $date->format('Y-m-02'),
+                    "AND" =>
+                        [
+                            "date[<>]" => [(new DateTime('-6 month'))->format('Y-m-02'), $date->format('Y-m-02')],
+                            "status" => InvoiceStatus::LATE()->getValue()
+                        ]
+                ],
             'ORDER' => ['date' => 'ASC']
         ];
 
         $rate = $this->getRateByMonth($date);
+        if (!$rate) return [];
 
         if (!$includePaidOnly)
             $whereParameters["commission_paid_on"] = null;
@@ -92,35 +95,66 @@ class PayrollReader extends Reader
         $clientsReader = new ClientsReader();
         $defaulterClients = $clientsReader->getDefaulterClients(true);
 
+        $now = new DateTime('first day of this month');
+        $diff = $now->diff($date);
+        $monthDiff = (($diff->y) * 12) + ($diff->m);
+        $ordersReader = new OrdersReader();
+        $patchOrders = $ordersReader->readPatchOrdersByEmployee($employeeId, WorkTimeCalculator::getStartAndEndDateForMonth(0 - $monthDiff));
+        $patchOrdersByClientId = [];
+
+        foreach ($patchOrders as $patchOrder)
+            $patchOrdersByClientId[$patchOrder['clientid']][] = $patchOrder['price'];
+
         foreach ($data as $key => $client) {
             $isDisabled = false;
             $isSelected = true;
+            $clientId = $client['clientid'];
+            $patchOrder = $patchOrdersByClientId[$clientId] ?? [];
 
-            if (in_array($client['clientid'], $defaulterClients)) {
+
+            if (in_array($clientId, $defaulterClients)) {
                 $isDisabled = true;
                 $isSelected = false;
                 $data[$key]['name'] .= " (Defaulter)";
             }
+            // indicating that this client has a patch order and commission may not be consistent across every order
+            if ($patchOrder && $employeeDept != Department::PATCHES()->getValue())
+                $data[$key]['name'] .= "*";
+
             if ($client['date'] != $date->format('Y-m-02')) $isSelected = false;
 
             $data[$key]['isDisabled'] = $includePaidOnly ? false : $isDisabled;
             $data[$key]['isSelected'] = $includePaidOnly ? true : $isSelected;
             $data[$key]['date'] = (new DateTime($client['date']))->format("M' Y");
-            $data[$key]['amount'] = $this->calculateSalesRepCommission($client['amount'] * $rate);
+
+            $commissionInDollars = $this->calculateSalesRepCommission($client['amount'], $patchOrder);
+            $data[$key]['amount'] = $commissionInDollars * $rate;
         }
 
         return $data;
     }
 
-    private function getRateByMonth(DateTime $date): float 
+    private function getRateByMonth(DateTime $date): float
     {
         $exchangeRateDate = new DateTime($date->format('Y-m-02'));
         return (new CurrencyCalculator())->getUsdtoPkrRate($exchangeRateDate->modify('+1 month'));
     }
 
-    private function calculateSalesRepCommission(float $amount) 
+    private function calculateSalesRepCommission(float $amount, $patchOrdersByClient): float
     {
-        return $amount * 0.05;
+        $total = 0;
+        $auth = new Login();
+
+        if ($auth->getCurrentEmployeeDepartment() == Department::PATCHES()->getValue() || !$patchOrdersByClient)
+            $patchTotal = 0;
+        else
+            $patchTotal = array_sum($patchOrdersByClient);
+
+        $amountWithoutPatches = $amount - $patchTotal;
+        $total = $amountWithoutPatches * 0.05;
+        $total += $patchTotal * 0.03;
+
+        return $total;
     }
 
     private function getSavedPayroll(DateTime $date)

@@ -8,8 +8,8 @@ use enums\Company;
 use GmailAuthenticator;
 use Mail;
 use MailInitializer;
-use PHPMailer\PHPMailer\PHPMailer;
 use Medoo\Medoo;
+use PHPMailer\PHPMailer\PHPMailer;
 
 class Login
 {
@@ -95,6 +95,23 @@ class Login
         $result = $this->database->select(
             'employee',
             'id',
+            [
+                'username' => $currentUser
+            ]
+        );
+
+        if (count($result) == 1) {
+            return $result[0];
+        }
+    }
+
+    public function getCurrentEmployeeDepartment(): int|null
+    {
+        $currentUser = $this->auth->getUsername();
+
+        $result = $this->database->select(
+            'employee',
+            'deptid',
             [
                 'username' => $currentUser
             ]

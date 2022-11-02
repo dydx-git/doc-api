@@ -3,11 +3,10 @@
 namespace Writers;
 
 use auth\Login;
-use Medoo\Medoo;
 
 abstract class ContentWriter extends Writer
 {
-    private string $tableName;
+    protected string $tableName;
 
     protected function __construct(string $tableName)
     {
