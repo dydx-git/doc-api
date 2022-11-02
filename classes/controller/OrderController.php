@@ -376,7 +376,7 @@ class OrderController extends Controller
         ], $firstMessageId);
 
         $orderMailer = new OrderMailer();
-        $orderMailer->handleEmailSendStatus($send, $post['id'], OrderSendDirection::FORWARD());
+        $orderMailer->handleEmailSendStatus($post['id'], $send, OrderSendDirection::FORWARD());
     }
 
     private function emailCancelDesign(array $to, string $fwdThreadId)
