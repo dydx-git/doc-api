@@ -17,12 +17,12 @@ class FollowupController extends Controller
 
     public function readAction(int $clientid = null) : array|bool
     {
-        if (!$clientid) {
-            http_response_code(405);
-            return false;
-        }
         $reader = new FollowupReader();
-        $data = $reader->ReadByClientId($clientid);
+        if (!$clientid) {
+            $data = $reader->Read();
+        } else {
+            $data = $reader->ReadByClientId($clientid);
+        }
         echo json_encode($data, true);
         return $data;
     }

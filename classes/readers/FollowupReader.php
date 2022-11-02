@@ -100,12 +100,16 @@ class FollowupReader extends Reader
         return $this->database->select(
             'scheduled_email',
             [
-                'id',
+                '[>]email_template' => ['templateid' => 'id'],
+            ],
+            [
+                'scheduled_email.id',
                 'frequency',
                 'time_interval',
                 'weekday',
                 'part_of_day',
                 'templateid',
+                'title',
             ],
             [
                 'clientid' => $clientid
@@ -121,7 +125,7 @@ class FollowupReader extends Reader
                 "[>]follow_up" => ["clientid" => "id"]
             ],
             [
-                'frequency',
+                'scheduled_email.frequency',
                 'time_interval',
                 'weekday',
                 'part_of_day',
