@@ -260,7 +260,7 @@
 								                text-align: right;
 								                background: #eeeeee;
 								                font-size: 1.2em;
-								              " align="right">
+								              ">
 								${{ designs.price }}
 							</td>
 						</tr>
@@ -392,7 +392,7 @@
 							                white-space: nowrap;
 							                border-top: none;
 							                border: none;
-							              " align="right"></td>
+							              "></td>
 						<td colspan="2" style="
 							                text-align: right;
 							                padding: 10px 20px;
@@ -401,7 +401,7 @@
 							                font-size: 1.2em;
 							                white-space: nowrap;
 							                border-top: none;
-							              " align="right">
+							              ">
 							SUBTOTAL
 						</td>
 						<td style="
@@ -412,7 +412,7 @@
 							                font-size: 1.2em;
 							                white-space: nowrap;
 							                border-top: none;
-							              " align="right">
+							              ">
 							${{ "%.2f" | format(amount - amount_paid_already) }}
 						</td>
 					</tr>
@@ -426,7 +426,7 @@
 							                white-space: nowrap;
 							                border-top: 1px solid #aaaaaa;
 							                border: none;
-							              " align="right"></td>
+							              "></td>
 						<td colspan="2" style="
 							                text-align: right;
 							                padding: 10px 20px;
@@ -435,7 +435,7 @@
 							                font-size: 1.2em;
 							                white-space: nowrap;
 							                border-top: 1px solid #aaaaaa;
-							              " align="right">
+							              ">
 							TRANSACTION CHARGES ({{ charges == 0 ? "0" : percent }}%)
 						</td>
 						<td style="
@@ -446,7 +446,7 @@
 							                font-size: 1.2em;
 							                white-space: nowrap;
 							                border-top: 1px solid #aaaaaa;
-							              " align="right">
+							              ">
 							${{ "%.2f" | format(charges) }}
 						</td>
 					</tr>
@@ -461,7 +461,7 @@
 							                font-size: 1.4em;
 							                border-top: 1px solid #270044;
 							                border: none;
-							              " align="right"></td>
+							              "></td>
 						<td colspan="2" style="
 							                text-align: right;
 							                padding: 10px 20px;
@@ -471,7 +471,7 @@
 							                color: #270044;
 							                font-size: 1.4em;
 							                border-top: 1px solid #270044;
-							              " align="right">
+							              ">
 							GRAND TOTAL
 						</td>
 						<td style="
@@ -483,7 +483,7 @@
 							                color: #270044;
 							                font-size: 1.4em;
 							                border-top: 1px solid #270044;
-							              " align="right">
+							              ">
 							${{ "%.2f" | format(amount + charges - amount_paid_already) }}
 						</td>
 					</tr>
