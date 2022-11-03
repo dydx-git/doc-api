@@ -54,6 +54,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 
             case '/email/collectGmailMessages':
                 $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
+                (new \Controller\FollowupController())->writeTrackedClientsContactHistoryAction() ? http_response_code(202) : http_response_code(206);
                 die();
 
             case '/email/verifyDesignEntries':
@@ -62,7 +63,8 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 
             case '/email/checkCompletedForwardDesigns':
                 $emailController->checkCompletedForwardDesigns() ? http_response_code(202) : http_response_code(206);
-                $emailController->sendRushOrdersReminder() && $emailController->sendRushOrders() ? http_response_code(202) : http_response_code(206);
+                $emailController->sendRushOrdersReminder() ? http_response_code(202) : http_response_code(206);
+                $emailController->sendRushOrders() ? http_response_code(202) : http_response_code(206);
                 die();
         }
     }
