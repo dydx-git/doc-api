@@ -136,6 +136,12 @@ class GoalController extends Controller
 
         $goals = $this->adjustMetricByPreviousPerformance($goals);
 
+        if (!$goals) {
+            echo json_encode("incorrect input");
+            http_response_code(405);
+            return false;
+        }
+
         $goals['action'] = 'Create';
 
         ob_clean();
@@ -144,7 +150,7 @@ class GoalController extends Controller
         return $goals;
     }
 
-    private function adjustMetricByPreviousPerformance(array $goals)
+    private function adjustMetricByPreviousPerformance(array $goals): bool|array
     {
         $comparator = new Comparator();
         $designCountResult = $comparator->getEmployeeLastMonthDesignCount(-1, 30);
@@ -160,6 +166,8 @@ class GoalController extends Controller
         $reward = $goals['reward'];
         $designCountGoal = $goals['designcountGoal'];
         $clientCountGoal = $goals['clientcountGoal'];
+
+        if (!$designCountGoal || !$clientCountGoal) return false;
 
         // from ln 162-168, I think I'm eliminating $designCountGoal by first dividing then multiplying it. so it's basically the avg already
         $designCountToGoalRatio = (($designCount + $goals['designcountDiff']) / 2) / $designCountGoal;
