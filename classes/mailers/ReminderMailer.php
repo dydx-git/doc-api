@@ -2,7 +2,6 @@
 
 use Controller\StatisticsController;
 use enums\Company;
-use enums\OrderStatus;
 use Mailer\Mailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
@@ -238,7 +237,7 @@ class ReminderMailer extends Mailer
                         $emailContent
                     );
 
-                    if (reset($send->labelIds) === 'SENT') {
+                    if ($send && reset($send->labelIds) === 'SENT') {
                         $this->updateLastEmailed($client['id']);
                         echo "email sent to " . $client['name'] . " from " . $company['name'];
                     }
