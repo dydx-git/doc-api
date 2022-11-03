@@ -77,6 +77,7 @@ class GmailClientHelper
         }
         // listIds is a child method but vscode can't find
         // it for some reason
+        // Of course vscode can't find it.. you're tryna use a child's method in the parent (which works for some freakin' reason ?!)
         $inboxIdsThreads = $this->listIds(
             'me',
             "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
@@ -166,28 +167,6 @@ class GmailClientHelper
 
         $result = new RecursiveIteratorIterator(new RecursiveArrayIterator($imgTags));
         return array_unique(iterator_to_array($result));
-    }
-
-    public function isEmailSentThisWeek(string $emailToCheck)
-    {
-        $baseTime = new DateTime('+1 day');
-        $endTime = new DateTime('+1 day');
-        $endTime = $endTime->modify('-1 week')->format('Y/n/j');
-
-        $clientEmail = ClientsReader::parseMultipleEmails($emailToCheck);
-        $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
-        foreach ($clientEmail as $email) {
-            $emailIdsFromClient = $this->listMessages(
-                'me',
-                "is:sent {$email} after:{$endTime} before:{$baseTime->format('Y/n/j')}"
-            );
-            $result = count($emailIdsFromClient) > 0;
-            if ($result == true) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public function saveToProcessedEmails(array $data)
@@ -319,7 +298,14 @@ class GmailClientHelper
 
     public function sendEmail(array $to, string $subject, $messageText, array $attachment = null)
     {
-        return $this->createDraftAndSend($to, $subject, $messageText, $attachment);
+        try {
+            return $this->createDraftAndSend($to, $subject, $messageText, $attachment);
+        } catch (\Throwable $th) {
+            error_log("an error occured while sending email to");
+            error_log($to);
+            error_log($th->getMessage());
+            return false;
+        }
     }
 
     private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): \Google_Service_Gmail_Message
