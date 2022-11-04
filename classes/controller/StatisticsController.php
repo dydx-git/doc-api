@@ -9,10 +9,8 @@ use Medoo\Medoo;
 use phpCSV;
 use Readers\FilesReader;
 use statistics\AveragesCalculator;
-use statistics\CalculationHelper;
 use statistics\Comparator;
 use statistics\CompilationsGenerator;
-use UploadHandler;
 use utilities\WorkTimeCalculator;
 
 class StatisticsController extends Controller
@@ -114,6 +112,39 @@ class StatisticsController extends Controller
 
         echo json_encode($result, JSON_NUMERIC_CHECK);
         return $result;
+    }
+
+    public function designCategoryPercentByClientAction(int $clientId): array
+    {
+        $designsByDept = $this->database->select(
+            'design',
+            [
+                '[><]vendor' => ['vendorid' => 'id'],
+                '[><]department' => ['vendor.deptid' => 'id']
+            ],
+            [
+                'department.name',
+                'count' => Medoo::raw('COUNT(*)')
+            ],
+            [
+                'clientid' => $clientId,
+                'GROUP' => ['deptid', 'clientid']
+            ]
+        );
+
+        if (!$designsByDept) $designsByDept = [];
+        $total = 0;
+        foreach ($designsByDept as $design) {
+            $total += $design['count'];
+        }
+        $designsByDept = array_column($designsByDept, 'count', 'name');
+        $designs = [];
+        foreach ($designsByDept as $key => $design) {
+            $designs[$key] = round(($design / $total) * 100);
+        }
+
+        echo json_encode($designs);
+        return $designs;
     }
 
     public function getTotalDesignsReceivedTodayAction()
