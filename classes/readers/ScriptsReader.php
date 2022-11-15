@@ -15,7 +15,7 @@ class ScriptsReader extends Reader
         $authorizedEmployeeIds = [
             $employeeId
         ];
-        $authorizedEmployeeIds = array_merge($authorizedEmployeeIds, $auth->getAdminEmployees());
+        $authorizedEmployeeIds = array_merge($authorizedEmployeeIds, $auth->getAdminEmployeeIds());
 
         $whereParameter = [
             'ORDER' => 'id',

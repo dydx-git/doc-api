@@ -71,14 +71,20 @@ class Login
         return $this->auth->isLoggedIn();
     }
 
-    public function getAdminEmployees(): array
+    public function getAdminEmployeeIds(): array
     {
-        return $this->database->select('users', 'id', [
-            'role' => Role::ADMIN
-        ]);
+        return $this->database->select('users',
+            [
+                '[><]employee' => ['username' => 'username']
+            ],
+            'employee.id',
+            [
+                'users.role' => Role::ADMIN
+            ]
+        );
     }
 
-    public function getCurrentEmployeeName(): string
+    public function getCurrentEmployeeName(): string|null
     {
         $currentUser = $this->auth->getUsername();
 
@@ -90,12 +96,13 @@ class Login
             ]
         );
 
-        if (count($result) == 1) {
+        if (count($result) == 1)
             return $result[0];
-        }
+
+        return null;
     }
 
-    public function getCurrentEmployeeId(): int
+    public function getCurrentEmployeeId(): int|null
     {
         $currentUser = $this->auth->getUsername();
 
@@ -107,9 +114,10 @@ class Login
             ]
         );
 
-        if (count($result) == 1) {
+        if (count($result) == 1)
             return $result[0];
-        }
+
+        return null;
     }
 
     public function getCurrentEmployeeDepartment(): int|null
@@ -124,9 +132,10 @@ class Login
             ]
         );
 
-        if (count($result) == 1) {
+        if (count($result) == 1)
             return $result[0];
-        }
+
+        return null;
     }
 
     public function get_username()
@@ -243,7 +252,7 @@ class Login
         $send = $gmail->sendEmail(
             ['name' => $this->username, 'email' => $this->resetRequestEmail],
             'Password Reset Request',
-            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>$url" 
+            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>$url"
         );
 
         if (reset($send->labelIds) === 'SENT') {
