@@ -5,16 +5,13 @@ use enums\OrderSendDirection;
 use enums\OrderStatus;
 use enums\UserEmailProcessMode;
 use GuzzleHttp\Exception\RequestException;
-use wataridori\SFS\SimpleFuzzySearch;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\CompaniesReader;
 use Readers\OrdersReader;
-use Soundasleep\Html2Text;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use utilities\WorkTimeCalculator;
-use Writers\OrdersWriter;
 
 class GmailClientHelper
 {
@@ -650,10 +647,8 @@ class GmailClientHelper
                         $digitizingScore += 0.2;
                         $vectorScore += 0.2;
                         break;
-                    case 'bmp':
-                        $digitizingScore += 0.1;
-                        break;
                     case 'pes':
+                    case 'bmp':
                         $digitizingScore += 0.1;
                         break;
                     case 'ai':
@@ -726,10 +721,13 @@ class GmailClientHelper
 
     private function getPossibleAttachmentNames(array $attachments, int $numberOfAttachmentsNeeded): array
     {
+        $baseDesignNames = [];
+
         foreach ($attachments as $attachment) {
             $attachment = $this->speller->removeExtensions($attachment);
             $pieces = explode(' ', $attachment);
             $baseName = ' ';
+            $piece = '';
             foreach ($pieces as $piece) {
                 if (strlen($piece) < 4) {
                     $baseName = $piece . $baseName;
@@ -742,11 +740,9 @@ class GmailClientHelper
             $baseDesignNames[] = trim($piece);
         }
         $filesBelongingToASingleJobCount = array_count_values($baseDesignNames);
-        $result = array_filter($filesBelongingToASingleJobCount, function ($n) use ($numberOfAttachmentsNeeded) {
+        return array_filter($filesBelongingToASingleJobCount, function ($n) use ($numberOfAttachmentsNeeded) {
             return $n >= $numberOfAttachmentsNeeded;
         });
-
-        return $result;
     }
 
     public function getDateTimeFromHexId(string $id): DateTime
@@ -776,6 +772,7 @@ class GmailClientHelper
         $user = 'me';
         $results = $this->service->users_labels->listUsersLabels($user);
 
+        $data = [];
         foreach ($results->getLabels() as $label) {
             $data[$label->getId()] = $label->getName();
         }
