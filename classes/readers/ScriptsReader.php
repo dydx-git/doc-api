@@ -11,14 +11,10 @@ class ScriptsReader extends Reader
     {
         $auth = new Login();
 
-        // This custom where code needs to be replaced by authorized accessible scripts
         $whereParameter = [
-            'ORDER' => 'id',
-            'id[!]' => 16
+            'ORDER' => 'id'
         ];
         $employeeId = $auth->getCurrentEmployeeId();
-        if ($employeeId == 8 || $employeeId == 9 || $auth->get_username() == "jelbert")
-            unset($whereParameter['id[!]']);
 
         if ($id == null) {
             return $this->database->select('script', [
