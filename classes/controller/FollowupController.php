@@ -27,12 +27,24 @@ class FollowupController extends Controller
         return $data;
     }
 
-    public function readClientsAction() {
+    public function readClientsAction()
+    {
         $reader = new FollowupReader();
         echo json_encode($reader->ReadClients(), JSON_NUMERIC_CHECK);
     }
 
-    public function readClientContactLogsAction(int $clientid = null) : array|bool
+    public function writeClientsAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        $clients = $post['clients'];
+
+        $writer = new FollowupWriter();
+        foreach ($clients as $client) {
+            $writer->AddClient($client['id']);
+        }
+    }
+
+    public function readClientContactLogsAction(int $clientid = null): array|bool
     {
         if (!$clientid) {
             http_response_code(405);
@@ -68,7 +80,6 @@ class FollowupController extends Controller
             );
             $writer->InsertClientEmailedRecord($client['id'], $client['email']);
         }
-
 
         return true;
     }
