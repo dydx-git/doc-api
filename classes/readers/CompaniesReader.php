@@ -64,7 +64,7 @@ class CompaniesReader extends Reader
                 'company.website'
             ],
             [
-                'design.id' => $id
+                'client.id' => $id
             ]
         );
         return reset($result);
