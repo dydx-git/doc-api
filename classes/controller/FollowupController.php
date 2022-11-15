@@ -50,8 +50,8 @@ class FollowupController extends Controller
             http_response_code(405);
             return false;
         }
-        $callLogs = $this->database->select('call_log', ['datetime', 'duration'], ['clientid' => $clientid]);
-        $emailLogs = $this->database->select('email_log', ['datetime', 'subject'], ['clientid' => $clientid]);
+        $callLogs = $this->database->select('call_log', ['datetime', 'duration'], ['clientid' => $clientid], ['ORDER' => ['datetime' => 'DESC']]);
+        $emailLogs = $this->database->select('email_log', ['datetime', 'subject'], ['clientid' => $clientid], ['ORDER' => ['datetime' => 'DESC']]);
 
         $data['callLogs'] = $callLogs;
         $data['emailLogs'] = $emailLogs;
