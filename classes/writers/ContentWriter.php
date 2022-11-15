@@ -18,7 +18,7 @@ abstract class ContentWriter extends Writer
     {
         $auth = new Login();
 
-        if (!$title || !$auth->isUserAdmin()) {
+        if (!$title) {
             return false;
         }
         $insertData = [
