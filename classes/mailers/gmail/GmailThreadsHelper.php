@@ -2,8 +2,6 @@
 
 use enums\UserEmailProcessMode;
 use Readers\ClientsReader;
-use Readers\CompaniesReader;
-use Readers\InvoicesReader;
 use utilities\WorkTimeCalculator;
 
 class GmailThreadsHelper extends GmailClientHelper
@@ -51,7 +49,7 @@ class GmailThreadsHelper extends GmailClientHelper
     {
         $clientEmail = ClientsReader::parseMultipleEmails($emails);
         $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
-        $lastEmailedDatebyEmail = [];
+        $lastEmailedDateByEmail = [];
         $baseDate = new DateTime('-1 year');
 
         foreach ($clientEmail as $email) {
@@ -66,19 +64,18 @@ class GmailThreadsHelper extends GmailClientHelper
                 $msg = $this->getMessageDetails($this->getThreadLastMessageId($id), UserEmailProcessMode::EVERYONE());
             }
             if ($msg)
-                $lastEmailedDatebyEmail[$email] = $msg;
+                $lastEmailedDateByEmail[$email] = $msg;
         }
 
-        function sortByDate(array $a, array $b)
-        {
+        $sortByDate = function (array $a, array $b) {
             $a = new DateTime($a['date']);
             $b = new DateTime($b['date']);
             return $a <=> $b;
-        }
+        };
 
-        usort($lastEmailedDatebyEmail, "sortByDate");
+        usort($lastEmailedDateByEmail, $sortByDate);
 
-        return $lastEmailedDatebyEmail;
+        return $lastEmailedDateByEmail;
     }
 
     public function getLocalSavedProcessedUnmatchedThreadsIds()
