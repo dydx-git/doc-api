@@ -8,14 +8,17 @@ use enums\Company;
 use enums\Interval;
 use enums\PartsOfDay;
 use enums\Weekday;
-use GmailAuthenticator;
-use Readers\CompaniesReader;
 use Exception;
+use GmailAuthenticator;
+use GuzzleHttp\Exception\ConnectException;
 use PDOException;
 use Readers\ClientsReader;
+use Readers\CompaniesReader;
 
 class FollowupWriter extends Writer
 {
+    private int $retries = 0;
+
     public function Write(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
@@ -52,12 +55,12 @@ class FollowupWriter extends Writer
             $this->database->update(
                 'follow_up',
                 [
-                    'is_active' => 1
+                    'is_active' => 1,
+                    'email' => Medoo::raw('COALESCE(email, :email)', [':email' => $post['email']])
                 ],
                 ['id' => $post['clientid']]
             );
         }
-
 
         return true;
     }
@@ -71,6 +74,25 @@ class FollowupWriter extends Writer
             ],
             ['id' => $clientid]
         );
+    }
+
+    public function AddClient(int $clientid)
+    {
+        try {
+            $this->database->update(
+                'follow_up',
+                [
+                    'is_active' => 1
+                ],
+                ['id' => $clientid]
+            );
+        } catch (PDOException $th) {
+            $this->database->insert('follow_up', [
+                'id' => $clientid,
+                'email' => null,
+                'is_active' => 1
+            ]);
+        }
     }
 
     public function RemoveScheduledEmail(int $id)
@@ -110,12 +132,22 @@ class FollowupWriter extends Writer
 
     public function InsertClientEmailedRecord(int $clientid, string $email): bool
     {
-        $companyId = (new CompaniesReader())->getCompanyFromClientId($clientid);
-        $company = new Company($companyId);
+        $companyId = (new CompaniesReader())->getCompanyFromClientId($clientid)['id'];
+        $company = new Company((int)$companyId);
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
 
-        $lastActualEmailed = $gmail->getClientLastEmailedDetails($email);
+        try {
+            $lastActualEmailed = $gmail->getClientLastEmailedDetails($email);
+        } catch (ConnectException $e) {
+            if ($this->retries < 3) {
+                $this->retries++;
+                $this->InsertClientEmailedRecord($clientid, $email);
+            } else {
+                error_log("Could not connect to Gmail API while getting last emailed info");
+                return false;
+            }
+        }
 
         foreach ($lastActualEmailed as $emailAddress => $msg)
             try {
@@ -123,7 +155,6 @@ class FollowupWriter extends Writer
                     'email_log',
                     [
                         'clientid' => $clientid,
-                        'email' => $emailAddress,
                         'datetime' => (new DateTime($msg['date']))->format('Y-m-d H:i'),
                         'subject' => $msg['subject']
                     ]
