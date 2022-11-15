@@ -79,7 +79,7 @@ class Login
             ],
             'employee.id',
             [
-                'users.role' => Role::ADMIN
+                'users.roles_mask' => Role::ADMIN
             ]
         );
     }
