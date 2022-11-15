@@ -10,11 +10,17 @@ class ScriptsReader extends Reader
     public function Read(int $id = null): array
     {
         $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $authorizedEmployeeIds = [
+            $employeeId
+        ];
+        $authorizedEmployeeIds = array_merge($authorizedEmployeeIds, $auth->getAdminEmployees());
 
         $whereParameter = [
-            'ORDER' => 'id'
+            'ORDER' => 'id',
+            'employeeid' => $authorizedEmployeeIds
         ];
-        $employeeId = $auth->getCurrentEmployeeId();
 
         if ($id == null) {
             return $this->database->select('script', [

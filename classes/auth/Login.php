@@ -71,6 +71,13 @@ class Login
         return $this->auth->isLoggedIn();
     }
 
+    public function getAdminEmployees(): array
+    {
+        return $this->database->select('users', 'id', [
+            'role' => Role::ADMIN
+        ]);
+    }
+
     public function getCurrentEmployeeName(): string
     {
         $currentUser = $this->auth->getUsername();
