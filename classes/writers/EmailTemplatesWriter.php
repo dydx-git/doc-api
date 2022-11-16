@@ -15,7 +15,7 @@ class EmailTemplatesWriter extends ContentWriter
     {
         $auth = new Login();
 
-        if (!$title || !$auth->isUserAdmin()) {
+        if (!$title) {
             return false;
         }
         $insertData = [
