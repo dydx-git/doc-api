@@ -3,7 +3,6 @@
 namespace Controller;
 
 use AttachmentPreviewAction;
-use DatabaseConnector;
 use DateTime;
 use enums\Company;
 use enums\OrderSendDirection;
@@ -13,7 +12,6 @@ use Mailer\EmailTemplateMailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
 use Readers\EmailTemplatesReader;
-use Readers\FollowupReader;
 use Readers\OrdersReader;
 use ReminderMailer;
 use SplFileInfo;
@@ -70,7 +68,9 @@ class EmailController extends Controller
         }
 
         $templatesWriter = new EmailTemplatesWriter();
-        $templatesWriter->Update($post['id'], $post['title'], $post['content']);
+        $result = $templatesWriter->Update($post['id'], $post['title'], $post['content']);
+        $result ? http_response_code(200) : http_response_code(401);
+        echo json_encode($result);
     }
 
     public function getAttachmentPreviewAction($uuid)

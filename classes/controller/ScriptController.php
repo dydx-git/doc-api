@@ -26,7 +26,9 @@ class ScriptController extends Controller
         $post = json_decode(file_get_contents('php://input'), true);
 
         $writer = new ScriptsWriter();
-        echo json_encode($writer->Update($post['id'], $post['title'], $post['content']));
+        $result = $writer->Update($post['id'], $post['title'], $post['content']);
+        $result ? http_response_code(200) : http_response_code(401);
+        echo json_encode($result);
     }
 
     public function deleteAction()

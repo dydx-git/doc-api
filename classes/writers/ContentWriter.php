@@ -27,10 +27,10 @@ abstract class ContentWriter extends Writer
             'content' => $content
         ];
         if (!is_null($parentId)) $insertData['parent_id'] = $parentId;
-        
+
         return $this->database->insert(
             "$this->tableName",
-            $insertData  
+            $insertData
         )->rowCount() !== 0 ? true : false;
     }
 
@@ -41,6 +41,14 @@ abstract class ContentWriter extends Writer
         }
 
         $auth = new Login();
+
+        if (!$auth->isUserAdmin()) {
+            $admins = $auth->getAdminEmployeeIds();
+            $scriptOwner = $this->database->get($this->tableName, 'employeeid', ['id' => $id]);
+            if (in_array($scriptOwner, $admins))
+                return false;
+        }
+
         $whereParameters = [
             'employeeid' => $auth->getCurrentEmployeeId(),
             'id' => $id
