@@ -162,7 +162,7 @@ class EmailController extends Controller
         return $reminderMailer->sendRushOrdersReminder();
     }
 
-    public function sendScheduledEmails()
+    public function sendScheduledEmails(): bool
     {
         $mailer = new EmailTemplateMailer();
         return $mailer->send();
