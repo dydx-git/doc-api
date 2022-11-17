@@ -45,27 +45,12 @@ class GmailThreadsHelper extends GmailClientHelper
         return $this->database->query($query, $dataParameters)->rowCount() !== 0 ? true : false;
     }
 
-    public function getClientLastEmailedDetails(string $emails)
+    public function getClientLastEmailedDetails(string $emails, int $count = 1)
     {
         $clientEmail = ClientsReader::parseMultipleEmails($emails);
         $clientEmail = !is_array($clientEmail) ? [$clientEmail] : $clientEmail;
         $lastEmailedDateByEmail = [];
         $baseDate = new DateTime('-1 year');
-
-        foreach ($clientEmail as $email) {
-            $threadIds = $this->listIds(
-                'me',
-                "from:({$this->currentAuthenticatedUserEmail}) to:({$email}) after:{$baseDate->format('Y/n/j')}"
-            );
-
-            $msg = null;
-            while ($threadIds && !$msg) {
-                $id = array_shift($threadIds);
-                $msg = $this->getMessageDetails($this->getThreadLastMessageId($id), UserEmailProcessMode::EVERYONE());
-            }
-            if ($msg)
-                $lastEmailedDateByEmail[$email] = $msg;
-        }
 
         $sortByDate = function (array $a, array $b) {
             $a = new DateTime($a['date']);
@@ -73,7 +58,24 @@ class GmailThreadsHelper extends GmailClientHelper
             return $a <=> $b;
         };
 
-        usort($lastEmailedDateByEmail, $sortByDate);
+        foreach ($clientEmail as $email) {
+            $threadIds = $this->listIds(
+                'me',
+                "from:({$this->currentAuthenticatedUserEmail}) to:({$email}) after:{$baseDate->format('Y/n/j')}"
+            );
+
+            $messages = [];
+            while ($threadIds && count($messages) < $count) {
+                $id = array_shift($threadIds);
+                $msg = $this->getMessageDetails($this->getThreadLastMessageId($id), UserEmailProcessMode::EVERYONE());
+                if ($msg)
+                    $messages[] = $msg;
+            }
+            if ($messages) {
+                usort($messages, $sortByDate);
+                $lastEmailedDateByEmail[$email] = $messages;
+            }
+        }
 
         return $lastEmailedDateByEmail;
     }

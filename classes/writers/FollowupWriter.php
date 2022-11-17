@@ -137,8 +137,9 @@ class FollowupWriter extends Writer
         $gmail = new GmailAuthenticator($company);
         $gmail = $gmail->getThreadsHelper();
 
+        $lastActualEmailed = [];
         try {
-            $lastActualEmailed = $gmail->getClientLastEmailedDetails($email);
+            $lastActualEmailed = $gmail->getClientLastEmailedDetails($email, 3);
         } catch (ConnectException $e) {
             if ($this->retries < 3) {
                 $this->retries++;
@@ -149,7 +150,7 @@ class FollowupWriter extends Writer
             }
         }
 
-        foreach ($lastActualEmailed as $emailAddress => $msg)
+        foreach ($lastActualEmailed as $msg)
             try {
                 $this->database->insert(
                     'email_log',
