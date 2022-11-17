@@ -30,7 +30,7 @@ class CompaniesReader extends Reader
     }
 
     
-    public function getCompanyFromOrderId(int $id): int
+    public function getCompanyFromOrderId(int $id): array
     {
         $result = $this->database->select(
             'design',
@@ -39,13 +39,16 @@ class CompaniesReader extends Reader
                 '[>]company' => ['client.companyid' => 'id'],
             ],
             [
-                'company.id(id)'
+                'company.id(id)',
+                'company.name(companyname)',
+                'company.email(companyemail)',
+                'company.address(companyaddress)',
+                'company.website'
             ],
             [
                 'design.id' => $id
             ]
         );
-        $result = reset($result);
         return reset($result);
     }
 
