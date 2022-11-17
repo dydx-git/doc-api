@@ -17,6 +17,7 @@ use Mailer\VendorMailer;
 use Medoo\Medoo;
 use Readers\AttachmentsReader;
 use Readers\ClientsReader;
+use Readers\CompaniesReader;
 use Readers\OrdersReader;
 use UploadAction;
 use utilities\SerialRanker;
@@ -377,6 +378,29 @@ class OrderController extends Controller
 
         $orderMailer = new OrderMailer();
         $orderMailer->handleEmailSendStatus($post['id'], $send, OrderSendDirection::FORWARD());
+    }
+
+    public function getRfcMsgIdAction(int $id, bool $makeDirectGmailUrl = false): string|null
+    {
+        $threadId = $this->database->select('design', 'bwd_threadid', ['id' => $id]);
+        $threadId = reset($threadId);
+        if (!$threadId) return null;
+
+        $companiesReader = new CompaniesReader();
+        $company = $companiesReader->getCompanyFromOrderId($id);
+        $gmail = new GmailAuthenticator(new Company((int)$company['id']));
+        $gmail = $gmail->getMessagesHelper();
+        $firstMessageId = $gmail->getThreadFirstMessageId($threadId);
+        if (!$firstMessageId) return null;
+        $rfcId = $gmail->getRfcMsgIdFromMsgId($firstMessageId);
+
+        if ($makeDirectGmailUrl) {
+            $email = $company["companyemail"];
+            $rfcId = "https://mail.google.com/mail/u/$email/#search/rfc822msgid:$rfcId";
+        }
+
+        echo json_encode($rfcId);
+        return $rfcId;
     }
 
     private function emailCancelDesign(array $to, string $fwdThreadId)

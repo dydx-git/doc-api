@@ -177,6 +177,14 @@ class GmailClientHelper
         ]);
     }
 
+    public function getRfcMsgIdFromMsgId(string $id): string|null
+    {
+        $msg = $this->getMessage($id);
+        if (!$msg) return null;
+        $headers = $msg->getPayload()->getHeaders();
+        return $this->getHeader($headers, 'Message-ID');
+    }
+
     public function removeJunkEmailTagsAndCommonJobWords($subject)
     {
         $subject = strtolower($subject);
