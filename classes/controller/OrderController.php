@@ -380,27 +380,34 @@ class OrderController extends Controller
         $orderMailer->handleEmailSendStatus($post['id'], $send, OrderSendDirection::FORWARD());
     }
 
-    public function getRfcMsgIdAction(int $id, bool $makeDirectGmailUrl = false): string|null
-    {
-        $threadId = $this->database->select('design', 'bwd_threadid', ['id' => $id]);
-        $threadId = reset($threadId);
-        if (!$threadId) return null;
 
+    public function getRfcMsgIdAction(int $id, bool $makeDirectGmailUrl = false): array
+    {
+        $bwdThreadId = $this->database->select('design', 'bwd_threadid', ['id' => $id]);
+        $fwdThreadId = $this->database->select('design', 'fwd_threadid', ['id' => $id]);
+        $threadIds = ['bwd' => reset($bwdThreadId), 'fwd' => reset($fwdThreadId)];
+
+        $rfcIds = [];
         $companiesReader = new CompaniesReader();
         $company = $companiesReader->getCompanyFromOrderId($id);
-        $gmail = new GmailAuthenticator(new Company((int)$company['id']));
-        $gmail = $gmail->getMessagesHelper();
-        $firstMessageId = $gmail->getThreadFirstMessageId($threadId);
-        if (!$firstMessageId) return null;
-        $rfcId = $gmail->getRfcMsgIdFromMsgId($firstMessageId);
 
-        if ($makeDirectGmailUrl) {
-            $email = $company["companyemail"];
-            $rfcId = "https://mail.google.com/mail/u/$email/#search/rfc822msgid:$rfcId";
+        foreach ($threadIds as $type => $id) {
+            $companyId = $type == 'bwd' ? $company['id'] : 0;
+            $gmail = new GmailAuthenticator(new Company((int)$companyId));
+            $gmail = $gmail->getMessagesHelper();
+            $firstMessageId = $gmail->getThreadFirstMessageId($id);
+            if (!$firstMessageId) continue;
+            $rfcId = $gmail->getRfcMsgIdFromMsgId($firstMessageId);
+            if (!$rfcId) continue;
+            if ($makeDirectGmailUrl) {
+                $email = $gmail->currentAuthenticatedUserEmail;
+                $rfcId = "https://mail.google.com/mail/u/$email/#search/rfc822msgid:$rfcId";
+            }
+            $rfcIds[$type] = $rfcId;
         }
 
-        echo json_encode($rfcId);
-        return $rfcId;
+        echo json_encode($rfcIds);
+        return $rfcIds;
     }
 
     private function emailCancelDesign(array $to, string $fwdThreadId)
