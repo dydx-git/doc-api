@@ -182,7 +182,8 @@ class GmailClientHelper
         $msg = $this->getMessage($id);
         if (!$msg) return null;
         $headers = $msg->getPayload()->getHeaders();
-        return $this->getHeader($headers, 'Message-ID');
+        $msgId = $this->getHeader($headers, 'Message-ID');
+        return $msgId ?? $this->getHeader($headers, 'Message-Id');
     }
 
     public function removeJunkEmailTagsAndCommonJobWords($subject)
