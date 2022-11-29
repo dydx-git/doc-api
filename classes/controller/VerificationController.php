@@ -2,7 +2,6 @@
 
 namespace Controller;
 
-use Readers\OrdersReader;
 use utilities\WorkTimeCalculator;
 use wataridori\SFS\SimpleFuzzySearch;
 
@@ -17,14 +16,28 @@ class VerificationController extends Controller
             echo json_encode("no items submitted");
             return false;
         }
-        $reader = new OrdersReader();
+
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth(0 - $post['monthAgo']);
-        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificEntity([
-            'design.id(id)',
-            'design.name(design(name))',
-            'date',
-            'clientid'
-        ], 'vendor', (int)$post['vendorid'], $dateRange);
+        $designsThisMonth = $this->database->select(
+            'design',
+            [
+                '[>]client' => ['clientid' => 'id'],
+                "[>]vendor" => ["design.vendorid" => 'id']
+            ],
+            [
+                'design.id(id)',
+                'design.name(design(name))',
+                'date',
+                'clientid'
+            ],
+            [
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ],
+                "vendorid" => (int)$post['vendorid']
+            ]
+        );
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         $i = 0;
