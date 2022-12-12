@@ -12,28 +12,37 @@ use utilities\WorkTimeCalculator;
 
 class PayrollReader extends Reader
 {
-    public function Read(int $month = null, int $year = null): array
+    private DateTime $date;
+
+    public function __construct(int $month = null, int $year = null)
     {
-        ob_start();
+        parent::__construct();
 
         if ($year == null || $month == null) $date = (new DateTime('first day of this month'))->modify('-1 month');
         else $date = new DateTime("$year-$month-01");
+        $this->date = $date;
+    }
 
-        $savedPayroll = $this->getSavedPayroll($date);
+    public function Read(): array
+    {
+        ob_start();
+
+        $savedPayroll = $this->getSavedPayroll();
 
         if ($savedPayroll) return $savedPayroll;
 
         $reader = new GoalsReader();
-        $invoiceRevenue = $this->InvoiceRevenue($date);
+        $invoiceRevenue = $this->InvoiceRevenue();
         if (!$invoiceRevenue) http_response_code(404);
         return [
-            'usdRate' => $this->getRateByMonth($date),
+            'usdRate' => $this->getRateByMonth(),
             'basicPay' => $this->BasicPay(),
             'invoiceRevenue' => $invoiceRevenue,
             'incentives' => [
                 'goal' => $this->GoalsIncentive(),
+                'mentor' => $this->MentorIncentive(),
                 'revenue' => round((new StatisticsController())->revenueAmountOfEmployeeAction(-1, 30)) * 2,
-                'callMinutes' => $reader->getFinalCallMinutes($date)
+                'callMinutes' => $reader->getFinalCallMinutes($this->date)
             ],
             'saved' => false
         ];
@@ -49,32 +58,32 @@ class PayrollReader extends Reader
         return reset($result);
     }
 
-    public function InvoiceRevenue(DateTime $date, bool $includePaidOnly = false): array
+    public function InvoiceRevenue(bool $includePaidOnly = false, int $employeeId = null): array
     {
         $auth = new Login();
-        $employeeId = $auth->getCurrentEmployeeId();
+        $employeeId = $employeeId ?? $auth->getCurrentEmployeeId();
         $employeeDept = $auth->getCurrentEmployeeDepartment();
 
         $whereParameters = [
             'employeeid' => $employeeId,
             "OR" =>
                 [
-                    'date' => $date->format('Y-m-02'),
+                    'date' => $this->date->format('Y-m-02'),
                     "AND" =>
                         [
-                            "date[<>]" => [(new DateTime('-6 month'))->format('Y-m-02'), $date->format('Y-m-02')],
+                            "date[<>]" => [(new DateTime('-6 month'))->format('Y-m-02'), $this->date->format('Y-m-02')],
                             "status" => InvoiceStatus::LATE()->getValue()
                         ]
                 ],
             'ORDER' => ['date' => 'ASC']
         ];
 
-        $rate = $this->getRateByMonth($date);
+        $rate = $this->getRateByMonth();
         if (!$rate) return [];
 
         if (!$includePaidOnly)
             $whereParameters["commission_paid_on"] = null;
-        else $whereParameters['commission_paid_on'] = $date->modify('+1 month')->format('Y-m-02');
+        else $whereParameters['commission_paid_on'] = $this->date->modify('+1 month')->format('Y-m-02');
 
         $data = $this->database->select(
             'invoice',
@@ -96,7 +105,7 @@ class PayrollReader extends Reader
         $defaulterClients = $clientsReader->getDefaulterClients(true);
 
         $now = new DateTime('first day of this month');
-        $diff = $now->diff($date);
+        $diff = $now->diff($this->date);
         $monthDiff = (($diff->y) * 12) + ($diff->m);
         $ordersReader = new OrdersReader();
         $patchOrders = $ordersReader->readPatchOrdersByEmployee($employeeId, WorkTimeCalculator::getStartAndEndDateForMonth(0 - $monthDiff));
@@ -111,7 +120,6 @@ class PayrollReader extends Reader
             $clientId = $client['clientid'];
             $patchOrder = $patchOrdersByClientId[$clientId] ?? [];
 
-
             if (in_array($clientId, $defaulterClients)) {
                 $isDisabled = true;
                 $isSelected = false;
@@ -121,7 +129,7 @@ class PayrollReader extends Reader
             if ($patchOrder && $employeeDept != Department::PATCHES()->getValue())
                 $data[$key]['name'] .= "*";
 
-            if ($client['date'] != $date->format('Y-m-02')) $isSelected = false;
+            if ($client['date'] != $this->date->format('Y-m-02')) $isSelected = false;
 
             $data[$key]['isDisabled'] = $includePaidOnly ? false : $isDisabled;
             $data[$key]['isSelected'] = $includePaidOnly ? true : $isSelected;
@@ -134,9 +142,9 @@ class PayrollReader extends Reader
         return $data;
     }
 
-    private function getRateByMonth(DateTime $date): float
+    private function getRateByMonth(): float
     {
-        $exchangeRateDate = new DateTime($date->format('Y-m-02'));
+        $exchangeRateDate = new DateTime($this->date->format('Y-m-02'));
         return (new CurrencyCalculator())->getUsdtoPkrRate($exchangeRateDate->modify('+1 month'));
     }
 
@@ -157,12 +165,10 @@ class PayrollReader extends Reader
         return $total;
     }
 
-    private function getSavedPayroll(DateTime $date)
+    private function getSavedPayroll()
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();
-
-        $reader = new GoalsReader();
 
         $data = $this->database->select(
             'payslip',
@@ -174,18 +180,37 @@ class PayrollReader extends Reader
             ],
             [
                 'employeeId' => $employeeId,
-                'date' => $date->format('Y-m-02')
+                'date' => $this->date->format('Y-m-02')
             ]
         );
 
         if (!$data || !reset($data)) return false;
         $data = reset($data);
-        $data['usdRate'] = $this->getRateByMonth($date);
-        $data['invoiceRevenue'] = $this->InvoiceRevenue($date, true);
+        $data['usdRate'] = $this->getRateByMonth();
+        $data['invoiceRevenue'] = $this->InvoiceRevenue($this->date, true);
         $data['basicPay'] = $this->BasicPay();
         $data['saved'] = true;
 
         return $data;
+    }
+
+    public function MentorIncentive()
+    {
+        $auth = new Login();
+        $employeeId = $auth->getCurrentEmployeeId();
+
+        $menteeIds = $this->database->select('employee', 'id', ['mentor' => $employeeId]);
+        $menteeInvoices = [];
+
+        foreach ($menteeIds as $id)
+            $menteeInvoices = array_merge($menteeInvoices, $this->InvoiceRevenue(employeeId: (int)$id));
+
+        if ($menteeInvoices)
+            $menteeTotal = array_sum(array_column($menteeInvoices, 'amount'));
+        else $menteeTotal = 0;
+
+        // 2.5% of mentee's total revenue
+        return $menteeTotal / 2;
     }
 
     public function GoalsIncentive()
