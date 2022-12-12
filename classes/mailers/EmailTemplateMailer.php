@@ -2,15 +2,14 @@
 
 namespace Mailer;
 
-use auth\Login;
 use enums\Company;
 use GmailAuthenticator;
 use GmailThreadsHelper;
 use Readers\AttachmentsReader;
-use Readers\ClientsReader;
 use Readers\CompaniesReader;
 use Readers\EmailTemplatesReader;
 use Readers\FollowupReader;
+use Utilities\SmartContentReader;
 
 class EmailTemplateMailer extends Mailer
 {
@@ -24,31 +23,51 @@ class EmailTemplateMailer extends Mailer
         $this->attachmentsReader->uploadDirectory = self::$targetFolder;
     }
 
-    // $id is not used
-    public function send(int $id = null): bool
+
+    public function send(int $templateId = null, string $client = null, array $variables = null): bool
     {
+        if ($templateId && $client)
+            return $this->ReadAndSend(['templateId' => $templateId, 'clientId' => $client], $variables);
+
         $followUpReader = new FollowupReader();
         $scheduledEmails = $followUpReader->Read();
 
+        foreach ($scheduledEmails as $scheduled)
+            $this->ReadAndSend($scheduled, $variables);
+
+        return true;
+    }
+
+    private function ReadAndSend(array $data, array $variables): bool
+    {
         $templatesReader = new EmailTemplatesReader();
-        foreach ($scheduledEmails as $scheduled) {
-            $template = $templatesReader->Read($scheduled['templateid']);
+        $template = $templatesReader->Read($data['templateId']);
+        $client = $data['clientId'];
+        $isSendingToClient = isset($data['clientid']) && is_numeric($data['clientid']);
+        if ($isSendingToClient)
+            $clientInfo = $this->database->select('client', ['email', 'name'], ['id' => $client]);
+        else
+            $clientInfo = [['email' => $client, 'name' => $client]];
 
-            $clientInfo = $this->database->select('client', ['email', 'name'], ['id' => $scheduled['clientid']]);
+        $clientInfo = reset($clientInfo);
+        $companiesReader = new CompaniesReader();
+        if ($isSendingToClient)
+            $companyInfo = $companiesReader->getCompanyFromClientId($client);
+        else
+            $companyInfo = $companiesReader->getCompanyFromCurrentEmployee();
 
-            $companyInfo = (new CompaniesReader())->getCompanyFromClientId($scheduled['clientid']);
+        $parentEmailBody = $this->prepareEmailBody($template, $variables);
+        $childrenTemplateIds = $template['childrenTemplateIds'];
+        $childrenEmailBody = [];
+        if ($template['childrenTemplateIds'])
+            foreach ($childrenTemplateIds as $id)
+                $childrenEmailBody[] = $templatesReader->Read($id);
 
-            $parentEmailBody = $this->prepareEmailBody(array_merge($template, $clientInfo, $companyInfo));
-            $childrenTemplateIds = $template['childrenTemplateIds'];
-            $childrenEmailBody = [];
-            if ($template['childrenTemplateIds'])
-                foreach ($childrenTemplateIds as $id)
-                    $childrenEmailBody[] = $templatesReader->Read($id);
+        $company = new Company((int)$companyInfo['id']);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
 
-            $company = new Company($companyInfo['id']);
-            $gmail = new GmailAuthenticator($company);
-            $gmail = $gmail->getThreadsHelper();
-
+        try {
             $parentSend = $this->sendEmail(
                 $gmail,
                 $clientInfo,
@@ -56,51 +75,44 @@ class EmailTemplateMailer extends Mailer
                 $template
             );
             if (!$this->isEmailSent($parentSend))
-                continue;
-            
+                return false;
+
             $childSend = null;
             $isFirstChild = true;
             foreach ($childrenEmailBody as $childTemplate) {
                 if (!$isFirstChild && !$this->isEmailSent($childSend))
                     continue;
                 $isFirstChild = false;
-                $childSend = $this->sendEmail(
-                    $gmail, 
-                    $clientInfo, 
-                    $this->prepareEmailBody($childTemplate), 
-                    $childTemplate
+                $childSend = $this->replyToEmail(
+                    $gmail,
+                    $clientInfo,
+                    $this->prepareEmailBody($childTemplate, $variables),
+                    $childTemplate,
+                    $parentSend
                 );
             }
+        } catch (\Exception $e) {
+            return false;
         }
 
         return true;
     }
 
-    private function isEmailSent(\Google_Service_Gmail_Message $send = null) : bool
+    private function isEmailSent(\Google_Service_Gmail_Message $send = null): bool
     {
         $result = !is_null($send) && reset($send->labelIds) == 'SENT';
         if (!$result) error_log('Email not sent: ' . json_encode($send));
         return $result;
     }
 
-    public function prepareEmailBody(array $data): string
+    public function prepareEmailBody(array $data, array $variables = null): string
     {
-        $auth = new Login();
-        $employeeName = $auth->getCurrentEmployeeName();
         $content = $data['content'];
-        $infoVariables = [
-            'EnterCompanyNameHere' => $data['companyname'],
-            'EnterCompanyAddressHere' => $data['companyaddress'],
-            'EnterCompanyWebsiteHere' => $data['website'],
-            'EnterCompanyEmailHere' => $data['companyemail'],
-            'EnterEmployeeName' => $employeeName,
-            'EnterClientNameHere' => $data['name'],
-        ];
+        $smartReader = new SmartContentReader();
+        $smartReader->id = $data['id'];
+        $parsed = $smartReader->Parse($smartReader->Read($content), $variables);
 
-        foreach ($infoVariables as $infoReplace => $companyInfo)
-            $content = str_replace($infoReplace, $companyInfo, $content);
-
-        return $content;
+        return $parsed->content;
     }
 
     private function sendEmail(GmailThreadsHelper $gmail, array $clientInfo, string $emailBody, array $template): \Google_Service_Gmail_Message
@@ -112,7 +124,21 @@ class EmailTemplateMailer extends Mailer
             ],
             $template['title'],
             $emailBody,
-            $this->attachmentsReader->Read($template['attachedFileNames'])
+            $this->attachmentsReader->Read(null, $template['attachedFileNames'])
+        );
+    }
+
+    private function replyToEmail(GmailThreadsHelper $gmail, array $clientInfo, string $emailBody, array $template, \Google_Service_Gmail_Message $parentSend): \Google_Service_Gmail_Message
+    {
+        return $gmail->replyToEmail(
+            [
+                'name' => $clientInfo['name'],
+                'email' => $clientInfo['email'],
+            ],
+            $emailBody,
+            $parentSend->getThreadId(),
+            $parentSend->getId(),
+            $this->attachmentsReader->Read(null, $template['attachedFileNames'])
         );
     }
 }

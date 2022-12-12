@@ -132,7 +132,7 @@ class FollowupReader extends Reader
                 'scheduled_email.email',
                 'clientid',
                 'last_emailed',
-                'templateid',
+                'templateid(templateId)',
                 'employeeid',
             ],
             [

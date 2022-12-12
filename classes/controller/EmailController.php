@@ -348,6 +348,18 @@ class EmailController extends Controller
         echo $msg ? json_encode($msg) : json_encode([]);
     }
 
+    public function sendAction()
+    {
+        $post = json_decode(file_get_contents('php://input'), true);
+        $templatesMailer = new EmailTemplateMailer();
+        $variables = [];
+        foreach ($post['variables'] as $variable) {
+            $variables[$variable['raw']]['key'] = $variable['key'];
+            $variables[$variable['raw']]['value'] = $variable['value'];
+        }
+        $templatesMailer->send($post['templateId'], $post['email'], $variables);
+    }
+
     public function downloadEmailAttachmentsAction(int $companyId, string $id)
     {
         $company = new Company($companyId);

@@ -4,6 +4,7 @@ namespace Readers;
 
 use auth\Login;
 use Medoo\Medoo;
+use Utilities\SmartContentReader;
 
 class ScriptsReader extends Reader
 {
@@ -36,29 +37,8 @@ class ScriptsReader extends Reader
 
         if ($auth->isUserAdmin()) return $script;
 
-        $employeeEmail = $auth->getSanitizedEmail();
-
-        $companyInfo = $this->database->select('company', [
-            'name(companyname)',
-            'address(companyaddress)',
-            'website',
-            'email(companyemail)'
-        ], ['email' => $employeeEmail]);
-        $companyInfo = reset($companyInfo);
-
-        $employeeName = $auth->getCurrentEmployeeName();
-
-        $infoVariables = [
-            'EnterCompanyNameHere' => $companyInfo['companyname'],
-            'EnterCompanyAddressHere' => $companyInfo['companyaddress'],
-            'EnterCompanyWebsiteHere' => $companyInfo['website'],
-            'EnterCompanyEmailHere' => $companyInfo['companyemail'],
-            'EnterEmployeeName' => $employeeName
-        ];
-
-        foreach ($infoVariables as $infoReplace => $companyInfo) {
-            $script['content'] = str_replace($infoReplace, $companyInfo, $script['content']);
-        }
+        $smartReader = new SmartContentReader();
+        $script['content'] = $smartReader->Read($script['content']);
 
         return $script;
     }

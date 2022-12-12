@@ -2,6 +2,7 @@
 
 namespace Readers;
 
+use auth\Login;
 use enums\Company;
 
 class CompaniesReader extends Reader
@@ -29,7 +30,7 @@ class CompaniesReader extends Reader
         return $dataById;
     }
 
-    
+
     public function getCompanyFromOrderId(int $id): array
     {
         $result = $this->database->select(
@@ -70,6 +71,26 @@ class CompaniesReader extends Reader
                 'client.id' => $id
             ]
         );
+        return reset($result);
+    }
+
+    public function getCompanyFromCurrentEmployee(): array
+    {
+        $auth = new Login();
+        $employeeEmail = $auth->getSanitizedEmail();
+
+        $isCompanyEmail = $this->database->has('company', ['email' => $employeeEmail]);
+        if (!$isCompanyEmail)
+            $employeeEmail = $this->database->get('company', 'email', ['id' => Company::BWW()->getValue()]);
+
+        $result = $this->database->select('company', [
+            'company.id',
+            'company.name(companyname)',
+            'company.email(companyemail)',
+            'company.address(companyaddress)',
+            'company.website'
+        ], ['email' => $employeeEmail]);
+
         return reset($result);
     }
 }

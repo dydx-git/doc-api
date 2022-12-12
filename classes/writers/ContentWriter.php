@@ -42,19 +42,19 @@ abstract class ContentWriter extends Writer
 
         $auth = new Login();
 
+        $whereParameters = [
+            'id' => $id
+        ];
+
         if (!$auth->isUserAdmin()) {
             $admins = $auth->getAdminEmployeeIds();
+            $whereParameters['employeeid'] = $auth->getCurrentEmployeeId();
             $scriptOwner = $this->database->get($this->tableName, 'employeeid', ['id' => $id]);
             if (in_array($scriptOwner, $admins))
                 return false;
         }
 
-        $whereParameters = [
-            'employeeid' => $auth->getCurrentEmployeeId(),
-            'id' => $id
-        ];
-
-        $this->database->update(
+        $result = $this->database->update(
             "$this->tableName",
             [
                 'title' => $title,
@@ -62,7 +62,8 @@ abstract class ContentWriter extends Writer
             ],
             $whereParameters
         );
-        return true;
+
+        return $result->rowCount() > 0;
     }
 
     public function Delete(int $id): bool
