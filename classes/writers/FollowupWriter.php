@@ -79,6 +79,12 @@ class FollowupWriter extends Writer
     public function AddClient(int $clientid)
     {
         try {
+            $this->database->insert('follow_up', [
+                'id' => $clientid,
+                'email' => null,
+                'is_active' => 1
+            ]);
+        } catch (PDOException $th) {
             $this->database->update(
                 'follow_up',
                 [
@@ -86,12 +92,6 @@ class FollowupWriter extends Writer
                 ],
                 ['id' => $clientid]
             );
-        } catch (PDOException $th) {
-            $this->database->insert('follow_up', [
-                'id' => $clientid,
-                'email' => null,
-                'is_active' => 1
-            ]);
         }
     }
 

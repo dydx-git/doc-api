@@ -40,7 +40,7 @@ class FollowupController extends Controller
 
         $writer = new FollowupWriter();
         foreach ($clients as $client) {
-            $writer->AddClient($client['id']);
+            $writer->AddClient((int)$client);
         }
     }
 
