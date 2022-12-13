@@ -8,6 +8,7 @@ use MonthlyRevenueChangeCalculator;
 use Readers\GoalsReader;
 use statistics\CalculationHelper;
 use statistics\Comparator;
+use Throwable;
 use UploadHandler;
 
 class GoalController extends Controller
@@ -25,8 +26,11 @@ class GoalController extends Controller
         $monthlyDayThreshold = 30;
         $month = $month ?? 0;
         $month *= -1;
-        if ($month === 0) $approvedOnly = true;
-        else $approvedOnly = false;
+        if ($month === 0) {
+            $approvedOnly = true;
+        } else {
+            $approvedOnly = false;
+        }
 
         $goals = $reader->Read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, $approvedOnly);
         $finalResult = null;
@@ -59,16 +63,20 @@ class GoalController extends Controller
                 $finalResult[$result['id']]['invoicethreshold'] = array_key_exists('invoicethreshold', $employeeGoalData) ? $employeeGoalData['invoicethreshold'] : 0;
                 $finalResult[$result['id']]['reward'] = array_key_exists('reward', $employeeGoalData) ? $employeeGoalData['reward'] : 0;
                 $finalResult[$result['id']]['date'] = array_key_exists('date', $employeeGoalData) ? $employeeGoalData['date'] : 0;
-                if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name']))
+                if (!array_key_exists('name', $finalResult[$result['id']]) && !is_null($result['name'])) {
                     $finalResult[$result['id']]['name'] = $result['name'];
+                }
             }
         }
 
         $finalResult ? http_response_code(200) : http_response_code(500);
         $finalResult = $finalResult && count($finalResult) == 1 ? reset($finalResult) : $finalResult;
 
-        if (!$finalResult) http_response_code(404);
-        else echo json_encode($finalResult);
+        if (!$finalResult) {
+            http_response_code(404);
+        } else {
+            echo json_encode($finalResult);
+        }
 
         return $finalResult;
     }
@@ -119,19 +127,23 @@ class GoalController extends Controller
 
         if ($reader->isStreakActive()) {
             $goals['reward'] += 500;
-        } else if ($lastCompletedGoalMonth == 1) {
+        } elseif ($lastCompletedGoalMonth == 1) {
             $goals['reward'] += 200;
-        } else if ($lastCompletedGoalMonth != 2) {
+        } elseif ($lastCompletedGoalMonth != 2) {
             $goals['reward'] -= round($goals['reward'] * ($lastCompletedGoalMonth - 1) / (10 * 2)); // replace this with a worthy metric
         }
 
-        if ($goals['reward'] <= 0) $goals['reward'] = 200;
+        if ($goals['reward'] <= 0) {
+            $goals['reward'] = 200;
+        }
 
         $designCountWithoutIncrease = $goals['designcountGoal'];
 
         $seasonsCalculator = new MonthlyRevenueChangeCalculator();
         $seasonalChange = $seasonsCalculator->getPercentChange(new DateTime("-$lastCompletedGoalMonth month"), new DateTime());
-        if ($seasonalChange < 0) $goals['designcountGoal'] += $increaseDesignCountBy;
+        if ($seasonalChange < 0) {
+            $goals['designcountGoal'] += $increaseDesignCountBy;
+        }
         $goals['designcountGoal'] += round($designCountWithoutIncrease * $seasonalChange / 100);
 
         $goals = $this->adjustMetricByPreviousPerformance($goals);
@@ -156,18 +168,24 @@ class GoalController extends Controller
         $designCountResult = $comparator->getEmployeeLastMonthDesignCount(-1, 30);
         $designCountResult = (count($designCountResult) == 1 ? reset($designCountResult) : 0);
         $designCount = 0;
-        if ($designCountResult && array_key_exists('count', $designCountResult)) $designCount = $designCountResult['count'];
+        if ($designCountResult && array_key_exists('count', $designCountResult)) {
+            $designCount = $designCountResult['count'];
+        }
 
         $clientCountResult = $comparator->getClientCountByEmployeeLastMonth(-1, 30);
         $clientCountResult = (count($clientCountResult) == 1 ? reset($clientCountResult) : 0);
         $clientCount = 0;
-        if ($clientCountResult && array_key_exists('count', $clientCountResult)) $clientCount = $clientCountResult['count'];
+        if ($clientCountResult && array_key_exists('count', $clientCountResult)) {
+            $clientCount = $clientCountResult['count'];
+        }
 
         $reward = $goals['reward'];
         $designCountGoal = $goals['designcountGoal'];
         $clientCountGoal = $goals['clientcountGoal'];
 
-        if (!$designCountGoal || !$clientCountGoal) return false;
+        if (!$designCountGoal || !$clientCountGoal) {
+            return false;
+        }
 
         // from ln 162-168, I think I'm eliminating $designCountGoal by first dividing then multiplying it. so it's basically the avg already
         $designCountToGoalRatio = (($designCount + $goals['designcountDiff']) / 2) / $designCountGoal;
@@ -176,9 +194,13 @@ class GoalController extends Controller
             $reward *= $designCountToGoalRatio;
             $designCountGoal *= $designCountToGoalRatio;
         }
-        if ($clientCountToGoalRatio) $clientCountGoal *= $clientCountToGoalRatio;
+        if ($clientCountToGoalRatio) {
+            $clientCountGoal *= $clientCountToGoalRatio;
+        }
 
-        if ($designCountGoal > 50) $goals['reward'] = CalculationHelper::roundUpToNearestHundred($reward);
+        if ($designCountGoal > 50) {
+            $goals['reward'] = CalculationHelper::roundUpToNearestHundred($reward);
+        }
         $goals['designcountGoal'] = (int)$designCountGoal;
         $goals['clientcountGoal'] = round($clientCountGoal);
 
@@ -189,7 +211,9 @@ class GoalController extends Controller
     {
         $reader = new GoalsReader();
         $month = $reader->monthsSinceLastGoalCompleted();
-        if (!$month) return false;
+        if (!$month) {
+            return false;
+        }
 
         $goals = $this->readAction(false, $month);
 
@@ -216,7 +240,7 @@ class GoalController extends Controller
                     ]
                 );
             }
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             echo json_encode('false');
             http_response_code(500);
             return false;
@@ -237,8 +261,9 @@ class GoalController extends Controller
         if ($method == "POST") {
             $employeeId = $this->authenticator->getCurrentEmployeeId();
             $result = $uploader->handleUpload(__DIR__ . "/../../.calls", "$now/$employeeId.csv");
-            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1)
+            if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1) {
                 $result = $uploader->combineChunks(__DIR__ . "/../../.calls", "$now/$employeeId/$employeeId.csv");
+            }
 
             $result["uploadName"] = $uploader->getUploadName();
         }

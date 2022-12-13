@@ -35,7 +35,9 @@ class ScriptsReader extends Reader
         $scripts = $this->database->select('script', ['title', 'content', 'date'], ['id' => $id]);
         $script = reset($scripts);
 
-        if ($auth->isUserAdmin()) return $script;
+        if ($auth->isUserAdmin()) {
+            return $script;
+        }
 
         $smartReader = new SmartContentReader();
         $script['content'] = $smartReader->Read($script['content']);

@@ -19,6 +19,8 @@ class PayrollController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
         $writer = new PayrollWriter();
-        if (!$writer->Write($post)) http_response_code(500);
+        if (!$writer->Write($post)) {
+            http_response_code(500);
+        }
     }
 }

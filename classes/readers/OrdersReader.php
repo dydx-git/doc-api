@@ -8,6 +8,7 @@ use enums\Company;
 use enums\OrderStatus;
 use GmailAuthenticator;
 use Medoo\Medoo;
+use Throwable;
 use utilities\SerialRanker;
 use utilities\WorkTimeCalculator;
 
@@ -113,7 +114,9 @@ class OrdersReader extends Reader
             $whereParameters
         );
 
-        if (!$onlyApprovedOrLate) return $data;
+        if (!$onlyApprovedOrLate) {
+            return $data;
+        }
 
         $result = [];
 
@@ -127,15 +130,18 @@ class OrdersReader extends Reader
                 $diff = $designReceived->diff(new DateTime());
                 $minsPassed = (($diff->h + ($diff->days * 24)) * 60) + $diff->m;
 
-                if ($minsPassed >= 30) $result[] = $design;
-                else {
-                    $isApproved = $design['approved_by'] != null ||  $design['approved_by'] != 0;
-                    if ($isApproved) $result[] = $design;
+                if ($minsPassed >= 30) {
+                    $result[] = $design;
+                } else {
+                    $isApproved = $design['approved_by'] != null || $design['approved_by'] != 0;
+                    if ($isApproved) {
+                        $result[] = $design;
+                    }
                 }
             }
 
             return $data;
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             error_log($th->getMessage());
             return $data;
         }
@@ -166,8 +172,11 @@ class OrdersReader extends Reader
 
     public function readSelectedColumnsWithinARangeOfASpecificEntity(array $columnsToInclude, string $entityName, int $id, array $dateRange = []): false|array
     {
-        if (!$dateRange)
+        // TODO please refactor this very useless function!
+        // you can easily just code this instead of making it a function
+        if (!$dateRange) {
             $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
 
         return $this->database->select(
             'design',
@@ -255,9 +264,12 @@ class OrdersReader extends Reader
         }
 
         if (!$showAllOrders) {
-            usort($result, function ($a, $b) {
-                return $b['serial'] <=> $a['serial'];
-            });
+            usort(
+                $result,
+                function ($a, $b) {
+                    return $b['serial'] <=> $a['serial'];
+                }
+            );
         }
 
         return $result;
@@ -306,7 +318,9 @@ class OrdersReader extends Reader
     {
         $revisionNotes = $this->getLatestRevisionNotes($designId);
 
-        if ($revisionNotes) return reset($revisionNotes['notes']);
+        if ($revisionNotes) {
+            return reset($revisionNotes['notes']);
+        }
 
         $notes = $this->database->select('design', 'notes', ['id' => $designId]);
         $notes = reset($notes);
@@ -317,7 +331,9 @@ class OrdersReader extends Reader
     public function getLatestRevisionNotes(int $designId)
     {
         $revisions = $this->getLatestRevision([$designId]);
-        if (!$revisions) return false;
+        if (!$revisions) {
+            return false;
+        }
 
         $revision = reset($revisions);
 
@@ -331,7 +347,9 @@ class OrdersReader extends Reader
     {
         $result = [];
 
-        if (!$designs) return $result;
+        if (!$designs) {
+            return $result;
+        }
 
         $revisionCount = $this->getLatestRevision(array_column($designs, 'designid'));
         $revisionCountByDesignId = array_column($revisionCount, 'count', 'designid');
@@ -385,7 +403,7 @@ class OrdersReader extends Reader
                         if (isset($design['rush'])) {
                             if ($design['rush'] == OrderStatus::RUSH()) {
                                 $design['statusInfo'] = 'Rush';
-                            } else if ($design['rush'] == OrderStatus::SUPERRUSH()) {
+                            } elseif ($design['rush'] == OrderStatus::SUPERRUSH()) {
                                 $design['statusInfo'] = 'Super Rush';
                             }
                         }
@@ -435,7 +453,9 @@ class OrdersReader extends Reader
             'date[<>]' => [(new DateTime('-10 days'))->format('Y-m-d H:i:s'), (new DateTime('+2 days'))->format('Y-m-d H:i:s')],
             'ORDER' => ['design.id' => 'DESC']
         ];
-        if ($employeeId) $whereParameters['employeeid'] = $employeeId;
+        if ($employeeId) {
+            $whereParameters['employeeid'] = $employeeId;
+        }
 
         $designs = $this->database->select(
             'design',
@@ -464,10 +484,13 @@ class OrdersReader extends Reader
             unset($design['combinedStatus']);
             if (strpos($design['statusDesc'], 'pending') !== false) {
                 if ($onlyReadyToSend) {
-                    if (in_array($design['statusInfo'], ['Revision Approval', 'Approval Pending']))
+                    if (in_array($design['statusInfo'], ['Revision Approval', 'Approval Pending'])) {
                         $result[] = $design;
+                    }
                 } else {
-                    if ($employeeId) $design['notes'] = $this->getLatestNotes($design['designid']);
+                    if ($employeeId) {
+                        $design['notes'] = $this->getLatestNotes($design['designid']);
+                    }
 
                     $result[] = $design;
                 }
@@ -501,7 +524,9 @@ class OrdersReader extends Reader
             $employeeId,
             $dateRanges
         );
-        if (!$designs) return $result;
+        if (!$designs) {
+            return $result;
+        }
 
         return $this->getPossiblePatchOrders($designs);
     }
@@ -511,8 +536,9 @@ class OrdersReader extends Reader
         $result = [];
         foreach ($designs as $design) {
             $name = mb_strtolower($design['designname']);
-            if ((str_contains($name, 'patch') && !str_contains($name, 'logo')) || str_contains($name, '(pcs'))
+            if ((str_contains($name, 'patch') && !str_contains($name, 'logo')) || str_contains($name, '(pcs')) {
                 $result[] = $design;
+            }
         }
 
         return $result;

@@ -80,16 +80,19 @@ class CompaniesReader extends Reader
         $employeeEmail = $auth->getSanitizedEmail();
 
         $isCompanyEmail = $this->database->has('company', ['email' => $employeeEmail]);
-        if (!$isCompanyEmail)
+        if (!$isCompanyEmail) {
             $employeeEmail = $this->database->get('company', 'email', ['id' => Company::BWW()->getValue()]);
+        }
 
-        $result = $this->database->select('company', [
+        $result = $this->database->select(
+            'company', [
             'company.id',
             'company.name(companyname)',
             'company.email(companyemail)',
             'company.address(companyaddress)',
             'company.website'
-        ], ['email' => $employeeEmail]);
+        ], ['email' => $employeeEmail]
+        );
 
         return reset($result);
     }

@@ -26,7 +26,9 @@ abstract class ContentWriter extends Writer
             'title' => $title,
             'content' => $content
         ];
-        if (!is_null($parentId)) $insertData['parent_id'] = $parentId;
+        if (!is_null($parentId)) {
+            $insertData['parent_id'] = $parentId;
+        }
 
         return $this->database->insert(
             "$this->tableName",
@@ -50,8 +52,9 @@ abstract class ContentWriter extends Writer
             $admins = $auth->getAdminEmployeeIds();
             $whereParameters['employeeid'] = $auth->getCurrentEmployeeId();
             $scriptOwner = $this->database->get($this->tableName, 'employeeid', ['id' => $id]);
-            if (in_array($scriptOwner, $admins))
+            if (in_array($scriptOwner, $admins)) {
                 return false;
+            }
         }
 
         $result = $this->database->update(

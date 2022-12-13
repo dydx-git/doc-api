@@ -62,7 +62,9 @@ class ClientsReader extends Reader
                 'GROUP' => 'clientid'
             ]
         );
-        if (!$filterNonDefaulter) return array_column($result, 'id');
+        if (!$filterNonDefaulter) {
+            return array_column($result, 'id');
+        }
 
         $defaulterOnly = array_filter($result, function ($n) {
             return $n['invoiceDueCount'] >= 2;
@@ -146,7 +148,7 @@ class ClientsReader extends Reader
         );
     }
 
-    public static function getAllPhoneNumbers() 
+    public static function getAllPhoneNumbers()
     {
         $entityReader = new EntitiesReader();
         $clientPhones = $entityReader->Read('client', 'phone');
@@ -186,7 +188,7 @@ class ClientsReader extends Reader
         return count($result) == 1 ? reset($result) : $result;
     }
 
-    public static function formatPhoneNumber(string $value) : string
+    public static function formatPhoneNumber(string $value): string
     {
         return preg_replace('/^\+?1|\|1|\D/', '', trim($value));
     }
@@ -208,9 +210,13 @@ class ClientsReader extends Reader
 
     public function getClientIdByEmail(string $email)
     {
-        if (!$email) return false;
+        if (!$email) {
+            return false;
+        }
         $clientData = $this->database->select('client', ['id'], ['email[~]' => $email, 'name[!~]' => 'Deprecated']);
-        if (!$clientData) return false;
+        if (!$clientData) {
+            return false;
+        }
         return reset($clientData)['id'];
     }
 

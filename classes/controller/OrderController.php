@@ -25,7 +25,8 @@ use Writers\OrdersWriter;
 
 class OrderController extends Controller
 {
-    use UploadAction, AttachmentPreviewAction;
+    use UploadAction;
+    use AttachmentPreviewAction;
 
     public function readAction($id = '', $idparent = '')
     {
@@ -72,10 +73,11 @@ class OrderController extends Controller
         $reader = new OrdersReader();
         $auth = new Login();
 
-        if (array_key_exists('date', $post))
+        if (array_key_exists('date', $post)) {
             $lastFetched = new DateTime($post['date']);
-        else
+        } else {
             $lastFetched = new DateTime('-1 week');
+        }
 
         if (!$reader->shouldRead($lastFetched)) {
             http_response_code(204);
@@ -133,7 +135,9 @@ class OrderController extends Controller
 
     public function markCompleteAndEmailAction(array $post = null)
     {
-        if (!$post) $post = json_decode(file_get_contents('php://input'), true);
+        if (!$post) {
+            $post = json_decode(file_get_contents('php://input'), true);
+        }
         if (!$post) {
             http_response_code(405);
             return false;
@@ -186,7 +190,9 @@ class OrderController extends Controller
         $ordersReader = new OrdersReader();
         $revisionNotes = $ordersReader->getLatestRevisionNotes((int)$post['id']);
 
-        if (!trim($post['notes']) || strlen($post['notes']) < 5) $post['notes'] = null;
+        if (!trim($post['notes']) || strlen($post['notes']) < 5) {
+            $post['notes'] = null;
+        }
 
         if ($revisionNotes) {
             $this->database->update('revision', ['notes' => $post['notes']], ['id' => $revisionNotes['id']]);
@@ -252,7 +258,9 @@ class OrderController extends Controller
 
         foreach ($attachments as $uuid => $attachment) {
             $attachmentNameById = array_column($attachment, "name", "id");
-            if ($attachmentNameById) $orderData['attachmentNames'][$uuid] = $attachmentNameById;
+            if ($attachmentNameById) {
+                $orderData['attachmentNames'][$uuid] = $attachmentNameById;
+            }
         }
 
         $orderData['email'] = array_values(array_unique(array_merge(array_filter([$attachmentsReader->readAdditionalInfo($orderData['bwd_threadid'])]), $orderData['email'])));
@@ -314,7 +322,9 @@ class OrderController extends Controller
 
     public function updateAction()
     {
-        if (ob_get_level() == 0) ob_start();
+        if (ob_get_level() == 0) {
+            ob_start();
+        }
         ob_flush();
 
         $post = json_decode(file_get_contents('php://input'), true);
@@ -350,7 +360,9 @@ class OrderController extends Controller
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
 
-        if (!boolval($post['sendMailToVendor']) || $oldVendorId == $post['vendorid']) return $result;
+        if (!boolval($post['sendMailToVendor']) || $oldVendorId == $post['vendorid']) {
+            return $result;
+        }
 
         ob_flush();
         flush();
@@ -396,9 +408,13 @@ class OrderController extends Controller
             $gmail = new GmailAuthenticator(new Company((int)$companyId));
             $gmail = $gmail->getMessagesHelper();
             $firstMessageId = $gmail->getThreadFirstMessageId($id);
-            if (!$firstMessageId) continue;
+            if (!$firstMessageId) {
+                continue;
+            }
             $rfcId = $gmail->getRfcMsgIdFromMsgId($firstMessageId);
-            if (!$rfcId) continue;
+            if (!$rfcId) {
+                continue;
+            }
             if ($makeDirectGmailUrl) {
                 $email = $gmail->currentAuthenticatedUserEmail;
                 $rfcId = "https://mail.google.com/mail/u/$email/#search/rfc822msgid:$rfcId";
@@ -412,7 +428,9 @@ class OrderController extends Controller
 
     private function emailCancelDesign(array $to, string $fwdThreadId)
     {
-        if (!$fwdThreadId) return false;
+        if (!$fwdThreadId) {
+            return false;
+        }
 
         $gmail = new GmailAuthenticator(new Company(0));
         $gmail = $gmail->getMessagesHelper();
@@ -469,7 +487,9 @@ class OrderController extends Controller
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        if (ob_get_level() == 0) ob_start();
+        if (ob_get_level() == 0) {
+            ob_start();
+        }
         ob_flush();
 
         $designDetails = $this->database->select(
@@ -553,7 +573,9 @@ class OrderController extends Controller
         $emailVendor = json_decode($emailVendor);
         $post = json_decode(file_get_contents('php://input'), true);
 
-        if (ob_get_level() == 0) ob_start();
+        if (ob_get_level() == 0) {
+            ob_start();
+        }
         ob_flush();
 
         $designsRanker = new SerialRanker();
@@ -597,7 +619,9 @@ class OrderController extends Controller
 
         session_write_close();
 
-        if (!$emailVendor) return false;
+        if (!$emailVendor) {
+            return false;
+        }
 
         $mailer = new VendorMailer($post);
         $mailer->setEmailBodyByVendor();

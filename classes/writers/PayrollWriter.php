@@ -4,13 +4,15 @@ namespace Writers;
 
 use auth\Login;
 use DateTime;
-use enums\InvoiceStatus;
+use Throwable;
 
 class PayrollWriter extends Writer
 {
     public function Write(array $data = []): bool
     {
-        if (!$data) return false;
+        if (!$data) {
+            return false;
+        }
 
         $date = (new DateTime())->format('Y-m-02');
         $lastMonth = (new DateTime('-1 month'))->format('Y-m-02');
@@ -48,7 +50,7 @@ class PayrollWriter extends Writer
             );
 
             return true;
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             error_log($th->getMessage());
             return false;
         }

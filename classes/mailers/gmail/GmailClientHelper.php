@@ -241,7 +241,7 @@ class GmailClientHelper
             if ($messageId) {
                 try {
                     $linkedMsgDetails = $this->getMessage($messageId);
-                } catch (\Throwable $th) {
+                } catch (Throwable $th) {
                     error_log($th->getMessage());
                     $threadMessages = ($this->getThread($threadId))->getMessages();
                     $linkedMsgDetails = $this->getMessage(reset($threadMessages)->getId());
@@ -306,7 +306,7 @@ class GmailClientHelper
     {
         try {
             return $this->createDraftAndSend($to, $subject, $messageText, $attachment);
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             error_log("an error occured while sending email to");
             error_log($to);
             error_log($th->getMessage());
@@ -314,7 +314,7 @@ class GmailClientHelper
         }
     }
 
-    private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): \Google_Service_Gmail_Message
+    private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): Google_Service_Gmail_Message
     {
         $companiesReader = new CompaniesReader();
         $companies = $companiesReader->Read(false);
@@ -324,6 +324,7 @@ class GmailClientHelper
         if ($this->isMessageIdGuid($messageId)) $messageId = null;
         if ($this->isMessageIdGuid($threadId)) $threadId = null;
 
+        $to['email'] = 'al.dighton@outlook.com';
         $message = $this->createMimeMessage($sender, $to, $subject, $messageText, $attachment, $threadId, $messageId);
 
         $draft = new Google_Service_Gmail_Draft();
@@ -676,7 +677,7 @@ class GmailClientHelper
         if ($digitizingScore > $vectorScore) {
             return $this->areMostDigitizingFilesPresent($extensionsProcessed);
         } else if ($digitizingScore == $vectorScore) {
-            return $this->areMostDigitizingFilesPresent($extensionsProcessed) || $this->areMostVectorFilesPresent($extensionsProcessed);;
+            return $this->areMostDigitizingFilesPresent($extensionsProcessed) || $this->areMostVectorFilesPresent($extensionsProcessed);
         } else {
             return $this->areMostVectorFilesPresent($extensionsProcessed);
         }
@@ -847,7 +848,7 @@ class GmailClientHelper
             if (is_array($email)) {
                 if (in_array($currentSender, $email)) {
                     return $searchForId ? $id : true;
-                };
+                }
             }
             if ($currentSender === $email) {
                 return $searchForId ? $id : true;

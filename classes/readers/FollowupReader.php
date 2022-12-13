@@ -88,14 +88,15 @@ class FollowupReader extends Reader
             $details = pathinfo($file);
             $fileName = str_replace("-final", '', $details['filename']);
             $path = $details['dirname'] . DIRECTORY_SEPARATOR . $fileName;
-            if (!array_key_exists($path, $result))
+            if (!array_key_exists($path, $result)) {
                 $result[$path] = $file;
+            }
         }
 
         return array_values($result);
     }
 
-    public function ReadByClientId(int $clientid) : array|false
+    public function ReadByClientId(int $clientid): array|false
     {
         return $this->database->select(
             'scheduled_email',
@@ -144,11 +145,15 @@ class FollowupReader extends Reader
         $result = [];
         foreach ($data as $scheduledEmail) {
             $lastEmailed = new DateTime($scheduledEmail['last_emailed']);
-            if ($this->isEmailingTooEarly($lastEmailed)) continue;
+            if ($this->isEmailingTooEarly($lastEmailed)) {
+                continue;
+            }
 
             $sendTime = $this->calculateNextScheduledTime($scheduledEmail['frequency'], $scheduledEmail['time_interval'], $scheduledEmail['weekday'], $scheduledEmail['part_of_day'], $lastEmailed);
             $diffDays = $now->diff($sendTime)->days;
-            if (abs($diffDays) > 1) continue;
+            if (abs($diffDays) > 1) {
+                continue;
+            }
 
             $result[] = $scheduledEmail;
         }

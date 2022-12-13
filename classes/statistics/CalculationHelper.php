@@ -11,7 +11,9 @@ class CalculationHelper
 {
     public static function sumLeftChestAndFullback(DateTime $baseDate, $vendorid = null, DateTime $headDate = null): array
     {
-        if (!$headDate) $headDate = new DateTime('first day of this month');
+        if (!$headDate) {
+            $headDate = new DateTime('first day of this month');
+        }
         $headDate->modify('4 AM');
 
         $whereConditions = [
@@ -22,25 +24,33 @@ class CalculationHelper
             $whereConditions['vendorid'] = $vendorid;
         }
 
-        $database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql',
-        ]);
+        $database = new Medoo(
+            [
+                'pdo' => DatabaseConnector::getPdo(),
+                'database_type' => 'mysql',
+            ]
+        );
 
         $reader = new ClientsReader();
         $clientPrices = $reader->getRegularPrice();
-        $clientIdsWithThisPrice = array_filter($clientPrices, function ($price) {
-            return (int)$price == 15;
-        });
+        $clientIdsWithThisPrice = array_filter(
+            $clientPrices,
+            function ($price) {
+                return (int)$price == 15;
+            }
+        );
         $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
 
-        $whereConditions = array_merge($whereConditions, ["OR" => [
-            "price[<]" => 15,
-            "AND" => [
-                "price" => 15,
-                "clientid" => $clientIdsWithThisPrice
-            ]
-        ]]);
+        $whereConditions = array_merge(
+            $whereConditions,
+            ["OR" => [
+                "price[<]" => 15,
+                "AND" => [
+                    "price" => 15,
+                    "clientid" => $clientIdsWithThisPrice
+                ]
+            ]]
+        );
 
         $leftChests = $database->select(
             'design',
@@ -143,7 +153,7 @@ class CalculationHelper
 
     public static function readingTimeCalculator(string $text): int
     {
-        $words = count(preg_split('/\s+/',  trim($text)));
+        $words = count(preg_split('/\s+/', trim($text)));
         return ceil($words / 225);
     }
 }

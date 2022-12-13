@@ -9,6 +9,7 @@ use DateTime;
 use enums\InvoiceStatus;
 use Medoo\Medoo;
 use Readers\ClientsReader;
+use Throwable;
 
 class IPNProcessor
 {
@@ -82,29 +83,35 @@ class IPNProcessor
                 $amountMatch = false;
 
                 $clientEmail = ClientsReader::parseMultipleEmails($client["email"]);
-                if (is_string($clientEmail) ? $clientEmail == $payerEmail : in_array($payerEmail, $clientEmail))
+                if (is_string($clientEmail) ? $clientEmail == $payerEmail : in_array($payerEmail, $clientEmail)) {
                     $matchScore += 0.4;
+                }
 
                 if ($client["amount"] == $paymentAmount) {
                     $matchScore += 0.3;
                     $amountMatch = true;
-                } else if ((int)$client["amount"] == (int)$paymentAmount) {
+                } elseif ((int)$client["amount"] == (int)$paymentAmount) {
                     $matchScore += 0.25;
                     $amountMatch = false;
                 }
 
                 foreach ($nameSearchResults as $candidate) {
                     $candidateEmail = ClientsReader::parseMultipleEmails($candidate[0]["email"]);
-                    if (is_string($candidateEmail) ? $candidateEmail == $payerEmail : in_array($payerEmail, $candidateEmail))
+                    if (is_string($candidateEmail) ? $candidateEmail == $payerEmail : in_array($payerEmail, $candidateEmail)) {
                         $matchScore += 0.1;
+                    }
                 }
 
                 if ($matchScore > 0.1) {
                     $parsedAddress = $addressParser->parse($client["address"]);
                     if (is_array($parsedAddress)) {
-                        if (strcasecmp(str_replace(" ", "", $parsedAddress["zipCode"]), str_replace(" ", "", $addressZip)) == 0) $matchScore += 0.3;
-                        else if ($parsedAddress["city"] == $addressCity) $matchScore += 0.1;
-                        else if ($parsedAddress["state"] == $addressState) $matchScore += 0.05;
+                        if (strcasecmp(str_replace(" ", "", $parsedAddress["zipCode"]), str_replace(" ", "", $addressZip)) == 0) {
+                            $matchScore += 0.3;
+                        } elseif ($parsedAddress["city"] == $addressCity) {
+                            $matchScore += 0.1;
+                        } elseif ($parsedAddress["state"] == $addressState) {
+                            $matchScore += 0.05;
+                        }
                     }
                 }
 
@@ -147,12 +154,15 @@ class IPNProcessor
             });
 
             foreach ($found as $invoiceid => $searchResult) {
-                if ($searchResult["matchScore"] == $maxMatchScore && $searchResult["amountMatch"])
+                if ($searchResult["matchScore"] == $maxMatchScore && $searchResult["amountMatch"]) {
                     $relevantFind[$invoiceid] = $searchResult;
+                }
             }
 
             // so basically get the oldest invoice where amount matches
-            if (count($relevantFind) == 0 || count($relevantFind) > 1) $relevantFind = $this->GetFirstHitWhereAmountMatch($found);
+            if (count($relevantFind) == 0 || count($relevantFind) > 1) {
+                $relevantFind = $this->GetFirstHitWhereAmountMatch($found);
+            }
 
             $invoiceId = reset($relevantFind)["invoiceId"];
 
@@ -168,10 +178,13 @@ class IPNProcessor
                         "payload" => json_encode($data)
                     ]
                 );
-                if ($invoiceId) $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
-                else http_response_code(404);
+                if ($invoiceId) {
+                    $this->database->update("invoice", ['status' => InvoiceStatus::PAID()->getValue()], ['id' => $invoiceId]);
+                } else {
+                    http_response_code(404);
+                }
             }
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             http_response_code(500);
             error_log($th->getMessage());
             error_log("An error occured while processing " . $txnId);

@@ -1,11 +1,13 @@
 {
-    "name": "aldig/gmail-quickstart",
-    "authors": [{
-        "name": "Muhammad Taha",
-        "email": "al.dighton@outlook.com"
-    }],
-    "require": {
-        "google/apiclient": "^2.0",
-        "psr/log": "^2.0"
+  "name": "aldig/gmail-quickstart",
+  "authors": [
+    {
+      "name": "Muhammad Taha",
+      "email": "al.dighton@outlook.com"
     }
+  ],
+  "require": {
+    "google/apiclient": "^2.0",
+    "psr/log": "^1.0"
+  }
 }

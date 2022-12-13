@@ -82,8 +82,10 @@ class Base32Static
         }
 
         for ($i = 0; $i < 4; $i++) {
-            if ($paddingCharCount == $allowedValues[$i] &&
-          substr($input, -($allowedValues[$i])) != str_repeat(self::$map[32], $allowedValues[$i])) {
+            if (
+                $paddingCharCount == $allowedValues[$i] &&
+                substr($input, -($allowedValues[$i])) != str_repeat(self::$map[32], $allowedValues[$i])
+            ) {
                 return false;
             }
         }

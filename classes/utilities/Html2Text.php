@@ -2,7 +2,13 @@
 
 namespace Soundasleep;
 
+use DOMDocument;
+use DOMDocumentType;
+use DOMElement;
+use DOMProcessingInstruction;
+use DOMText;
 use Exception;
+use InvalidArgumentException;
 
 class Html2Text
 {
@@ -27,7 +33,7 @@ class Html2Text
      * @param string $html the input HTML
      * @param boolean $ignore_error Ignore xml parsing errors
      * @return string the HTML converted, as best as possible, to text
-     * @throws Html2TextException if the HTML could not be loaded as a {@link \DOMDocument}
+     * @throws Html2TextException if the HTML could not be loaded as a {@link DOMDocument}
      */
     public static function convert($html, $options = [])
     {
@@ -41,7 +47,7 @@ class Html2Text
         // check all options are valid
         foreach ($options as $key => $value) {
             if (!in_array($key, array_keys(static::defaultOptions()))) {
-                throw new \InvalidArgumentException("Unknown html2text option '$key'");
+                throw new InvalidArgumentException("Unknown html2text option '$key'");
             }
         }
 
@@ -143,11 +149,11 @@ class Html2Text
      *
      * @param string $html the input HTML
      * @param boolean $ignore_error Ignore xml parsing errors
-     * @return \DOMDocument the parsed document tree
+     * @return DOMDocument the parsed document tree
      */
     public static function getDocument($html, $ignore_error = false)
     {
-        $doc = new \DOMDocument();
+        $doc = new DOMDocument();
 
         $html = trim($html);
 
@@ -216,13 +222,13 @@ class Html2Text
         // get the next child
         $nextNode = $node->nextSibling;
         while ($nextNode != null) {
-            if ($nextNode instanceof \DOMText) {
+            if ($nextNode instanceof DOMText) {
                 if (!static::isWhitespace($nextNode->wholeText)) {
                     break;
                 }
             }
 
-            if ($nextNode instanceof \DOMElement) {
+            if ($nextNode instanceof DOMElement) {
                 break;
             }
 
@@ -230,7 +236,7 @@ class Html2Text
         }
 
         $nextName = null;
-        if (($nextNode instanceof \DOMElement || $nextNode instanceof \DOMText) && $nextNode != null) {
+        if (($nextNode instanceof DOMElement || $nextNode instanceof DOMText) && $nextNode != null) {
             $nextName = strtolower($nextNode->nodeName);
         }
 
@@ -239,7 +245,7 @@ class Html2Text
 
     public static function iterateOverNode($node, $prevName = null, $in_pre = false, $is_office_document = false, $options)
     {
-        if ($node instanceof \DOMText) {
+        if ($node instanceof DOMText) {
             // Replace whitespace characters with a space (equivilant to \s)
             if ($in_pre) {
                 $text = "\n" . trim(static::renderText($node->wholeText), "\n\r\t ") . "\n";
@@ -260,7 +266,7 @@ class Html2Text
             }
         }
 
-        if ($node instanceof \DOMDocumentType || $node instanceof \DOMProcessingInstruction) {
+        if ($node instanceof DOMDocumentType || $node instanceof DOMProcessingInstruction) {
             // ignore
             return '';
         }
@@ -301,8 +307,8 @@ class Html2Text
             case 'td':
             case 'th':
                 // add tab char to separate table fields
-               $output = "\t";
-               break;
+                $output = "\t";
+                break;
 
             case 'p':
                 // Microsoft exchange emails often include HTML which, when passed through
@@ -359,9 +365,9 @@ class Html2Text
                 $text = static::iterateOverNode($n, $previousSiblingName, $in_pre || $name == 'pre', $is_office_document, $options);
 
                 // Pass current node name to next child, as previousSibling does not appear to get populated
-                if ($n instanceof \DOMDocumentType
-                    || $n instanceof \DOMProcessingInstruction
-                    || ($n instanceof \DOMText && static::isWhitespace($text))) {
+                if ($n instanceof DOMDocumentType
+                    || $n instanceof DOMProcessingInstruction
+                    || ($n instanceof DOMText && static::isWhitespace($text))) {
                     // Keep current previousSiblingName, these are invisible
                     $trailing_whitespace++;
                 } else {
@@ -467,8 +473,8 @@ class Html2Text
                 // does the next node require additional whitespace?
                 switch ($nextName) {
                     case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
-                        $output .= "\n";
-                        break;
+                    $output .= "\n";
+                    break;
                 }
                 break;
 

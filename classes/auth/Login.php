@@ -3,7 +3,19 @@
 namespace auth;
 
 use DatabaseConnector;
+use Delight\Auth\AmbiguousUsernameException;
+use Delight\Auth\Auth;
+use Delight\Auth\ConfirmationRequestNotFound;
+use Delight\Auth\DuplicateUsernameException;
+use Delight\Auth\EmailNotVerifiedException;
+use Delight\Auth\InvalidEmailException;
+use Delight\Auth\InvalidPasswordException;
+use Delight\Auth\NotLoggedInException;
+use Delight\Auth\ResetDisabledException;
 use Delight\Auth\Role;
+use Delight\Auth\TooManyRequestsException;
+use Delight\Auth\UnknownUsernameException;
+use Delight\Auth\UserAlreadyExistsException;
 use enums\Company;
 use GmailAuthenticator;
 use Mail;
@@ -22,7 +34,7 @@ class Login
     {
         $dbConnector = new DatabaseConnector();
         $this->pdo = $dbConnector->getPdo();
-        $this->auth = new \Delight\Auth\Auth($this->pdo);
+        $this->auth = new Auth($this->pdo);
         $this->resetRequestEmail = null;
         $this->username = null;
         $this->database = new Medoo([
@@ -36,13 +48,13 @@ class Login
         try {
             $this->auth->loginWithUsername($username, $password, 28800);
             return true;
-        } catch (\Delight\Auth\UnknownUsernameException $e) {
+        } catch (UnknownUsernameException $e) {
             return 'Wrong username';
-        } catch (\Delight\Auth\AmbiguousUsernameException $e) {
+        } catch (AmbiguousUsernameException $e) {
             return 'Wrong username';
-        } catch (\Delight\Auth\InvalidPasswordException $e) {
+        } catch (InvalidPasswordException $e) {
             return 'Wrong password';
-        } catch (\Delight\Auth\TooManyRequestsException $e) {
+        } catch (TooManyRequestsException $e) {
             return 'Too many requests';
         }
     }
@@ -53,15 +65,15 @@ class Login
             $userId = $this->auth->registerWithUniqueUsername($email, $password, $username, null);
 
             echo 'We have signed up a new user with the ID ' . $userId;
-        } catch (\Delight\Auth\InvalidEmailException $e) {
+        } catch (InvalidEmailException $e) {
             return 'Invalid email address';
-        } catch (\Delight\Auth\InvalidPasswordException $e) {
+        } catch (InvalidPasswordException $e) {
             return 'Invalid password';
-        } catch (\Delight\Auth\DuplicateUsernameException $e) {
+        } catch (DuplicateUsernameException $e) {
             return 'Duplicate Username';
-        } catch (\Delight\Auth\UserAlreadyExistsException $e) {
+        } catch (UserAlreadyExistsException $e) {
             return 'User already exists';
-        } catch (\Delight\Auth\TooManyRequestsException $e) {
+        } catch (TooManyRequestsException $e) {
             return 'Too many requests';
         }
     }
@@ -173,13 +185,13 @@ class Login
             });
 
             echo 'Request has been generated';
-        } catch (\Delight\Auth\InvalidEmailException $e) {
+        } catch (InvalidEmailException $e) {
             return 'Invalid email address';
-        } catch (\Delight\Auth\EmailNotVerifiedException $e) {
+        } catch (EmailNotVerifiedException $e) {
             return 'Email not verified';
-        } catch (\Delight\Auth\ResetDisabledException $e) {
+        } catch (ResetDisabledException $e) {
             return 'Password reset is disabled';
-        } catch (\Delight\Auth\TooManyRequestsException $e) {
+        } catch (TooManyRequestsException $e) {
             return 'Too many requests';
         }
     }
@@ -190,9 +202,9 @@ class Login
             $this->auth->resendConfirmationForEmail($email, function ($selector, $token) {
                 $this->pass_reset_email($selector, $token);
             });
-        } catch (\Delight\Auth\ConfirmationRequestNotFound $e) {
+        } catch (ConfirmationRequestNotFound $e) {
             die('No earlier request found that could be re-sent');
-        } catch (\Delight\Auth\TooManyRequestsException $e) {
+        } catch (TooManyRequestsException $e) {
             die('There have been too many requests -- try again later');
         }
     }
@@ -201,7 +213,7 @@ class Login
     {
         try {
             $this->auth->logOutEverywhere();
-        } catch (\Delight\Auth\NotLoggedInException $e) {
+        } catch (NotLoggedInException $e) {
             die('Not logged in');
         }
     }
@@ -227,11 +239,11 @@ class Login
                 echo 'Password has been changed';
                 return true;
             }
-        } catch (\Delight\Auth\NotLoggedInException $e) {
+        } catch (NotLoggedInException $e) {
             die('Not logged in');
-        } catch (\Delight\Auth\InvalidPasswordException $e) {
+        } catch (InvalidPasswordException $e) {
             die('Invalid password(s)');
-        } catch (\Delight\Auth\TooManyRequestsException $e) {
+        } catch (TooManyRequestsException $e) {
             die('Too many requests');
         }
     }

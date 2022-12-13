@@ -11,6 +11,7 @@ use Readers\FilesReader;
 use statistics\AveragesCalculator;
 use statistics\Comparator;
 use statistics\CompilationsGenerator;
+use Throwable;
 use utilities\WorkTimeCalculator;
 
 class StatisticsController extends Controller
@@ -77,9 +78,11 @@ class StatisticsController extends Controller
             $result[] = $client;
         }
 
-        usort($result, function ($a, $b) {
+        usort(
+            $result, function ($a, $b) {
             return $b['value'] <=> $a['value'];
-        });
+        }
+        );
 
         return array_slice($result, 0, $id);
     }
@@ -108,7 +111,9 @@ class StatisticsController extends Controller
                 ]
             )
         );
-        if (!$result) $result = [];
+        if (!$result) {
+            $result = [];
+        }
 
         echo json_encode($result, JSON_NUMERIC_CHECK);
         return $result;
@@ -132,7 +137,9 @@ class StatisticsController extends Controller
             ]
         );
 
-        if (!$designsByDept) $designsByDept = [];
+        if (!$designsByDept) {
+            $designsByDept = [];
+        }
         $total = 0;
         foreach ($designsByDept as $design) {
             $total += $design['count'];
@@ -185,6 +192,7 @@ class StatisticsController extends Controller
         $revenue = array_column($revenue, 'amount', 'date');
         $pending = array_column($pending, 'amount', 'date');
 
+        $data = [];
         foreach ($revenue as $key => $value) {
             $data['data']['revenue'][] = $value;
             $data['label'][] = $key;
@@ -228,16 +236,18 @@ class StatisticsController extends Controller
         $departing = $this->departingClientsAction($mode);
         $slow = $this->slowerClientsAction($mode);
         $topFiveClients = $this->topFiveClientsAction($mode);
-        echo json_encode([
-            'new' => $new,
-            'departing' => $departing,
-            'slow' => $slow,
-            'top' => [
-                'label' => array_column($topFiveClients, 'name'),
-                'data' => array_column($topFiveClients, 'value'),
-                'company' => array_column($topFiveClients, 'companyid'),
+        echo json_encode(
+            [
+                'new' => $new,
+                'departing' => $departing,
+                'slow' => $slow,
+                'top' => [
+                    'label' => array_column($topFiveClients, 'name'),
+                    'data' => array_column($topFiveClients, 'value'),
+                    'company' => array_column($topFiveClients, 'companyid'),
+                ]
             ]
-        ]);
+        );
     }
 
     public function repWithMostNewClientsAction()
@@ -250,9 +260,11 @@ class StatisticsController extends Controller
     {
         $this->setClientsLastMonthData($mode);
 
-        usort($this->clientLastMonthData, function ($a, $b) {
+        usort(
+            $this->clientLastMonthData, function ($a, $b) {
             return $b['value'] <=> $a['value'];
-        });
+        }
+        );
 
         return array_slice($this->clientLastMonthData, 0, 5);
     }
@@ -307,9 +319,11 @@ class StatisticsController extends Controller
         $data = $comparator->getEmployeeDesignCountEachWeek();
         $weekStart = new DateTime();
 
-        usort($data, function ($a, $b) {
+        usort(
+            $data, function ($a, $b) {
             return $a['week'] <=> $b['week'];
-        });
+        }
+        );
 
         foreach ($data as $key => $value) {
             $data[$key]['week'] = ($weekStart->setISODate(substr($value['week'], 0, 4), substr($value['week'], -2)))->format('d M - ');
@@ -360,7 +374,9 @@ class StatisticsController extends Controller
         $month = $month ?? -1;
         $now = new DateTime("$month month");
 
-        if ($date) $now = $date;
+        if ($date) {
+            $now = $date;
+        }
 
         $reader = new FilesReader("/../../.calls");
 
@@ -380,7 +396,7 @@ class StatisticsController extends Controller
             echo json_encode($result);
 
             return $result;
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             echo json_encode("");
             error_log($th->getMessage());
             http_response_code(500);
@@ -391,12 +407,16 @@ class StatisticsController extends Controller
     public function callsHistoryAggregateAction(int $month = null, DateTime $date = null)
     {
         $calls = $this->callsHistoryAggregate($month, $date);
-        if (!$calls) http_response_code(404);
+        if (!$calls) {
+            http_response_code(404);
+        }
     }
 
     private function setClientsLastMonthData($mode = 'count')
     {
-        if ($this->clientLastMonthData) return;
+        if ($this->clientLastMonthData) {
+            return;
+        }
         $generator = new CompilationsGenerator();
         $this->clientLastMonthData = $mode == 'count' ? $generator->getClientDesignsLastMonth() : $generator->getClientRevenueLastMonth();
     }

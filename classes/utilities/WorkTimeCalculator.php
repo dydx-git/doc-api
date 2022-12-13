@@ -2,11 +2,8 @@
 
 namespace utilities;
 
-use auth\Login;
 use DateTime;
 use Exception;
-use Google\Service\AdMob\Date;
-use Google\Service\Logging\Resource\Logs;
 
 class WorkTimeCalculator
 {
@@ -36,11 +33,12 @@ class WorkTimeCalculator
         return $endTime;
     }
 
-    public static function getPreviousMonth() : DateTime
+    public static function getPreviousMonth(): DateTime
     {
         $now = new DateTime();
-        if ($now->format('d') >= 27)
+        if ($now->format('d') >= 27) {
             return new DateTime();
+        }
         return new DateTime('-1 month');
     }
 
@@ -67,21 +65,21 @@ class WorkTimeCalculator
 
         $MLK = self::getObservedDate(date('m/d/Y', strtotime("third monday of january $year")));  //martin luther king day
 
-        $PD = self::getObservedDate(date('m/d/Y', strtotime("third monday of february $year")));; //presidents day
+        $PD = self::getObservedDate(date('m/d/Y', strtotime("third monday of february $year"))); //presidents day
 
-        $MDay = self::getObservedDate(date('m/d/Y', strtotime("last monday of May $year"))); //memorial day  
+        $MDay = self::getObservedDate(date('m/d/Y', strtotime("last monday of May $year"))); //memorial day
 
         $IDay = self::getObservedDate(date('m/d/Y', strtotime("7/4/$year")));  // independence day
 
         $LD = self::getObservedDate(date('m/d/Y', strtotime("first monday of september $year"))); //labor day
 
-        $ColD = self::getObservedDate(date('m/d/Y', strtotime("second monday of october $year"))); //columbus day   
+        $ColD = self::getObservedDate(date('m/d/Y', strtotime("second monday of october $year"))); //columbus day
 
         $VD = self::getObservedDate(date('m/d/Y', strtotime("11/11/$year"))); //veterans day
 
-        $TG = self::getObservedDate(date('m/d/Y', strtotime("last thursday of november $year"))); // thanksgiving       
+        $TG = self::getObservedDate(date('m/d/Y', strtotime("last thursday of november $year"))); // thanksgiving
 
-        $CD = self::getObservedDate(date('m/d/Y', strtotime("12/25/$year")));  //christmas day 
+        $CD = self::getObservedDate(date('m/d/Y', strtotime("12/25/$year")));  //christmas day
 
         $nonWorkingDays = array();
 
@@ -130,8 +128,12 @@ class WorkTimeCalculator
         //---->The two can be equal in leap years when february has 29 days, the equal sign is added here
         //In the first case the whole interval is within a week, in the second case the interval falls in two weeks.
         if ($the_first_day_of_week <= $the_last_day_of_week) {
-            if ($the_first_day_of_week <= 6 && 6 <= $the_last_day_of_week) $no_remaining_days--;
-            if ($the_first_day_of_week <= 7 && 7 <= $the_last_day_of_week) $no_remaining_days--;
+            if ($the_first_day_of_week <= 6 && 6 <= $the_last_day_of_week) {
+                $no_remaining_days--;
+            }
+            if ($the_first_day_of_week <= 7 && 7 <= $the_last_day_of_week) {
+                $no_remaining_days--;
+            }
         } else {
             // (edit by Tokes to fix an edge case where the start day was a Sunday
             // and the end day was NOT a Saturday)
@@ -163,8 +165,9 @@ class WorkTimeCalculator
         foreach ($holidays as $holiday) {
             $time_stamp = strtotime($holiday);
             //If the holiday doesn't fall in weekend
-            if ($startDate <= $time_stamp && $time_stamp <= $endDate && date("N", $time_stamp) != 6 && date("N", $time_stamp) != 7)
+            if ($startDate <= $time_stamp && $time_stamp <= $endDate && date("N", $time_stamp) != 6 && date("N", $time_stamp) != 7) {
                 $workingDays--;
+            }
         }
 
         return $workingDays;
@@ -177,8 +180,11 @@ class WorkTimeCalculator
 
         $dayofweek = date("w", strtotime($holidayDate));
 
-        if ($dayofweek == 6) $holidayDate = date('m/d/Y', strtotime("$holidayDate - 1 days")); //saturday moves to friday
-        else if ($dayofweek == 0)  $holidayDate = date('m/d/Y', strtotime("$holidayDate + 1 days"));  //sunday moves monday
+        if ($dayofweek == 6) {
+            $holidayDate = date('m/d/Y', strtotime("$holidayDate - 1 days")); //saturday moves to friday
+        } elseif ($dayofweek == 0) {
+            $holidayDate = date('m/d/Y', strtotime("$holidayDate + 1 days"));  //sunday moves monday
+        }
 
         return $holidayDate;
     }

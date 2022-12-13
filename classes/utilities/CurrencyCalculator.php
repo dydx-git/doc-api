@@ -6,7 +6,7 @@ class CurrencyCalculator
 {
     protected Medoo $database;
 
-    public function __construct() 
+    public function __construct()
     {
         $this->database = new Medoo([
             'pdo' => DatabaseConnector::getPdo(),
@@ -14,16 +14,18 @@ class CurrencyCalculator
         ]);
     }
 
-    public function getUsdtoPkrRate(DateTime $date) 
+    public function getUsdtoPkrRate(DateTime $date)
     {
         $rate = $this->database->select('usd_rate', 'rate', [
             'month' => $date->format('Ym')
         ]);
-        if (!$rate) return 0;
+        if (!$rate) {
+            return 0;
+        }
         return reset($rate);
     }
 
-    public function convertUsdToPkr(float $amount, DateTime $date = null) : float
+    public function convertUsdToPkr(float $amount, DateTime $date = null): float
     {
         $date ??= new DateTime();
         $rate = $this->getUsdtoPkrRate($date);

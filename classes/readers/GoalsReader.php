@@ -19,7 +19,9 @@ class GoalsReader extends Reader
             'employeeid' => $employeeId
         ];
 
-        if ($approvedOnly) $whereParameter['approved'] = 1;
+        if ($approvedOnly) {
+            $whereParameter['approved'] = 1;
+        }
 
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth("$monthFromNow", $monthThresholdDate);
         $whereParameter['date[<>]'] = [
@@ -61,12 +63,14 @@ class GoalsReader extends Reader
         $employeeClientCount = array_filter($employeeNewClients, function ($item) use ($goals) {
             return ($goals && !is_null($goals['invoicethreshold']) && !is_null($item['invoiceAmount'])) ? $this->isGoalComplete($goals['invoicethreshold'], $item['invoiceAmount']) : false;
         });
-        if (!$goals) return [
-            'designCountGoal' => false,
-            'clientCountGoal' => false,
-            'designCountGoalCompleted' => 0,
-            'clientCountGoalCompleted' => 0
-        ];
+        if (!$goals) {
+            return [
+                'designCountGoal' => false,
+                'clientCountGoal' => false,
+                'designCountGoalCompleted' => 0,
+                'clientCountGoalCompleted' => 0
+            ];
+        }
 
         return [
             'designCountGoal' => $this->isGoalComplete($employeeDesignCount, $goals['designcount']),
@@ -79,7 +83,9 @@ class GoalsReader extends Reader
     public function monthsSinceLastGoalCompleted()
     {
         $isStreak = $this->isStreakActive();
-        if ($isStreak) return -1;
+        if ($isStreak) {
+            return -1;
+        }
 
         for ($i = -1; $i > -24; $i--) {
             $result = $this->isLastMonthGoalComplete($i);
@@ -110,10 +116,14 @@ class GoalsReader extends Reader
             ]
         );
 
-        if (count($goalsFromLastThreeMonths) < 3) return false;
+        if (count($goalsFromLastThreeMonths) < 3) {
+            return false;
+        }
 
         foreach ($goalsFromLastThreeMonths as $goal) {
-            if ($goal['percent_complete'] < $this->getThresholdPercentage(new DateTime($goal['date']))) return false;
+            if ($goal['percent_complete'] < $this->getThresholdPercentage(new DateTime($goal['date']))) {
+                return false;
+            }
         }
 
         return true;
@@ -124,19 +134,24 @@ class GoalsReader extends Reader
         $reader = new FilesReader("/../../.calls");
 
         $filePathInfo = $reader->getCsvFilePath($date);
-        if (!$filePathInfo || !$filePathInfo['finalPartial'])
+        if (!$filePathInfo || !$filePathInfo['finalPartial']) {
             return 0;
+        }
 
         $statsController = new StatisticsController();
         $data = $statsController->callsHistoryAggregate(null, $date);
 
-        if ($data) return $data['totalMinutes'];
+        if ($data) {
+            return $data['totalMinutes'];
+        }
         return 0;
     }
 
     public function isGoalComplete(int $val, int $goal, DateTime $date = null): bool
     {
-        if ($goal == 0) return false;
+        if ($goal == 0) {
+            return false;
+        }
 
         $thresholdPercentage = $this->getThresholdPercentage($date);
         return $this->getPercentage($val, $goal) >= $thresholdPercentage;
@@ -144,7 +159,9 @@ class GoalsReader extends Reader
 
     private function getPercentage(int $a, int $b): float
     {
-        if ($b == 0) return 0;
+        if ($b == 0) {
+            return 0;
+        }
         return ($a / $b) * 100;
     }
 

@@ -10,7 +10,9 @@ use enums\OrderStatus;
 use GmailAuthenticator;
 use Google_Service_Gmail_Message;
 use Readers\CompaniesReader;
+use Throwable;
 use Twig;
+use Twig\Extension\DebugExtension;
 
 class OrderMailer extends Mailer
 {
@@ -50,15 +52,17 @@ class OrderMailer extends Mailer
                 $threadIds = $this->database->select('design', ['bwd_threadid', 'bwd_msgid', 'fwd_threadid'], ['id' => $data['id'] ?? $data['designid']]);
                 $threadIds = reset($threadIds);
 
-                if (isset($data['clientEmails'])) $clientData['email'] = $data['clientEmails'];
+                if (isset($data['clientEmails'])) {
+                    $clientData['email'] = $data['clientEmails'];
+                }
 
-                $company = new Company((int) $clientData['companyid']);
+                $company = new Company((int)$clientData['companyid']);
                 $gmail = new GmailAuthenticator($company);
                 $gmail = $gmail->getThreadsHelper();
 
                 $subjectLine = $data["emailSubject"] ?? $this->getSubjectLine($data['name'], $direction);
 
-                if ($threadIds && $threadIds['bwd_threadid'])
+                if ($threadIds && $threadIds['bwd_threadid']) {
                     $send = $gmail->replyToEmail(
                         [
                             'name' => $clientData['name'],
@@ -69,7 +73,7 @@ class OrderMailer extends Mailer
                         $threadIds['bwd_msgid'],
                         $data['attachments']
                     );
-                else
+                } else {
                     $send = $gmail->sendEmail(
                         [
                             'name' => $clientData['name'],
@@ -79,6 +83,7 @@ class OrderMailer extends Mailer
                         $data['emailBody'],
                         $data['attachments']
                     );
+                }
 
                 if ($send == null) {
                     return $this->handleEmailSendStatus($data['id'] ?? $data['designid'], $send, $direction, $data);
@@ -92,7 +97,7 @@ class OrderMailer extends Mailer
                     $gmail->markThreadAsRead($threadIds['fwd_threadid']);
                 }
             }
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             $directionColumn = $direction->getValue() === OrderSendDirection::FORWARD()->getValue() ? "fwd_sent" : "bwd_sent";
             $dataForUpdating = [$directionColumn => OrderSendStatus::NOTSENT()->getValue()];
             if ($direction->getValue() === OrderSendDirection::BACKWARD()->getValue()) {
@@ -108,7 +113,7 @@ class OrderMailer extends Mailer
     {
         $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
         $twig = new Twig\Environment($loader, ['debug' => true]);
-        $twig->addExtension(new \Twig\Extension\DebugExtension());
+        $twig->addExtension(new DebugExtension());
 
         $clientData = $this->database->select('client', ['name', 'companyid'], ['id' => $data['clientid']]);
         $clientData = reset($clientData);
@@ -117,12 +122,15 @@ class OrderMailer extends Mailer
         $companiesbyId = $companiesReader->Read();
         $company = $companiesbyId[$clientData['companyid']];
 
-        $htmlContent = $twig->render("client/order.html", [
-            'clientname' => explode(" ", $clientData['name'])[0],
-            'name' => $data['name'],
-            'notes' => $data['notes'] ? $data['notes'] : null,
-            'company' => $company
-        ]);
+        $htmlContent = $twig->render(
+            "client/order.html",
+            [
+                'clientname' => explode(" ", $clientData['name'])[0],
+                'name' => $data['name'],
+                'notes' => $data['notes'] ? $data['notes'] : null,
+                'company' => $company
+            ]
+        );
 
         return $htmlContent;
     }
@@ -153,12 +161,16 @@ class OrderMailer extends Mailer
                 $updatingDataColumn = 'bwd_threadid';
                 $updatingTimeColumn = 'bwd_time';
             }
-            $this->database->update('design', [
-                $updatingBoolColumn => OrderSendStatus::SENT()->getValue(),
-                $updatingDataColumn => $send->getThreadId(),
-                'ssc' => OrderStatus::PENDING()->getValue(),
-                $updatingTimeColumn => (new DateTime())->format("Y-m-d H:i:s")
-            ], ['id' => $id]);
+            $this->database->update(
+                'design',
+                [
+                    $updatingBoolColumn => OrderSendStatus::SENT()->getValue(),
+                    $updatingDataColumn => $send->getThreadId(),
+                    'ssc' => OrderStatus::PENDING()->getValue(),
+                    $updatingTimeColumn => (new DateTime())->format("Y-m-d H:i:s")
+                ],
+                ['id' => $id]
+            );
             http_response_code(200);
             return true;
         }

@@ -6,8 +6,10 @@ use DatabaseConnector;
 use DateTime;
 use enums\InvoicePDFOutputMode;
 use Medoo\Medoo;
+use Mpdf\Mpdf;
 use Readers\InvoicesReader;
 use Twig;
+use Twig\Extension\DebugExtension;
 use Twig\TwigFilter;
 
 class InvoicePdfGenerator
@@ -24,7 +26,7 @@ class InvoicePdfGenerator
 
         $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
         $this->twig = new Twig\Environment($loader, ['debug' => true]);
-        $this->twig->addExtension(new \Twig\Extension\DebugExtension());
+        $this->twig->addExtension(new DebugExtension());
 
         $patchQuantityExtractorFilter = new TwigFilter("patchQuantityExtractorFilter", function (string $text) {
             $matches = [];
@@ -77,7 +79,7 @@ class InvoicePdfGenerator
         ]);
         unset($data['designinfo']);
 
-        $mpdf = new \Mpdf\Mpdf();
+        $mpdf = new Mpdf();
         // $mpdf->showImageErrors = true;
         $mpdf->WriteHTML($htmlContent);
 

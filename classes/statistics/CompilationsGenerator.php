@@ -14,10 +14,12 @@ class CompilationsGenerator
 
     public function __construct()
     {
-        $this->database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql',
-        ]);
+        $this->database = new Medoo(
+            [
+                'pdo' => DatabaseConnector::getPdo(),
+                'database_type' => 'mysql',
+            ]
+        );
     }
 
     public function getTotalMonthlyRevenue()
@@ -79,7 +81,9 @@ class CompilationsGenerator
 
     public function getFullbackDesigns(DateTime $baseDate, int $vendorid, DateTime $headDate = null)
     {
-        if (!$headDate) $headDate = new DateTime('first day of this month');
+        if (!$headDate) {
+            $headDate = new DateTime('first day of this month');
+        }
         $headDate->modify('4 AM');
 
         $whereConditions = [
@@ -87,16 +91,20 @@ class CompilationsGenerator
             'vendorid' => $vendorid
         ];
 
-        $database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql',
-        ]);
+        $database = new Medoo(
+            [
+                'pdo' => DatabaseConnector::getPdo(),
+                'database_type' => 'mysql',
+            ]
+        );
 
         $reader = new ClientsReader();
         $clientPrices = $reader->getRegularPrice();
-        $clientIdsWithThisPrice = array_filter($clientPrices, function ($price) {
+        $clientIdsWithThisPrice = array_filter(
+            $clientPrices, function ($price) {
             return (int)$price == 15;
-        });
+        }
+        );
         $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
 
         $whereConditions['price[>=]'] = 15;
@@ -116,7 +124,7 @@ class CompilationsGenerator
         return $fullbacks;
     }
 
-    // returns sales contribution in design count/revenue amount 
+    // returns sales contribution in design count/revenue amount
     public function getSalesContribution(bool $inRevenueAmount = false)
     {
         $fullYear = new DateTime('first day of -25 months');
@@ -125,7 +133,8 @@ class CompilationsGenerator
         $contributionParameter = $inRevenueAmount ? Medoo::raw('COUNT(`design`.`id`)') : Medoo::raw('SUM(`design`.`price`)');
 
         $employeeDesignCountEachMonth =
-            $this->database->select('design', [
+            $this->database->select(
+                'design', [
                 '[>]client' => ['clientid' => 'id'],
                 '[>]employee' => ['client.employeeid' => 'id'],
             ], [
@@ -134,13 +143,14 @@ class CompilationsGenerator
                 'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
                 'count' => $contributionParameter
             ], [
-                'employee.name[!]' => 'Un-assigned/Non-pursuing',
-                'date[<>]' => [$fullYear->format('Y-m-d'), $now->format('Y-m-d')],
-                'GROUP' => Medoo::raw(
-                    'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
-                ),
-                'ORDER' => 'date'
-            ]);
+                    'employee.name[!]' => 'Un-assigned/Non-pursuing',
+                    'date[<>]' => [$fullYear->format('Y-m-d'), $now->format('Y-m-d')],
+                    'GROUP' => Medoo::raw(
+                        'EXTRACT(YEAR_MONTH FROM `design`.`date`), `employee`.`id`'
+                    ),
+                    'ORDER' => 'date'
+                ]
+            );
 
         $designCountByEmployee = $this->getMonthlyDesignCountByEmployee(
             $employeeDesignCountEachMonth

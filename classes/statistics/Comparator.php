@@ -83,7 +83,7 @@ class Comparator
         );
     }
 
-    public function getEmployeeLastMonthDesignCount(int $month = -1, int $monthThreshold = 5) : array
+    public function getEmployeeLastMonthDesignCount(int $month = -1, int $monthThreshold = 5): array
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();

@@ -22,23 +22,27 @@ class EmailTemplatesReader extends Reader
         $result = $this->database->select('email_template', $columnSelect, $whereParameter);
 
         $smartReader = new SmartContentReader();
-        if (!$result) return $result;
+        if (!$result) {
+            return $result;
+        }
 
         if ($id) {
             $result = reset($result);
             $result['childrenTemplateIds'] = $this->getChildEmailTemplateIds($id);
             $auth = new Login();
             $smartReader->id = $id;
-            if (!$auth->isUserAdmin())
+            if (!$auth->isUserAdmin()) {
                 $result['content'] = $smartReader->Read($result['content']);
+            }
 
             $attachmentsReader = new AttachmentsReader();
             $attachmentsReader->uploadDirectory = __DIR__ . "/../../.emails";
             $result['attachedFileNames'] = array_column($attachmentsReader->Read($id), 'name');
         } else {
             $parsedResult = [];
-            foreach ($result as $record)
+            foreach ($result as $record) {
                 $parsedResult[] = $this->parseRecord($record);
+            }
 
             $result = $parsedResult;
         }
@@ -69,7 +73,9 @@ class EmailTemplatesReader extends Reader
     private function getChildEmailTemplateIds(int $parentId): array
     {
         $data = $this->database->select('email_template', 'id', ['parent_id' => $parentId, 'ORDER' => 'rank']);
-        if (!$data) return [];
+        if (!$data) {
+            return [];
+        }
         return $data;
     }
 

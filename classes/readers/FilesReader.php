@@ -5,6 +5,8 @@ namespace Readers;
 use auth\Login;
 use DateTime;
 use Exception;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 class FilesReader extends Reader
 {
@@ -46,7 +48,7 @@ class FilesReader extends Reader
 
     public function ReadAllFilesInDirectory(string $ext = ''): array
     {
-        $rii = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->readDirectory));
+        $rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->readDirectory));
         $files = [];
 
         foreach ($rii as $file) {

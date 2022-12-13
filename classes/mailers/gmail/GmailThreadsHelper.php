@@ -68,8 +68,9 @@ class GmailThreadsHelper extends GmailClientHelper
             while ($threadIds && count($messages) < $count) {
                 $id = array_shift($threadIds);
                 $msg = $this->getMessageDetails($this->getThreadLastMessageId($id), UserEmailProcessMode::EVERYONE());
-                if ($msg)
+                if ($msg) {
                     $messages[] = $msg;
+                }
             }
             if ($messages) {
                 usort($messages, $sortByDate);

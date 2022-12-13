@@ -3,6 +3,8 @@
 namespace Readers;
 
 use SpellChecker;
+use SplFileObject;
+use Throwable;
 use UploadHandler;
 
 class AttachmentsReader extends Reader
@@ -14,7 +16,9 @@ class AttachmentsReader extends Reader
         $data = [];
         $uploadDirectory = $this->uploadDirectory . DIRECTORY_SEPARATOR . $folderName;
         $subDirs = glob($uploadDirectory . '/*', GLOB_ONLYDIR);
-        if (!$subDirs) $subDirs = [$folderName];
+        if (!$subDirs) {
+            $subDirs = [$folderName];
+        }
 
         foreach ($subDirs as $dir) {
             $pathArray = explode("/", $dir);
@@ -40,7 +44,9 @@ class AttachmentsReader extends Reader
 
         $uuid = "id";
         $folderPathArray = explode(DIRECTORY_SEPARATOR, $folderName);
-        if (count($folderPathArray) > 1) $uuid = end($folderPathArray);
+        if (count($folderPathArray) > 1) {
+            $uuid = end($folderPathArray);
+        }
 
         try {
             $filesUploadedToServer = array_diff(scandir($uploadDirectory), ['.', '..']);
@@ -56,7 +62,9 @@ class AttachmentsReader extends Reader
             $relevantFiles = count($attachmentNames) > 0 ? array_intersect($filesUploadedToServer, $attachmentNames) : $filesUploadedToServer;
             sort($relevantFiles);
             foreach ($relevantFiles as $index => $fileName) {
-                if ($speller->getExtension($fileName) == 'txt') continue;
+                if ($speller->getExtension($fileName) == 'txt') {
+                    continue;
+                }
 
                 $filePath = $uploadDirectory . DIRECTORY_SEPARATOR . $fileName;
                 $data[$index]['id'] = "$uuid~$index";
@@ -65,7 +73,7 @@ class AttachmentsReader extends Reader
                 $data[$index]['type'] = mime_content_type($filePath);
                 $data[$index]['content'] = UploadHandler::getSrcData(file_get_contents($filePath));
             }
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             http_response_code(404);
             echo json_encode("Attachments not found");
         }
@@ -76,10 +84,10 @@ class AttachmentsReader extends Reader
     {
         try {
             $uploadDirectory = $this->uploadDirectory . DIRECTORY_SEPARATOR . $folderName;
-            $logsFileObject = new \SplFileObject($uploadDirectory . DIRECTORY_SEPARATOR . "logs.txt", "r");
+            $logsFileObject = new SplFileObject($uploadDirectory . DIRECTORY_SEPARATOR . "logs.txt", "r");
             $preferredEmail = $logsFileObject->current();
             return $preferredEmail;
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             return "";
         }
     }

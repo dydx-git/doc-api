@@ -1,7 +1,7 @@
 <?php
+
 // http://www.faqs.org/rfcs/rfc6238.html
 require_once dirname(__FILE__) . '/base32static.php';
-
 class TokenAuth6238
 {
     /**
@@ -13,13 +13,11 @@ class TokenAuth6238
     public static function verify($secretkey, $code, $rangein30s = 3)
     {
         $key = base32static::decode($secretkey);
-
         $unixtimestamp = time() / 30;
 
         for ($i = -($rangein30s); $i <= $rangein30s; $i++) {
             $checktime = (int) ($unixtimestamp + $i);
             $thiskey = self::oath_hotp($key, $checktime);
-
             if ((int) $code == self::oath_truncate($thiskey, 6)) {
                 return true;
             }
@@ -46,21 +44,17 @@ class TokenAuth6238
     {
         $result = '';
         print "<br/>SecretKey: $secretkey <br/>";
-
         $key = base32static::decode($secretkey);
         print "Key(base 32 decode): $key <br/>";
-
         $unixtimestamp = time() / 30;
         print "UnixTimeStamp (time()/30): $unixtimestamp <br/>";
 
         for ($i = -($rangein30s); $i <= $rangein30s; $i++) {
             $checktime = (int) ($unixtimestamp + $i);
             print "Calculating oath_hotp from (int)(unixtimestamp +- 30sec offset): $checktime basing on secret key<br/>";
-
             $thiskey = self::oath_hotp($key, $checktime, true);
             print '======================================================<br/>';
             print "CheckTime: $checktime oath_hotp:" . $thiskey . '<br/>';
-
             $result = $result . ' # ' . self::oath_truncate($thiskey, 6, true);
         }
 
@@ -72,7 +66,6 @@ class TokenAuth6238
         $url = 'http://chart.apis.google.com/chart';
         $url = $url . '?chs=200x200&chld=M|0&cht=qr&chl=otpauth://totp/';
         $url = $url . $username . '@' . $domain . '%3Fsecret%3D' . $secretkey . '%26issuer%3D' . rawurlencode($issuer);
-
         return $url;
     }
 
@@ -107,15 +100,13 @@ class TokenAuth6238
         $result = '';
         $orgcounter = $counter;
         $cur_counter = [0, 0, 0, 0, 0, 0, 0, 0];
-
         if ($debug) {
             print "Packing counter $counter (" . dechex($counter) . ')into binary string - pay attention to hex representation of key and binary representation<br/>';
         }
 
         for ($i = 7; $i >= 0; $i--) {
-            // C for unsigned char, * for  repeating to the end of the input data
+// C for unsigned char, * for  repeating to the end of the input data
             $cur_counter[$i] = pack('C*', $counter);
-
             if ($debug) {
                 print $cur_counter[$i] . '(' . dechex(ord($cur_counter[$i])) . ')' . " from $counter <br/>";
             }
@@ -132,10 +123,8 @@ class TokenAuth6238
         }
 
         $binary = implode($cur_counter);
-
-        // Pad to 8 characters
+// Pad to 8 characters
         str_pad($binary, 8, chr(0), STR_PAD_LEFT);
-
         if ($debug) {
             print 'Prior to HMAC calculation pad with zero on the left until 8 characters.<br/>';
             print 'Calculate sha1 HMAC(Hash-based Message Authentication Code http://en.wikipedia.org/wiki/HMAC).<br/>';
@@ -143,7 +132,6 @@ class TokenAuth6238
         }
 
         $result = hash_hmac('sha1', $binary, $key);
-
         if ($debug) {
             print "Result: $result <br/>";
         }
@@ -154,14 +142,12 @@ class TokenAuth6238
     private static function oath_truncate($hash, $length = 6, $debug = false)
     {
         $result = '';
-
-        // Convert to dec
+// Convert to dec
         if ($debug) {
             print 'converting hex hash into characters<br/>';
         }
 
         $hashcharacters = str_split($hash, 2);
-
         if ($debug) {
             print_r($hashcharacters);
             print '<br/>and convert to decimals:<br/>';
@@ -179,7 +165,6 @@ class TokenAuth6238
         // adopted from brent at thebrent dot net 21-May-2009 08:17 comment
 
         $offset = $hmac_result[19] & 0xf;
-
         if ($debug) {
             print 'Calculating offset as 19th element of hmac:' . $hmac_result[19] . '<br/>';
             print 'offset:' . $offset;
@@ -191,7 +176,6 @@ class TokenAuth6238
             (($hmac_result[$offset + 2] & 0xff) << 8) |
             ($hmac_result[$offset + 3] & 0xff)
         ) % pow(10, $length);
-
         return $result;
     }
 }

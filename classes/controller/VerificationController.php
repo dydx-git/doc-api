@@ -41,7 +41,7 @@ class VerificationController extends Controller
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
         $i = 0;
-
+        $data = [];
         foreach ($items as $item) {
             if (strlen(trim($item)) <= 2) {
                 continue;

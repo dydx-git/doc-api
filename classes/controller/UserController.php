@@ -35,12 +35,16 @@ class UserController extends Controller
             ];
             $userData['isUserAdmin'] = $this->authenticator->isUserAdmin();
         } else {
-            $data = $this->database->select('users', [
-                'username',
-                'password'
-            ], [
-                'id' => $id
-            ]);
+            $data = $this->database->select(
+                'users',
+                [
+                    'username',
+                    'password'
+                ],
+                [
+                    'id' => $id
+                ]
+            );
             $userData = reset($data);
         }
         echo json_encode($userData);

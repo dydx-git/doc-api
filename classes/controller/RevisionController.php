@@ -7,17 +7,22 @@ use enums\Company;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Readers\AttachmentsReader;
+use Throwable;
 use UploadAction;
 use Writers\OrdersWriter;
 
 class RevisionController extends Controller
 {
     use UploadAction;
-    
+
     public function createAction(array $post = null, bool $sendEmail = null)
     {
-        if (!$post) $post = json_decode(file_get_contents('php://input'), true);
-        if (is_null($sendEmail)) $sendEmail = true;
+        if (!$post) {
+            $post = json_decode(file_get_contents('php://input'), true);
+        }
+        if (is_null($sendEmail)) {
+            $sendEmail = true;
+        }
 
         $orderId = $post['designid'];
 
@@ -32,6 +37,7 @@ class RevisionController extends Controller
             $attachments = $attachmentsReader->Read($post['uuid']);
         }
 
+        $lastMessageId = null;
         try {
             $gmail = new GmailAuthenticator(new Company(0));
             $gmail = $gmail->getThreadsHelper();
@@ -52,7 +58,7 @@ class RevisionController extends Controller
             );
             $designInfo = reset($designInfo);
 
-            $lastMessageId = null;
+            $messageId = null;
             $threadId = $designInfo['fwd_threadid'];
 
             if ($threadId) {
@@ -81,7 +87,7 @@ class RevisionController extends Controller
                     $attachments
                 );
             }
-        } catch (\Throwable $th) {
+        } catch (Throwable $th) {
             error_log($th->getMessage());
         }
 

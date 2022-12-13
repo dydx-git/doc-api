@@ -2,12 +2,14 @@
 
 use Readers\AttachmentsReader;
 
-Trait AttachmentPreviewAction
+trait AttachmentPreviewAction
 {
     public function PreviewAttachment(string $uuid, string $uploadDirectory = null)
     {
         $reader = new AttachmentsReader();
-        if ($uploadDirectory) $reader->uploadDirectory = $uploadDirectory;
+        if ($uploadDirectory) {
+            $reader->uploadDirectory = $uploadDirectory;
+        }
 
         $attachments = $reader->Read($uuid, [], true);
         echo json_encode($attachments);

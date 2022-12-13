@@ -24,7 +24,9 @@ class EmailTemplatesWriter extends ContentWriter
             'content' => $content,
             'rank' => $this->getRank($parentId)
         ];
-        if (!is_null($parentId)) $insertData['parent_id'] = $parentId;
+        if (!is_null($parentId)) {
+            $insertData['parent_id'] = $parentId;
+        }
 
         return $this->database->insert(
                 "$this->tableName",
@@ -34,13 +36,13 @@ class EmailTemplatesWriter extends ContentWriter
 
     private function getRank(?int $parentId): int
     {
-        if (!$parentId)
+        if (!$parentId) {
             return 1;
+        }
         $maxRank = $this->database->max('email_template', 'rank', ['parent_id' => $parentId]);
-        if (!$maxRank)
+        if (!$maxRank) {
             return 1;
+        }
         return $maxRank + 1;
     }
-
-
 }

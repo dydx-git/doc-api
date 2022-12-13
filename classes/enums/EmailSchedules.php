@@ -38,7 +38,7 @@ class Weekday extends Enum
  * @method static self AFTERNOON()
  * @method static self EVENING()
  */
-class PartsOfDay extends Enum 
+class PartsOfDay extends Enum
 {
     private const MORNING = 'm';
     private const AFTERNOON = 'a';

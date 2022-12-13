@@ -20,8 +20,9 @@ class MonthlyRevenueChangeCalculator
             GROUP BY month"
         );
 
-        foreach ($revenueData as $value)
+        foreach ($revenueData as $value) {
             $this->monthlyRevenueData[$value['month']] = $value['averageRevenue'];
+        }
     }
 
     public function getPercentChange(DateTime $date1, DateTime $date2)

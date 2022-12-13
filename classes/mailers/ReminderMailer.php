@@ -80,7 +80,9 @@ class ReminderMailer extends Mailer
         $now = new DateTime();
 
         foreach ($rushOrders as $order) {
-            if (!$order['fwd_threadid']) continue;
+            if (!$order['fwd_threadid']) {
+                continue;
+            }
 
             $threadMessages = $gmail->getThread($order['fwd_threadid']);
             $threadMessages = $threadMessages->getMessages();
@@ -88,7 +90,9 @@ class ReminderMailer extends Mailer
             $lastMsgSentDateTime = $gmail->getDateTimeFromHexId($lastMessage->getId());
 
             $diffTimestamp = $now->getTimestamp() - $lastMsgSentDateTime->getTimestamp();
-            if ($diffTimestamp < 3600) continue; // only send reminder if an hour has passed
+            if ($diffTimestamp < 3600) {
+                continue; // only send reminder if an hour has passed
+            }
 
             try {
                 $gmail->replyToEmail(
@@ -100,7 +104,7 @@ class ReminderMailer extends Mailer
                     $order['fwd_threadid'],
                     $lastMessage->getId()
                 );
-            } catch (\Throwable $th) {
+            } catch (Throwable $th) {
                 error_log($th->getMessage());
             }
         }

@@ -7,6 +7,7 @@ use DateTime;
 use enums\Company;
 use enums\OrderSendDirection;
 use enums\UserEmailProcessMode;
+use Exception;
 use GmailAuthenticator;
 use Mailer\EmailTemplateMailer;
 use Medoo\Medoo;
@@ -22,7 +23,8 @@ use Writers\EmailTemplatesWriter;
 
 class EmailController extends Controller
 {
-    use UploadAction, AttachmentPreviewAction;
+    use UploadAction;
+    use AttachmentPreviewAction;
 
     protected Medoo $database;
     private $targetFolder = __DIR__ . "/../../.emails";
@@ -83,13 +85,17 @@ class EmailController extends Controller
         $reader = new OrdersReader();
         $rushOrders = $reader->readSuperRushOrders(true);
 
-        if (!$rushOrders) return false;
+        if (!$rushOrders) {
+            return false;
+        }
 
         $controller = new OrderController();
         foreach ($rushOrders as $order) {
             $data = $controller->getDesignBackwardEmailContentAction($order['id']);
             error_log("Found super rush order: " . $order['id']);
-            if ($data && !$data['isClientDefaulter']) $controller->markCompleteAndEmailAction($data);
+            if ($data && !$data['isClientDefaulter']) {
+                $controller->markCompleteAndEmailAction($data);
+            }
         }
     }
 
@@ -184,7 +190,7 @@ class EmailController extends Controller
         return true;
     }
 
-    public function verifyDesignEntriesAction() : bool
+    public function verifyDesignEntriesAction(): bool
     {
         try {
             $result = $this->database->select('company', 'id', ['id[!]' => Company::ALIKHAN()->getValue()]);
@@ -194,7 +200,7 @@ class EmailController extends Controller
                 $gmail = $gmail->getMessagesHelper();
                 $gmail->verifyDesignEntry();
             }
-        } catch (\Exception $ex) {
+        } catch (Exception $ex) {
             error_log($ex->getMessage());
             return false;
         }

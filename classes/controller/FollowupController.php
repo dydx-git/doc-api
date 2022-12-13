@@ -8,14 +8,15 @@ use Writers\FollowupWriter;
 
 class FollowupController extends Controller
 {
-
     public function writeAction()
     {
         $writer = new FollowupWriter();
-        if (!$writer->Write()) http_response_code(500);
+        if (!$writer->Write()) {
+            http_response_code(500);
+        }
     }
 
-    public function readAction(int $clientid = null) : array|bool
+    public function readAction(int $clientid = null): array|bool
     {
         $reader = new FollowupReader();
         if (!$clientid) {
@@ -91,4 +92,3 @@ class FollowupController extends Controller
         return false;
     }
 }
-    

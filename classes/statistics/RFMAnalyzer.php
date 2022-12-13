@@ -13,10 +13,12 @@ class RFMAnalyzer
 
     public function __construct()
     {
-        self::$database = new Medoo([
-            'pdo' => DatabaseConnector::getPdo(),
-            'database_type' => 'mysql'
-        ]);
+        self::$database = new Medoo(
+            [
+                'pdo' => DatabaseConnector::getPdo(),
+                'database_type' => 'mysql'
+            ]
+        );
         // using static var to prevent calculating RFM
         // everytime a new object is created
         if (!isset(self::$results)) {

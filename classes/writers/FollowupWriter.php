@@ -23,12 +23,14 @@ class FollowupWriter extends Writer
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
-        if (!$post)
+        if (!$post) {
             return false;
+        }
 
         $result = $this->GetParsedEnums($post);
-        if (!$result)
+        if (!$result) {
             return false;
+        }
 
         [$interval, $weekday, $partOfDay] = $result;
 
@@ -105,12 +107,15 @@ class FollowupWriter extends Writer
         $phoneNumber ??= ClientsReader::getAllPhoneNumbers()[$clientid];
 
         foreach ($callLogs as $call) {
-            if (!$call['Date'] || !$call['Item'] || !$call['Duration']) continue;
+            if (!$call['Date'] || !$call['Item'] || !$call['Duration']) {
+                continue;
+            }
 
             foreach ($phoneNumber as $number) {
                 $numberFromCallLog = ClientsReader::formatPhoneNumber(str_replace('"', '', $call["Item"]));
-                if ($number != $numberFromCallLog)
+                if ($number != $numberFromCallLog) {
                     continue;
+                }
                 $callDate = new DateTime(str_replace("\"", "", $call['Date']));
                 try {
                     $this->database->insert(
@@ -150,7 +155,7 @@ class FollowupWriter extends Writer
             }
         }
 
-        foreach ($lastActualEmailed as $msg)
+        foreach ($lastActualEmailed as $msg) {
             try {
                 $this->database->insert(
                     'email_log',
@@ -163,6 +168,7 @@ class FollowupWriter extends Writer
             } catch (PDOException $th) {
                 continue;
             }
+        }
 
         return true;
     }
@@ -170,7 +176,9 @@ class FollowupWriter extends Writer
 
     private function GetParsedEnums(array $post): array|false
     {
-        if (!$post['interval'] || !$post['partOfDay']) return false;
+        if (!$post['interval'] || !$post['partOfDay']) {
+            return false;
+        }
 
         try {
             $interval = new Interval($post['interval']);

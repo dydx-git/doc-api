@@ -1,15 +1,9 @@
 <?php
 
 use enums\Company;
-use enums\InvoicePDFOutputMode;
-use Generators\InvoicePdfGenerator;
-use Mailer\Mailer;
-use models\Invoice;
-use Readers\ClientsReader;
 
 class InvoiceReminder extends InvoiceMailer
 {
-
     private function getSubjectLine(int $invoiceId): string
     {
         $now = new DateTime();

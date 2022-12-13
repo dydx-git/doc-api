@@ -8,7 +8,6 @@
 
 class UploadHandler
 {
-
     public $allowedExtensions = array();
     public $sizeLimit = null;
     public $inputName = 'file';
@@ -24,11 +23,13 @@ class UploadHandler
      */
     public function getName()
     {
-        if (isset($_REQUEST['filename']))
+        if (isset($_REQUEST['filename'])) {
             return $_REQUEST['filename'];
+        }
 
-        if (isset($_FILES[$this->inputName]))
+        if (isset($_FILES[$this->inputName])) {
             return $_FILES[$this->inputName]['name'];
+        }
     }
 
     /**
@@ -90,7 +91,6 @@ class UploadHandler
             is_writable($this->chunksFolder) &&
             1 == mt_rand(1, 1 / $this->chunksCleanupProbability)
         ) {
-
             // Run garbage collection
             $this->cleanupChunks();
         }
@@ -114,7 +114,7 @@ class UploadHandler
 
         if (!isset($type)) {
             return array('error' => "No files were uploaded.");
-        } else if (strpos(strtolower($type), 'multipart/') !== 0) {
+        } elseif (strpos(strtolower($type), 'multipart/') !== 0) {
             return array('error' => "Server error. Not a multipart request. Please set forceMultipart to default value (true).");
         }
 
@@ -161,7 +161,9 @@ class UploadHandler
         $totalParts = $_POST['totalParts'] ?? 1;
 
         $uuid = $_POST['guid'];
-        if (!$uuid || $uuid == "undefined") $uuid = "";
+        if (!$uuid || $uuid == "undefined") {
+            $uuid = "";
+        }
         if ($totalParts > 1) {
             # chunked upload
 
@@ -214,7 +216,7 @@ class UploadHandler
         // Allow only one process at the time to get a unique file name, otherwise
         // if multiple people would upload a file with the same name at the same time
         // only the latest would be saved.
-
+        $lock = null;
         if (function_exists('sem_acquire')) {
             $lock = sem_get(ftok(__FILE__, 'u'));
             sem_acquire($lock);
@@ -257,13 +259,15 @@ class UploadHandler
     protected function cleanupChunks()
     {
         foreach (scandir($this->chunksFolder) as $item) {
-            if ($item == "." || $item == "..")
+            if ($item == "." || $item == "..") {
                 continue;
+            }
 
             $path = $this->chunksFolder . DIRECTORY_SEPARATOR . $item;
 
-            if (!is_dir($path))
+            if (!is_dir($path)) {
                 continue;
+            }
 
             if (time() - filemtime($path) > $this->chunksExpireIn) {
                 $this->removeDir($path);
@@ -289,8 +293,9 @@ class UploadHandler
     protected function removeDir($dir)
     {
         foreach (scandir($dir) as $item) {
-            if ($item == "." || $item == "..")
+            if ($item == "." || $item == "..") {
                 continue;
+            }
 
             if (is_dir($item)) {
                 $this->removeDir($item);

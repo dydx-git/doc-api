@@ -2,7 +2,6 @@
 
 class ThumbnailGenerator
 {
-
     var $allowableTypes = array(
         IMAGETYPE_GIF,
         IMAGETYPE_JPEG,
@@ -39,11 +38,12 @@ class ThumbnailGenerator
     public function generate($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename)
     {
         try {
-            if (class_exists('Imagick'))
+            if (class_exists('Imagick')) {
                 $this->generateMagick($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename);
-            else
+            } else {
                 $this->generateNative($sourceFilename, $maxWidth, $maxHeight, $targetFormatOrFilename);
-        } catch (\Throwable $th) {
+            }
+        } catch (Throwable $th) {
             error_log("Could not preview " . $sourceFilename . " due to error: " . $th->getMessage());
             return false;
         }
@@ -55,7 +55,9 @@ class ThumbnailGenerator
         $size = getimagesize($sourceFilename); // 0 = width, 1 = height, 2 = type
 
         // check to make sure source image is in allowable format
-        if (!$size || !in_array($size[2], $this->allowableTypes)) return false;
+        if (!$size || !in_array($size[2], $this->allowableTypes)) {
+            return false;
+        }
 
         // work out the extension, what target filename should be and output function to call
         $pathinfo = pathinfo($targetFormatOrFilename);
@@ -98,7 +100,6 @@ class ThumbnailGenerator
         if ($size[0] <= $maxWidth && $size[1] <= $maxHeight) {
             $function($source, $targetFormatOrFilename);
         } else {
-
             $ratioWidth = $maxWidth / $size[0];
             $ratioHeight = $maxHeight / $size[1];
 
@@ -123,16 +124,18 @@ class ThumbnailGenerator
         $image->readimage($sourceFilename);
 
         $pathinfo = pathinfo($targetFormatOrFilename);
-        if (strtolower($pathinfo['extension']) == "psd")
+        if (strtolower($pathinfo['extension']) == "psd") {
             $image->setIteratorIndex(0);
+        }
         $dimensions = $image->getImageGeometry();
         $width = $dimensions['width'];
         $height = $dimensions['height'];
 
         if ($height > $width) {
             //Portrait
-            if ($height > $maxHeight)
+            if ($height > $maxHeight) {
                 $image->thumbnailImage(0, $maxHeight);
+            }
             $dimensions = $image->getImageGeometry();
             if ($dimensions['width'] > $maxWidth) {
                 $image->thumbnailImage($maxWidth, 0);

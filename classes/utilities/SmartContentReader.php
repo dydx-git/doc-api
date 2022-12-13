@@ -49,8 +49,9 @@ class SmartContentReader
         // regex to get characters between ${ and }
         $regex = '/\${(.*?)}/';
         $matches = [];
-        if (!preg_match_all($regex, $content, $matches))
+        if (!preg_match_all($regex, $content, $matches)) {
             return new ContentReadResult($content, []);
+        }
 
         $variables = $this->parseForVariables($matches, $valuesMap);
         $content = $this->parseContent($content, $variables);
@@ -65,11 +66,14 @@ class SmartContentReader
 
         $variables = [];
         foreach ($parsedMatches as $i => $match) {
-            if (!str_contains($match, '=')) $match .= '=';
+            if (!str_contains($match, '=')) {
+                $match .= '=';
+            }
             $rawKey = $this->id . $fullMatches[$i];
             [$key, $value] = explode('=', $match);
-            if (array_key_exists($rawKey, $valuesMap))
+            if (array_key_exists($rawKey, $valuesMap)) {
                 $value = $valuesMap[$rawKey]['value'];
+            }
             $variables[$rawKey] = new KeyValue($key, $value);
         }
         return $variables;
@@ -78,8 +82,9 @@ class SmartContentReader
     private function parseContent(string $content, $variables): string
     {
         $variables = $this->getCurrentVariables($variables);
-        foreach ($variables as $key => $variable)
+        foreach ($variables as $key => $variable) {
             $content = str_replace($key, $variable->value, $content);
+        }
 
         return $content;
     }
@@ -89,8 +94,9 @@ class SmartContentReader
         $currentVariables = [];
         foreach ($variables as $key => $variable) {
             $variableId = substr($key, 0, strpos($key, '$'));
-            if ($variableId == $this->id)
+            if ($variableId == $this->id) {
                 $currentVariables['$' . substr($key, strpos($key, '$') + 1)] = $variable;
+            }
         }
 
         return $currentVariables;

@@ -2,7 +2,6 @@
 
 class CSVToArray
 {
-
     private static $csv;
     private static $delimiter;
     private static $groupBy;
@@ -35,7 +34,6 @@ class CSVToArray
 
             $x = 0; // COLUMNS INDEX
             foreach ($items as $item) {
-
                 $array[$i][$columns[$x]] = $item;
                 $x++;
             }
@@ -48,7 +46,6 @@ class CSVToArray
         }
 
         if (self::$groupBy) {
-
             $newArray = array();
 
             foreach ($array as $item) {

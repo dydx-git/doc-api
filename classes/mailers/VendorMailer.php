@@ -5,8 +5,8 @@ namespace Mailer;
 use enums\Company;
 use enums\OrderStatus;
 use GmailAuthenticator;
-use GmailMessagesHelper;
 use Twig;
+use Twig\Extension\DebugExtension;
 
 class VendorMailer extends Mailer
 {
@@ -41,7 +41,7 @@ class VendorMailer extends Mailer
     {
         $loader = new Twig\Loader\FilesystemLoader(__DIR__ . '/../../templates');
         $twig = new Twig\Environment($loader, ['debug' => true]);
-        $twig->addExtension(new \Twig\Extension\DebugExtension());
+        $twig->addExtension(new DebugExtension());
 
         $vendorNames = array_column($data, "vendorname");
 

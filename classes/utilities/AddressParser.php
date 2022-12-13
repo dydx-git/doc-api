@@ -46,11 +46,16 @@ class AddressParser
         foreach ($result->resourceSets[0]->resources as $resource) {
             if (
                 count($result->resourceSets) > 1 &&
-                $resource->confidence != $maxConfidenceLevel
-                || ((array)$parsedAddress && isset($parsedAddress->locality) && !isset($resource->address->locality))
-                || ((array)$parsedAddress && isset($parsedAddress->state) && !isset($resource->address->state))
-            )
+                $resource->confidence != $maxConfidenceLevel ||
+                ((array)$parsedAddress &&
+                    isset($parsedAddress->locality) &&
+                    !isset($resource->address->locality)) ||
+                ((array)$parsedAddress &&
+                    isset($parsedAddress->state) &&
+                    !isset($resource->address->state))
+            ) {
                 continue;
+            }
 
             $parsedAddress = $resource->address;
         }
@@ -66,8 +71,14 @@ class AddressParser
     private function GetMaxConfidenceLevel(array $resources)
     {
         $confidenceLevels = array_column($resources, "confidence");
-        if (in_array("High", $confidenceLevels)) return "High";
-        if (in_array("Medium", $confidenceLevels)) return "Medium";
-        if (in_array("Low", $confidenceLevels)) return "Low";
+        if (in_array("High", $confidenceLevels)) {
+            return "High";
+        }
+        if (in_array("Medium", $confidenceLevels)) {
+            return "Medium";
+        }
+        if (in_array("Low", $confidenceLevels)) {
+            return "Low";
+        }
     }
 }

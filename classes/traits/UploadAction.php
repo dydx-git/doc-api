@@ -1,6 +1,6 @@
 <?php
 
-Trait UploadAction
+trait UploadAction
 {
     public function Upload(string $uploadDirectory)
     {

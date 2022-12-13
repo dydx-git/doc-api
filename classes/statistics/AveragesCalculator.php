@@ -83,7 +83,9 @@ class AveragesCalculator
             }
             $day = (new DateTime(str_replace("\"", "", $row['Date'])))->format("D/d");
             $callDurationInSeconds = CalculationHelper::convertTimeStringToSeconds($row["Duration"]);
-            if ($callDurationInSeconds == 0) continue;
+            if ($callDurationInSeconds == 0) {
+                continue;
+            }
             $callType = $callDurationInSeconds > 10 ? "valid" : "invalid";
             $totalDuration += $callDurationInSeconds;
             $groupedByDay[$day][] = $callType;
@@ -160,7 +162,9 @@ class AveragesCalculator
 
             $clientAddedDate = new DateTime($value['date_added']);
 
-            if ($clientAddedDate > $pastMonth) continue;
+            if ($clientAddedDate > $pastMonth) {
+                continue;
+            }
 
             $workingDays = WorkTimeCalculator::getWorkingDays($clientAddedDate, $pastMonth);
             $numberOfMonths = $workingDays / self::AVGWORKINGDAYSINAMONTH;
