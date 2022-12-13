@@ -27,7 +27,7 @@ class Comparator
 
         $employeeId = $auth->getCurrentEmployeeId();
 
-        $current = Date('N') + 7;
+        $current = (int)Date('N') + 7;
         $daysToSunday = 7 - $current;
         $daysFromMonday = $current - 1;
         $sunday = new DateTime(Date('Y-m-d', StrToTime("{$daysToSunday} Days")));

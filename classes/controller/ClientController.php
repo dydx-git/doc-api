@@ -7,10 +7,10 @@ use Readers\ClientsReader;
 
 class ClientController extends Controller
 {
-    public function readAction($id = '', $idparent = '', $event = '')
+    public function readAction()
     {
         $clientsReader = new ClientsReader();
-        echo json_encode($clientsReader->Read());
+        echo json_encode($clientsReader->read());
     }
 
     public function readMinimalAction($column1, $column2, $column3)
@@ -19,7 +19,7 @@ class ClientController extends Controller
         echo json_encode($clientsReader->readColumns([$column1, $column2, $column3]));
     }
 
-    public function createAction()
+    public function createAction(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
         $post = array_filter($post);
@@ -60,6 +60,7 @@ class ClientController extends Controller
 
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
+        return $result;
     }
 
     public function updateAction()

@@ -1,5 +1,7 @@
 <?php
 
+namespace Utilities;
+
 class AddressParser
 {
     private $endpoint;
@@ -62,13 +64,24 @@ class AddressParser
 
         return [
             "city" => $parsedAddress->locality ?? "NotFound",
-            "state" => (isset($parsedAddress->adminDistrict) && strlen($parsedAddress->adminDistrict) == 2) ? $parsedAddress->adminDistrict : (isset($parsedAddress->adminDistrict2) ? $parsedAddress->adminDistrict2 : "UnknownCity"),
+            "state" => self::getState($parsedAddress),
             "zipCode" => $parsedAddress->postalCode ?? "00000",
             "address" => $parsedAddress->formattedAddress
         ];
     }
 
-    private function GetMaxConfidenceLevel(array $resources)
+    private static function getState(\stdClass $address)
+    {
+        if (isset($address->adminDistrict) && strlen($address->adminDistrict) == 2) {
+            return $address->adminDistrict;
+        } elseif (isset($address->adminDistrict2)) {
+            return $address->adminDistrict2;
+        } else {
+            return "UnknownCity";
+        }
+    }
+
+    private function getMaxConfidenceLevel(array $resources): string
     {
         $confidenceLevels = array_column($resources, "confidence");
         if (in_array("High", $confidenceLevels)) {
@@ -80,5 +93,6 @@ class AddressParser
         if (in_array("Low", $confidenceLevels)) {
             return "Low";
         }
+        return "Unknown";
     }
 }

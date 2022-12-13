@@ -118,7 +118,7 @@ class FollowupReader extends Reader
         );
     }
 
-    public function Read(): array
+    public function read(): array
     {
         $data = $this->database->select(
             "scheduled_email",

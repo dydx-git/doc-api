@@ -1,5 +1,7 @@
 <?php
 
+namespace Utilities;
+
 class CaseFixer
 {
     public static function fix(string $name)

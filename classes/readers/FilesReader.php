@@ -17,7 +17,7 @@ class FilesReader extends Reader
         $this->readDirectory = $dir;
     }
 
-    public function Read(): array
+    public function read(): array
     {
         throw new Exception("Not implemented", 1);
 

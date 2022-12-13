@@ -40,11 +40,6 @@ class CSVToArray
             $i++;
         }
 
-        // SORTING
-
-        if (self::$sort) {
-        }
-
         if (self::$groupBy) {
             $newArray = array();
 

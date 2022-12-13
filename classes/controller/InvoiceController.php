@@ -22,13 +22,13 @@ class InvoiceController extends Controller
         ];
 
         if (!array_key_exists($id, $companyToEnums)) {
-            echo json_encode($invoicesReader->Read(null, $id !== 'all'));
+            echo json_encode($invoicesReader->read(null, $id !== 'all'));
 
             return true;
         }
 
         $companyEnum = $companyToEnums[$id];
-        echo json_encode($invoicesReader->Read($companyEnum));
+        echo json_encode($invoicesReader->read($companyEnum));
     }
 
     public function updateStatusAction($id = '')

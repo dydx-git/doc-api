@@ -8,7 +8,7 @@ use Medoo\Medoo;
 
 class ClientsReader extends Reader
 {
-    public function Read(): array
+    public function read(): array
     {
         $whereParameter = $this->GetWhereParameters();
 
@@ -151,7 +151,7 @@ class ClientsReader extends Reader
     public static function getAllPhoneNumbers()
     {
         $entityReader = new EntitiesReader();
-        $clientPhones = $entityReader->Read('client', 'phone');
+        $clientPhones = $entityReader->read('client', 'phone');
         $clientPhones = array_column($clientPhones, 'label', 'value');
 
         $parsedClientPhones = [];
@@ -165,7 +165,7 @@ class ClientsReader extends Reader
     public function getAllEmails()
     {
         $entityReader = new EntitiesReader();
-        $clientEmails = $entityReader->Read('client', 'email');
+        $clientEmails = $entityReader->read('client', 'email');
         $clientEmails = array_column($clientEmails, 'label', 'value');
         $parsedClientEmails = [];
         foreach ($clientEmails as $key => $value) {
@@ -246,7 +246,7 @@ class ClientsReader extends Reader
         return $data;
     }
 
-    public static function GetWhereParameters(): array
+    public static function getWhereParameters(): array
     {
         $authenticator = new Login();
 

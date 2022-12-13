@@ -14,7 +14,7 @@ abstract class ContentWriter extends Writer
         $this->tableName = $tableName;
     }
 
-    public function Write(string $title = '', string $content = '', int $parentId = null): bool
+    public function write(string $title = '', string $content = '', int $parentId = null): bool
     {
         $auth = new Login();
 
@@ -36,7 +36,7 @@ abstract class ContentWriter extends Writer
         )->rowCount() !== 0 ? true : false;
     }
 
-    public function Update(int $id, string $title, string $content): bool
+    public function update(int $id, string $title, string $content): bool
     {
         if (!$id || !$title || !$content) {
             return false;
@@ -69,7 +69,7 @@ abstract class ContentWriter extends Writer
         return $result->rowCount() > 0;
     }
 
-    public function Delete(int $id): bool
+    public function delete(int $id): bool
     {
         $auth = new Login();
         $whereParameters = [

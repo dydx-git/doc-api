@@ -103,7 +103,6 @@ class WorkTimeCalculator
 
         if ($startDate > $endDate) {
             throw new Exception("startDate is greater than endDate", 1);
-            return false;
         }
         $yearsInBetween = self::getYearsInBetween($startDate, $endDate);
         $holidays = [];

@@ -24,5 +24,5 @@ abstract class Reader
         ]);
     }
 
-    abstract public function Read(): array;
+    abstract public function read(): array;
 }

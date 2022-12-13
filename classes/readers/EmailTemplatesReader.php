@@ -7,7 +7,7 @@ use Utilities\SmartContentReader;
 
 class EmailTemplatesReader extends Reader
 {
-    public function Read(int $id = null): array
+    public function read(int $id = null): array
     {
         $whereParameter = ['ORDER' => 'id'];
 
@@ -37,7 +37,7 @@ class EmailTemplatesReader extends Reader
 
             $attachmentsReader = new AttachmentsReader();
             $attachmentsReader->uploadDirectory = __DIR__ . "/../../.emails";
-            $result['attachedFileNames'] = array_column($attachmentsReader->Read($id), 'name');
+            $result['attachedFileNames'] = array_column($attachmentsReader->read($id), 'name');
         } else {
             $parsedResult = [];
             foreach ($result as $record) {

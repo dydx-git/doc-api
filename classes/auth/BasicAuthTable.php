@@ -1,5 +1,7 @@
 <?php
 
+namespace Auth;
+
 class BasicAuth
 {
     private $pdo; //Private fields defined to give access

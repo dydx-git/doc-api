@@ -9,7 +9,7 @@ class LeadsReader extends Reader
     // $pageNum is a mandatory parameter.
     // I've only put it as optional so as
     // to comply with Writer abstract class.
-    public function Read(int $pageNum = 1, $dateRange = null): array
+    public function read(int $pageNum = 1, $dateRange = null): array
     {
         $authenticator = new Login();
 

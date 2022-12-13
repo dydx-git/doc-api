@@ -32,7 +32,7 @@ class EmailController extends Controller
     public function readAction($id = null)
     {
         $templatesReader = new EmailTemplatesReader();
-        echo json_encode($templatesReader->Read($id), JSON_NUMERIC_CHECK);
+        echo json_encode($templatesReader->read($id), JSON_NUMERIC_CHECK);
     }
 
     public function uploadAction()
@@ -47,7 +47,7 @@ class EmailController extends Controller
         }
     }
 
-    public function writeAction()
+    public function writeAction(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
@@ -57,10 +57,12 @@ class EmailController extends Controller
         }
 
         $templatesWriter = new EmailTemplatesWriter();
-        $templatesWriter->Write($post['title'], $post['content'], $post['parentId']);
+        $result = $templatesWriter->Write($post['title'], $post['content'], $post['parentId']);
+        echo json_encode($result);
+        return $result;
     }
 
-    public function updateAction()
+    public function updateAction(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
@@ -73,6 +75,7 @@ class EmailController extends Controller
         $result = $templatesWriter->Update($post['id'], $post['title'], $post['content']);
         $result ? http_response_code(200) : http_response_code(401);
         echo json_encode($result);
+        return $result;
     }
 
     public function getAttachmentPreviewAction($uuid)
@@ -86,7 +89,7 @@ class EmailController extends Controller
         $rushOrders = $reader->readSuperRushOrders(true);
 
         if (!$rushOrders) {
-            return false;
+            return;
         }
 
         $controller = new OrderController();
@@ -312,7 +315,7 @@ class EmailController extends Controller
         return false;
     }
 
-    public function rfcAction()
+    public function rfcAction(): bool|array
     {
         $post = json_decode(file_get_contents('php://input'), true);
 
@@ -352,6 +355,7 @@ class EmailController extends Controller
         }
         http_response_code(200);
         echo $msg ? json_encode($msg) : json_encode([]);
+        return $msg;
     }
 
     public function sendAction()
@@ -366,7 +370,7 @@ class EmailController extends Controller
         $templatesMailer->send($post['templateId'], $post['email'], $variables);
     }
 
-    public function downloadEmailAttachmentsAction(int $companyId, string $id)
+    public function downloadEmailAttachmentsAction(int $companyId, string $id): bool
     {
         $company = new Company($companyId);
         $gmail = new GmailAuthenticator($company);
@@ -377,5 +381,6 @@ class EmailController extends Controller
             return true;
         }
         echo json_encode("");
+        return false;
     }
 }

@@ -5,6 +5,7 @@ namespace auth;
 use DatabaseConnector;
 use Delight\Auth\AmbiguousUsernameException;
 use Delight\Auth\Auth;
+use Delight\Auth\AuthException;
 use Delight\Auth\ConfirmationRequestNotFound;
 use Delight\Auth\DuplicateUsernameException;
 use Delight\Auth\EmailNotVerifiedException;
@@ -276,8 +277,13 @@ class Login
         }
     }
 
-    private function can_reset_password(string $selector, string $token)
+    private function can_reset_password(string $selector, string $token): bool
     {
-        return $this->auth->canResetPasswordOrThrow($selector, $token);
+        try {
+            $this->auth->canResetPasswordOrThrow($selector, $token);
+        } catch (InvalidPasswordException | AuthException) {
+            return false;
+        }
+        return true;
     }
 }

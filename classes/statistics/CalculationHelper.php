@@ -1,6 +1,6 @@
 <?php
 
-namespace statistics;
+namespace Statistics;
 
 use DatabaseConnector;
 use DateTime;
@@ -33,13 +33,13 @@ class CalculationHelper
 
         $reader = new ClientsReader();
         $clientPrices = $reader->getRegularPrice();
-        $clientIdsWithThisPrice = array_filter(
+        $clientIdsPricedAt = array_filter(
             $clientPrices,
             function ($price) {
                 return (int)$price == 15;
             }
         );
-        $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
+        $clientIdsPricedAt = array_keys($clientIdsPricedAt);
 
         $whereConditions = array_merge(
             $whereConditions,
@@ -47,7 +47,7 @@ class CalculationHelper
                 "price[<]" => 15,
                 "AND" => [
                     "price" => 15,
-                    "clientid" => $clientIdsWithThisPrice
+                    "clientid" => $clientIdsPricedAt
                 ]
             ]]
         );
@@ -70,7 +70,7 @@ class CalculationHelper
 
         $whereConditions['price[>=]'] = 15;
         // $whereConditions['GROUP'] = 'vendorid';
-        $whereConditions['clientid[!]'] = $clientIdsWithThisPrice;
+        $whereConditions['clientid[!]'] = $clientIdsPricedAt;
         $fullbacks = $database->select(
             'design',
             [
@@ -95,13 +95,13 @@ class CalculationHelper
 
         $leftChestsByIds = array_column($leftChests, 'count', 'name');
         $fullbacksByIds = array_column($fullbacks, 'count', 'name');
-        $i = 0;
+        $counter = 0;
         $result = [];
         foreach ($leftChestsByIds as $key => $value) {
-            $result[$i]['name'] = $key;
+            $result[$counter]['name'] = $key;
             $fullbackCount = array_key_exists($key, $fullbacksByIds) ? $fullbacksByIds[$key] : 0;
-            $result[$i]['count'] = $value + $fullbackCount;
-            ++$i;
+            $result[$counter]['count'] = $value + $fullbackCount;
+            ++$counter;
         }
 
         return $result;
@@ -113,7 +113,7 @@ class CalculationHelper
 
         $interval = $baseDate->diff($headDate);
 
-        $result = ($interval->format('%y') * 12) + $interval->format('%m');
+        $result = ($interval->format('%y') * 12) + (int)$interval->format('%m');
         return $result == 0 ? 1 : (int)$result;
     }
 
@@ -126,7 +126,7 @@ class CalculationHelper
     {
         $seconds = date("H", strtotime($timeString)) * 60 * 60;
         $seconds += date("i", strtotime($timeString)) * 60;
-        $seconds += date("s", strtotime($timeString));
+        $seconds += date("s", strtotime($timeString)) * 1;
 
         return (int)$seconds;
     }

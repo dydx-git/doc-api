@@ -86,7 +86,7 @@ class OrderMailer extends Mailer
                 }
 
                 if ($send == null) {
-                    return $this->handleEmailSendStatus($data['id'] ?? $data['designid'], $send, $direction, $data);
+                    return $this->handleEmailSendStatus($data['id'] ?? $data['designid'], $direction, $send, $data);
                 }
 
                 if (reset($send->labelIds) === 'SENT') {
@@ -106,7 +106,7 @@ class OrderMailer extends Mailer
             $this->database->update('design', $dataForUpdating, ['id' => $data['designId'] ?? $data['id']]);
         }
 
-        return $this->handleEmailSendStatus($data['id'] ?? $data['designid'], $send, $direction, $data);
+        return $this->handleEmailSendStatus($data['id'] ?? $data['designid'], $direction, $send, $data);
     }
 
     public function prepareEmailBody(array $data): string
@@ -119,7 +119,7 @@ class OrderMailer extends Mailer
         $clientData = reset($clientData);
 
         $companiesReader = new CompaniesReader();
-        $companiesbyId = $companiesReader->Read();
+        $companiesbyId = $companiesReader->read();
         $company = $companiesbyId[$clientData['companyid']];
 
         $htmlContent = $twig->render(
@@ -140,7 +140,7 @@ class OrderMailer extends Mailer
         return ($direction->getValue() === OrderSendDirection::BACKWARD()->getValue() ? "Order Completed: $orderName" : "$orderName") . ($addendum !== '' ? " | " : "") . $addendum;
     }
 
-    public function handleEmailSendStatus(int $id, Google_Service_Gmail_Message $send = null, OrderSendDirection $direction, array $data = null): bool
+    public function handleEmailSendStatus(int $id, OrderSendDirection $direction, Google_Service_Gmail_Message $send = null, array $data = null): bool
     {
         if ($send == null) {
             if ($this->attempts > 3) {

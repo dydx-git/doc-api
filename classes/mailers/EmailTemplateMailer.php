@@ -33,7 +33,7 @@ class EmailTemplateMailer extends Mailer
         }
 
         $followUpReader = new FollowupReader();
-        $scheduledEmails = $followUpReader->Read();
+        $scheduledEmails = $followUpReader->read();
 
         foreach ($scheduledEmails as $scheduled) {
             $this->ReadAndSend($scheduled, $variables);
@@ -45,7 +45,7 @@ class EmailTemplateMailer extends Mailer
     private function ReadAndSend(array $data, array $variables): bool
     {
         $templatesReader = new EmailTemplatesReader();
-        $template = $templatesReader->Read($data['templateId']);
+        $template = $templatesReader->read($data['templateId']);
         $client = $data['clientId'];
         $isSendingToClient = isset($data['clientid']) && is_numeric($data['clientid']);
         if ($isSendingToClient) {
@@ -67,7 +67,7 @@ class EmailTemplateMailer extends Mailer
         $childrenEmailBody = [];
         if ($template['childrenTemplateIds']) {
             foreach ($childrenTemplateIds as $id) {
-                $childrenEmailBody[] = $templatesReader->Read($id);
+                $childrenEmailBody[] = $templatesReader->read($id);
             }
         }
 
@@ -136,7 +136,7 @@ class EmailTemplateMailer extends Mailer
             ],
             $template['title'],
             $emailBody,
-            $this->attachmentsReader->Read(null, $template['attachedFileNames'])
+            $this->attachmentsReader->read(null, $template['attachedFileNames'])
         );
     }
 
@@ -150,7 +150,7 @@ class EmailTemplateMailer extends Mailer
             $emailBody,
             $parentSend->getThreadId(),
             $parentSend->getId(),
-            $this->attachmentsReader->Read(null, $template['attachedFileNames'])
+            $this->attachmentsReader->read(null, $template['attachedFileNames'])
         );
     }
 }

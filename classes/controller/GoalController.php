@@ -32,7 +32,7 @@ class GoalController extends Controller
             $approvedOnly = false;
         }
 
-        $goals = $reader->Read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, $approvedOnly);
+        $goals = $reader->read($includeAllEmployees ?? false, $month, $monthlyDayThreshold, $approvedOnly);
         $finalResult = null;
 
         foreach ($goalTypeToFunctionMapping as $key => $value) {
@@ -105,7 +105,7 @@ class GoalController extends Controller
             return false;
         }
 
-        $goals = $reader->Read(false, -1, 1, false);
+        $goals = $reader->read(false, -1, 1, false);
         $goals = reset($goals);
 
         if ($goals) {

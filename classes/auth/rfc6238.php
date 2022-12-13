@@ -152,7 +152,7 @@ class TokenAuth6238
             print_r($hashcharacters);
             print '<br/>and convert to decimals:<br/>';
         }
-
+        $hmac_result = [];
         for ($j = 0; $j < count($hashcharacters); $j++) {
             $hmac_result[] = hexdec($hashcharacters[$j]);
         }

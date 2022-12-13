@@ -1,5 +1,6 @@
 <?php
 
+namespace Auth;
 /**
  * Encode in Base32 based on RFC 4648.
  * Requires 20% more space than base64
@@ -68,10 +69,10 @@ class Base32Static
         return $base32;
     }
 
-    public static function decode($input)
+    public static function decode($input): bool|string
     {
         if (empty($input)) {
-            return;
+            return false;
         }
 
         $paddingCharCount = substr_count($input, self::$map[32]);

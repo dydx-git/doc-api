@@ -34,7 +34,7 @@ class RevisionController extends Controller
         $attachments = [];
         if ($post['uuid']) {
             $attachmentsReader = new AttachmentsReader();
-            $attachments = $attachmentsReader->Read($post['uuid']);
+            $attachments = $attachmentsReader->read($post['uuid']);
         }
 
         $lastMessageId = null;

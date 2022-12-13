@@ -196,7 +196,7 @@ class ReminderMailer extends Mailer
         }
 
         $companiesReader = new CompaniesReader();
-        $companies = $companiesReader->Read();
+        $companies = $companiesReader->read();
 
         $clientsToMailByCompany = [];
         foreach ($clientsToMail as $client) {
