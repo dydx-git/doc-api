@@ -85,7 +85,8 @@ class Login
 
     public function getAdminEmployeeIds(): array
     {
-        return $this->database->select('users',
+        return $this->database->select(
+            'users',
             [
                 '[><]employee' => ['username' => 'username']
             ],
@@ -108,8 +109,9 @@ class Login
             ]
         );
 
-        if (count($result) == 1)
+        if (count($result) == 1) {
             return $result[0];
+        }
 
         return null;
     }
@@ -126,8 +128,9 @@ class Login
             ]
         );
 
-        if (count($result) == 1)
+        if (count($result) == 1) {
             return $result[0];
+        }
 
         return null;
     }
@@ -144,8 +147,9 @@ class Login
             ]
         );
 
-        if (count($result) == 1)
+        if (count($result) == 1) {
             return $result[0];
+        }
 
         return null;
     }

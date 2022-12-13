@@ -29,9 +29,9 @@ class EmailTemplatesWriter extends ContentWriter
         }
 
         return $this->database->insert(
-                "$this->tableName",
-                $insertData
-            )->rowCount() !== 0;
+            "$this->tableName",
+            $insertData
+        )->rowCount() !== 0;
     }
 
     private function getRank(?int $parentId): int

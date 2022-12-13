@@ -52,7 +52,9 @@ class FilesReader extends Reader
         $files = [];
 
         foreach ($rii as $file) {
-            if ($file->isDir()) continue;
+            if ($file->isDir()) {
+                continue;
+            }
 
             if ($ext) {
                 if (pathinfo($file->getPathname(), PATHINFO_EXTENSION) == $ext) {

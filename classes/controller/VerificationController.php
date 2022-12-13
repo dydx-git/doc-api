@@ -40,7 +40,7 @@ class VerificationController extends Controller
         );
 
         $fuzzy = new SimpleFuzzySearch($designsThisMonth, ['name']);
-        $i = 0;
+        $outerLoopCounter = 0;
         $data = [];
         foreach ($items as $item) {
             if (strlen(trim($item)) <= 2) {
@@ -50,15 +50,15 @@ class VerificationController extends Controller
             if (!$results) {
                 $results[] = [['name' => 'Not found']];
             }
-            $j = 0;
+            $innerLoopCounter = 0;
             foreach ($results as $result) {
-                if ($j == 3) {
+                if ($innerLoopCounter == 3) {
                     continue;
                 }
-                $data[$i]['vendor'] = $item;
-                $data[$i]['docname'] = $result[0]['name'];
-                $i++;
-                $j++;
+                $data[$outerLoopCounter]['vendor'] = $item;
+                $data[$outerLoopCounter]['docname'] = $result[0]['name'];
+                $outerLoopCounter++;
+                $innerLoopCounter++;
             }
         }
 

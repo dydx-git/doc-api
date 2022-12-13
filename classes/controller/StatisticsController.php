@@ -79,9 +79,10 @@ class StatisticsController extends Controller
         }
 
         usort(
-            $result, function ($a, $b) {
-            return $b['value'] <=> $a['value'];
-        }
+            $result,
+            function ($a, $b) {
+                return $b['value'] <=> $a['value'];
+            }
         );
 
         return array_slice($result, 0, $id);
@@ -261,9 +262,10 @@ class StatisticsController extends Controller
         $this->setClientsLastMonthData($mode);
 
         usort(
-            $this->clientLastMonthData, function ($a, $b) {
-            return $b['value'] <=> $a['value'];
-        }
+            $this->clientLastMonthData,
+            function ($a, $b) {
+                return $b['value'] <=> $a['value'];
+            }
         );
 
         return array_slice($this->clientLastMonthData, 0, 5);
@@ -320,9 +322,10 @@ class StatisticsController extends Controller
         $weekStart = new DateTime();
 
         usort(
-            $data, function ($a, $b) {
-            return $a['week'] <=> $b['week'];
-        }
+            $data,
+            function ($a, $b) {
+                return $a['week'] <=> $b['week'];
+            }
         );
 
         foreach ($data as $key => $value) {

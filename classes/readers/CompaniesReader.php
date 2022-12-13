@@ -85,13 +85,15 @@ class CompaniesReader extends Reader
         }
 
         $result = $this->database->select(
-            'company', [
-            'company.id',
-            'company.name(companyname)',
-            'company.email(companyemail)',
-            'company.address(companyaddress)',
-            'company.website'
-        ], ['email' => $employeeEmail]
+            'company',
+            [
+                'company.id',
+                'company.name(companyname)',
+                'company.email(companyemail)',
+                'company.address(companyaddress)',
+                'company.website'
+            ],
+            ['email' => $employeeEmail]
         );
 
         return reset($result);

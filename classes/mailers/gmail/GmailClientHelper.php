@@ -160,7 +160,9 @@ class GmailClientHelper
     {
         preg_match_all('/(<img src=".*?")/', $html, $imgTags);
 
-        if (!$imgTags) return false;
+        if (!$imgTags) {
+            return false;
+        }
 
         $result = new RecursiveIteratorIterator(new RecursiveArrayIterator($imgTags));
         return array_unique(iterator_to_array($result));
@@ -180,7 +182,9 @@ class GmailClientHelper
     public function getRfcMsgIdFromMsgId(string $id): string|null
     {
         $msg = $this->getMessage($id);
-        if (!$msg) return null;
+        if (!$msg) {
+            return null;
+        }
         $headers = $msg->getPayload()->getHeaders();
         $msgId = $this->getHeader($headers, 'Message-ID');
         return $msgId ?? $this->getHeader($headers, 'Message-Id');
@@ -229,10 +233,12 @@ class GmailClientHelper
         if (is_array($recipientEmail)) {
             $mimeMailer->addTo(new Address($recipientEmail[0], $recipientName));
             array_shift($recipientEmail);
-            foreach ($recipientEmail as $email)
+            foreach ($recipientEmail as $email) {
                 $mimeMailer->addCc(new Address($email, $recipientName));
-        } else
+            }
+        } else {
             $mimeMailer->addTo(new Address($recipientEmail, $recipientName));
+        }
 
         $mimeMailer->subject($subject);
 
@@ -267,7 +273,9 @@ class GmailClientHelper
 
         if ($attachment) {
             // checks if array is multidimensional
-            if (count($attachment) === count($attachment, COUNT_RECURSIVE)) $attachment = [$attachment];
+            if (count($attachment) === count($attachment, COUNT_RECURSIVE)) {
+                $attachment = [$attachment];
+            }
             foreach ($attachment as $file) {
                 $fileName = $file['name'] ?? $file['filename'];
                 $mimeType = $file['type'] ?? $file['mimeType'] ?? "application/octet-stream";
@@ -293,7 +301,9 @@ class GmailClientHelper
 
     private function isMessageIdGuid(string $id = null)
     {
-        if (!$id) return null;
+        if (!$id) {
+            return null;
+        }
         return count(explode("-", $id)) - 1 == 4;
     }
 
@@ -321,8 +331,12 @@ class GmailClientHelper
         $company = $companies[$this->company->getValue()];
         $sender = new Address($company['email'], $company['name']);
 
-        if ($this->isMessageIdGuid($messageId)) $messageId = null;
-        if ($this->isMessageIdGuid($threadId)) $threadId = null;
+        if ($this->isMessageIdGuid($messageId)) {
+            $messageId = null;
+        }
+        if ($this->isMessageIdGuid($threadId)) {
+            $threadId = null;
+        }
 
         $to['email'] = 'al.dighton@outlook.com';
         $message = $this->createMimeMessage($sender, $to, $subject, $messageText, $attachment, $threadId, $messageId);
@@ -551,14 +565,20 @@ class GmailClientHelper
                 if (!$msg || (!$this->isDesignComplete(array_column($msg['attachments'], 'filename')) && $isForward && !$bypassDesignCompleteCheck)) {
                     continue;
                 }
-                if ($isForward && !is_null($revisionRequestedTime) && (new DateTime($msg['date'])) < $revisionRequestedTime && !$bypassDesignCompleteCheck) continue;
-                if ($msg['attachments']) $isSavedToDisk = true;
+                if ($isForward && !is_null($revisionRequestedTime) && (new DateTime($msg['date'])) < $revisionRequestedTime && !$bypassDesignCompleteCheck) {
+                    continue;
+                }
+                if ($msg['attachments']) {
+                    $isSavedToDisk = true;
+                }
                 $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId . ($isForward ? DIRECTORY_SEPARATOR . $messageId : "");
                 if (!file_exists($targetFolder)) {
                     mkdir($targetFolder, 0777, true);
                 }
                 foreach ($msg['attachments'] as $attachment) {
-                    if (!$attachment["filename"]) continue;
+                    if (!$attachment["filename"]) {
+                        continue;
+                    }
                     $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 'w');
                     $saved = $attachment['data'] ? (fwrite($target, base64_decode($attachment['data'])) ? true : false) : false;
                     fclose($target);
@@ -573,8 +593,9 @@ class GmailClientHelper
                     }
                 }
             }
-            if ($isSavedToDisk && $threadId && $isForward)
+            if ($isSavedToDisk && $threadId && $isForward) {
                 $this->database->update('design', ['ssc' => OrderStatus::DONE()->getValue()], ['id' => $id]);
+            }
         }
 
         if ($result) {
@@ -676,7 +697,7 @@ class GmailClientHelper
         }
         if ($digitizingScore > $vectorScore) {
             return $this->areMostDigitizingFilesPresent($extensionsProcessed);
-        } else if ($digitizingScore == $vectorScore) {
+        } elseif ($digitizingScore == $vectorScore) {
             return $this->areMostDigitizingFilesPresent($extensionsProcessed) || $this->areMostVectorFilesPresent($extensionsProcessed);
         } else {
             return $this->areMostVectorFilesPresent($extensionsProcessed);

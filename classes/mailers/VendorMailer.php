@@ -110,8 +110,9 @@ class VendorMailer extends Mailer
         );
 
         foreach ($designs as $order) {
-            if (isset($data[$order['id']]))
+            if (isset($data[$order['id']])) {
                 $reorder[$data[$order['id']]['vendorid']][] = $data[$order['id']];
+            }
         }
 
         return $reorder;

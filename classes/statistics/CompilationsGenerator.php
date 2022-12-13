@@ -101,9 +101,10 @@ class CompilationsGenerator
         $reader = new ClientsReader();
         $clientPrices = $reader->getRegularPrice();
         $clientIdsWithThisPrice = array_filter(
-            $clientPrices, function ($price) {
-            return (int)$price == 15;
-        }
+            $clientPrices,
+            function ($price) {
+                return (int)$price == 15;
+            }
         );
         $clientIdsWithThisPrice = array_keys($clientIdsWithThisPrice);
 
@@ -134,15 +135,18 @@ class CompilationsGenerator
 
         $employeeDesignCountEachMonth =
             $this->database->select(
-                'design', [
-                '[>]client' => ['clientid' => 'id'],
-                '[>]employee' => ['client.employeeid' => 'id'],
-            ], [
-                'employee.id',
-                'employee.name',
-                'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
-                'count' => $contributionParameter
-            ], [
+                'design',
+                [
+                    '[>]client' => ['clientid' => 'id'],
+                    '[>]employee' => ['client.employeeid' => 'id'],
+                ],
+                [
+                    'employee.id',
+                    'employee.name',
+                    'date' => Medoo::raw('DATE_FORMAT(`design`.`date`, \'%Y-%m\')'),
+                    'count' => $contributionParameter
+                ],
+                [
                     'employee.name[!]' => 'Un-assigned/Non-pursuing',
                     'date[<>]' => [$fullYear->format('Y-m-d'), $now->format('Y-m-d')],
                     'GROUP' => Medoo::raw(
@@ -163,6 +167,37 @@ class CompilationsGenerator
         }
 
         return $designCountByEmployee;
+    }
+
+    public function getMonthlyDesignCountByEmployee(array $arrayData)
+    {
+        $allReps = array_unique(array_column($arrayData, 'name'));
+        $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));
+
+        $formattedData = [];
+        foreach ($arrayData as $key => $data) {
+            $formattedData[$data['date']][$key]['count'] = $data['count'];
+            $formattedData[$data['date']][$key]['name'] = $data['name'];
+        }
+
+        $index = 0;
+
+        foreach ($formattedData as $month => $data) {
+            $reps = array_column($data, 'name');
+            $missingReps = array_diff($allReps, $reps);
+
+            foreach ($missingReps as $rep) {
+                $result['data'][$rep][$index] = 0;
+            }
+
+            foreach ($data as $value) {
+                $result['data'][$value['name']][$index] = $value['count'];
+            }
+
+            ++$index;
+        }
+
+        return $result;
     }
 
     public function getClientDesignsLastMonth()
@@ -239,36 +274,5 @@ class CompilationsGenerator
                 "HAVING" => Medoo::raw("COUNT(design.id) < 2")
             ]
         );
-    }
-
-    public function getMonthlyDesignCountByEmployee(array $arrayData)
-    {
-        $allReps = array_unique(array_column($arrayData, 'name'));
-        $result['label'] = array_values(array_unique(array_column($arrayData, 'date')));
-
-        $formattedData = [];
-        foreach ($arrayData as $key => $data) {
-            $formattedData[$data['date']][$key]['count'] = $data['count'];
-            $formattedData[$data['date']][$key]['name'] = $data['name'];
-        }
-
-        $index = 0;
-
-        foreach ($formattedData as $month => $data) {
-            $reps = array_column($data, 'name');
-            $missingReps = array_diff($allReps, $reps);
-
-            foreach ($missingReps as $rep) {
-                $result['data'][$rep][$index] = 0;
-            }
-
-            foreach ($data as $value) {
-                $result['data'][$value['name']][$index] = $value['count'];
-            }
-
-            ++$index;
-        }
-
-        return $result;
     }
 }

@@ -1,0 +1,14 @@
+parameters:
+    level: 9
+    tmpDir: .tools/phpstan
+    paths:
+        - classes
+    excludePaths:
+        - .git
+        - .temp
+        - .tools
+        - .vscode
+        - .idea
+    dynamicConstantNames:
+        - DEBUG
+        - PERF_LOG
