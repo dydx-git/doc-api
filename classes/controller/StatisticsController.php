@@ -6,7 +6,6 @@ use auth\Login;
 use CSVToArray;
 use DateTime;
 use Medoo\Medoo;
-use phpCSV;
 use Readers\FilesReader;
 use statistics\AveragesCalculator;
 use statistics\Comparator;
@@ -35,65 +34,6 @@ class StatisticsController extends Controller
     {
         $comparator = new Comparator();
         echo json_encode($comparator->getLastTwoWeeksDesigns());
-    }
-
-    public function slowerClientsAction($mode = 'count')
-    {
-        $this->setClientMonthlyAverages($mode);
-        $this->setClientsLastMonthData($mode);
-
-        $stayingClients = array_intersect_key($this->clientLastMonthData, $this->clientMonthlyAverages);
-
-        foreach ($stayingClients as $key => $value) {
-            $diff = $this->clientMonthlyAverages[$key]['value'] - $value['value'];
-            if ((float)$this->clientMonthlyAverages[$key]['value'] == 0) {
-                unset($stayingClients[$key]);
-                continue;
-            }
-            $percentSlower = ($diff / $this->clientMonthlyAverages[$key]['value']) * 100;
-            if ($percentSlower >= 40) {
-                $stayingClients[$key]['value'] = round($percentSlower);
-            } else {
-                unset($stayingClients[$key]);
-            }
-        }
-
-        return array_values($stayingClients);
-    }
-
-    public function departingClientsAction($mode = 'count', int $id = 25)
-    {
-        $this->setClientMonthlyAverages($mode);
-        $this->setClientsLastMonthData($mode);
-        $departingClients = array_diff_key(
-            $this->clientMonthlyAverages,
-            $this->clientLastMonthData
-        );
-
-        foreach ($departingClients as $client) {
-            if (strpos($client['name'], 'Deprecated') !== false) {
-                continue;
-            }
-
-            $result[] = $client;
-        }
-
-        usort(
-            $result,
-            function ($a, $b) {
-                return $b['value'] <=> $a['value'];
-            }
-        );
-
-        return array_slice($result, 0, $id);
-    }
-
-    public function newClientsAction($mode = 'count')
-    {
-        $this->setClientMonthlyAverages($mode);
-        $this->setClientsLastMonthData($mode);
-
-        return array_values(array_diff_key($this->clientLastMonthData, $this->clientMonthlyAverages));
     }
 
     public function newClientByMonthAction(string $monthYear = null): array
@@ -210,6 +150,12 @@ class StatisticsController extends Controller
         return $generator->getTotalMonthlyRevenue();
     }
 
+    public function monthlyPendingAmountAction()
+    {
+        $generator = new CompilationsGenerator();
+        return $generator->getMonthlyPendingAmount();
+    }
+
     public function oneTimeClientsAction()
     {
         $generator = new CompilationsGenerator();
@@ -217,12 +163,6 @@ class StatisticsController extends Controller
         echo json_encode($data);
 
         return $data;
-    }
-
-    public function monthlyPendingAmountAction()
-    {
-        $generator = new CompilationsGenerator();
-        return $generator->getMonthlyPendingAmount();
     }
 
     public function readAction($mode = 'count')
@@ -251,10 +191,81 @@ class StatisticsController extends Controller
         );
     }
 
-    public function repWithMostNewClientsAction()
+    public function newClientsAction($mode = 'count')
     {
-        $comparator = new Comparator();
-        echo json_encode($comparator->getMostNewClientsByEmployeeLastMonth());
+        $this->setClientMonthlyAverages($mode);
+        $this->setClientsLastMonthData($mode);
+
+        return array_values(array_diff_key($this->clientLastMonthData, $this->clientMonthlyAverages));
+    }
+
+    private function setClientMonthlyAverages($mode = 'count')
+    {
+        if ($this->clientMonthlyAverages) {
+            return;
+        }
+        $avgCalculator = new AveragesCalculator();
+        $this->clientMonthlyAverages = $mode == 'count' ? $avgCalculator->getClientDesigns() : $avgCalculator->getClientRevenue();
+    }
+
+    private function setClientsLastMonthData($mode = 'count')
+    {
+        if ($this->clientLastMonthData) {
+            return;
+        }
+        $generator = new CompilationsGenerator();
+        $this->clientLastMonthData = $mode == 'count' ? $generator->getClientDesignsLastMonth() : $generator->getClientRevenueLastMonth();
+    }
+
+    public function departingClientsAction($mode = 'count', int $id = 25)
+    {
+        $this->setClientMonthlyAverages($mode);
+        $this->setClientsLastMonthData($mode);
+        $departingClients = array_diff_key(
+            $this->clientMonthlyAverages,
+            $this->clientLastMonthData
+        );
+
+        foreach ($departingClients as $client) {
+            if (strpos($client['name'], 'Deprecated') !== false) {
+                continue;
+            }
+
+            $result[] = $client;
+        }
+
+        usort(
+            $result,
+            function ($a, $b) {
+                return $b['value'] <=> $a['value'];
+            }
+        );
+
+        return array_slice($result, 0, $id);
+    }
+
+    public function slowerClientsAction($mode = 'count')
+    {
+        $this->setClientMonthlyAverages($mode);
+        $this->setClientsLastMonthData($mode);
+
+        $stayingClients = array_intersect_key($this->clientLastMonthData, $this->clientMonthlyAverages);
+
+        foreach ($stayingClients as $key => $value) {
+            $diff = $this->clientMonthlyAverages[$key]['value'] - $value['value'];
+            if ((float)$this->clientMonthlyAverages[$key]['value'] == 0) {
+                unset($stayingClients[$key]);
+                continue;
+            }
+            $percentSlower = ($diff / $this->clientMonthlyAverages[$key]['value']) * 100;
+            if ($percentSlower >= 40) {
+                $stayingClients[$key]['value'] = round($percentSlower);
+            } else {
+                unset($stayingClients[$key]);
+            }
+        }
+
+        return array_values($stayingClients);
     }
 
     public function topFiveClientsAction($mode = 'count')
@@ -269,6 +280,12 @@ class StatisticsController extends Controller
         );
 
         return array_slice($this->clientLastMonthData, 0, 5);
+    }
+
+    public function repWithMostNewClientsAction()
+    {
+        $comparator = new Comparator();
+        echo json_encode($comparator->getMostNewClientsByEmployeeLastMonth());
     }
 
     public function salesContributionByEmployeeAction($mode = 'count')
@@ -370,6 +387,14 @@ class StatisticsController extends Controller
         return 0;
     }
 
+    public function callsHistoryAggregateAction(int $month = null, DateTime $date = null)
+    {
+        $calls = $this->callsHistoryAggregate($month, $date);
+        if (!$calls) {
+            http_response_code(404);
+        }
+    }
+
     public function callsHistoryAggregate(int $month = null, DateTime $date = null)
     {
         $converter = new CSVToArray(";");
@@ -405,31 +430,5 @@ class StatisticsController extends Controller
             http_response_code(500);
             return false;
         }
-    }
-
-    public function callsHistoryAggregateAction(int $month = null, DateTime $date = null)
-    {
-        $calls = $this->callsHistoryAggregate($month, $date);
-        if (!$calls) {
-            http_response_code(404);
-        }
-    }
-
-    private function setClientsLastMonthData($mode = 'count')
-    {
-        if ($this->clientLastMonthData) {
-            return;
-        }
-        $generator = new CompilationsGenerator();
-        $this->clientLastMonthData = $mode == 'count' ? $generator->getClientDesignsLastMonth() : $generator->getClientRevenueLastMonth();
-    }
-
-    private function setClientMonthlyAverages($mode = 'count')
-    {
-        if ($this->clientMonthlyAverages) {
-            return;
-        }
-        $avgCalculator = new AveragesCalculator();
-        $this->clientMonthlyAverages = $mode == 'count' ? $avgCalculator->getClientDesigns() : $avgCalculator->getClientRevenue();
     }
 }

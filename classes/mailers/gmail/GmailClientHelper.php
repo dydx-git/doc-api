@@ -57,34 +57,56 @@ class GmailClientHelper
         return $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME());
     }
 
-    public function readByRFCId(string $rfcId)
+    protected function listMessages(string $userId, string $query, bool $listThreads = false)
     {
-        $inboxIdsThreads = $this->listIds(
-            'me',
-            $rfcId,
-            true
-        );
-        return $inboxIdsThreads;
+        $pageToken = null;
+        $messages = [];
+        $opt_param = [];
+        do {
+            try {
+                if ($pageToken) {
+                    $opt_param['pageToken'] = $pageToken;
+                }
+                if ($query) {
+                    $opt_param['q'] = $query;
+                }
+                $opt_param['maxResults'] = 1000;
+                $response = $listThreads ?
+                    $this->service->users_threads->listUsersThreads($userId, $opt_param) :
+                    $this->service->users_messages->listUsersMessages($userId, $opt_param);
+
+                if ($listThreads) {
+                    if ($response->getThreads()) {
+                        $messages = $response->getThreads();
+                        $pageToken = $response->getNextPageToken();
+                    }
+
+                    continue;
+                }
+
+                if ($response->getMessages()) {
+                    $messages = $response->getMessages();
+                    $pageToken = $response->getNextPageToken();
+                }
+            } catch (Exception $e) {
+                error_log('An error occurred: ' . $e->getMessage());
+            }
+        } while ($pageToken);
+
+        return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
     }
 
-    public function readAllWithinARange(array $dateRange = [])
+    private function getMessage($messageId, string $userId = null)
     {
-        if (!$dateRange) {
-            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
-        }
-        // listIds is a child method but vscode can't find
-        // it for some reason
-        // Of course vscode can't find it.. you're tryna use a child's method in the parent (which works for some freakin' reason ?!)
-        $inboxIdsThreads = $this->listIds(
-            'me',
-            "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
-        );
-        $sentIdsThreads = $this->listIds(
-            'me',
-            "is:sent after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
-        );
+        try {
+            $userId = $userId ?? 'me';
 
-        return array_merge($inboxIdsThreads, $sentIdsThreads);
+            return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
+            // echo 'Message with ID: '.$message->getId().' retrieved.';
+        } catch (Exception $e) {
+            error_log('An error occurred: ' . $e->getMessage());
+            return false;
+        }
     }
 
     public function getMultipleMessagesDetails(array $messageIds, UserEmailProcessMode $processEmailsFrom, array $clientEmails = [], bool $includeAttachments = false)
@@ -156,16 +178,157 @@ class GmailClientHelper
         return $emails;
     }
 
-    private function extractImgSources(string $html)
+    private function isEmailFromMe($header): bool
     {
-        preg_match_all('/(<img src=".*?")/', $html, $imgTags);
+        $currentSender = $this->getHeader($header, 'From');
+        $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
 
-        if (!$imgTags) {
+        return $nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail;
+    }
+
+    private function getHeader($headers, $name)
+    {
+        foreach ($headers as $header) {
+            if ($header['name'] == $name) {
+                return $header['value'];
+            }
+        }
+    }
+
+    private function extractEmailAddressAndNameFromHeader(string $headerEmail = null)
+    {
+        $data = ['name' => null, 'email' => null];
+        if (!$headerEmail) {
+            return $data;
+        }
+        if (preg_match_all('/<(.*?)>/', $headerEmail, $matches)) {
+            $data['name'] = strtok($headerEmail, '<');
+            $data['email'] = reset($matches[1]);
+        }
+        return $data;
+    }
+
+    private function getCurrentSender($header)
+    {
+        $currentSender = $this->getHeader($header, 'From');
+        $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
+        if ($nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail) {
+            $currentSender = $this->getHeader($header, 'To');
+            if (is_null($currentSender) || strlen($currentSender) < 2) {
+                $currentSender = $this->getHeader($header, 'Cc');
+            }
+            $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
+        }
+        return $nameAndEmailAddress;
+    }
+
+    protected function isEmailFromKnownClient($currentSender, $clientEmails, $searchForId = false)
+    {
+        if (!$currentSender) {
             return false;
         }
+        $currentSender = strtolower($currentSender);
+        foreach ($clientEmails as $id => $email) {
+            if (is_array($email)) {
+                if (in_array($currentSender, $email)) {
+                    return $searchForId ? $id : true;
+                }
+            }
+            if ($currentSender === $email) {
+                return $searchForId ? $id : true;
+            }
+        }
+        return false;
+    }
 
-        $result = new RecursiveIteratorIterator(new RecursiveArrayIterator($imgTags));
-        return array_unique(iterator_to_array($result));
+    private function msg_body($msg)
+    {
+        $body = $this->msg_body_recursive($msg->payload);
+
+        return array_key_exists('html', $body) ? $body['html'] : $body['plain'];
+    }
+
+    private function msg_body_recursive($part)
+    {
+        if ('text/html' == $part->mimeType) {
+            return ['html' => $this->decodeBody($part->body->data)];
+        }
+        if ('text/plain' == $part->mimeType) {
+            return ['plain' => $this->decodeBody($part->body->data)];
+        }
+        if ($part->parts) {
+            $return = [];
+            foreach ($part->parts as $sub_part) {
+                $result = $this->msg_body_recursive($sub_part);
+                $return = array_merge($return, $result);
+                if (array_key_exists('html', $return)) {
+                    break;
+                }
+            }
+
+            return $return;
+        }
+
+        return [];
+    }
+
+    private function decodeBody($encoded)
+    {
+        $sanitizedData = strtr($encoded, '-_', '+/');
+
+        return base64_decode($sanitizedData);
+    }
+
+    private function getAttachments($messageId, $parts, bool $includeContent = false)
+    {
+        $attachments = [];
+        foreach ($parts as $index => $part) {
+            if (!empty($part->body->attachmentId)) {
+                $attachments[$index] = [
+                    'filename' => $part->filename
+                ];
+                if ($includeContent) {
+                    $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
+                    $attachments[$index]['mimeType'] = $part->mimeType;
+                    $attachments[$index]['size'] = $attachment->size;
+                    $attachments[$index]['data'] = strtr($attachment->data, '-_', '+/');
+                }
+            } elseif (!empty($part->parts)) {
+                $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts, $includeContent));
+            }
+        }
+
+        return $attachments;
+    }
+
+    public function readByRFCId(string $rfcId)
+    {
+        $inboxIdsThreads = $this->listIds(
+            'me',
+            $rfcId,
+            true
+        );
+        return $inboxIdsThreads;
+    }
+
+    public function readAllWithinARange(array $dateRange = [])
+    {
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
+        // listIds is a child method but vscode can't find
+        // it for some reason
+        // Of course vscode can't find it.. you're tryna use a child's method in the parent (which works for some freakin' reason ?!)
+        $inboxIdsThreads = $this->listIds(
+            'me',
+            "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
+        );
+        $sentIdsThreads = $this->listIds(
+            'me',
+            "is:sent after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
+        );
+
+        return array_merge($inboxIdsThreads, $sentIdsThreads);
     }
 
     public function saveToProcessedEmails(array $data)
@@ -190,17 +353,6 @@ class GmailClientHelper
         return $msgId ?? $this->getHeader($headers, 'Message-Id');
     }
 
-    public function removeJunkEmailTagsAndCommonJobWords($subject)
-    {
-        $subject = strtolower($subject);
-        $subject = preg_replace("/Re\:|re\:|RE\:|Fwd\:|fwd\:|fw\:|FWD\:/i", '', $subject);
-        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', '(resized)', '( )', 'edit', '(fullback)', '(rev.)', 'hat', 'cap', 'lc', 'fb', 'embroidery', 'rev.', 'logo_sew'];
-        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', trim($subject));
-        $subject = preg_replace('!\s+!', ' ', $subject);
-        $subject = str_replace("( )", "", $subject);
-        return trim($subject);
-    }
-
     public function forwardEmail(array $to, string $forwardingMsgId)
     {
         $msg = $this->getMessageDetails($forwardingMsgId, UserEmailProcessMode::ONLYME(), [], true);
@@ -213,6 +365,47 @@ class GmailClientHelper
         }
 
         return $this->createDraftAndSend($to, $msg['subject'], $msg['body'], $msg['attachments']);
+    }
+
+    private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): Google_Service_Gmail_Message
+    {
+        $companiesReader = new CompaniesReader();
+        $companies = $companiesReader->Read(false);
+        $company = $companies[$this->company->getValue()];
+        $sender = new Address($company['email'], $company['name']);
+
+        if ($this->isMessageIdGuid($messageId)) {
+            $messageId = null;
+        }
+        if ($this->isMessageIdGuid($threadId)) {
+            $threadId = null;
+        }
+
+        $message = $this->createMimeMessage($sender, $to, $subject, $messageText, $attachment, $threadId, $messageId);
+
+        $draft = new Google_Service_Gmail_Draft();
+        $draft->setMessage($message);
+
+        try {
+            $draftMessage = $this->service->users_drafts->create('me', $draft);
+            if (reset($draftMessage->getMessage()->labelIds) === "DRAFT") {
+                $message = $this->service->users_drafts->send('me', $draftMessage);
+            } else {
+                $message = $this->service->users_messages->send('me', $message);
+            }
+            return $message;
+        } catch (Exception $e) {
+            error_log('An error occurred: ' . $e->getMessage());
+            return $message;
+        }
+    }
+
+    private function isMessageIdGuid(string $id = null)
+    {
+        if (!$id) {
+            return null;
+        }
+        return count(explode("-", $id)) - 1 == 4;
     }
 
     private function createMimeMessage(Address $sender, array $to, string $subject, string $messageText, $attachment = null, string $threadId = null, string $messageId = null)
@@ -299,12 +492,16 @@ class GmailClientHelper
         return $message;
     }
 
-    private function isMessageIdGuid(string $id = null)
+    public function getThread(string $threadId, string $userId = null)
     {
-        if (!$id) {
-            return null;
+        try {
+            $userId = $userId ?? 'me';
+
+            return $this->service->users_threads->get($userId, $threadId);
+            // echo 'Message with ID: '.$message->getId().' retrieved.';
+        } catch (Exception $e) {
+            echo 'An error occurred: ' . $e->getMessage();
         }
-        return count(explode("-", $id)) - 1 == 4;
     }
 
     public function replyToEmail(array $to, string $messageText, string $threadId, string $messageId, $attachment = null)
@@ -324,109 +521,6 @@ class GmailClientHelper
         }
     }
 
-    private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): Google_Service_Gmail_Message
-    {
-        $companiesReader = new CompaniesReader();
-        $companies = $companiesReader->Read(false);
-        $company = $companies[$this->company->getValue()];
-        $sender = new Address($company['email'], $company['name']);
-
-        if ($this->isMessageIdGuid($messageId)) {
-            $messageId = null;
-        }
-        if ($this->isMessageIdGuid($threadId)) {
-            $threadId = null;
-        }
-
-        $to['email'] = 'al.dighton@outlook.com';
-        $message = $this->createMimeMessage($sender, $to, $subject, $messageText, $attachment, $threadId, $messageId);
-
-        $draft = new Google_Service_Gmail_Draft();
-        $draft->setMessage($message);
-
-        try {
-            $draftMessage = $this->service->users_drafts->create('me', $draft);
-            if (reset($draftMessage->getMessage()->labelIds) === "DRAFT") {
-                $message = $this->service->users_drafts->send('me', $draftMessage);
-            } else {
-                $message = $this->service->users_messages->send('me', $message);
-            }
-            return $message;
-        } catch (Exception $e) {
-            error_log('An error occurred: ' . $e->getMessage());
-            return $message;
-        }
-    }
-
-    public function getVerifiedDesignsGroupedByThreadId(array $dateRange = [])
-    {
-        if (!$dateRange) {
-            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
-        }
-        return $this->database->select(
-            'design',
-            [
-                'design.bwd_threadid' => [
-                    'design.name(name)',
-                    'design.id(id)'
-                ]
-            ],
-            [
-                'date[<>]' => [
-                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
-                    $dateRange['endTime']->format('Y-m-d H:i:s')
-                ]
-            ]
-        );
-    }
-
-    public function getLocalSavedMessageIdsGroupedByThreadsWithinARange(array $dateRange = [], bool $unprocessedOnly = true)
-    {
-        if (!$dateRange) {
-            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
-        }
-        $result = $this->database->select(
-            'gmail_msgs',
-            [
-                '[>]gmail_threads' => ['threadid' => 'id']
-            ],
-            [
-                'threadid',
-                'gmail_msgs.id(msgid)'
-            ],
-            [
-                'is_processed' => $unprocessedOnly ? 0 : [0, 1],
-                'gmail_msgs.date[<>](date)' => [
-                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
-                    $dateRange['endTime']->format('Y-m-d H:i:s')
-                ],
-                'companyid' => $this->company->getValue()
-            ]
-        );
-
-        $data = [];
-
-        foreach ($result as $item) {
-            $data[$item['threadid']][] = $item['msgid'];
-        }
-
-        return $data;
-    }
-
-    public function addToProcessedThreads(string $threadId, string $docMatch = null, int $emailMatch = null)
-    {
-        $dataFields = ['is_processed' => 1];
-
-        if ($docMatch && $emailMatch) {
-            $dataFields['doc_match'] = $docMatch;
-            $dataFields['email_match'] = $emailMatch;
-        }
-
-        return $this->database->update('gmail_threads', $dataFields, [
-            'id' => $threadId
-        ])->rowCount() !== 0 ? true : false;
-    }
-
     public function markThreadAsRead(string $threadId)
     {
         $request = new Google_Service_Gmail_ModifyThreadRequest();
@@ -440,15 +534,15 @@ class GmailClientHelper
         return end($result)->getId();
     }
 
+    private function getMessagesFromThreadId(string $threadId)
+    {
+        return ($this->getThread($threadId))->getMessages();
+    }
+
     public function getThreadFirstMessageId(string $threadId)
     {
         $result = $this->getMessagesFromThreadId($threadId);
         return reset($result)->getId();
-    }
-
-    private function getMessagesFromThreadId(string $threadId)
-    {
-        return ($this->getThread($threadId))->getMessages();
     }
 
     public function verifyDesignEntry()
@@ -521,6 +615,140 @@ class GmailClientHelper
             $unsuccessfulSearchTerms = array_unique($unsuccessfulSearchTerms);
         }
         return $successCounter;
+    }
+
+    private function initializeSearch($dateRange = [], array $columns = [])
+    {
+        $reader = new OrdersReader();
+        if (!$columns) {
+            $columns = [
+                'design.id(id)',
+                'design.name(design(name))',
+                'date',
+                'clientid'
+            ];
+        }
+        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany($columns, $this->company, $dateRange);
+
+        $fuzzy = new CustomFuzzySearch($designsThisMonth, ['name']);
+        return $fuzzy;
+    }
+
+    public function getLocalSavedMessageIdsGroupedByThreadsWithinARange(array $dateRange = [], bool $unprocessedOnly = true)
+    {
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
+        $result = $this->database->select(
+            'gmail_msgs',
+            [
+                '[>]gmail_threads' => ['threadid' => 'id']
+            ],
+            [
+                'threadid',
+                'gmail_msgs.id(msgid)'
+            ],
+            [
+                'is_processed' => $unprocessedOnly ? 0 : [0, 1],
+                'gmail_msgs.date[<>](date)' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ],
+                'companyid' => $this->company->getValue()
+            ]
+        );
+
+        $data = [];
+
+        foreach ($result as $item) {
+            $data[$item['threadid']][] = $item['msgid'];
+        }
+
+        return $data;
+    }
+
+    public function getVerifiedDesignsGroupedByThreadId(array $dateRange = [])
+    {
+        if (!$dateRange) {
+            $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
+        }
+        return $this->database->select(
+            'design',
+            [
+                'design.bwd_threadid' => [
+                    'design.name(name)',
+                    'design.id(id)'
+                ]
+            ],
+            [
+                'date[<>]' => [
+                    $dateRange['baseTime']->format('Y-m-d H:i:s'),
+                    $dateRange['endTime']->format('Y-m-d H:i:s')
+                ]
+            ]
+        );
+    }
+
+    public function addToProcessedThreads(string $threadId, string $docMatch = null, int $emailMatch = null)
+    {
+        $dataFields = ['is_processed' => 1];
+
+        if ($docMatch && $emailMatch) {
+            $dataFields['doc_match'] = $docMatch;
+            $dataFields['email_match'] = $emailMatch;
+        }
+
+        return $this->database->update('gmail_threads', $dataFields, [
+            'id' => $threadId
+        ])->rowCount() !== 0 ? true : false;
+    }
+
+    public function removeJunkEmailTagsAndCommonJobWords($subject)
+    {
+        $subject = strtolower($subject);
+        $subject = preg_replace("/Re\:|re\:|RE\:|Fwd\:|fwd\:|fw\:|FWD\:/i", '', $subject);
+        $omit = ['vecto', 'digitize', 'digitizing', 'logo', 'vector', 'hats', 'caps', '(resized)', '( )', 'edit', '(fullback)', '(rev.)', 'hat', 'cap', 'lc', 'fb', 'embroidery', 'rev.', 'logo_sew'];
+        $subject = preg_replace('/\b(' . implode('|', $omit) . ")\b/u", ' ', trim($subject));
+        $subject = preg_replace('!\s+!', ' ', $subject);
+        $subject = str_replace("( )", "", $subject);
+        return trim($subject);
+    }
+
+    private function isNameInvalid(string $possibleDesignName, array $unsuccessfulSearchTerms)
+    {
+        $result =
+            strlen(trim($possibleDesignName)) <= 2 ||
+            strpos(trim($possibleDesignName), 'img') === 0 ||
+            strpos(trim($possibleDesignName), 'image') === 0 ||
+            strpos(trim($possibleDesignName), 'reminder') === 0 ||
+            strpos(trim($possibleDesignName), 'as we discussed') !== false ||
+            strpos(trim($possibleDesignName), 'invoice') === 0 ||
+            in_array(trim($possibleDesignName), $unsuccessfulSearchTerms);
+
+        return $result;
+    }
+
+    private function isClientSame(array $clientEmails, array $result, string $addressInEmail, string $possibleDesignName, array $unsuccessfulSearchTerms)
+    {
+        $clientEmail = $clientEmails[$result[0]['clientid']];
+        $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
+
+        if (in_array($clientEmail[0] . $possibleDesignName . $result[0]['name'], $unsuccessfulSearchTerms)) {
+            return false;
+        }
+
+        if (!in_array($addressInEmail, $clientEmail)) {
+            $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
+            return false;
+        }
+        return true;
+    }
+
+    private function isEmailDesignDateClose(DateTime $designDate, DateTime $emailDate, int $daysOld = 3)
+    {
+        $diff = $designDate->diff($emailDate)->d;
+
+        return $diff <= $daysOld;
     }
 
     public function savePendingMailAttachments(OrderSendDirection $direction, string $saveDirectory): bool
@@ -611,44 +839,12 @@ class GmailClientHelper
         return false;
     }
 
-    private function initializeSearch($dateRange = [], array $columns = [])
+    public function getDateTimeFromHexId(string $id): DateTime
     {
-        $reader = new OrdersReader();
-        if (!$columns) {
-            $columns = [
-                'design.id(id)',
-                'design.name(design(name))',
-                'date',
-                'clientid'
-            ];
-        }
-        $designsThisMonth = $reader->readSelectedColumnsWithinARangeOfASpecificCompany($columns, $this->company, $dateRange);
-
-        $fuzzy = new CustomFuzzySearch($designsThisMonth, ['name']);
-        return $fuzzy;
-    }
-
-    private function isEmailDesignDateClose(DateTime $designDate, DateTime $emailDate, int $daysOld = 3)
-    {
-        $diff = $designDate->diff($emailDate)->d;
-
-        return $diff <= $daysOld;
-    }
-
-    private function isClientSame(array $clientEmails, array $result, string $addressInEmail, string $possibleDesignName, array $unsuccessfulSearchTerms)
-    {
-        $clientEmail = $clientEmails[$result[0]['clientid']];
-        $clientEmail = is_array($clientEmail) ? $clientEmail : [$clientEmail];
-
-        if (in_array($clientEmail[0] . $possibleDesignName . $result[0]['name'], $unsuccessfulSearchTerms)) {
-            return false;
-        }
-
-        if (!in_array($addressInEmail, $clientEmail)) {
-            $unsuccessfulSearchTerms[] = $clientEmail[0] . $possibleDesignName . $result[0]['name'];
-            return false;
-        }
-        return true;
+        $milliseconds = hexdec(substr($id, 0, -5));
+        $seconds = ceil($milliseconds / 1000);
+        // the @ is important. Without it, the date is totally wrong
+        return new DateTime("@$seconds");
     }
 
     public function isDesignComplete(array $attachments, int $numberOfAttachmentsNeeded = 4): bool
@@ -704,52 +900,6 @@ class GmailClientHelper
         }
     }
 
-    private function areMostDigitizingFilesPresent(array $extensions): bool
-    {
-        $completionProbability = 0;
-        foreach ($extensions as $extension) {
-            switch ($extension) {
-                case 'dst':
-                    $completionProbability += 0.3;
-                    break;
-                case 'emb':
-                    $completionProbability += 0.4;
-                    break;
-                case 'pdf':
-                    $completionProbability += 0.2;
-                    break;
-                case 'jpg':
-                    $completionProbability += 0.1;
-                    break;
-            }
-        }
-        return $completionProbability >= 0.8;
-    }
-    private function areMostVectorFilesPresent(array $extensions): bool
-    {
-        $completionProbability = 0;
-        foreach ($extensions as $extension) {
-            switch ($extension) {
-                case 'svg':
-                    $completionProbability += 0.25;
-                    break;
-                case 'ai':
-                    $completionProbability += 0.2;
-                    break;
-                case 'cdr':
-                    $completionProbability += 0.3;
-                    break;
-                case 'pdf':
-                    $completionProbability += 0.15;
-                    break;
-                case 'jpg':
-                    $completionProbability += 0.1;
-                    break;
-            }
-        }
-        return $completionProbability >= 0.75;
-    }
-
     private function getPossibleAttachmentNames(array $attachments, int $numberOfAttachmentsNeeded): array
     {
         $baseDesignNames = [];
@@ -776,26 +926,51 @@ class GmailClientHelper
         });
     }
 
-    public function getDateTimeFromHexId(string $id): DateTime
+    private function areMostDigitizingFilesPresent(array $extensions): bool
     {
-        $milliseconds = hexdec(substr($id, 0, -5));
-        $seconds = ceil($milliseconds / 1000);
-        // the @ is important. Without it, the date is totally wrong
-        return new DateTime("@$seconds");
+        $completionProbability = 0;
+        foreach ($extensions as $extension) {
+            switch ($extension) {
+                case 'dst':
+                    $completionProbability += 0.3;
+                    break;
+                case 'emb':
+                    $completionProbability += 0.4;
+                    break;
+                case 'pdf':
+                    $completionProbability += 0.2;
+                    break;
+                case 'jpg':
+                    $completionProbability += 0.1;
+                    break;
+            }
+        }
+        return $completionProbability >= 0.8;
     }
 
-    private function isNameInvalid(string $possibleDesignName, array $unsuccessfulSearchTerms)
+    private function areMostVectorFilesPresent(array $extensions): bool
     {
-        $result =
-            strlen(trim($possibleDesignName)) <= 2 ||
-            strpos(trim($possibleDesignName), 'img') === 0 ||
-            strpos(trim($possibleDesignName), 'image') === 0 ||
-            strpos(trim($possibleDesignName), 'reminder') === 0 ||
-            strpos(trim($possibleDesignName), 'as we discussed') !== false ||
-            strpos(trim($possibleDesignName), 'invoice') === 0 ||
-            in_array(trim($possibleDesignName), $unsuccessfulSearchTerms);
-
-        return $result;
+        $completionProbability = 0;
+        foreach ($extensions as $extension) {
+            switch ($extension) {
+                case 'svg':
+                    $completionProbability += 0.25;
+                    break;
+                case 'ai':
+                    $completionProbability += 0.2;
+                    break;
+                case 'cdr':
+                    $completionProbability += 0.3;
+                    break;
+                case 'pdf':
+                    $completionProbability += 0.15;
+                    break;
+                case 'jpg':
+                    $completionProbability += 0.1;
+                    break;
+            }
+        }
+        return $completionProbability >= 0.75;
     }
 
     public function readLabels()
@@ -820,64 +995,6 @@ class GmailClientHelper
         return $this->service->users_labels->create('me', $newLabel);
     }
 
-    protected function listMessages(string $userId, string $query, bool $listThreads = false)
-    {
-        $pageToken = null;
-        $messages = [];
-        $opt_param = [];
-        do {
-            try {
-                if ($pageToken) {
-                    $opt_param['pageToken'] = $pageToken;
-                }
-                if ($query) {
-                    $opt_param['q'] = $query;
-                }
-                $opt_param['maxResults'] = 1000;
-                $response = $listThreads ?
-                    $this->service->users_threads->listUsersThreads($userId, $opt_param) :
-                    $this->service->users_messages->listUsersMessages($userId, $opt_param);
-
-                if ($listThreads) {
-                    if ($response->getThreads()) {
-                        $messages = $response->getThreads();
-                        $pageToken = $response->getNextPageToken();
-                    }
-
-                    continue;
-                }
-
-                if ($response->getMessages()) {
-                    $messages = $response->getMessages();
-                    $pageToken = $response->getNextPageToken();
-                }
-            } catch (Exception $e) {
-                error_log('An error occurred: ' . $e->getMessage());
-            }
-        } while ($pageToken);
-
-        return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
-    }
-
-    protected function isEmailFromKnownClient($currentSender, $clientEmails, $searchForId = false)
-    {
-        if (!$currentSender) {
-            return false;
-        }
-        $currentSender = strtolower($currentSender);
-        foreach ($clientEmails as $id => $email) {
-            if (is_array($email)) {
-                if (in_array($currentSender, $email)) {
-                    return $searchForId ? $id : true;
-                }
-            }
-            if ($currentSender === $email) {
-                return $searchForId ? $id : true;
-            }
-        }
-        return false;
-    }
-
     public function getUnprocessedEmailIds($currentEmailIds)
     {
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
@@ -891,132 +1008,15 @@ class GmailClientHelper
         return array_diff($currentEmailIds, $processedEmailsThisMonth);
     }
 
-    private function getCurrentSender($header)
+    private function extractImgSources(string $html)
     {
-        $currentSender = $this->getHeader($header, 'From');
-        $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
-        if ($nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail) {
-            $currentSender = $this->getHeader($header, 'To');
-            if (is_null($currentSender) || strlen($currentSender) < 2) {
-                $currentSender = $this->getHeader($header, 'Cc');
-            }
-            $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
-        }
-        return $nameAndEmailAddress;
-    }
+        preg_match_all('/(<img src=".*?")/', $html, $imgTags);
 
-    private function isEmailFromMe($header): bool
-    {
-        $currentSender = $this->getHeader($header, 'From');
-        $nameAndEmailAddress = $this->extractEmailAddressAndNameFromHeader($currentSender);
-
-        return $nameAndEmailAddress['email'] == $this->currentAuthenticatedUserEmail;
-    }
-
-    private function extractEmailAddressAndNameFromHeader(string $headerEmail = null)
-    {
-        $data = ['name' => null, 'email' => null];
-        if (!$headerEmail) {
-            return $data;
-        }
-        if (preg_match_all('/<(.*?)>/', $headerEmail, $matches)) {
-            $data['name'] = strtok($headerEmail, '<');
-            $data['email'] = reset($matches[1]);
-        }
-        return $data;
-    }
-
-    private function getHeader($headers, $name)
-    {
-        foreach ($headers as $header) {
-            if ($header['name'] == $name) {
-                return $header['value'];
-            }
-        }
-    }
-
-    private function getMessage($messageId, string $userId = null)
-    {
-        try {
-            $userId = $userId ?? 'me';
-
-            return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
-            // echo 'Message with ID: '.$message->getId().' retrieved.';
-        } catch (Exception $e) {
-            error_log('An error occurred: ' . $e->getMessage());
+        if (!$imgTags) {
             return false;
         }
-    }
 
-    public function getThread(string $threadId, string $userId = null)
-    {
-        try {
-            $userId = $userId ?? 'me';
-
-            return $this->service->users_threads->get($userId, $threadId);
-            // echo 'Message with ID: '.$message->getId().' retrieved.';
-        } catch (Exception $e) {
-            echo 'An error occurred: ' . $e->getMessage();
-        }
-    }
-
-    private function decodeBody($encoded)
-    {
-        $sanitizedData = strtr($encoded, '-_', '+/');
-
-        return base64_decode($sanitizedData);
-    }
-
-    private function msg_body_recursive($part)
-    {
-        if ('text/html' == $part->mimeType) {
-            return ['html' => $this->decodeBody($part->body->data)];
-        }
-        if ('text/plain' == $part->mimeType) {
-            return ['plain' => $this->decodeBody($part->body->data)];
-        }
-        if ($part->parts) {
-            $return = [];
-            foreach ($part->parts as $sub_part) {
-                $result = $this->msg_body_recursive($sub_part);
-                $return = array_merge($return, $result);
-                if (array_key_exists('html', $return)) {
-                    break;
-                }
-            }
-
-            return $return;
-        }
-
-        return [];
-    }
-
-    private function getAttachments($messageId, $parts, bool $includeContent = false)
-    {
-        $attachments = [];
-        foreach ($parts as $index => $part) {
-            if (!empty($part->body->attachmentId)) {
-                $attachments[$index] = [
-                    'filename' => $part->filename
-                ];
-                if ($includeContent) {
-                    $attachment = $this->service->users_messages_attachments->get('me', $messageId, $part->body->attachmentId);
-                    $attachments[$index]['mimeType'] = $part->mimeType;
-                    $attachments[$index]['size'] = $attachment->size;
-                    $attachments[$index]['data'] = strtr($attachment->data, '-_', '+/');
-                }
-            } elseif (!empty($part->parts)) {
-                $attachments = array_merge($attachments, $this->getAttachments($messageId, $part->parts, $includeContent));
-            }
-        }
-
-        return $attachments;
-    }
-
-    private function msg_body($msg)
-    {
-        $body = $this->msg_body_recursive($msg->payload);
-
-        return array_key_exists('html', $body) ? $body['html'] : $body['plain'];
+        $result = new RecursiveIteratorIterator(new RecursiveArrayIterator($imgTags));
+        return array_unique(iterator_to_array($result));
     }
 }

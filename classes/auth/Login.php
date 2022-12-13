@@ -200,6 +200,30 @@ class Login
         }
     }
 
+    private function pass_reset_email($selector, $token)
+    {
+        $company = new Company(0);
+        $gmail = new GmailAuthenticator($company);
+        $gmail = $gmail->getThreadsHelper();
+
+        $resetData = "?selector=$selector&token=$token";
+        $url = "https://doc.threadtapes.com/resetPassword" . rawurlencode($resetData);
+        $send = $gmail->sendEmail(
+            ['name' => $this->username, 'email' => $this->resetRequestEmail],
+            'Password Reset Request',
+            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>$url"
+        );
+
+        if (reset($send->labelIds) === 'SENT') {
+            http_response_code(200);
+            echo 'email sent to ' . $this->username;
+            return true;
+        } else {
+            http_response_code(500);
+            return false;
+        }
+    }
+
     public function resend_forgot_request($email)
     {
         try {
@@ -255,29 +279,5 @@ class Login
     private function can_reset_password(string $selector, string $token)
     {
         return $this->auth->canResetPasswordOrThrow($selector, $token);
-    }
-
-    private function pass_reset_email($selector, $token)
-    {
-        $company = new Company(0);
-        $gmail = new GmailAuthenticator($company);
-        $gmail = $gmail->getThreadsHelper();
-
-        $resetData = "?selector=$selector&token=$token";
-        $url = "https://doc.threadtapes.com/resetPassword" . rawurlencode($resetData);
-        $send = $gmail->sendEmail(
-            ['name' => $this->username, 'email' => $this->resetRequestEmail],
-            'Password Reset Request',
-            "Hello, you requested a password change event recently on DISIGN-DOC. Copy below link in your browser to reset your password. <br>$url"
-        );
-
-        if (reset($send->labelIds) === 'SENT') {
-            http_response_code(200);
-            echo 'email sent to ' . $this->username;
-            return true;
-        } else {
-            http_response_code(500);
-            return false;
-        }
     }
 }
