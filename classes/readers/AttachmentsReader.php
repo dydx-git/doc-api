@@ -23,21 +23,17 @@ class AttachmentsReader extends Reader
         foreach ($subDirs as $dir) {
             $pathArray = explode("/", $dir);
             $uuid = end($pathArray);
-            $data[$uuid] = $this->Read($folderName . DIRECTORY_SEPARATOR . $uuid, $attachmentNames);
+            $data[$uuid] = $this->read($folderName . DIRECTORY_SEPARATOR . $uuid, $attachmentNames);
         }
 
         return $data;
     }
 
-    public function Read(string $folderName = null, array $attachmentNames = [], bool $thumbnailsOnly = false): array
+    public function read(string $folderName = null, array $attachmentNames = [], bool $thumbnailsOnly = false): array
     {
-        if (!$folderName) {
-            return [];
-        }
         $data = [];
-        $uploadDirectory = $this->uploadDirectory . DIRECTORY_SEPARATOR . $folderName;
+        $uploadDirectory = $this->uploadDirectory . ($folderName ? DIRECTORY_SEPARATOR . $folderName : "");
         if (!file_exists($uploadDirectory)) {
-            http_response_code(404);
             return $data;
         }
         $speller = new SpellChecker();
