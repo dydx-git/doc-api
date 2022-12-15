@@ -113,7 +113,7 @@ class CalculationHelper
 
         $interval = $baseDate->diff($headDate);
 
-        $result = ($interval->format('%y') * 12) + $interval->format('%m');
+        $result = ($interval->format('%y') * 12) + (int)$interval->format('%m');
         return $result == 0 ? 1 : (int)$result;
     }
 
@@ -126,7 +126,7 @@ class CalculationHelper
     {
         $seconds = date("H", strtotime($timeString)) * 60 * 60;
         $seconds += date("i", strtotime($timeString)) * 60;
-        $seconds += date("s", strtotime($timeString));
+        $seconds += (int)date("s", strtotime($timeString));
 
         return (int)$seconds;
     }

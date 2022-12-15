@@ -4,8 +4,8 @@ namespace Controller;
 
 use DateTime;
 use enums\Company;
-use InvoiceSender;
 use InvoiceReminder;
+use InvoiceSender;
 use Mailer\ThankYouMailer;
 use Readers\InvoicesReader;
 

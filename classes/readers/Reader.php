@@ -3,9 +3,9 @@
 namespace Readers;
 
 use DatabaseConnector;
-use PDO;
 use DateTime;
 use Medoo\Medoo;
+use PDO;
 
 abstract class Reader
 {
