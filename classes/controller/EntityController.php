@@ -12,7 +12,7 @@ class EntityController extends Controller
     {
         if (!$includeDetails) {
             $entitiesReader = new EntitiesReader();
-            $result = $entitiesReader->Read($name);
+            $result = $entitiesReader->read($name);
 
             echo json_encode($result);
             return true;
@@ -21,7 +21,7 @@ class EntityController extends Controller
         switch ($name) {
             case 'vendor':
                 $vendorsReader = new VendorsReader();
-                $result = $vendorsReader->Read(true);
+                $result = $vendorsReader->read(true);
                 echo json_encode($result);
                 break;
             case 'client':

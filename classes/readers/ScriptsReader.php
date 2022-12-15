@@ -8,7 +8,7 @@ use Utilities\SmartContentReader;
 
 class ScriptsReader extends Reader
 {
-    public function Read(int $id = null): array
+    public function read(int $id = null): array
     {
         $auth = new Login();
         $employeeId = $auth->getCurrentEmployeeId();

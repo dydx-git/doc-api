@@ -21,7 +21,7 @@ class LeadsWriter extends Writer
         $now = new DateTime();
 
         $reader = new LeadsReader();
-        $leadsRecent = $reader->Read($pageNum, [
+        $leadsRecent = $reader->read($pageNum, [
             new DateTime('-2 hours'),
             new DateTime()
         ]);

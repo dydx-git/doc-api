@@ -41,8 +41,8 @@ class OrderController extends Controller
 
         if (array_key_exists('doUpdate', $post) && (bool) $post['doUpdate']) {
             $result = ('all' == $id)
-                ? $ordersReader->Read(true)
-                : $ordersReader->Read(false);
+                ? $ordersReader->read(true)
+                : $ordersReader->read(false);
             $result ? http_response_code(200) : http_response_code(500);
             echo json_encode($result);
             return true;
@@ -60,8 +60,8 @@ class OrderController extends Controller
         }
 
         $result = ('all' == $id)
-            ? $ordersReader->Read(true)
-            : $ordersReader->Read(false);
+            ? $ordersReader->read(true)
+            : $ordersReader->read(false);
         $result ? http_response_code(200) : http_response_code(500);
         echo json_encode($result);
         return true;
@@ -108,7 +108,7 @@ class OrderController extends Controller
 
         $reader = new AttachmentsReader();
         $post['attachmentNames'] = array_unique($post['attachmentNames']);
-        $attachmentsAfterIORead = $reader->Read($post['uuid'], $post['attachmentNames']);
+        $attachmentsAfterIORead = $reader->read($post['uuid'], $post['attachmentNames']);
         if ($post['isOrderFetchedFromServer'] && count($attachmentsAfterIORead) < count($post['attachmentNames'])) {
             if ($post['companyid']) {
                 $company = new Company((int)$post['companyid']);
@@ -121,7 +121,7 @@ class OrderController extends Controller
             $gmail->writeMailAttachmentsToDisk([$post['uuid']], __DIR__ . "/../../.tmp", UserEmailProcessMode::EXCEPTME(), OrderSendDirection::BACKWARD(), false, false);
         }
 
-        $post['attachments'] = $reader->Read($post['uuid'], $post['attachmentNames']);
+        $post['attachments'] = $reader->read($post['uuid'], $post['attachmentNames']);
 
         $post["emailBody"] = $post["emailBody"] ?? "";
 

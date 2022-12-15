@@ -6,7 +6,7 @@ use enums\Company;
 
 class EntitiesReader extends Reader
 {
-    public function Read($entity = false, string $label = null): array
+    public function read($entity = false, string $label = null): array
     {
         $label = $label ?? 'name';
         $whereParamter = null;

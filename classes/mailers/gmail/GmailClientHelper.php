@@ -370,7 +370,7 @@ class GmailClientHelper
     private function createDraftAndSend(array $to, string $subject, string $messageText, array $attachment = null, $threadId = null, $messageId = null): Google_Service_Gmail_Message
     {
         $companiesReader = new CompaniesReader();
-        $companies = $companiesReader->Read(false);
+        $companies = $companiesReader->read(false);
         $company = $companies[$this->company->getValue()];
         $sender = new Address($company['email'], $company['name']);
 
@@ -757,7 +757,7 @@ class GmailClientHelper
 
         if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
             $companiesReader = new CompaniesReader();
-            $companies = $companiesReader->Read($onlyIncludeFronts = false);
+            $companies = $companiesReader->read($onlyIncludeFronts = false);
             $company = $companies[0]; // forward will always refer to alikhan
             if ($company['email'] !== $this->currentAuthenticatedUserEmail) {
                 throw new Exception("Forward direction can only be called through authenticated alikhan");

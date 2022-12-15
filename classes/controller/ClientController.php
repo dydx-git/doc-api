@@ -10,7 +10,7 @@ class ClientController extends Controller
     public function readAction($id = '', $idparent = '', $event = '')
     {
         $clientsReader = new ClientsReader();
-        echo json_encode($clientsReader->Read());
+        echo json_encode($clientsReader->read());
     }
 
     public function readMinimalAction($column1, $column2, $column3)

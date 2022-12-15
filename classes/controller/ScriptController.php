@@ -10,7 +10,7 @@ class ScriptController extends Controller
     public function readAction($id = null)
     {
         $reader = new ScriptsReader();
-        echo json_encode($reader->Read($id));
+        echo json_encode($reader->read($id));
     }
 
     public function createAction()

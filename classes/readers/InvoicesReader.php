@@ -10,7 +10,7 @@ use models\Invoice;
 
 class InvoicesReader extends Reader
 {
-    public function Read(Company $company = null, bool $pendingOnly = null): array
+    public function read(Company $company = null, bool $pendingOnly = null): array
     {
         $lastMonth = new DateTime('-1 month');
 

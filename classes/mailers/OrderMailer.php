@@ -119,7 +119,7 @@ class OrderMailer extends Mailer
         $clientData = reset($clientData);
 
         $companiesReader = new CompaniesReader();
-        $companiesbyId = $companiesReader->Read();
+        $companiesbyId = $companiesReader->read();
         $company = $companiesbyId[$clientData['companyid']];
 
         $htmlContent = $twig->render(

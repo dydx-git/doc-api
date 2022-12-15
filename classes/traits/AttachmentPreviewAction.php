@@ -11,7 +11,7 @@ trait AttachmentPreviewAction
             $reader->uploadDirectory = $uploadDirectory;
         }
 
-        $attachments = $reader->Read($uuid, [], true);
+        $attachments = $reader->read($uuid, [], true);
         echo json_encode($attachments);
 
         return true;

@@ -26,7 +26,7 @@ class PayrollReader extends Reader
         $this->date = $date;
     }
 
-    public function Read(): array
+    public function read(): array
     {
         ob_start();
 

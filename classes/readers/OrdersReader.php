@@ -14,7 +14,7 @@ use utilities\WorkTimeCalculator;
 
 class OrdersReader extends Reader
 {
-    public function Read(bool $showAllOrders = false): array
+    public function read(bool $showAllOrders = false): array
     {
         $whereParameters = [
             'date[<>]' => [(new DateTime('-40 days'))->format('Y-m-d H:i:s'), (new DateTime('+10 days'))->format('Y-m-d H:i:s')],

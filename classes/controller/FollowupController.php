@@ -20,7 +20,7 @@ class FollowupController extends Controller
     {
         $reader = new FollowupReader();
         if (!$clientid) {
-            $data = $reader->Read();
+            $data = $reader->read();
         } else {
             $data = $reader->ReadByClientId($clientid);
         }

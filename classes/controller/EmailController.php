@@ -32,7 +32,7 @@ class EmailController extends Controller
     public function readAction($id = null)
     {
         $templatesReader = new EmailTemplatesReader();
-        echo json_encode($templatesReader->Read($id), JSON_NUMERIC_CHECK);
+        echo json_encode($templatesReader->read($id), JSON_NUMERIC_CHECK);
     }
 
     public function uploadAction()

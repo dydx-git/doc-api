@@ -6,7 +6,7 @@ use Medoo\Medoo;
 
 class VendorsReader extends Reader
 {
-    public function Read(bool $includePendingItemsCount = false): array
+    public function read(bool $includePendingItemsCount = false): array
     {
         if ($includePendingItemsCount) {
             $data = $this->database->select(
@@ -43,6 +43,6 @@ class VendorsReader extends Reader
         }
 
         $reader = new EntitiesReader();
-        return $reader->Read('vendor');
+        return $reader->read('vendor');
     }
 }
