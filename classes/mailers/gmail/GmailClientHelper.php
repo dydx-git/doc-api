@@ -122,7 +122,7 @@ class GmailClientHelper
     }
 
     // if @param $allClientEmails is provided then only process for known clients
-    public function getMessageDetails(string $id, UserEmailProcessMode $processEmailsFrom, array $allClientEmails = [], bool $includeAttachments = false)
+    public function getMessageDetails(string $id, UserEmailProcessMode $processEmailsFrom, array $allClientEmails = [], bool $includeAttachments = false): bool|array
     {
         try {
             $msg = $this->getMessage($id);

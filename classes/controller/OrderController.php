@@ -28,7 +28,7 @@ class OrderController extends Controller
     use UploadAction;
     use AttachmentPreviewAction;
 
-    public function readAction($id = '', $idparent = '')
+    public function readAction($id = ''): bool
     {
         $ordersReader = new OrdersReader();
 
@@ -89,7 +89,7 @@ class OrderController extends Controller
         return count($pendingDesignsForApproval);
     }
 
-    public function createAndEmailAction()
+    public function createAndEmailAction(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
         if (!$post) {
@@ -133,7 +133,7 @@ class OrderController extends Controller
         return $mailer->send(OrderSendDirection::FORWARD()->getValue(), $post);
     }
 
-    public function markCompleteAndEmailAction(array $post = null)
+    public function markCompleteAndEmailAction(array $post = null): bool
     {
         if (!$post) {
             $post = json_decode(file_get_contents('php://input'), true);
@@ -179,7 +179,7 @@ class OrderController extends Controller
         return $mailer->send(OrderSendDirection::BACKWARD()->getValue(), $post);
     }
 
-    public function handleOrderNotesAction()
+    public function handleOrderNotesAction(): bool
     {
         $post = json_decode(file_get_contents('php://input'), true);
         if (!$post || !$post['notes']) {
