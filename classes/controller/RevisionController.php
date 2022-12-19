@@ -7,6 +7,7 @@ use enums\Company;
 use enums\UserEmailProcessMode;
 use GmailAuthenticator;
 use Readers\AttachmentsReader;
+use Soundasleep\Html2Text;
 use Throwable;
 use UploadAction;
 use Writers\OrdersWriter;
@@ -15,7 +16,7 @@ class RevisionController extends Controller
 {
     use UploadAction;
 
-    public function createAction(array $post = null, bool $sendEmail = null)
+    public function createAction(array $post = null, bool $sendEmail = null): bool
     {
         if (!$post) {
             $post = json_decode(file_get_contents('php://input'), true);
@@ -92,11 +93,11 @@ class RevisionController extends Controller
         }
 
         $result = $this->database->insert('revision', [
-            'description' => $post['desc'],
+            'description' => Html2Text::convert($post['desc']),
             'date' => (new DateTime())->format('Y-m-d H:i:s'),
             'designid' => $orderId,
             'fwd_msgid' => $lastMessageId
-        ])->rowCount() !== 0 ? true : false;
+        ])->rowCount() !== 0;
 
 
         $writer = new OrdersWriter();
@@ -105,6 +106,7 @@ class RevisionController extends Controller
 
         $result ? http_response_code(201) : http_response_code(500);
         echo json_encode($result);
+        return $result;
     }
 
     public function uploadAction()
@@ -152,13 +154,13 @@ class RevisionController extends Controller
         ]);
     }
 
-    public function markRevisionCompleteAction($designId)
+    public function markRevisionCompleteAction($designId): bool
     {
         return $this->database->query(
             "UPDATE `revision` SET `status` = 1 WHERE `designid` = :id ORDER BY id DESC LIMIT 1",
             [
                 ':id' => $designId
             ]
-        )->rowCount() !== 0 ? true : false;
+        )->rowCount() !== 0;
     }
 }
