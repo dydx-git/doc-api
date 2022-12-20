@@ -42,6 +42,20 @@ class WorkTimeCalculator
         return new DateTime('-1 month');
     }
 
+    public static function getStartAndEndDateForWeek(int $weekAgo = 1): array
+    {
+        $weekAgo -= 1;
+        $date = new DateTime("-$weekAgo weeks");
+        $day = $date->format('N');
+        $current = (int)$day + 7;
+        $daysToSunday = 7 - $current;
+        $daysFromMonday = $current - 1;
+        $sunday = (new DateTime('@' . $date->getTimestamp()))->modify("{$daysToSunday} Days");
+        $monday = (new DateTime('@' . $date->getTimestamp()))->modify("- {$daysFromMonday} Days");
+
+        return ['baseTime' => $monday, 'endTime' => $sunday];
+    }
+
     public static function getStartAndEndDateForMonth(string $monthFromNow = '-1', $monthThresholdDate = 5)
     {
         $now = new DateTime();

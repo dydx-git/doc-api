@@ -21,17 +21,12 @@ class Comparator
         ]);
     }
 
-    public function getEmployeeTopClientsLastWeek(): array
+    public function getEmployeeTopClients(int $weekAgo): array
     {
         $auth = new Login();
 
         $employeeId = $auth->getCurrentEmployeeId();
-
-        $current = Date('N') + 7;
-        $daysToSunday = 7 - $current;
-        $daysFromMonday = $current - 1;
-        $sunday = new DateTime(Date('Y-m-d', StrToTime("{$daysToSunday} Days")));
-        $monday = new DateTime(Date('Y-m-d', StrToTime("- {$daysFromMonday} Days")));
+        $week = WorkTimeCalculator::getStartAndEndDateForWeek($weekAgo);
 
         return $this->database->select(
             'design',
@@ -45,8 +40,8 @@ class Comparator
             ],
             [
                 'design.date[<>]' => [
-                    $monday->format('Y-m-d H:i:s'),
-                    $sunday->format('Y-m-d H:i:s')
+                    $week['baseTime']->format('Y-m-d H:i:s'),
+                    $week['endTime']->format('Y-m-d H:i:s')
                 ],
                 'employee.id' => $employeeId,
                 'GROUP' => 'clientid',
@@ -75,7 +70,9 @@ class Comparator
             Medoo::raw(
                 'WHERE
                 employee.id = :userid
-                GROUP BY YEARWEEK(`date`) ORDER BY `week` DESC LIMIT 5',
+                GROUP BY YEARWEEK(`date`) 
+                HAVING `count` > 1
+                ORDER BY `week` DESC LIMIT 6',
                 [
                     ':userid' => $employeeId
                 ]
@@ -154,7 +151,7 @@ class Comparator
         return $lastWeeksDesigns - $weekBeforeLastWeeksDesigns;
     }
 
-    public function getVendorSpecificSummary($vendorid, DateTime $forMonth)
+    public function getVendorSpecificSummary($vendorid, DateTime $forMonth): array
     {
         $designCount = CalculationHelper::sumLeftChestAndFullback($forMonth, $vendorid);
 
@@ -204,7 +201,6 @@ class Comparator
     public function getEmployeeNewClients(int $month = -1, int $monthThreshold = 5): array
     {
         $auth = new Login();
-        $currentUser = $auth->get_username();
         $employeeId = $auth->getCurrentEmployeeId();
         $employeeId = $auth->isUserAdmin() ? null : $employeeId;
         $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth($month, $monthThreshold);
@@ -246,7 +242,7 @@ class Comparator
 
         $maxClientCount = max(array_column($newClientCountByEmployee, 'count'));
 
-        if ($maxClientCount === 0) {
+        if ($maxClientCount == 0) {
             return []; // this indicates that there were no high counts
         }
 

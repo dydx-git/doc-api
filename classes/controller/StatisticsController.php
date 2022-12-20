@@ -321,10 +321,10 @@ class StatisticsController extends Controller
         echo json_encode(WorkTimeCalculator::getWorkingDays($firstDay, $lastDay));
     }
 
-    public function topClientsOfEmployeeAction()
+    public function topClientsOfEmployeeAction(string $weekAgo)
     {
         $comparator = new Comparator();
-        $data = $comparator->getEmployeeTopClientsLastWeek();
+        $data = $comparator->getEmployeeTopClients((int)$weekAgo);
 
         $result['label'] = array_column($data, 'name');
         $result['data'] = array_column($data, 'count');
@@ -346,8 +346,8 @@ class StatisticsController extends Controller
         );
 
         foreach ($data as $key => $value) {
-            $data[$key]['week'] = ($weekStart->setISODate(substr($value['week'], 0, 4), substr($value['week'], -2)))->format('d M - ');
-            $data[$key]['week'] .= ($weekStart->modify('+7 days'))->format('d M');
+            $weekDates = $weekStart->setISODate(substr($value['week'], 0, 4), substr($value['week'], -2));
+            $data[$key]['week'] = $weekDates->format('d M   —');
         }
 
         $result['label'] = array_column($data, 'week');
