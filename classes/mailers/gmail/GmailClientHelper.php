@@ -164,7 +164,7 @@ class GmailClientHelper
         $emails['date'] = $this->getHeader($headers, 'Date');
         // $emails['img'] = $this->extractImgSources($msgHtml);
         $subject = $this->getHeader($headers, 'Subject');
-        $emails['subject'] = $this->getHeader($headers, 'Subject');
+        $emails['subject'] = $subject;
         $emails['designName'][] = $this->speller->check(ucwords($subject));
         $attachments = $this->getAttachments($id, $msg->getPayload()->parts, $includeAttachments);
         $emails['attachments'] = $attachments;

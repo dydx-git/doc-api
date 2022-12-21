@@ -157,6 +157,8 @@ class FollowupWriter extends Writer
 
         foreach ($lastActualEmailed as $msg) {
             try {
+                if (!$msg || !$msg['subject'])
+                    continue;
                 $this->database->insert(
                     'email_log',
                     [
