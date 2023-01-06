@@ -205,7 +205,7 @@ class PayrollReader extends Reader
         }
         $data = reset($data);
         $data['usdRate'] = $this->getRateByMonth();
-        $data['invoiceRevenue'] = $this->InvoiceRevenue($this->date, true);
+        $data['invoiceRevenue'] = $this->InvoiceRevenue(true);
         $data['basicPay'] = $this->BasicPay();
         $data['saved'] = true;
 
