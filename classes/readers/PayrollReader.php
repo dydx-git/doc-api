@@ -119,7 +119,7 @@ class PayrollReader extends Reader
         $diff = $now->diff($this->date);
         $monthDiff = (($diff->y) * 12) + ($diff->m);
         $ordersReader = new OrdersReader();
-        $patchOrders = $ordersReader->readPatchOrdersByEmployee($employeeId, WorkTimeCalculator::getStartAndEndDateForMonth(0 - $monthDiff));
+        $patchOrders = $ordersReader->readPatchOrdersByEmployee($employeeId, WorkTimeCalculator::getStartAndEndDateForMonth(0 - $monthDiff, 30));
         $patchOrdersByClientId = [];
 
         foreach ($patchOrders as $patchOrder) {
