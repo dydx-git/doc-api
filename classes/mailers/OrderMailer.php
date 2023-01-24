@@ -155,17 +155,14 @@ class OrderMailer extends Mailer
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
                 $updatingBoolColumn = 'fwd_sent';
                 $updatingDataColumn = 'fwd_threadid';
-                $updatingTimeColumn = 'fwd_time';
             } else {
                 $updatingBoolColumn = 'bwd_sent';
                 $updatingDataColumn = 'bwd_threadid';
-                $updatingTimeColumn = 'bwd_time';
             }
             $this->database->update(
                 'design',
                 [
                     $updatingBoolColumn => OrderSendStatus::SENT()->getValue(),
-                    $updatingDataColumn => $send->getThreadId(),
                     'ssc' => OrderStatus::PENDING()->getValue(),
                     $updatingTimeColumn => (new DateTime())->format("Y-m-d H:i:s")
                 ],
