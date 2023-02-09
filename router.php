@@ -54,6 +54,7 @@ if (isset($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'])) {
 
             case '/email/collectGmailMessages':
                 $emailController->collectGmailMessagesAction() ? http_response_code(202) : http_response_code(206);
+                $emailController->labelUnRepliedEmails();
                 (new \Controller\FollowupController())->writeTrackedClientsContactHistoryAction() ? http_response_code(202) : http_response_code(206);
                 die();
 
@@ -156,7 +157,6 @@ if (!isset($_SESSION['ipAddress'], $_SESSION['created']) && $_SERVER["REQUEST_ME
 $authenticator = new Login();
 if ((!isset($post['username']) || !isset($post['password']) || !in_array($_SERVER['REQUEST_URI'], ["/user/login", "/user/forgotPassword", "/user/resetPassword"])) && !$authenticator->isUserLoggedIn()) {
     echo json_encode(false);
-    return false;
     die();
 }
 

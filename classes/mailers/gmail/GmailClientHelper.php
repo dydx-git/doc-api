@@ -4,6 +4,7 @@ use enums\Company;
 use enums\OrderSendDirection;
 use enums\OrderStatus;
 use enums\UserEmailProcessMode;
+use Google\Service\Gmail\LabelColor;
 use GuzzleHttp\Exception\RequestException;
 use Medoo\Medoo;
 use Readers\ClientsReader;
@@ -54,7 +55,10 @@ class GmailClientHelper
 
         $messageIds = array_keys($messageIdsThreads);
 
-        return $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME());
+        $clientsReader = new ClientsReader();
+        $clientEmails = $clientsReader->getAllEmails();
+
+        return $this->getMultipleMessagesDetails($messageIds, UserEmailProcessMode::EXCEPTME(), $clientEmails);
     }
 
     protected function listMessages(string $userId, string $query, bool $listThreads = false)
@@ -96,12 +100,12 @@ class GmailClientHelper
         return $listThreads ? array_column($messages, 'id') : array_column($messages, 'threadId', 'id');
     }
 
-    private function getMessage($messageId, string $userId = null)
+    protected function getMessage($messageId, string $userId = null)
     {
         try {
             $userId = $userId ?? 'me';
 
-            return $this->service->users_messages->get($userId, $messageId, ['fields' => 'payload']);
+            return $this->service->users_messages->get($userId, $messageId, ['fields' => 'id,threadId,payload']);
             // echo 'Message with ID: '.$message->getId().' retrieved.';
         } catch (Exception $e) {
             error_log('An error occurred: ' . $e->getMessage());
@@ -118,7 +122,7 @@ class GmailClientHelper
             $emails[] = $this->getMessageDetails($id, $processEmailsFrom, $clientEmails, $includeAttachments);
         }
 
-        return $emails;
+        return array_filter($emails);
     }
 
     // if @param $allClientEmails is provided then only process for known clients
@@ -126,13 +130,13 @@ class GmailClientHelper
     {
         try {
             $msg = $this->getMessage($id);
+            $headers = $msg->getPayload()->getHeaders();
         } catch (RequestException $th) {
             return false;
         }
         if (!$msg) {
             return false;
         }
-        $headers = $msg->getPayload()->getHeaders();
 
         if ($processEmailsFrom->getValue() === UserEmailProcessMode::ONLYME()->getValue() && !$this->isEmailFromMe($headers)) {
             return false;
@@ -160,6 +164,7 @@ class GmailClientHelper
         //     $emails['bodyHtml'] = $msgHtml;
         // }
         $emails['email'] = $currentSender;
+        $emails['threadId'] = $msg->getThreadId();
         $emails['body'] = $this->msg_body($msg);
         $emails['date'] = $this->getHeader($headers, 'Date');
         // $emails['img'] = $this->extractImgSources($msgHtml);
@@ -311,7 +316,7 @@ class GmailClientHelper
         return $inboxIdsThreads;
     }
 
-    public function readAllWithinARange(array $dateRange = [])
+    public function readAllWithinARange(array $dateRange = [], bool $getSent = true)
     {
         if (!$dateRange) {
             $dateRange = WorkTimeCalculator::getStartAndEndDateForMonth();
@@ -323,10 +328,13 @@ class GmailClientHelper
             'me',
             "is:inbox after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
         );
-        $sentIdsThreads = $this->listIds(
-            'me',
-            "is:sent after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
-        );
+        if ($getSent)
+            $sentIdsThreads = $this->listIds(
+                'me',
+                "is:sent after:{$dateRange['baseTime']->format('Y/n/j')} AND before:{$dateRange['endTime']->format('Y/n/j')}"
+            );
+        else
+            $sentIdsThreads = [];
 
         return array_merge($inboxIdsThreads, $sentIdsThreads);
     }
@@ -525,6 +533,13 @@ class GmailClientHelper
     {
         $request = new Google_Service_Gmail_ModifyThreadRequest();
         $request->setRemoveLabelIds(array("UNREAD"));
+        return $this->service->users_threads->modify('me', $threadId, $request);
+    }
+
+    public function markThreadAsUnRead(string $threadId)
+    {
+        $request = new Google_Service_Gmail_ModifyThreadRequest();
+        $request->setAddLabelIds(array("UNREAD"));
         return $this->service->users_threads->modify('me', $threadId, $request);
     }
 
@@ -992,6 +1007,49 @@ class GmailClientHelper
         $newLabel->setLabelListVisibility('labelShow');
         $newLabel->setMessageListVisibility('show');
         $newLabel->setName('unmatched: ' . (WorkTimeCalculator::getStartAndEndDateForMonth()['baseTime'])->format('M Y'));
+        return $this->service->users_labels->create('me', $newLabel);
+    }
+
+    public function deleteOldUnmatchedLabels()
+    {
+        $counter = 16;
+
+        $labelsOnGmail = $this->readLabels();
+
+        for ($i=1; $i<=$counter; $i++) {
+            $date = new DateTime("-$i month");
+            $name = 'unmatched: ' . $date->format('M Y');
+            $labelId = array_search($name, $labelsOnGmail);
+            if (!$labelId) continue;
+
+            try {
+                $this->service->users_labels->delete('me', $labelId);
+            } catch (Exception $e) {
+                // pass
+            }
+        }
+
+
+    }
+
+    public function createNotRepliedLabel()
+    {
+        $newLabel = new Google_Service_Gmail_Label();
+        $newLabel->setLabelListVisibility('labelShowIfUnread');
+        $newLabel->setMessageListVisibility('hide');
+        $color = new LabelColor();
+        $color->setTextColor("#8e63ce");
+        $color->setBackgroundColor("#e07798");
+        $newLabel->setColor($color);
+        $name = 'Not Replied';
+        $newLabel->setName($name);
+        $labelsData = $this->readLabels();
+        $relevantLabelId = array_search($name, $labelsData);
+        try {
+            $this->service->users_labels->delete('me', $relevantLabelId);
+        } catch (Exception $e) {
+            // pass
+        }
         return $this->service->users_labels->create('me', $newLabel);
     }
 

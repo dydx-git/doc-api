@@ -45,6 +45,30 @@ class GmailThreadsHelper extends GmailClientHelper
         return $this->database->query($query, $dataParameters)->rowCount() !== 0 ? true : false;
     }
 
+    public function readUnRepliedEmails(string $timeRangeFromNow = '-1 week') : array
+    {
+        $endTime = new DateTime('+1 day');
+        $baseTime = new DateTime('+1 day');
+        $baseTime = $baseTime->modify($timeRangeFromNow);
+        $relevantThreadIds = $this->readAllWithinARange(['baseTime' => $baseTime, 'endTime' => $endTime], false);
+
+        $unRepliedThreadIds = [];
+        $clientsReader = new ClientsReader();
+        $clientEmails = $clientsReader->getAllEmails();
+
+        foreach ($relevantThreadIds as $threadId) {
+            $msgId = $this->getThreadLastMessageId($threadId);
+            if (!$msgId) continue;
+
+            $msg = $this->getMessageDetails($msgId, UserEmailProcessMode::EXCEPTME(), $clientEmails);
+
+            if ($msg)
+                $unRepliedThreadIds[] = $threadId;
+        }
+
+        return array_unique($unRepliedThreadIds);
+    }
+
     public function getClientLastEmailedDetails(string $emails, int $count = 1)
     {
         $clientEmail = ClientsReader::parseMultipleEmails($emails);

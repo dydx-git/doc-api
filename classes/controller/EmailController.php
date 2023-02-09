@@ -12,6 +12,7 @@ use GmailAuthenticator;
 use Mailer\EmailTemplateMailer;
 use Medoo\Medoo;
 use Readers\ClientsReader;
+use Readers\CompaniesReader;
 use Readers\EmailTemplatesReader;
 use Readers\OrdersReader;
 use ReminderMailer;
@@ -159,6 +160,24 @@ class EmailController extends Controller
         $gmail = $gmail->getThreadsHelper();
 
         return $gmail->savePendingMailAttachments(OrderSendDirection::FORWARD(), __DIR__ . "/../../.tmp");
+    }
+
+    public function labelUnRepliedEmails()
+    {
+        $reader = new CompaniesReader();
+        $companyIds = array_column($reader->read(), 'id');
+
+        foreach ($companyIds as $companyId) {
+            $company = new Company((int)$companyId);
+            $gmail = new GmailAuthenticator($company);
+            $gmail = $gmail->getThreadsHelper();
+            $threadIds = $gmail->readUnRepliedEmails();
+            $label = $gmail->createNotRepliedLabel();
+            foreach ($threadIds as $threadId) {
+                $gmail->addLabel($label->getId(), $threadId);
+                $gmail->markThreadAsUnRead($threadId);
+            }
+        }
     }
 
     public function sendRushOrdersReminder()
