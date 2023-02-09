@@ -27,7 +27,7 @@ class OrderMailer extends Mailer
         $send = null;
         try {
             if ($direction->getValue() === OrderSendDirection::FORWARD()->getValue()) {
-                $vendorData = $this->database->select('vendor', ['email', 'name'], ['id' => $data['vendorid']]);
+                $vendorData = $this->database->select('vendor', ['email', 'name', 'deptid'], ['id' => $data['vendorid']]);
                 $vendorData = reset($vendorData);
                 $clientData = $this->database->select('client', ['order_notes(notes)'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
@@ -46,6 +46,16 @@ class OrderMailer extends Mailer
                     $data['emailBody'],
                     $data['attachments']
                 );
+
+                $this->saveForClassification(
+                    $data['bwd_threadid'],
+                    $data['uuid'],
+                    $vendorData['deptid'],
+                    [
+                        'body' => $data['emailBody'],
+                        'attachments' => $data['attachments'],
+                        'subject' => $data['emailSubject'] ?? "Unknown/null"
+                    ]);
             } else {
                 $clientData = $this->database->select('client', ['name', 'email', 'companyid'], ['id' => $data['clientid']]);
                 $clientData = reset($clientData);
@@ -164,7 +174,7 @@ class OrderMailer extends Mailer
                 [
                     $updatingBoolColumn => OrderSendStatus::SENT()->getValue(),
                     'ssc' => OrderStatus::PENDING()->getValue(),
-                    $updatingTimeColumn => (new DateTime())->format("Y-m-d H:i:s")
+                    $updatingDataColumn => (new DateTime())->format("Y-m-d H:i:s")
                 ],
                 ['id' => $id]
             );
@@ -173,5 +183,17 @@ class OrderMailer extends Mailer
         }
         http_response_code(500);
         return false;
+    }
+
+    public function saveForClassification(string $threadId, string $msgId, int $deptId, array $emailData)
+    {
+        $this->database->insert('email_class', [
+            'thread_id' => $threadId,
+            'msg_id' => $msgId,
+            'dept_id' => $deptId,
+            'subject' => $emailData['subject'],
+            'msg_body' => $emailData['body'],
+            'attachments' => implode(", ", array_column($emailData['attachments'], 'name'))
+        ]);
     }
 }
