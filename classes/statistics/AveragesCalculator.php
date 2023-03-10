@@ -91,8 +91,12 @@ class AveragesCalculator
             $groupedByDay[$day][] = $callType;
         }
         $callTypeCount = array_map("array_count_values", $groupedByDay);
-        $validCallsData = array_column($callTypeCount, "valid");
-        $invalidCallsData = array_column($callTypeCount, "invalid");
+        $validCallsData = [];
+        $invalidCallsData = [];
+        foreach ($callTypeCount as $day => $callType) {
+            $validCallsData[] = array_key_exists("valid", $callType) ? $callType["valid"] : 0;
+            $invalidCallsData[] = array_key_exists("invalid", $callType) ? $callType["invalid"] : 0;
+        }
         $result["validCallCount"] = array_sum($validCallsData);
         $result["invalidCallCount"] = array_sum(array_column($callTypeCount, "invalid"));
         $result["avgCallsPerDay"] = count($groupedByDay) ? $result["validCallCount"] / count($groupedByDay) : 0;
