@@ -823,6 +823,7 @@ class GmailClientHelper
                         continue;
                     }
                     $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 'w');
+                    if (!$target) continue;
                     $saved = $attachment['data'] ? (fwrite($target, base64_decode($attachment['data'])) ? true : false) : false;
                     fclose($target);
                     $result[] = $saved;
