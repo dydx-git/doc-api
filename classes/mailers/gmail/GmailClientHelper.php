@@ -22,6 +22,7 @@ class GmailClientHelper
     protected SpellChecker $speller;
     protected Company $company;
     protected Medoo $database;
+    protected string $currentAuthenticatedUserEmail;
 
     public function __construct(Google_Client $client, Company $company)
     {

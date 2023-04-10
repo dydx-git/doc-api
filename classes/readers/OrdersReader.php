@@ -401,9 +401,9 @@ class OrdersReader extends Reader
                     if (is_null($revisionStatus) || $revisionStatus == OrderStatus::DONE()->getValue()) {
                         $design['statusInfo'] = ($hoursPassed > 24) ? 'Overdue' : 'Pending';
                         if (isset($design['rush'])) {
-                            if ($design['rush'] == OrderStatus::RUSH()) {
+                            if ($design['rush'] == OrderStatus::RUSH()->getValue()) {
                                 $design['statusInfo'] = 'Rush';
-                            } elseif ($design['rush'] == OrderStatus::SUPERRUSH()) {
+                            } elseif ($design['rush'] == OrderStatus::SUPERRUSH()->getValue()) {
                                 $design['statusInfo'] = 'Super Rush';
                             }
                         }
@@ -418,7 +418,7 @@ class OrdersReader extends Reader
             $design['combinedStatus'] = $combinedStatus;
 
             // this might cause overwriting when order is incomplete but a revision is already in order
-            if ($design['ssc'] == OrderStatus::DONE() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
+            if ($design['ssc'] == OrderStatus::DONE()->getValue() && !is_null($design['bwd_threadid']) && $design['statusDesc'] != 'completed') {
                 $statusInfo = 'Send';
                 $approvedBy = $design['approvedBy'];
                 if (is_null($approvedBy)) {
