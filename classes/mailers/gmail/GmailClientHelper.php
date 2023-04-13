@@ -483,6 +483,8 @@ class GmailClientHelper
                 $mimeType = $file['type'] ?? $file['mimeType'] ?? "application/octet-stream";
                 $fileData = null;
                 $fileData = $file['content'] ?? $file['data'];
+                if (!$fileData) 
+                    continue;
                 if (isset($file['size'])) {
                     $fileData = str_replace(' ', '+', $fileData);
                     $i = explode(',', $fileData);
@@ -816,9 +818,11 @@ class GmailClientHelper
                     $isSavedToDisk = true;
                 }
                 $targetFolder = $uploadDirectory . DIRECTORY_SEPARATOR . $threadId . ($isForward ? DIRECTORY_SEPARATOR . $messageId : "");
-                if (!file_exists($targetFolder)) {
-                    mkdir($targetFolder, 0777, true);
+                if (file_exists($targetFolder)) {
+                    array_map('unlink', glob("$targetFolder/*.*"));
+                    rmdir($targetFolder);
                 }
+                    mkdir($targetFolder, 0777, true);
                 foreach ($msg['attachments'] as $attachment) {
                     if (!$attachment["filename"]) {
                         continue;
@@ -862,11 +866,11 @@ class GmailClientHelper
         $fileNameParts = explode(".", $fileName);
         $extension = array_pop($fileNameParts);
         $fileName = implode(".", $fileNameParts);
-        $i = 1;
-        while (file_exists($targetFolder . DIRECTORY_SEPARATOR . $fileName . "($i)" . "." . $extension)) {
+        $i = 0;
+        while (file_exists($targetFolder . DIRECTORY_SEPARATOR . $fileName . ($i == 0 ? "" : "($i)") . "." . $extension)) {
             $i++;
         }
-        return $fileName . "($i)" . "." . $extension;
+        return $fileName . ($i == 0 ? "" : "($i)") . "." . $extension;
     }
 
     public function getDateTimeFromHexId(string $id): DateTime
