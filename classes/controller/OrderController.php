@@ -107,7 +107,7 @@ class OrderController extends Controller
         session_write_close();
 
         $reader = new AttachmentsReader();
-        $post['attachmentNames'] = array_unique($post['attachmentNames']);
+        $post['attachmentNames'] = $reader->getUniqueFileNames($post['attachmentNames']);
         $attachmentsAfterIORead = $reader->read($post['uuid'], $post['attachmentNames']);
         if ($post['isOrderFetchedFromServer'] && count($attachmentsAfterIORead) < count($post['attachmentNames'])) {
             if ($post['companyid']) {

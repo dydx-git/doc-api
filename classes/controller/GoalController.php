@@ -251,7 +251,7 @@ class GoalController extends Controller
 
     public function uploadCsvAction()
     {
-        $uploader = new UploadHandler();
+        $uploader = new UploadHandler(__DIR__ . "/../../.calls");
         $now = (new DateTime('-1 month'))->format('Y-m');
 
         $uploader->sizeLimit = 26214400; // 25MB
@@ -260,9 +260,9 @@ class GoalController extends Controller
 
         if ($method == "POST") {
             $employeeId = $this->authenticator->getCurrentEmployeeId();
-            $result = $uploader->handleUpload(__DIR__ . "/../../.calls", "$now/$employeeId.csv");
+            $result = $uploader->handleUpload("$now/$employeeId.csv");
             if ($_POST['partIndex'] === $_POST['totalParts'] && $_POST['totalParts'] > 1) {
-                $result = $uploader->combineChunks(__DIR__ . "/../../.calls", "$now/$employeeId/$employeeId.csv");
+                $result = $uploader->combineChunks("$now/$employeeId/$employeeId.csv");
             }
 
             $result["uploadName"] = $uploader->getUploadName();

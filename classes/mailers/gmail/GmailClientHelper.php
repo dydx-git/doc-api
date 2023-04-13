@@ -823,7 +823,8 @@ class GmailClientHelper
                     if (!$attachment["filename"]) {
                         continue;
                     }
-                    $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 'w');
+                    $fileName = $this->getUniqueFileName($targetFolder, $attachment["filename"]);
+                    $target = fopen($targetFolder . DIRECTORY_SEPARATOR . $fileName, 'w');
                     if (!$target) continue;
                     $saved = $attachment['data'] ? (fwrite($target, base64_decode($attachment['data'])) ? true : false) : false;
                     fclose($target);
@@ -834,7 +835,7 @@ class GmailClientHelper
                     $additionalInfoFile->fwrite($msg['email']);
                     $thumbnailGenerator = new ThumbnailGenerator();
                     foreach ($msg['attachments'] as $attachment) {
-                        $thumbnailGenerator->generate($targetFolder . DIRECTORY_SEPARATOR . $attachment["filename"], 100, 100, $targetFolder . DIRECTORY_SEPARATOR . "_thumb_" . $attachment["filename"] . ".jpg");
+                        $thumbnailGenerator->generate($targetFolder . DIRECTORY_SEPARATOR . $fileName, 100, 100, $targetFolder . DIRECTORY_SEPARATOR . "_thumb_" . $fileName . ".jpg");
                     }
                 }
             }
@@ -854,6 +855,18 @@ class GmailClientHelper
             echo json_encode($result);
         }
         return false;
+    }
+
+    public function getUniqueFileName(string $targetFolder, string $fileName): string
+    {
+        $fileNameParts = explode(".", $fileName);
+        $extension = array_pop($fileNameParts);
+        $fileName = implode(".", $fileNameParts);
+        $i = 1;
+        while (file_exists($targetFolder . DIRECTORY_SEPARATOR . $fileName . "($i)" . "." . $extension)) {
+            $i++;
+        }
+        return $fileName . "($i)" . "." . $extension;
     }
 
     public function getDateTimeFromHexId(string $id): DateTime

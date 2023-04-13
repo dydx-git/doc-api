@@ -17,6 +17,7 @@ class UploadHandler
     public $chunksExpireIn = 604800; // One week
 
     protected $uploadName;
+    protected $uploadDirectory;
 
     /**
      * Get the original filename
@@ -32,6 +33,11 @@ class UploadHandler
         }
     }
 
+    public function __construct(string $uploadDirectory, string $uploadName = null) {
+        $this->uploadDirectory = $uploadDirectory;
+        $this->uploadName = $uploadName;
+    }
+
     /**
      * Get the name of the uploaded file
      */
@@ -40,7 +46,7 @@ class UploadHandler
         return $this->uploadName;
     }
 
-    public function combineChunks($uploadDirectory, $name = null)
+    public function combineChunks($name = null)
     {
         $uuid = $_POST['guid'];
         if ($name === null) {
@@ -49,7 +55,7 @@ class UploadHandler
         $targetFolder = join(DIRECTORY_SEPARATOR, [$this->chunksFolder, $uuid, pathinfo($name, PATHINFO_FILENAME)]);
         $totalParts = (int)$_REQUEST['totalParts'] ?? 1;
 
-        $targetPath = join(DIRECTORY_SEPARATOR, array($uploadDirectory, $uuid, $name));
+        $targetPath = join(DIRECTORY_SEPARATOR, array($this->uploadDirectory, $uuid, $name));
         $this->uploadName = $name;
 
         // if (!file_exists($targetPath)){
@@ -81,12 +87,11 @@ class UploadHandler
 
     /**
      * Process the upload.
-     * @param string $uploadDirectory Target directory.
+     * @param string $this->uploadDirectory Target directory.
      * @param string $name Overwrites the name of the file.
      */
-    public function handleUpload($uploadDirectory, $name = null)
+    public function handleUpload($name = null)
     {
-
         if (
             is_writable($this->chunksFolder) &&
             1 == mt_rand(1, 1 / $this->chunksCleanupProbability)
@@ -103,7 +108,7 @@ class UploadHandler
         //     return array('error'=>"Server error. Increase post_max_size and upload_max_filesize to ".$neededRequestSize);
         // }
 
-        if ($this->isInaccessible($uploadDirectory)) {
+        if ($this->isInaccessible($this->uploadDirectory)) {
             return array('error' => "Server error. Uploads directory isn't writable");
         }
 
@@ -170,7 +175,7 @@ class UploadHandler
             $chunksFolder = $this->chunksFolder;
             $partIndex = (int)$_POST['partIndex'];
 
-            if (!is_writable($chunksFolder) && !is_executable($uploadDirectory)) {
+            if (!is_writable($chunksFolder) && !is_executable($this->uploadDirectory)) {
                 return array('error' => "Server error. Chunks directory isn't writable or executable.");
             }
 
@@ -187,7 +192,7 @@ class UploadHandler
             return ["success" => $success, "uuid" => $uuid];
         } else {
             # non-chunked upload
-            $target = join(DIRECTORY_SEPARATOR, array_filter([$uploadDirectory, $uuid, $name]));
+            $target = join(DIRECTORY_SEPARATOR, array_filter([$this->uploadDirectory, $uuid, $name]));
 
             if ($target) {
                 $this->uploadName = basename($target);
@@ -208,10 +213,10 @@ class UploadHandler
     /**
      * Returns a path to use with this upload. Check that the name does not exist,
      * and appends a suffix otherwise.
-     * @param string $uploadDirectory Target directory
+     * @param string $this->uploadDirectory Target directory
      * @param string $filename The name of the file to use.
      */
-    protected function getUniqueTargetPath($uploadDirectory, $filename)
+    protected function getUniqueTargetPath($filename)
     {
         // Allow only one process at the time to get a unique file name, otherwise
         // if multiple people would upload a file with the same name at the same time
@@ -232,12 +237,12 @@ class UploadHandler
 
         // Get unique file name for the file, by appending random suffix.
 
-        while (file_exists($uploadDirectory . DIRECTORY_SEPARATOR . $unique . $ext)) {
+        while (file_exists($this->uploadDirectory . DIRECTORY_SEPARATOR . $unique . $ext)) {
             $suffix += rand(1, 999);
             $unique = $base . '-' . $suffix;
         }
 
-        $result =  $uploadDirectory . DIRECTORY_SEPARATOR . $unique . $ext;
+        $result =  $this->uploadDirectory . DIRECTORY_SEPARATOR . $unique . $ext;
 
         // Create an empty target file
         if (!touch($result)) {

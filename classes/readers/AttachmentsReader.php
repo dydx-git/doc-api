@@ -29,6 +29,8 @@ class AttachmentsReader extends Reader
         return $data;
     }
 
+
+
     public function read(string $folderName = null, array $attachmentNames = [], bool $thumbnailsOnly = false): array
     {
         $data = [];
@@ -74,6 +76,25 @@ class AttachmentsReader extends Reader
             echo json_encode("Attachments not found");
         }
         return $data;
+    }
+
+    public function getUniqueFileNames(array $fileNames): array
+    {
+        $uniqueFileNames = [];
+        $i = 1;
+        foreach ($fileNames as $fileName) {
+            $fileNameParts = explode(".", $fileName);
+            $extension = array_pop($fileNameParts);
+            $fileName = implode(".", $fileNameParts);
+            $uniqueFileName = $fileName;
+            while (array_count_values($fileNames)[$uniqueFileName . "." . $extension] > 1) {
+                $uniqueFileName = $fileName . "($i)";
+                $i++;
+            }
+            $uniqueFileNames[] = $uniqueFileName . "." . $extension;
+        }
+
+        return $uniqueFileNames;
     }
 
     public function readAdditionalInfo(string $folderName): string
