@@ -215,7 +215,10 @@ class ReminderMailer extends Mailer
 
                 foreach ($clients as $client) {
                     $lastEmailedList = $gmail->getClientLastEmailedDetails($client['email']);
-                    $lastEmailed = array_pop($lastEmailedList)['date'];
+                    $lastEmailed = array_pop($lastEmailedList);
+                    $lastEmailed = isset($lastEmailed['date'])
+                        ? new DateTime($lastEmailed['date'])
+                        : new DateTime("1970-01-01");
 
                     if ($lastEmailed && $lastEmailed >= $thisWeek) {
                         echo json_encode('email skipped as was already sent this week');

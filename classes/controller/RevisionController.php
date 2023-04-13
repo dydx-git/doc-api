@@ -33,7 +33,7 @@ class RevisionController extends Controller
         }
 
         $attachments = [];
-        if ($post['uuid']) {
+        if (isset($post['uuid']) && $post['uuid']) {
             $attachmentsReader = new AttachmentsReader();
             $attachments = $attachmentsReader->read($post['uuid']);
         }
