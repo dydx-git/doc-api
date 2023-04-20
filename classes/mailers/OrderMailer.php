@@ -95,7 +95,7 @@ class OrderMailer extends Mailer
                     );
                 }
 
-                if ($send == null) {
+                if (!$send) {
                     return $this->handleEmailSendStatus($data['id'] ?? $data['designid'], $send, $direction, $data);
                 }
 
