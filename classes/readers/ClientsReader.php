@@ -73,6 +73,21 @@ class ClientsReader extends Reader
         return array_column($defaulterOnly, 'id');
     }
 
+    public function getNoFollowUpClients(): array
+    {
+        $result = $this->database->select(
+            'client',
+            [
+                'id'
+            ],
+            [
+                'no_followup' => 1
+            ]
+        );
+
+        return $result;
+    }
+
     public function isClientDefaulter(int $clientid): bool
     {
         $headDate = new DateTime('-1 month');

@@ -19,6 +19,11 @@ class ReminderMailer extends Mailer
         $oneTime = $statsController->oneTimeClientsAction();
 
         $clientsToMail = array_merge(array_column($clientsLeaving, 'id'), array_column($slowerNow, 'id'), array_column($oneTime, 'id'));
+        
+        $clientsReader = new ClientsReader();
+        $clientsToNotFollowup = $clientsReader->getNoFollowUpClients();
+
+        $clientsToMail = array_diff($clientsToMail, $clientsToNotFollowup);
 
         return $clientsToMail;
     }
