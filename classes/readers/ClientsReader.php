@@ -85,7 +85,7 @@ class ClientsReader extends Reader
             ]
         );
 
-        return $result;
+        return array_column($result, 'id');
     }
 
     public function isClientDefaulter(int $clientid): bool
