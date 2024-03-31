@@ -3,6 +3,7 @@
 namespace auth;
 
 use DatabaseConnector;
+use DateTime;
 use Delight\Auth\AmbiguousUsernameException;
 use Delight\Auth\Auth;
 use Delight\Auth\ConfirmationRequestNotFound;
@@ -130,6 +131,56 @@ class Login
 
         if (count($result) == 1) {
             return $result[0];
+        }
+
+        return null;
+    }
+
+    public function getCurrentEmployeeJoiningDate(): DateTime|null
+    {
+        $currentUser = $this->auth->getUsername();
+
+        return $this->getJoiningDate($currentUser);
+    }
+
+    private function getJoiningDate(string $username): DateTime|null
+    {
+        $result = $this->database->select(
+            'users',
+            'registered',
+            [
+                'username' => $username
+            ]
+        );
+
+        if (count($result) == 1) {
+            $timestamp = $result[0];
+            return $this->timeStamptoDate($timestamp);
+        }
+
+        return null;
+    }
+
+    private function timeStamptoDate($timestamp): DateTime
+    {
+        $date = new DateTime();
+        $date->setTimestamp($timestamp);
+        return $date;
+    }
+
+    public function getEmployeeJoiningDate(int $employeeId): DateTime|null
+    {
+        $username = $this->database->select(
+            'employee',
+            'username',
+            [
+                'id' => $employeeId
+            ]
+        );
+        
+        if (count($username) == 1) {
+            $username = reset($username);
+            return $this->getJoiningDate($username);
         }
 
         return null;

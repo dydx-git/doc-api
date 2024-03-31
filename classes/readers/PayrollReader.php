@@ -236,20 +236,35 @@ class PayrollReader extends Reader
         $employeeId = $auth->getCurrentEmployeeId();
 
         $menteeIds = $this->database->select('employee', 'id', ['mentor' => $employeeId]);
-        $menteeInvoices = [];
+        $menteeData = [];
 
         foreach ($menteeIds as $id) {
-            $menteeInvoices = array_merge($menteeInvoices, $this->InvoiceRevenue(employeeId: (int)$id));
+            $invoiceData = $this->InvoiceRevenue(employeeId: (int)$id);
+            // this amount is 5% of the total revenue of the mentee
+            $amount = array_sum(array_column($invoiceData, 'amount'));
+            if ($amount == 0) {
+                continue;
+            }
+            $onePercentAmount = $this->calculateOnePercentFromFivePercent($amount);
+            $joinedDate = $auth->getEmployeeJoiningDate($id);
+            # if joiningDate is 1 month or greater then the commission will be 3.5% of the mentee's total revenue
+            # else it will be 2.5% of the mentee's total revenue
+            $monthDiff = $joinedDate->diff($this->date)->m + ($joinedDate->diff($this->date)->y * 12);
+            $commission = $monthDiff >= 1 ? $onePercentAmount * 0.035 : $onePercentAmount * 0.025;
+            $menteeData[] = $commission;
         }
 
-        if ($menteeInvoices) {
-            $menteeTotal = array_sum(array_column($menteeInvoices, 'amount'));
-        } else {
-            $menteeTotal = 0;
-        }
+        $mentorIncentiveTotal = array_sum($menteeData);
 
-        // 2.5% of mentee's total revenue
-        return $menteeTotal / 2;
+        return $mentorIncentiveTotal;
+    }
+    
+    function calculateOnePercentFromFivePercent($amount) {
+        $total_amount = $amount / 0.05;
+        
+        $one_percent = 0.01 * $total_amount;
+    
+        return $one_percent;
     }
 
     public function GoalsIncentive()
