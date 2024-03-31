@@ -531,7 +531,45 @@ class OrdersReader extends Reader
         return $this->getPossiblePatchOrders($designs);
     }
 
-    public function getPossiblePatchOrders(array $designs)
+    public function getUpsellOrdersByEmployee(int $employeeId, array $dateRanges = []): array
+    {
+        $result = [];
+        $columnsToInclude = [
+            'design.id',
+            'design.name(designname)',
+            'price',
+            'date',
+            'client.id(clientid)',
+            'client.name(clientname)',
+        ];
+        $designs = $this->readSelectedColumnsWithinARangeOfASpecificEntity(
+            $columnsToInclude,
+            'employee',
+            $employeeId,
+            $dateRanges
+        );
+        if (!$designs) {
+            return $result;
+        }
+
+        return $this->getPossibleUpsellOrders($designs);
+    }
+
+    private function getPossibleUpsellOrders(array $designs)
+    {
+        $result = [];
+        foreach ($designs as $design) {
+            $name = mb_strtolower($design['designname']);
+            // upsell orders are any that have + in the name
+            if (str_contains($name, '+')) {
+                $result[] = $design;
+            }
+        }
+
+        return $result;
+    }
+
+    private function getPossiblePatchOrders(array $designs)
     {
         $result = [];
         foreach ($designs as $design) {

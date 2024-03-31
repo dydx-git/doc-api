@@ -120,10 +120,16 @@ class PayrollReader extends Reader
         $monthDiff = (($diff->y) * 12) + ($diff->m);
         $ordersReader = new OrdersReader();
         $patchOrders = $ordersReader->readPatchOrdersByEmployee($employeeId, WorkTimeCalculator::getStartAndEndDateForMonth(0 - $monthDiff, 30));
+        $upsellOrders = $ordersReader->getUpsellOrdersByEmployee($employeeId, WorkTimeCalculator::getStartAndEndDateForMonth(0 - $monthDiff, 30));
         $patchOrdersByClientId = [];
+        $upsellOrdersByClientId = [];
 
         foreach ($patchOrders as $patchOrder) {
             $patchOrdersByClientId[$patchOrder['clientid']][] = $patchOrder['price'];
+        }
+
+        foreach ($upsellOrders as $upsellOrder) {
+            $upsellOrdersByClientId[$upsellOrder['clientid']][] = $upsellOrder['price'];
         }
 
         foreach ($data as $key => $client) {
@@ -131,6 +137,7 @@ class PayrollReader extends Reader
             $isSelected = true;
             $clientId = $client['clientid'];
             $patchOrder = $patchOrdersByClientId[$clientId] ?? [];
+            $upsellOrder = $upsellOrdersByClientId[$clientId] ?? [];
 
             if (in_array($clientId, $defaulterClients)) {
                 $isDisabled = true;
@@ -141,6 +148,10 @@ class PayrollReader extends Reader
             if ($patchOrder && $employeeDept != Department::PATCHES()->getValue()) {
                 $data[$key]['name'] .= "*";
             }
+            // indicating that this client has an upsell order and commission may not be consistent across every order
+            if ($upsellOrder) {
+                $data[$key]['name'] .= "^";
+            }
 
             if ($client['date'] != $this->date->format('Y-m-02')) {
                 $isSelected = false;
@@ -150,7 +161,7 @@ class PayrollReader extends Reader
             $data[$key]['isSelected'] = $includePaidOnly ? true : $isSelected;
             $data[$key]['date'] = (new DateTime($client['date']))->format("M' Y");
 
-            $commissionInDollars = $this->calculateSalesRepCommission($client['amount'], $patchOrder);
+            $commissionInDollars = $this->calculateSalesRepCommission($client['amount'], $patchOrder, $upsellOrder);
             $data[$key]['amount'] = $commissionInDollars * $rate;
         }
 
@@ -163,7 +174,7 @@ class PayrollReader extends Reader
         return (new CurrencyCalculator())->getUsdtoPkrRate($exchangeRateDate->modify('+1 month'));
     }
 
-    private function calculateSalesRepCommission(float $amount, $patchOrdersByClient): float
+    private function calculateSalesRepCommission(float $amount, $patchOrdersByClient, $upsellOrdersByClient): float
     {
         $total = 0;
         $auth = new Login();
@@ -174,9 +185,16 @@ class PayrollReader extends Reader
             $patchTotal = array_sum($patchOrdersByClient);
         }
 
-        $amountWithoutPatches = $amount - $patchTotal;
-        $total = $amountWithoutPatches * 0.05;
+        if (!$upsellOrdersByClient) {
+            $upsellTotal = 0;
+        } else {
+            $upsellTotal = array_sum($upsellOrdersByClient);
+        }
+
+        $amountWithoutPatchesOrUpsell = $amount - $patchTotal - $upsellTotal;
+        $total = $amountWithoutPatchesOrUpsell * 0.05;
         $total += $patchTotal * 0.03;
+        $total += $upsellTotal * 0.075;
 
         return $total;
     }
