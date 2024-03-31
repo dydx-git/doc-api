@@ -250,8 +250,10 @@ class PayrollReader extends Reader
             # if joiningDate is 1 month or greater then the commission will be 3.5% of the mentee's total revenue
             # else it will be 2.5% of the mentee's total revenue
             $monthDiff = $joinedDate->diff($this->date)->m + ($joinedDate->diff($this->date)->y * 12);
-            $commission = $monthDiff >= 1 ? $onePercentAmount * 0.035 : $onePercentAmount * 0.025;
-            $menteeData[] = $commission;
+            $commission = $monthDiff >= 1 ? 0.035 : 0.025;
+            // add a 0.25% bonus for every $100 of mentee's revenue
+            $commission += floor($amount / 100) * 0.0025;
+            $menteeData[] = $onePercentAmount * $commission;
         }
 
         $mentorIncentiveTotal = array_sum($menteeData);
